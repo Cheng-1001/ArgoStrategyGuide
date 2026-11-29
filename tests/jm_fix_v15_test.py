@@ -15,6 +15,7 @@ Folders cut from the site's floor-3 map, as in tests/jm_fix_test.py (0,0 1,-1 0,
   record, storage full; the three results (complete, done with squares left out, packs missing)
 """
 import functools, http.server, io, os, re, shutil, struct, sys, tempfile, threading, time, zipfile
+class QServer(http.server.ThreadingHTTPServer): request_queue_size = 128   # default backlog 5 refuses page bursts on Windows (W4-M06)
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -144,7 +145,7 @@ tmp = tempfile.mkdtemp()
 try:
     mp = os.path.join(tmp, "mp")
     build(mp)
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
+    srv = QServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch()

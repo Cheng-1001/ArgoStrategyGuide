@@ -9,6 +9,7 @@ temporary copy of the map with it (the real tiles are not touched). Height layer
 an X/Z box change the zip; the file cap splits a pack.
 """
 import functools, http.server, json, os, shutil, subprocess, sys, tempfile, threading, zipfile
+class QServer(http.server.ThreadingHTTPServer): request_queue_size = 128   # default backlog 5 refuses page bursts on Windows (W4-M06)
 from PIL import Image, ImageEnhance
 from playwright.sync_api import sync_playwright
 
@@ -126,7 +127,7 @@ try:
         def log_message(self, *a):
             pass
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=BASE))
+    srv = QServer(("127.0.0.1", 0), functools.partial(H, directory=BASE))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
     with sync_playwright() as p:
@@ -439,7 +440,7 @@ try:
     shutil.copytree(BASE, site)
     r = subprocess.run([sys.executable, "-I", os.path.join(site, "tools", "jm_merge.py"), zp, "--report", "T992"], capture_output=True, text=True)
     check(r.returncode == 0, "merge into the site copy")
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=site))
+    srv = QServer(("127.0.0.1", 0), functools.partial(H, directory=site))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch()

@@ -32,6 +32,7 @@ Checks (GPT reviews of v1 a7e9942, v2 806b5b5, v3 7a5718e, v4 09e2526 and v5 8f9
   where its own pieces would join theirs, and elsewhere only when all of its own is confirmed; running again writes nothing
 """
 import functools, http.server, io, os, re, shutil, sys, tempfile, threading, zipfile
+class QServer(http.server.ThreadingHTTPServer): request_queue_size = 128   # default backlog 5 refuses page bursts on Windows (W4-M06)
 from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 
@@ -591,7 +592,7 @@ try:
         def log_message(self, *a):
             pass
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
+    srv = QServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch()
