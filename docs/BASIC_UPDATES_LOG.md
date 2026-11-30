@@ -36,7 +36,7 @@
 - registry 改動：`registry/exceptions.json` 刪除 `recipe:3|Refaiter/out:金合歡細繩`（E1），例外 112→111；依據：cheng 2026-11-24 ④A（交接 V4 第 0 節確認照常上線）
 - E5：5 筆（p|2408、p|2410、p|2416 三種錠的說明，加上 i|Bull Horn、i|Reinforced Skeleton Bone 改成中文標題），fixed_links.json 不改
 
-## 官網／wiki 新內容（2026-11-30 站長「收、D-1 A、D-2 A、D-5 A、D-6 加、D-7 加」，還沒上線）
+## 官網／wiki 新內容（2026-11-30 站長「收、D-1 A、D-2 A、D-5 A、D-6 加、D-7 加」，2026-12-01 上線）
 
 - 起點：main `94d2c15`（架構工作線在 234d1d2 之後改了 `src/index.html`、`tests/fixed_links.json` 等 8 個檔，這批沒碰）
 - 來源：官網新聞 11/13、11/16、11/29（英／法／繁中版），官網物品圖鑑 115 頁重抓（1,382 件，數值沒變），wiki 11/18～11/30 的 6 筆改動；比對紀錄在 scratchpad `upd1130/`
