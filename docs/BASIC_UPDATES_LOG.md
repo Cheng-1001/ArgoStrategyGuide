@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 2026-11-24（台灣） | `4d3e09745e3db7287e9fe453eea35ea207ca5248`（bd07325 快轉；34b86f4＋4d3e097）；交接紀錄 `f2fd057ae39ed2a680f4a163c5d57e4582a6d46c` | tools/build_recipes.py→recipes.js、tools/build_npcs.py→npcs.js、zhnames.js、gameinfo.js、sets.js、data23.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、tests/baseline/panels.json、transfer.json | 164（新 53）；剩 3 筆 E5（見下） | 沒有 | 相同（2026-11-24 對 f2fd057 補查） | 315→354 | 82／44／66 → 82／53／66 |
 | 2026-11-24（台灣）17:20 | `02a34a15775cfde97eed7ea28a5dff4e22045d12`（f2fd057 快轉；afce191＋d28ef03＋02a34a1） | tools/build_recipes.py→recipes.js、data23.js、zhnames.js、gameinfo.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、registry/exceptions.json、tests/baseline/panels.json、transfer.json | 38＋新 6；E5 5 筆 | registry/exceptions.json（cheng 11-24 ④A：刪 `recipe:3\|Refaiter/out:金合歡細繩`，112→111） | 相同（合併後的 02a34a1 實際檢查） | 354→356 | 82／53／66 → 82／53／66 |
+| 2026-12-01（台灣）02:15 | `051cab5307a955d21033a420e4c4c2889ada38e4`（94d2c15 快轉；bcb351d＋14d7316＋051cab5） | zhnames.js、events.js、gamestats.js、data.js、data23.js、tools/build_npcs.py→npcs.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、tests/baseline/panels.json、transfer.json | 108；E5 5 筆（同一筆資料換成中文標題） | 沒有 | 7 個檔案對 94d2c15 相同（src/index.html 和 bd073255 的差異是架構工作線在 234d1d2 之後的修改，不是這批） | 356→356 | 82／53／66 → 82／53／66 |
 
 ## in30 A 批（2026-11-23 做、2026-11-24 上線）
 
