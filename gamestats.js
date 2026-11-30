@@ -23,7 +23,7 @@ window.SAO_GAMESTATS = {date:"2026-11-04", items:{
  "1831":{"date": "2026-11-14", "en": "clé du tombeau oublié", "lvl": null, "dmg": null, "st": null, "r": "a"},
  // 2026-11-17 (in27, owner's Chinese tooltips 11/15～11/16). 1553: only the rarity differs (tooltip frame EPIC, catalogue common; stats match).
  // 2696 / 2702 / 2708 (forest tools, props): the tooltip says minimum level 18 (catalogue 1) and EPIC; 2025 is a rune (props)
- "1512":{"date": "2026-11-16", "en": "bottes du pionnier", "lvl": 16, "dmg": null, "st": [["Physical Damage", "-30%"], ["Magic Damage", "-30%"], ["Projectile Damage", "-30%"], ["Movement Speed", "+50%"]]},
+ // "1512" 開拓者之靴：11/16 遊戲截圖 -30%／-30%／-30%、移動 +50%、等級 16。2026-11-30 站長 D-2 A 改照 11/29 官方公告（-50%），數值移到 events.js eqPatch，截圖的值寫在那邊的 note。
  "2025":{"date": "2026-11-16", "en": "rune brumeuse", "lvl": null, "dmg": null, "st": [["Critical Strike Chance", "+2%"], ["Critical Strike Power", "+2%"], ["Weapon Damage", "+5%"], ["Stamina Regeneration", "-0.2/s"]]},
  "1553":{"date": "2026-11-15", "en": "cagoule du voleur", "r": "a", "lvl": 16, "dmg": null, "st": null},
  "2696":{"date": "2026-11-16", "en": "pioche de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},

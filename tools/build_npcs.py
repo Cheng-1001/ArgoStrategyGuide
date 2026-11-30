@@ -98,11 +98,11 @@ CALC23={(3,'Assistant to the Alchemist'):(828,656,'2026-11-12',''),(3,'Alchemist
         (2,'Manufacturer of the Runic Necklace'):(1,196,'2026-11-10','遊戲視窗標題只寫「2 -」，會做符文項鍊；參考互動地圖寫 X -38 Z 199，差約 39 格，依名稱推測是同一位'),
         # 2026-11-17 (in27, owner's 11/15～11/18 screenshots with F3: player X/Z + targeted block; scratchpad in27/TRIAGE.md 1-C). Only these points
         # are moved; the reference map is not shifted as a whole
-        (3,'Occult Rings Merchant'):(979,1015,'2026-11-15','Y 68；遊戲視窗「P3 - 神秘 - 戒指」，羅盤「霧之避難所」；參考互動地圖寫 X 985 Z 1017'),
+        (3,'Occult Rings Merchant'):(979,1015,'2026-11-15','Y 68；遊戲視窗「P3 - 神秘 - 戒指」，羅盤「霧之避難所」；參考互動地圖寫 X 985 Z 1017；官方 2026-11-13 公告：第 3 層神祕商人共 14 件飾品，每件 65,000 珂爾（商店實際價 65 323.81），每天最多買 1 次、每週 2 次'),
         (3,'Accessories Bandit Blacksmith'):(1191,750,'2026-11-15','Y 62；遊戲視窗「P3 - 製作飾品 強盜」（取得途徑寫 P3 - Craft Accessoires Bandit）；參考互動地圖寫 X 1192 Z 741，差約 9 格'),
         (3,'Bandit Loot Repreneur'):(1186,742,'2026-11-15','Y 62；遊戲視窗「P3 - Repreneur - Bandits」；參考互動地圖寫 X 1185 Z 732，差約 10 格'),
         (3,'Amethyst Armor Blacksmith'):(626,1388,'2026-11-15','Y 74；遊戲名牌「[NPC] 防具鐵匠」、視窗「P3 - Craft Armure d\'紫水晶」；參考互動地圖寫 X 627 Z 1370，差約 18 格'),
-        (3,'Occult Artifact Merchant'):(953,519,'2026-11-17','Y 14，木屋室內；遊戲視窗「P3 - 神秘 - 神器」；參考互動地圖寫 X 939 Z 510，差約 17 格'),
+        (3,'Occult Artifact Merchant'):(953,519,'2026-11-17','Y 14，木屋室內；遊戲視窗「P3 - 神秘 - 神器」；參考互動地圖寫 X 939 Z 510，差約 17 格；官方 2026-11-13 公告：第 3 層神祕商人共 14 件飾品，每件 65,000 珂爾（商店實際價 65 323.81），每天最多買 1 次、每週 2 次'),
         (3,'Occult Runes Merchant'):(723,166,'2026-11-15','Y 93；符文視窗的截圖沒有拍到名牌，NPC 和神祕商人同款（紅色火把），推測是同一位；參考互動地圖寫 X 723 Z 151，差約 15 格'),
         (3,'Loot Buyer Treant'):(501,1401,'2026-11-18','Y 69；遊戲名牌「[NPC] 戰利品收購商」、視窗「P3 - 收購商 - 樹人」；參考互動地圖寫 X 499 Z 1390，差約 11 格'),
         # 2026-11-18 (in28, owner's 11/13～11/14 screenshots with F3: player X/Z + targeted block, about ±2 blocks; scratchpad in28/TRIAGE.md 1-C).
