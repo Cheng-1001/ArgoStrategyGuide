@@ -6,6 +6,8 @@
    ids: "e|oid" equipment, "p|oid" other catalogue items, "i|key" site items (data.js ITEMS), "g|English" game-only items;
    en: English game name (also matched by name, e.g. recipes and game-only potions); fr: official French name.
    src: "log" = name read from the game's own log (logs/latest.log system messages: 你獲得了 X／傳說戰利品／X 已製作完成; owner's PC, 2026-11-08).
+   src: "news1129" = name from the official Traditional Chinese announcement of 2026-11-29 (saominecraft.com/tw/news/patch-note-accessoires-reorganises-correctifs-et-fin-du-black-friday);
+   the 51 items of that list the site already had names for are all identical, so the announcement's names are taken as official (user 2026-11-30「收」).
    inf: 1 = potion tier named by analogy with the tiers seen in game (user 2026-11-08「藥水只是分階級而已，名稱類比」); replace when a tooltip is screenshotted. */
 window.SAO_ZHNAMES={date:"2026-11-07",
 // set names from the tooltips' set line (sets.js English name -> official Chinese); the wolf set is also shown as 下級狼套裝 on one tooltip
@@ -618,7 +620,24 @@ items:[
  {"zh": "廢鐵細繩", "ids": ["p|2376"], "en": null, "fr": "Ficelle de Ferraille", "src": "shot30"},
  {"zh": "金合歡細繩", "ids": ["p|2374"], "en": null, "fr": "Ficelle d'Acacia", "src": "shot30"},
  {"zh": "強化骷髏骨", "ids": ["i|Reinforced Skeleton Bone", "p|2195"], "en": "Reinforced Skeleton Bone", "fr": "Os de Squelette Renforcé", "src": "shot30"},
- {"zh": "公牛角", "ids": ["i|Bull Horn", "p|2237"], "en": "Bull Horn", "fr": "Corne de Taureau", "src": "shot30"}
+ {"zh": "公牛角", "ids": ["i|Bull Horn", "p|2237"], "en": "Bull Horn", "fr": "Corne de Taureau", "src": "shot30"},
+ {"zh": "失竊護符", "ids": ["e|1292"], "en": "Stolen Amulet", "fr": "Amulette Volée", "src": "news1129"},
+ {"zh": "腐化裂隙腰帶", "ids": ["e|1473"], "en": "Belt of the Corrupted Rift", "fr": "Ceinture de la Faille Corrompue", "src": "news1129"},
+ {"zh": "腐化裂隙面具", "ids": ["e|1475"], "en": "Mask of the Corrupted Rift", "fr": "Masque de la Faille Corrompue", "src": "news1129"},
+ {"zh": "公牛項鍊", "ids": ["e|1310"], "en": "Necklace of the Bulls", "fr": "Collier des Taureaux", "src": "news1129"},
+ {"zh": "阿斯特里歐斯手環", "ids": ["e|1610"], "en": "Bracelet of Asterios", "fr": "Bracelet d'Asterios", "src": "news1129"},
+ {"zh": "野性手套", "ids": ["e|2053"], "en": "Wild Gloves", "fr": "Gants Sauvage", "src": "news1129"},
+ {"zh": "鋁土礦耳環", "ids": ["e|1482"], "en": "Bauxite Earring", "fr": "Boucle d'oreille en Bauxite", "src": "news1129"},
+ {"zh": "黑盾", "ids": ["e|1489"], "en": "Black Shield", "fr": "Bouclier Noir", "src": "news1129"},
+ {"zh": "神祕短匕", "ids": ["e|1492"], "en": "Occult Dagger", "fr": "Poignard Occulte", "src": "news1129"},
+ {"zh": "神祕沙漏", "ids": ["e|1494"], "en": "Occult Hourglass", "fr": "Sablier Occulte", "src": "news1129"},
+ {"zh": "神祕卷軸", "ids": ["e|1490"], "en": "Occult Scroll", "fr": "Parchemin Occulte", "src": "news1129"},
+ {"zh": "紫水晶之靴", "ids": ["e|1530"], "en": "Amethyst Boots", "fr": "Bottes d'Amethyste", "src": "news1129"},
+ {"zh": "部落之靴", "ids": ["e|1515"], "en": "Boots of the Tribe", "fr": "Bottes de la Tribu", "src": "news1129"},
+ {"zh": "簡易之靴", "ids": ["e|1508"], "en": "Simple Boots", "fr": "Bottes Simples", "src": "news1129"},
+ {"zh": "高級長靴", "ids": ["e|1509"], "en": "Superior Boots", "fr": "Bottes Supérieures", "src": "news1129"},
+ {"zh": "竊賊之靴", "ids": ["e|1529"], "en": "Thief Boots", "fr": "Bottes de Voleur", "src": "news1129"},
+ {"zh": "蛛網護符", "ids": ["e|1548"], "en": "Talisman of the Web", "fr": "Talisman de la Toile", "src": "news1129"}
 ],
 "quests": {
  "A Question in the air": {

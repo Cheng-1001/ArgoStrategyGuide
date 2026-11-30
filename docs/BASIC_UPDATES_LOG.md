@@ -36,7 +36,19 @@
 - registry 改動：`registry/exceptions.json` 刪除 `recipe:3|Refaiter/out:金合歡細繩`（E1），例外 112→111；依據：cheng 2026-11-24 ④A（交接 V4 第 0 節確認照常上線）
 - E5：5 筆（p|2408、p|2410、p|2416 三種錠的說明，加上 i|Bull Horn、i|Reinforced Skeleton Bone 改成中文標題），fixed_links.json 不改
 
+## 官網／wiki 新內容（2026-11-30 站長「收、D-1 A、D-2 A、D-5 A、D-6 加、D-7 加」，還沒上線）
+
+- 起點：main `94d2c15`（架構工作線在 234d1d2 之後改了 `src/index.html`、`tests/fixed_links.json` 等 8 個檔，這批沒碰）
+- 來源：官網新聞 11/13、11/16、11/29（英／法／繁中版），官網物品圖鑑 115 頁重抓（1,382 件，數值沒變），wiki 11/18～11/30 的 6 筆改動；比對紀錄在 scratchpad `upd1130/`
+- 改的檔案：`zhnames.js`（16 個官方中文名＋蛛網護符 1548，`src:"news1129"`）、`events.js`（eqPatch 來源改成 11/29 公告：41 件新的＋11/4 的 3 件保留並在 note 註明）、`gamestats.js`（拿掉 1512 開拓者之靴的截圖數值，值寫進 eqPatch note）、`data.js`（菁英手環、蜘蛛之足的數值和 note；狗頭人之塔 note）、`data23.js`（第 1、2 層神祕護身符數值和 note；牛頭人之塔、死靈法師之墓 note）、`tools/build_npcs.py`→`npcs.js`（第 3 層兩位神祕商人的 note）、`changelog.js`、`CLAUDE.md`、`index.html`、`build/registry_report.md`
+- D-6（骷髏之劍）沒有改：網站本來就用 11/4 遊戲截圖的等級 8、傷害 11，wiki 11/21 的改動只是和遊戲一致。11/30 報告寫「沒有遊戲截圖」是我查錯（gamestats 的鍵是小寫英文名），已向站長更正
+- 沒有套用：D-3 的 14 件（調整前數值和官網圖鑑對不上）、D-4、網站沒有的 5 件、有遊戲截圖數值的 9 件（等新截圖）、攻擊傷害的調整（eqPatch 只能改數值欄，寫在 note）
+- recipes.js 列數 356（不變）；NPC 數 82／53／66（不變）；registry 沒有改
+- 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外、沒有 stale
+
 ## 待架構處理
+
+- eqPatch 只有一個公告來源、只能改數值欄（不能改攻擊傷害），而且遊戲截圖數值（gamestats）會蓋過它：11/29 公告的 9 件截圖物品、5 件攻擊傷害調整只寫在 note。要支援多篇公告或公告蓋過截圖，要改程式。
 
 - **同一層有同名的 NPC（D6 B14／C8 類）**：第 2 層「第 2 層 - 烏爾巴斯鐵匠」和「第 2 層 - 烏爾巴斯鐵匠 (2)」（in30 A 批，已在 main 4d3e097）。遊戲裡兩位的視窗標題相同（一位做鋁土礦錠、不純黑瑪瑙錠，約 X 76 Z -427；另一位只做純淨黑瑪瑙錠，約 X 109 Z -412），網站內部名稱用「 (2)」區分，畫面顯示同名；物品取得途徑「製作地點：第2層-烏爾巴斯鐵匠」只能連到第一位，純淨黑瑪瑙錠的製作地點寫在 note。沒有合併也沒有指定。原本第 3 層的 Equipment Merchant ×2、Consumables Merchant ×2、符文工匠 ×2 不變。
 

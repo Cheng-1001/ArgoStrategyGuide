@@ -41,7 +41,7 @@
 | `SAO.SPOTS[].dg.loot[][1]` | resolved | 7 |
 | `SAO.SPOTS[].items[]` | resolved | 10 |
 | `SAO.SPOTS[].mons[]` | resolved | 60 |
-| `SAO23.extra{key}` | resolved | 51 |
+| `SAO23.extra{key}` | resolved | 52 |
 | `SAO23.floors{}.BOSS_SPAWNS[][0]` | resolved | 15 |
 | `SAO23.floors{}.M[].drops[][0]` | resolved | 268 |
 | `SAO23.floors{}.M[].zone` | resolved | 137 |
@@ -70,8 +70,8 @@
 | `SAO_EVENTS.dungeons[].dg.loot[][0]` | unresolved | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | excluded-row | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | resolved | 4 |
-| `SAO_EVENTS.eqPatch.items{key}` | resolved | 6 |
-| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 6 |
+| `SAO_EVENTS.eqPatch.items{key}` | resolved | 44 |
+| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 44 |
 | `SAO_GACHA.banners[].items[].en` | resolved | 7 |
 | `SAO_GACHA.banners[].items[].en` | unresolved | 19 |
 | `SAO_GACHA.banners[].items[].id` | resolved | 2 |
@@ -85,7 +85,7 @@
 | `SAO_GAMEINFO.items[].oid[]` | resolved | 225 |
 | `SAO_GAMEINFO.items[].site` | excluded-row | 261 |
 | `SAO_GAMEINFO.items[].site` | resolved | 24 |
-| `SAO_GAMESTATS.items{key}` | resolved | 126 |
+| `SAO_GAMESTATS.items{key}` | resolved | 125 |
 | `SAO_HINTS{}{key}` | resolved | 49 |
 | `SAO_MAINQ{}[].npc` | excluded-row | 21 |
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
@@ -109,7 +109,7 @@
 | `SAO_SETS.sets[].members[]` | resolved | 170 |
 | `SAO_SETS.sets[].members[]` | unresolved | 3 |
 | `SAO_ZHNAMES.items[].ids[]` | excluded-row | 42 |
-| `SAO_ZHNAMES.items[].ids[]` | resolved | 658 |
+| `SAO_ZHNAMES.items[].ids[]` | resolved | 675 |
 | `SAO_ZHNAMES.items[].ids[]` | unresolved | 1 |
 | `SAO_ZHNAMES.mobsByName{key}` | resolved | 78 |
 | `SAO_ZHNAMES.mobs{key}` | resolved | 46 |
@@ -256,8 +256,8 @@
 | sets.js | `set:Stealthy Herald Set/member:Boots of the Herald` | 47 | 解析不到：沒有任何物品紀錄、官網名或遊戲名對得上 | 有 |
 | sets.js | `set:Stealthy Herald Set/member:Tunic of the Herald` | 47 | 解析不到：沒有任何物品紀錄、官網名或遊戲名對得上 | 有 |
 | sets.js | `set:Tenacious Necromancer Set/member:Helmet of the Tenacious Necromancer` | 55 | 解析不到：沒有任何物品紀錄、官網名或遊戲名對得上 | 有 |
-| zhnames.js | `zhnames.places:Lair of Asterius` | 25 | 解析不到：沒有對得上的地點 | 有 |
-| zhnames.js | `zhnames:蜘蛛毒液/i\|Spider Venom` | 294 | 解析不到：「i\|」指到的本站物品表（ITEMS）鍵不存在 | 有 |
+| zhnames.js | `zhnames.places:Lair of Asterius` | 27 | 解析不到：沒有對得上的地點 | 有 |
+| zhnames.js | `zhnames:蜘蛛毒液/i\|Spider Venom` | 296 | 解析不到：「i\|」指到的本站物品表（ITEMS）鍵不存在 | 有 |
 
 ### E2（28）
 
@@ -283,14 +283,14 @@
 | recipes.js | `recipe:3\|Adventurer's Shoemaker/Bottes de l'Aventurier/mat:狼皮（第 1 或第 2 層，看不出來）` | 4249 | 資料本身寫明看不出是哪一種（已知的多重可能，沒有指定實體） | 有 |
 | recipes.js | `recipe:3\|P3 - Craft Anneau Draconique Corrompu/Anneau Draconique Corrompu/mat:腐化碎片（三種之一，看不出是哪一種）` | 4094 | 資料本身寫明看不出是哪一種（已知的多重可能，沒有指定實體） | 有 |
 | sets.js | `set:Ika Set/member:Leggings of Ika` | 38 | 對到 2 個不同的實體：1341 Jambières d'Ika（裝備）、1348 Jambières d’Ika（裝備） | 有 |
-| zhnames.js | `zhnames.npcEn:Assistant to the Alchemist` | 34 | 對到 2 個不同的實體：N2:1:Assistant to the Alchemist、N3:1:Assistant to the Alchemist | 有 |
-| zhnames.js | `zhnames.npcs:Alchemist` | 32 | 對到 3 個不同的實體：N1:0:Alchemist、N2:0:Alchemist、N3:0:Alchemist | 有 |
-| zhnames.js | `zhnames.npcs:Assistant to the Alchemist` | 34 | 對到 2 個不同的實體：N2:1:Assistant to the Alchemist、N3:1:Assistant to the Alchemist | 有 |
-| zhnames.js | `zhnames.npcs:Auction House` | 38 | 對到 2 個不同的實體：N1:76:Auction House、N3:46:Auction House | 有 |
-| zhnames.js | `zhnames.npcs:Consumables Merchant` | 38 | 對到 2 個不同的實體：N3:25:Consumables Merchant、N3:26:Consumables Merchant | 有 |
-| zhnames.js | `zhnames.npcs:Vault` | 38 | 對到 2 個不同的實體：N1:79:Vault、N3:45:Vault | 有 |
-| zhnames.js | `zhnames.places:Geldorack Mine` | 25 | 對到 2 個不同的實體：P1:spot:geldorak、P1:spot:geldorakd | 有 |
-| zhnames.js | `zhnames.places:Virelune` | 25 | 對到 2 個不同的實體：P1:spot:virelune、P1:town:virelune | 有 |
+| zhnames.js | `zhnames.npcEn:Assistant to the Alchemist` | 36 | 對到 2 個不同的實體：N2:1:Assistant to the Alchemist、N3:1:Assistant to the Alchemist | 有 |
+| zhnames.js | `zhnames.npcs:Alchemist` | 34 | 對到 3 個不同的實體：N1:0:Alchemist、N2:0:Alchemist、N3:0:Alchemist | 有 |
+| zhnames.js | `zhnames.npcs:Assistant to the Alchemist` | 36 | 對到 2 個不同的實體：N2:1:Assistant to the Alchemist、N3:1:Assistant to the Alchemist | 有 |
+| zhnames.js | `zhnames.npcs:Auction House` | 40 | 對到 2 個不同的實體：N1:76:Auction House、N3:46:Auction House | 有 |
+| zhnames.js | `zhnames.npcs:Consumables Merchant` | 40 | 對到 2 個不同的實體：N3:25:Consumables Merchant、N3:26:Consumables Merchant | 有 |
+| zhnames.js | `zhnames.npcs:Vault` | 40 | 對到 2 個不同的實體：N1:79:Vault、N3:45:Vault | 有 |
+| zhnames.js | `zhnames.places:Geldorack Mine` | 27 | 對到 2 個不同的實體：P1:spot:geldorak、P1:spot:geldorakd | 有 |
+| zhnames.js | `zhnames.places:Virelune` | 27 | 對到 2 個不同的實體：P1:spot:virelune、P1:town:virelune | 有 |
 
 ### E3（1）
 
@@ -478,7 +478,7 @@
 
 ### W12
 
-- 數量：{"ITEMS fr": 6, "SAO23 fr": 97, "gameinfo oid": 10, "zhnames ids": 102, "配方 id": 5}
+- 數量：{"ITEMS fr": 6, "SAO23 fr": 95, "gameinfo oid": 10, "zhnames ids": 116, "配方 id": 5}
 
 ### 未量測（4）
 
