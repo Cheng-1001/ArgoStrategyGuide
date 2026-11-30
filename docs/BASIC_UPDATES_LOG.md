@@ -45,6 +45,7 @@
 - 沒有套用：D-3 的 14 件（調整前數值和官網圖鑑對不上）、D-4、網站沒有的 5 件、有遊戲截圖數值的 9 件（等新截圖）、攻擊傷害的調整（eqPatch 只能改數值欄，寫在 note）
 - recipes.js 列數 356（不變）；NPC 數 82／53／66（不變）；registry 沒有改
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外、沒有 stale
+- baseline_compare（對 main 94d2c15 的基準）：108 個面板改變，全部看過，都是這次改的物品、同套裝成員、用到它們的配方／NPC、三個地下城和它們的怪物頁；5 筆 E5（e|1292、i|Asterios's Bracelet、i|Black Shield、goview e|1292、goview r|20）都是同一筆資料換成中文標題，`fixed_links.json` 沒改；已重拍 `panels.json`、`transfer.json`（擷取工具改寫的 fixtures、fixed_links.json 已還原）
 
 ## 待架構處理
 
