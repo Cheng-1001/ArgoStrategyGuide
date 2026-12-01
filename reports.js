@@ -401,5 +401,25 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0026",
+  "type": "item",
+  "floor": 1,
+  "name": "Bracelet of Ice 寒冰手環",
+  "date": "2026-12-01",
+  "img": "reports/R0026.jpg",
+  "imgs": [
+   "reports/R0026.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・來源": "Secret Ice Bracelet   隱藏飾品鐵匠",
+   "物品・座標 x, z": "X 4216 · Z 1800",
+   "物品・備註": "技能傷害\n+5%\n魔力恢復\n+0.3/秒\n耐力恢復\n+0.2/秒\n\n實際遊戲中是技能傷害加兩趴, 技能加速加兩趴, 傷害減免加兩趴, HP+2",
+   "回報者・遊戲內暱稱": "鍋粒"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
