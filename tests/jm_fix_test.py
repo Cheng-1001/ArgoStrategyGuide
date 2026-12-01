@@ -300,6 +300,12 @@ try:
 
         r = run()
         fl = {s["floor"]: s for s in r["floors"]}
+        def quals(x):   # v37: what each run decided, to compare rounds (decoded content is compared separately)
+            f = {s["floor"]: s for s in x["floors"]}
+            return {"folders": {k: sorted(v["folders"]) for k, v in f.items()}, "unknown": sorted(x["unknown"]), "why": x["why"],
+                    "excl": x["excl"], "held": {k: sorted(v.get("held") or []) for k, v in f.items()},
+                    "bad": {k: sorted(v.get("bad") or []) for k, v in f.items()}}
+        Q1 = quals(r)
         f3 = fl.get(3, {})
         sh = r.get("shown", {})
         check(sorted(f3.get("folders", [])) == sorted(SAFE), f"the three floor-3 folders are found (new ids by colour): {f3.get('folders')}")
@@ -418,6 +424,17 @@ try:
         note = pg.inner_text("#jmFixNote")
         check(r4["names"] == [] and "無法確認是否完整" in note and "已經完整" not in note and "無法確認完整" in pg.inner_text("#jmFixOut"),
               f"running again finds nothing to do and does not call a floor with left-out squares complete: {note}")
+        # v15.0.37 (GPT spec after TRACE4): what the tool wrote is still accepted by its own rules. After the first round's
+        # PNGs are copied back, every folder keeps its floor (B too), the same folders are refused for the same reasons,
+        # and the same squares are excluded, left alone and blocked by an unreadable copy (night/R1 stays blocked by B's)
+        Q4 = quals(r4)
+        check(Q4 == Q1, f"v37 copy-back: the same folders, refusals, exclusions, left-alone squares and blocked images: "
+              f"{ {k: (Q1[k], Q4[k]) for k in Q1 if Q1[k] != Q4[k]} }")
+        check(B in f34.get("folders", []) and "night/" + c(R1) in (f34.get("bad") or []) and not any(x.endswith("/night/%d,%d.png" % R1) for x in r4["names"]),
+              f"v37 copy-back: B is still floor 3 and its unreadable night image still blocks night {c(R1)} everywhere")
+        recv = sorted({k.split("/")[0] for k in names if k.endswith("/" + D % R5)})   # A's top half of R5 (0,0): shared with floor 1 (TRACE4)
+        check(len(recv) == 12 and all(f in f34.get("folders", []) for f in recv),
+              f"v37 copy-back: the 12 folders that took A's half of {c(R5)} (the square shared with floor 1) are all still floor 3: {recv}")
         # v7 (local review of v6, M1/M2): a second round with a folder that joins after the repair (nothing at R4).
         # OKN is now whole there, so the site's map shows it and its night image is a source. What it gives is fixed here
         # (v7 keeps v6's rule, choice (a)): A's night with OKN's 4 rows of another colour on top, because the copied-in
@@ -444,6 +461,18 @@ try:
         check(no_edge(zd6, zd6.get), "second round: the rows EDGE drew outside A's night are in no image")
         check(no_cyan(zd6, zd6.get), "second round: NEAR's night image is in no image")
         check(not col_in(zd6, zd6.get, YEL), "second round: LO's night image is in no image")
+        # v15.0.37: the second round decides as the first (plus the new folder), and its output copied back gives nothing more
+        Q6 = quals(r6)
+        Q1n = dict(Q1, folders={k: sorted(v + [NEW]) if k == 3 else v for k, v in Q1["folders"].items()},
+                   excl=dict(Q1["excl"], **{NEW: []}))
+        check(Q6 == Q1n, f"v37 second round: the same decisions as the first round, plus the new folder: "
+              f"{ {k: (Q1n[k], Q6[k]) for k in Q1n if Q1n[k] != Q6[k]} }")
+        for k in zd6:
+            q = os.path.join(mp, *k.split("/"))
+            os.makedirs(os.path.dirname(q), exist_ok=True)
+            open(q, "wb").write(zd6[k])
+        r7 = run()
+        check(r7["names"] == [] and quals(r7) == Q6, f"v37 second round copied back: nothing more to do, the same decisions ({len(r7['names'])} images)")
         # a clean pair: complete
         mp2 = os.path.join(tmp, "mp2")
         for f in (A, B):
@@ -453,6 +482,8 @@ try:
         # F1 A/C plan v3: retain all original assertions above, then run new cases.
         from jm_fix_f1_cases import run_cases
         run_cases(pg, run, check, put, tmp, fl_canvas, cut2, reg2, T)
+        from jm_fix_common_cases import run_common_cases   # v15.0.37: identification matrix for cross-floor common squares
+        run_common_cases(pg, check, fl_canvas, cut, cut2, reg2)
         check(not errs, f"no page errors: {errs[:2]}")
         b.close()
     srv.shutdown()

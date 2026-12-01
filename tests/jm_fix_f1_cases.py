@@ -54,9 +54,9 @@ def run_cases(pg, run, check, put, tmp, fl_canvas, cut2, reg2, stamp):
           "F1 #8 numeric: empty Q is not accepted as zero percent")
     mixed_rows = [row(9, 990, 0), row(2, 30, 30, [30, 10]), row(-1, 30, 0, [30, 8])]
     mixed = detect(mixed_rows)
-    check(mixed["floor"] is None and mixed["why"] == "-1,1 這一格像第 3 層"
+    check(mixed["floor"] is None and mixed["why"] == "2,1 這一格像第 3 層"
           and detect(mixed_rows, True) == mixed,
-          "F1 #7 numeric: any other-floor match refuses the folder; smallest coordinate and order are stable")
+          "F1 #7 numeric: a common square does not refuse; a true other-floor square still does, the reason ordered by that square's coordinate and floor")
     majority = detect([row(1, 49, 0), row(2, 51, 30)])
     check(majority["floor"] is None and "部分佔 51.00%" in majority["why"],
           "F1 #9b numeric: a bad majority is refused by the ratio first")

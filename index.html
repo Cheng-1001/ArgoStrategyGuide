@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="a00fdf4034">
+<meta name="sao-build" content="405ad2dfc5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -899,7 +899,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="data.js?v=270952f8"></script>
 <script src="data23.js?v=5809bd5f"></script>
 <script src="bosses.js?v=77b7ad43"></script>
-<script src="reports.js?v=7b6cc45f"></script>
+<script src="reports.js?v=c6783095"></script>
 <script src="hints.js?v=fcf000d6"></script>
 <script src="codex.js?v=48141603"></script>
 <script src="mobphotos.js?v=5479cb35"></script>
@@ -909,7 +909,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=029b8fb7"></script>
-<script src="changelog.js?v=52895aa5"></script>
+<script src="changelog.js?v=c1e8bd0e"></script>
 <script src="recipes.js?v=6a1ad7f6"></script>
 <script src="jmmeta.js?v=8935be97"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -2890,7 +2890,7 @@ async function jmQuick(g,ref,cv){const {J,N}=ref,f=ref.f;cv.width=cv.height=N;co
 //   left out is never called complete
 // - size (v3): each zip holds at most JMFIX.PART bytes counting zip headers and names (the packer's 40 MB), at most
 //   JMFIX.MAXN files; above JMFIX.TOTAL of images to write the tool stops. Peak memory measured in tests/jm_fix_mem.py
-const JMFIX={VERSION:"15.0.36",OWN:25,OTHER:20,NMIN:30,PXMIN:1024,AGREE:0.9,COLORS:32,PART:40*1048576,MAXN:1500,TOTAL:256*1048576};window.__JMFIX=JMFIX;   // exposed for tests
+const JMFIX={VERSION:"15.0.37",OWN:25,OTHER:20,NMIN:30,PXMIN:1024,AGREE:0.9,COLORS:32,PART:40*1048576,MAXN:1500,TOTAL:256*1048576};window.__JMFIX=JMFIX;   // exposed for tests
 const JMFIX_DIR=/^(day|night|topo|biome|-?\d+)$/i,JMFIX_SKIP="0,-1";
 function jmFixFolders(files){const m=new Map();
   for(const f of files){const p=(f.webkitRelativePath||f.name).split("/"),i=p.findIndex(s=>/^triggers_./i.test(s));
@@ -2904,21 +2904,30 @@ const jmFixBm=f=>createImageBitmap(f,{premultiplyAlpha:"none",colorSpaceConversi
 async function jmFixPx(f,x){try{const bm=await jmFixBm(f);if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return null}
   x.clearRect(0,0,512,512);x.drawImage(bm,0,0);bm.close&&bm.close();return x.getImageData(0,0,512,512).data}catch(e){return null}}
 // one surface image against one floor's map: [chunks compared, median colour difference]
+// v15.0.37: the image is drawn onto the map's level-1 grid at its true (fractional) world position, smoothing "high", like
+// jmQuick; only grid pixels wholly inside the image's 512 x 512 blocks are compared (a chunk needs 6 of them)
 async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=await jmFixBm(it.f)}catch(e){return[0,null]}
   if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return[0,null]}
-  x.clearRect(0,0,128,128);x.drawImage(bm,0,0,128,128);bm.close&&bm.close();const d=x.getImageData(0,0,128,128).data,ch=new Map();
-  for(let py=0;py<128;py++)for(let px=0;px<128;px++){const i=(py*128+px)*4;if(d[i+3]<250)continue;
-    const bx=it.rx*512+px*4+2,bz=it.rz*512+py*4+2,cx=bx>>4,cz=bz>>4;if(!ref.mask(cx,cz))continue;
-    const qx=Math.floor((bx-J.x0)/4),qz=Math.floor((bz-J.z0)/4);if(qx<0||qz<0||qx>=N||qz>=N)continue;const j=(qz*N+qx)*4;if(R[j+3]<250)continue;
-    const k=cz*100000+cx;let c=ch.get(k);if(!c){c={s:0,n:0};ch.set(k,c)}c.s+=(Math.abs(d[i]-R[j])+Math.abs(d[i+1]-R[j+1])+Math.abs(d[i+2]-R[j+2]))/3;c.n++}
-  const v=[...ch.values()].filter(c=>c.n>=6).map(c=>c.s/c.n).sort((a,b)=>a-b);return[v.length,v.length?v[v.length>>1]:null]}
+  const c=x.canvas;if(c.width!==130||c.height!==130){c.width=c.height=130}
+  const fx=(it.rx*512-J.x0)/4,fz=(it.rz*512-J.z0)/4,ox=Math.floor(fx),oz=Math.floor(fz);
+  x.clearRect(0,0,130,130);x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(bm,fx-ox,fz-oz,128,128);bm.close&&bm.close();
+  const d=x.getImageData(0,0,130,130).data,ch=new Map(),p0=Math.ceil(fx)-ox,q0=Math.ceil(fz)-oz,p1=Math.floor(fx+128)-ox,q1=Math.floor(fz+128)-oz;
+  for(let py=q0;py<q1;py++)for(let px=p0;px<p1;px++){const i=(py*130+px)*4;if(d[i+3]<250)continue;
+    const gx=ox+px,gz=oz+py;if(gx<0||gz<0||gx>=N||gz>=N)continue;const cx=(J.x0+gx*4+2)>>4,cz=(J.z0+gz*4+2)>>4;if(!ref.mask(cx,cz))continue;
+    const j=(gz*N+gx)*4;if(R[j+3]<250)continue;
+    const k=cz*100000+cx;let e=ch.get(k);if(!e){e={s:0,n:0};ch.set(k,e)}e.s+=(Math.abs(d[i]-R[j])+Math.abs(d[i+1]-R[j+1])+Math.abs(d[i+2]-R[j+2]))/3;e.n++}
+  const v=[...ch.values()].filter(e=>e.n>=6).map(e=>e.s/e.n).sort((a,b)=>a-b);return[v.length,v.length?v[v.length>>1]:null]}
 // which floor a folder is, or why it is left alone (F.why); F.shown = squares ("x,z") whose surface image matches that floor's map
 // F1 A/C v15.0.36, plan v3: excluded squares never re-enter via the small-piece rule.
+// v15.0.37: a square that matches its own floor (NMIN chunks, median <= OWN) AND another floor (<= OTHER) is common to
+// both (F.common): it does not refuse the folder and keeps every own-floor check. Another-floor match without that own
+// evidence still refuses the whole folder. Common squares alone never decide the floor: at least one accepted square must
+// match no other floor.
 function jmFixWeightedMedian(rows){const a=rows.slice().sort((a,b)=>a.med-b.med),total=a.reduce((s,r)=>s+r.n,0);let n=0;
   for(const r of a){n+=r.n;if(2*n>=total)return r.med}return null}
 const jmFixOverLimit=(bad,total)=>5*bad>total;
 function jmFixRecent(fs){const t=Math.max(0,...fs.map(e=>e.latest));return t>0?fs.filter(e=>e.noGround&&e.latest===t).map(e=>e.label).sort():[]}
-async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.shown=new Set();F.site=new Set();F.sim=new Set();F.simBy=new Map();F.excl=new Set();F.exclInfo=[];
+async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.shown=new Set();F.site=new Set();F.sim=new Set();F.simBy=new Map();F.excl=new Set();F.exclInfo=[];F.common=new Set();
   const files=[...F.tiles].filter(([k])=>k.startsWith("day/")&&k!=="day/"+JMFIX_SKIP).map(([k,f])=>{const [x,z]=k.slice(4).split(",").map(Number);return{f,rx:x,rz:z,dir:"day"}}).sort((a,b)=>a.rx-b.rx||a.rz-b.rz);
   if(!files.length){F.noGround=true;F.why="沒有地面地圖";return}
   const hits=[];for(const ref of refs){const g={files,layers:{}};await jmQuick(g,ref,cv);if(g.state==="f1")hits.push(ref.f)}
@@ -2926,18 +2935,22 @@ async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.s
   if(hits.length>1){F.why=`同時像第 ${hits.join("、")} 層`;return}
   const fl=hits[0],known=JMIDS()[F.label];
   if(known!=null&&+known!==fl){F.why=`資料夾是第 ${known} 層，內容卻像第 ${fl} 層`;return}
-  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d",{willReadFrequently:true});
+  const c=document.createElement("canvas");c.width=c.height=130;const x=c.getContext("2d",{willReadFrequently:true});
   const q=[],other=[];
-  for(const it of files)for(const ref of refs){const [n,med]=await jmFixTile(it,ref,x);if(n<JMFIX.NMIN||!Number.isFinite(med))continue;
-    const row={coord:it.rx+","+it.rz,rx:it.rx,rz:it.rz,n,med};
-    if(ref.f!==fl&&med<=JMFIX.OTHER)other.push({...row,floor:ref.f});
-    if(ref.f===fl)q.push(row)}
+  for(const it of files){const like=[];let own=null;
+    for(const ref of refs){const [n,med]=await jmFixTile(it,ref,x);if(n<JMFIX.NMIN||!Number.isFinite(med))continue;
+      const row={coord:it.rx+","+it.rz,rx:it.rx,rz:it.rz,n,med};
+      if(ref.f!==fl&&med<=JMFIX.OTHER)like.push({...row,floor:ref.f});
+      if(ref.f===fl)own=row}
+    if(own)q.push(own);
+    if(like.length){if(own&&own.med<=JMFIX.OWN)F.common.add(own.coord);else other.push(...like)}}
   if(other.length){other.sort((a,b)=>a.rx-b.rx||a.rz-b.rz||a.floor-b.floor);const r=other[0];F.why=`${r.coord} 這一格像第 ${r.floor} 層`;return}
   if(!q.length){F.noGround=true;F.why="沒有可比對的地面圖";return}
   F.exclInfo=q.filter(r=>r.med>JMFIX.OWN);F.excl=new Set(F.exclInfo.map(r=>r.coord));
   const total=q.reduce((s,r)=>s+r.n,0),bad=F.exclInfo.reduce((s,r)=>s+r.n,0),med=jmFixWeightedMedian(q);
   if(jmFixOverLimit(bad,total)){F.why=`不像第 ${fl} 層的部分佔 ${(100*bad/total).toFixed(2)}%（超過 20%）`;return}
   if(med>JMFIX.OWN){F.why=`整體差異 ${med.toFixed(2)}，不像第 ${fl} 層`;return}
+  if(!q.some(r=>r.med<=JMFIX.OWN&&!F.common.has(r.coord))){F.why=`能比對的格都和其他層相同，分不出是第 ${fl} 層`;return}
   for(const r of q)if(!F.excl.has(r.coord)){F.shown.add(r.coord);F.site.add(r.coord)}
   F.floor=fl}
 // Read-only test entry points, alongside the existing __JMFIX / __jmRef hooks.
