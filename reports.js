@@ -421,5 +421,24 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0028",
+  "type": "item",
+  "floor": 1,
+  "name": "靈魂金屬錠",
+  "date": "2026-12-01",
+  "img": "reports/R0028.jpg",
+  "imgs": [
+   "reports/R0028.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・來源": "島嶼",
+   "物品・備註": "合成配方: 靈魂金屬幣X20",
+   "回報者・遊戲內暱稱": "guoli"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
