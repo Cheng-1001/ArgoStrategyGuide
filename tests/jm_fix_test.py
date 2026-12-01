@@ -285,7 +285,7 @@ try:
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=os.environ.get("JMFIX_CHROMIUM") or None)
         pg = b.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -450,6 +450,9 @@ try:
             put(f, D % R1, cut(*R1), T, mp2)
         r5 = run(mp2)
         check(r5["names"] == [] and "已經完整" in pg.inner_text("#jmFixNote") and "已經完整" in pg.inner_text("#jmFixOut"), "two folders that hold the same is called complete")
+        # F1 A/C plan v3: retain all original assertions above, then run new cases.
+        from jm_fix_f1_cases import run_cases
+        run_cases(pg, run, check, put, tmp, fl_canvas, cut2, reg2, T)
         check(not errs, f"no page errors: {errs[:2]}")
         b.close()
     srv.shutdown()
