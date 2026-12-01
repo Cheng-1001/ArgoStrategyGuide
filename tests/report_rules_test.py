@@ -10,6 +10,7 @@ Serves the site with reports.js = the real reports + a few fake ones and checks:
 Exits 1 on failure.
 """
 import http.server, json, os, re, sys, threading
+class QServer(http.server.ThreadingHTTPServer): request_queue_size = 128   # default backlog 5 refuses page bursts on Windows (W4-M06)
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,7 +46,7 @@ def check(c, msg):
         fails.append(msg)
 
 
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+srv = QServer(("127.0.0.1", PORT), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     b = p.chromium.launch()
