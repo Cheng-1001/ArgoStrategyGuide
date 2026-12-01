@@ -460,5 +460,23 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0029",
+  "type": "item",
+  "floor": null,
+  "name": "黑暗魔杖",
+  "date": "2026-12-01",
+  "img": "reports/R0029.jpg",
+  "imgs": [
+   "reports/R0029.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・備註": "數值:攻擊19 . 攻速是1/秒",
+   "回報者・遊戲內暱稱": "guoli"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
