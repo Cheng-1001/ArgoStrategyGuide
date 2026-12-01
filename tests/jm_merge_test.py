@@ -298,8 +298,10 @@ try:
         return h.hexdigest()
     c2, e2 = fcanvas(2, 2304, -1062, -1062)
     c3, e3 = fcanvas(3, 1792, -253, -79)
-    r2 = max((e2(rx, rz), rx, rz) for rx in range(-3, 2) for rz in range(-3, 2))[1:]
-    r3 = max((e3(rx, rz), rx, rz) for rx in range(-1, 3) for rz in range(-1, 4))[1:]
+    # never the protected square 0,-1 (jm_merge.py PROTECTED, 2026-12-02): it is dropped from every upload, so it cannot
+    # stand for a floor's folder here (after the 11/23 restore it is floor 2's most explored square)
+    r2 = max((e2(rx, rz), rx, rz) for rx in range(-3, 2) for rz in range(-3, 2) if (rx, rz) != (0, -1))[1:]
+    r3 = max((e3(rx, rz), rx, rz) for rx in range(-1, 3) for rz in range(-1, 4) if (rx, rz) != (0, -1))[1:]
     stray = next(((rx, rz) for rx in range(-1, 3) for rz in range(-1, 3) if e3(rx, rz) == 0 and e2(rx, rz) > 100 and (rx, rz) != r3), None)
     files = {f"S/Triggers_f2/overworld/day/{r2[0]},{r2[1]}.png": c2(*r2), f"S/Triggers_f3/overworld/day/{r3[0]},{r3[1]}.png": c3(*r3),
              f"S/Triggers_inst/gorge_x/day/{r2[0]},{r2[1]}.png": c2(*r2), "S/Triggers/overworld/day/0,0.png": noise}

@@ -105,6 +105,57 @@ try:
     check(meta["2"]["fix"][-1] == {"date": "2026-12-02", "what": "test"} and meta["2"]["chunks"] == res.get("explored") and b"\r\n" not in open(os.path.join(tmp, "jmmeta.js"), "rb").read(),
           "jmmeta.js: the fix entry, the new chunk count, LF line ends")
     check(t != meta0, "jmmeta.js was written")
+
+    # --restore-source (GPT ruling on the 11/23 source): exactly one mode; restore writes --src as it is. The canvas RGB of the
+    # square before JPEG encoding must equal --src exactly (checked by wrapping jm_merge.save_tile in-process); the mask of the
+    # square becomes fully explored for a fully opaque --src and nothing outside the square changes
+    full = c.crop((0 - X0, -512 - Z0, 512 - X0, -Z0)).convert("RGBA")          # fully opaque site cut
+    full.paste((200, 30, 30, 255), (300, 300, 340, 340))                       # and a block the map never had
+    paths["full"] = os.path.join(tmp, "full.png"); full.save(paths["full"])
+    rgood = ["--floor", "2", "--square", "0,-1", "--src", paths["full"], "--restore-source", "--what", "restore test", "--date", "2026-12-02"]
+    s1 = state()
+    for name, args in {"--restore-source with --ref": rgood + ["--ref", paths["ref"]],
+                       "--restore-source twice": rgood + ["--restore-source"],
+                       "neither --ref nor --restore-source": [a for a in rgood if a != "--restore-source"],
+                       "--restore-source with no --what": [a for i, a in enumerate(rgood) if a != "--what" and (i == 0 or rgood[i - 1] != "--what")]}.items():
+        code, res = run(*args)
+        check(code == 2 and res.get("ok") is False and state() == s1, f"{name}: exit 2 before any write, every target file unchanged ({code} {res})")
+    code, res = run(*rgood, "--dry-run")
+    check(code == 0 and state() == s1 and res.get("mode") == "restore" and res["pixels"] == {"kept": 262144, "dropped_as_ref_copy": 0, "src_clear": 0},
+          f"restore --dry-run counts every pixel, removes none, writes nothing ({code} {res.get('pixels')})")
+    m_before = Image.open(os.path.join(tmp, "tiles", "f2jm", "explored.png")).convert("L")
+    wrap = os.path.join(tmp, "wrap.py")
+    open(wrap, "w", encoding="utf-8").write(
+        "import io, json, os, sys\n"
+        "sys.path.insert(0, os.path.join(sys.argv[1], 'tools'))\n"
+        "import jm_merge as jm, jm_owner_square as o\n"
+        "from PIL import Image\n"
+        "seen = {}\n"
+        "orig = jm.save_tile\n"
+        "def cap(im, path):\n"
+        "    seen[(os.path.basename(os.path.dirname(path)), os.path.basename(path))] = im.copy(); orig(im, path)\n"
+        "jm.save_tile = cap\n"
+        "o.main(sys.argv[3:])\n"
+        "sq = Image.new('RGB', (512, 512)); ox, oz = 0 - jm.X0, -512 - jm.Z0\n"
+        "for (lvl, n), im in seen.items():\n"
+        "    if lvl != '3': continue\n"
+        "    a, b = map(int, n[:-4].split('_')); sq.paste(im, (a * 256 - ox, b * 256 - oz))\n"
+        "src = Image.open(sys.argv[2]).convert('RGB')\n"
+        "print('WRAP ' + json.dumps({'level3_tiles': sorted(n for (l, n) in seen if l == '3'), 'pre_encode_equal': sq.tobytes() == src.tobytes()}))\n")
+    r = subprocess.run([sys.executable, "-I", wrap, tmp, paths["full"], *rgood], capture_output=True, text=True, cwd=tmp)
+    out_ = [l for l in r.stdout.splitlines() if l.startswith("{") or l.startswith("WRAP ")]
+    res = json.loads(out_[0]) if out_ and out_[0].startswith("{") else {}
+    w = json.loads(out_[-1][5:]) if out_ and out_[-1].startswith("WRAP ") else {}
+    check(r.returncode == 0 and res.get("mode") == "restore" and res.get("pixels", {}).get("dropped_as_ref_copy") == 0 and w.get("pre_encode_equal") is True
+          and w.get("level3_tiles") == sorted(f"{a}_{b}.jpg" for a in range(4, 7) for b in range(2, 5)),
+          f"restore: the square's canvas RGB before JPEG encoding equals --src exactly, only its 9 level-3 tiles are written ({r.returncode} {w} {r.stderr[-200:]})")
+    m_after = Image.open(os.path.join(tmp, "tiles", "f2jm", "explored.png")).convert("L")
+    ins = lambda i: 0 <= i % m_after.width - 67 < 32 and -32 <= i // m_after.width - 67 < 0
+    diff_in = sum(1 for i, (x, y) in enumerate(zip(m_before.tobytes(), m_after.tobytes())) if x != y and ins(i))
+    diff_out = sum(1 for i, (x, y) in enumerate(zip(m_before.tobytes(), m_after.tobytes())) if x != y and not ins(i))
+    allin = all(m_after.getpixel((cx + 67, cz + 67)) for cz in range(-32, 0) for cx in range(32))
+    check(allin and diff_out == 0 and res.get("chunks", {}).get("explored_after") == 1024,
+          f"restore: every chunk of the square is explored, the mask outside the square is unchanged ({diff_in} in, {diff_out} out)")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 print("\n" + ("ALL PASSED" if not fails else f"{len(fails)} FAILED"))
