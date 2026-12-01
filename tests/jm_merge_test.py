@@ -414,6 +414,68 @@ try:
         check(True, "floor 2 has no unexplored region near the centre (known-id check skipped)")
     check(fhash(os.path.join(d, "tiles", "f1jm")) == fhash(os.path.join(ROOT, "tiles", "f1jm")), "floor 1 is not touched by any of this")
     shutil.rmtree(d, ignore_errors=True)
+    # 8. protected square 0,-1 (2026-12-02, GPT ruling (b); paired checks per GPT review of v1, M1): JourneyMap draws the
+    # lobby island there in every server folder. An upload's 0,-1 is dropped before the colour check. Each case runs twice from
+    # the same starting copy: once with neighbouring regions + 0,-1, once with exactly the same neighbouring regions and no 0,-1.
+    # Every tile (all levels, floors 1-3), every explored mask, jmmeta.js and the printed result must be byte-identical between
+    # the two runs, so the 0,-1 upload provably had no effect (JPEG re-encoding of shared tiles happens in both runs alike).
+    # Cases: a high-contrast "island", a low-contrast copy (the site's own 0,-1, each channel +3), floors 2 and 3, normal merge
+    # and --seed. Also: a folder with only 0,-1 is skipped and no folder id is learnt from it
+
+    def tree(d):
+        h = hashlib.sha256()
+        for sub in ("tiles", "jmmeta.js", "floor1_jm.jpg"):
+            p_ = os.path.join(d, sub)
+            files = [p_] if os.path.isfile(p_) else [os.path.join(dp, n) for dp, _, fs in sorted(os.walk(p_)) for n in sorted(fs)]
+            for fp in files:
+                h.update(os.path.relpath(fp, d).replace("\\", "/").encode()); h.update(open(fp, "rb").read())
+        return h.hexdigest()
+
+    def site_cut(f, rx, rz):
+        full, x0, z0 = {2: (2304, -1062, -1062), 3: (1792, -253, -79)}[f]
+        c = Image.new("RGB", (full, full))
+        for n in os.listdir(os.path.join(ROOT, "tiles", f"f{f}jm", "3")):
+            a_, b_ = map(int, n[:-4].split("_"))
+            c.paste(Image.open(os.path.join(ROOT, "tiles", f"f{f}jm", "3", n)), (a_ * 256, b_ * 256))
+        return c.crop((rx * 512 - x0, rz * 512 - z0, rx * 512 - x0 + 512, rz * 512 - z0 + 512)).convert("RGBA")
+
+    W2 = "mp/Triggers_ba411067~7be9~4787~a9dc~da5c74995cb4/overworld"
+    W3 = "mp/Triggers_95a78a58~76fa~4903~92aa~8a87c523440c/overworld"
+    MAN = {W2: {"siblings": ["overworld"]}, W3: {"siblings": ["overworld"]}}
+    isl = Image.new("RGBA", (512, 512), (0, 0, 0, 0)); isl.paste((30, 120, 40, 255), (100, 100, 400, 400))   # high contrast
+    low = site_cut(2, 0, -1); low = Image.merge("RGBA", [ch.point(lambda v: min(255, v + 3)) for ch in low.split()[:3]] + [low.getchannel("A")])
+    n2, n3 = site_cut(2, -1, 0), site_cut(3, 0, 0)          # neighbours sharing level-3 tiles with 0,-1 on floors 2 / 3
+
+    def paired(name, prot, extra=()):
+        # A: neighbours + 0,-1 in the surface and in two height-layer folders; B: the same neighbours, every 0,-1 removed
+        with_p = {f"{W2}/day/-1,0.png": n2, f"{W3}/day/0,0.png": n3, f"{W2}/day/0,-1.png": prot, f"{W3}/day/0,-1.png": prot,
+                  f"{W2}/2/0,-1.png": prot, f"{W3}/-1/0,-1.png": prot}
+        without = {k: v for k, v in with_p.items() if not k.endswith("/0,-1.png")}
+        check(len(without) == 2 and all(k.endswith(("/-1,0.png", "/0,0.png")) for k in without), f"8 ({name}): B holds exactly the two neighbours")
+        outs = []
+        for files in (with_p, without):
+            d_ = setup("")
+            r = subprocess.run([sys.executable, "-I", os.path.join(d_, "tools", "jm_merge.py"), zp(d_, files, MAN), "--report", "T990", *extra],
+                               capture_output=True, text=True)
+            outs.append((r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-200:], tree(d_)))
+            shutil.rmtree(d_, ignore_errors=True)
+        (c1, o1, t1), (c2, o2, t2_) = outs
+        check(c1 == c2 == 0 and o1 == o2 and t1 == t2_, f"8 ({name}): with and without the 0,-1 upload, every tile, mask, jmmeta.js and the result are identical (exit {c1}/{c2}, result same {o1 == o2}, files same {t1 == t2_})")
+        r_ = json.loads(o2) if o2.startswith("{") else {}
+        merged = (r_.get("regions") == 2 and set(r_.get("floors") or {}) == {"2", "3"}) if not extra else (r_.get("regions") == 2 and set(r_.get("floors") or {}) == {"2"})
+        check(merged and t2_ != t0, f"8 ({name}): the neighbours really merge (regions {r_.get('regions')}, floors {sorted(r_.get('floors') or {})}, files changed from the start {t2_ != t0})")
+    d0 = setup(""); t0 = tree(d0); shutil.rmtree(d0, ignore_errors=True)   # the starting copy every pair begins from
+    paired("merge, high-contrast island, floors 2 and 3", isl)
+    paired("merge, low-contrast copy of the site's 0,-1 (+3)", low)
+    paired("--seed 2, high-contrast island", isl, ("--seed", "2"))
+    d = setup("")
+    code, res = go(d, zp(d, {f"{W2}/day/0,-1.png": site_cut(2, 0, -1)}, {W2: {"siblings": ["overworld"]}}), "T980")
+    check(code == 2 and "0,-1" in res.get("reason", ""), f"8: a folder with only 0,-1 (an exact copy of the site's) is skipped, not taken as floor 2 ({code} {res.get('reason', '')[:80]})")
+    W5 = "mp/Triggers_fix0p~a/overworld"
+    code, res = go(d, zp(d, {f"{W5}/day/0,-1.png": site_cut(2, 0, -1)}, {W5: {"siblings": ["overworld"]}}), "T981")
+    check(code == 2 and "0,-1" in res.get("reason", "") and "Triggers_fix0p~a" not in meta(d).get("ids", {}),
+          f"8: its 0,-1 cannot make a never-seen folder a floor either, and no id is learnt ({code} {res.get('reason', '')[:80]})")
+    shutil.rmtree(d, ignore_errors=True)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 print("\n" + ("ALL PASSED" if not fails else f"{len(fails)} FAILED"))
