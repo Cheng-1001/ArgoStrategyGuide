@@ -3,6 +3,9 @@
 Usage (repo root):
   python3 -I tools/jm_owner_square.py --floor 2 --square 0,-1 --src <the owner's day/0,-1.png> --ref <png> [--ref <png> ...]
          --what "<text for jmmeta.js fix log>" [--date YYYY-MM-DD] [--dry-run]
+  python3 -I tools/jm_owner_square.py --floor 2 --square 0,-1 --src <a clean copy of the owner's day/0,-1.png> --restore-source
+         --what "..." [--date YYYY-MM-DD] [--dry-run]
+Exactly one mode: clean (one or more --ref) or restore (--restore-source, no --ref). Neither, or both, exits 2.
 
 2026-12-02 (GPT ruling (b)): jm_merge.py never merges square 0,-1, because JourneyMap draws the login lobby's island there
 in every server folder. This is the explicit owner route for that square:
@@ -13,6 +16,8 @@ in every server folder. This is the explicit owner route for that square:
 - explored mask, same contract as jm_merge.py: a chunk of the square is explored when a kept --src pixel in it has alpha > 0
 - the level-3 tiles that hold the square are rewritten and levels 0-2 regenerated (jm_merge.py's pyramid); jmmeta.js gets the
   new chunk count / share, the owner's first log entry absorbs the change (as write_meta does) and a "fix" entry
+2026-12-02 (GPT ruling on the 11/23 source): --restore-source writes the whole square from --src as it is (no pixel is
+removed; every opaque --src pixel becomes the canvas RGB before JPEG encoding), for a copy known to be clean.
 Prints one JSON line with the counts and the SHA-256 of every input. Every argument is checked before anything is written
 (a missing --what, --src, --ref, a bad --floor / --square / --date or an unreadable image exits 2 with no file changed).
 """
@@ -33,7 +38,9 @@ def parse(argv):
     VALUED, opt, refs, i = ("--floor", "--square", "--src", "--ref", "--what", "--date"), {}, [], 0
     while i < len(argv):
         a = argv[i]
-        if a == "--dry-run":
+        if a in ("--dry-run", "--restore-source"):
+            if a in opt:
+                fail(f"{a} given twice")
             opt[a] = True; i += 1; continue
         if a not in VALUED:
             fail(f"unknown argument {a}")
@@ -49,8 +56,10 @@ def parse(argv):
     for a in ("--floor", "--square", "--src", "--what"):
         if not str(opt.get(a, "")).strip():
             fail(f"{a} is required")
-    if not refs:
-        fail("at least one --ref is required (the copies whose pixels are removed)")
+    if opt.get("--restore-source") and refs:
+        fail("--restore-source and --ref cannot be used together (restore writes --src as it is; clean removes --ref copies)")
+    if not opt.get("--restore-source") and not refs:
+        fail("choose a mode: at least one --ref (clean: the copies whose pixels are removed) or --restore-source (restore --src as it is)")
     if not re.fullmatch(r"[23]", opt["--floor"]):
         fail("--floor: floors 2 and 3 only")
     m = re.fullmatch(r"(-?\d+),(-?\d+)", opt["--square"])
@@ -113,7 +122,7 @@ def main(argv):
             cx, cz = (rx * 512 + lx) // jm.CH, (rz * 512 + lz) // jm.CH
             before[(cx, cz)] = bool(jm.mget(mask, cx, cz))
             after[(cx, cz)] = alpha.crop((lx, lz, lx + jm.CH, lz + jm.CH)).getextrema()[1] > 0
-    res = {"floor": f, "square": f"{rx},{rz}", "pixels": {"kept": n_keep, "dropped_as_ref_copy": n_drop, "src_clear": n_empty},
+    res = {"mode": "restore" if opt.get("--restore-source") else "clean", "floor": f, "square": f"{rx},{rz}", "pixels": {"kept": n_keep, "dropped_as_ref_copy": n_drop, "src_clear": n_empty},
            "chunks": {"square": len(after), "with_dropped_pixels": len(dropped),
                       "wholly_dropped": sum(1 for c in dropped if not after[c]),
                       "explored_before": sum(before.values()), "explored_after": sum(after.values()),
