@@ -440,5 +440,25 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0027",
+  "type": "place",
+  "floor": 2,
+  "name": "Taran cave",
+  "date": "2026-12-01",
+  "img": "reports/R0027.jpg",
+  "imgs": [
+   "reports/R0027.jpg"
+  ],
+  "raw": {
+   "地點・種類": "採集點",
+   "地點・座標 x, z": "X -316 · Z -94",
+   "地點・說明": "鋁土礦石以及黑瑪瑙的採集地",
+   "回報者・遊戲內暱稱": "kirito_noob",
+   "地點・在地下嗎": "地下（要從入口走下去）"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
