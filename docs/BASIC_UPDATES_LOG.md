@@ -11,6 +11,7 @@
 | 2026-11-24（台灣） | `4d3e09745e3db7287e9fe453eea35ea207ca5248`（bd07325 快轉；34b86f4＋4d3e097）；交接紀錄 `f2fd057ae39ed2a680f4a163c5d57e4582a6d46c` | tools/build_recipes.py→recipes.js、tools/build_npcs.py→npcs.js、zhnames.js、gameinfo.js、sets.js、data23.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、tests/baseline/panels.json、transfer.json | 164（新 53）；剩 3 筆 E5（見下） | 沒有 | 相同（2026-11-24 對 f2fd057 補查） | 315→354 | 82／44／66 → 82／53／66 |
 | 2026-11-24（台灣）17:20 | `02a34a15775cfde97eed7ea28a5dff4e22045d12`（f2fd057 快轉；afce191＋d28ef03＋02a34a1） | tools/build_recipes.py→recipes.js、data23.js、zhnames.js、gameinfo.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、registry/exceptions.json、tests/baseline/panels.json、transfer.json | 38＋新 6；E5 5 筆 | registry/exceptions.json（cheng 11-24 ④A：刪 `recipe:3\|Refaiter/out:金合歡細繩`，112→111） | 相同（合併後的 02a34a1 實際檢查） | 354→356 | 82／53／66 → 82／53／66 |
 | 2026-12-01（台灣）02:15 | `051cab5307a955d21033a420e4c4c2889ada38e4`（94d2c15 快轉；bcb351d＋14d7316＋051cab5） | zhnames.js、events.js、gamestats.js、data.js、data23.js、tools/build_npcs.py→npcs.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、tests/baseline/panels.json、transfer.json | 108；E5 5 筆（同一筆資料換成中文標題） | 沒有 | 7 個檔案對 94d2c15 相同（src/index.html 和 bd073255 的差異是架構工作線在 234d1d2 之後的修改，不是這批） | 356→356 | 82／53／66 → 82／53／66 |
+| 2026-12-02（台灣）23:20 | `d91565d91acce6108186cf3062622f9c92baa30d`（main 6015d2b 和工作分支 9577654 的合併提交；main 這段時間有 25 個提交：玩家回報、修復分流地圖 v15、探索地圖還原） | data23.js、sets.js、gamestats.js、events.js、zhnames.js、tools/build_npcs.py→npcs.js、tools/build_recipes.py→recipes.js、changelog.js（衝突：12-01 用 main 的版本、12-02 兩邊合在一起）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（重建）、build/registry_report.md、tests/baseline/panels.json、transfer.json | 合併結果對工作分支的基準 IDENTICAL（0 個面板差異）；E5 0 筆（main 9ded530 已更新固定連結） | 沒有 | 7 個檔案合併前後相同（src/index.html 的差異是架構工作線的） | 356→359 | 82／53／66 → 82／53／68 |
 
 ## in30 A 批（2026-11-23 做、2026-11-24 上線）
 
@@ -48,7 +49,7 @@
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外、沒有 stale
 - baseline_compare（對 main 94d2c15 的基準）：108 個面板改變，全部看過，都是這次改的物品、同套裝成員、用到它們的配方／NPC、三個地下城和它們的怪物頁；5 筆 E5（e|1292、i|Asterios's Bracelet、i|Black Shield、goview e|1292、goview r|20）都是同一筆資料換成中文標題，`fixed_links.json` 沒改；已重拍 `panels.json`、`transfer.json`（擷取工具改寫的 fixtures、fixed_links.json 已還原）
 
-## 第 2 版微腐化手環（2026-12-02 站長截圖，還沒上線）
+## 第 2 版微腐化手環（2026-12-02 站長截圖，2026-12-02 上線）
 
 - 起點：main `6b5e9ef`
 - 依據：站長 2026-12-02 22:08 的 4 張截圖（F3 玩家 943.7 / -50 / 490.1 面向東、準星方塊 945, -51, 489；視窗「P3 - 鐵匠 手環 腐化」；提示框 神話 等級 18、技能加速 +5%、防禦 +10、HP -40、耐力恢復 +0.6/秒、微弱腐化套裝；屬性視窗「製作地點：P3 - Forgeron Bracelet Corrompu」）。站長這則訊息只有截圖，是接在「D-4 兩個的座標」後面，照 D-4 的第 2 版微腐化手環處理
@@ -57,7 +58,7 @@
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外；registry 沒改
 - baseline_compare：12 個面板改變（新的 e|x64、i|微腐化手環 (2)、r|356、n|n3_66；套裝成員多一件的 1484／1625／2076／1565；可以拿去製作多一列的三種腐化碎片和 p|2380），E5 仍是 5 筆（11/29 那批的中文標題）；已重拍 panels.json、transfer.json（fixed_links、fixtures 已還原）
 
-## 盜賊系列（2026-12-02 站長截圖，還沒上線）
+## 盜賊系列（2026-12-02 站長截圖，2026-12-02 上線）
 
 - 依據：站長 12/2 22:29～22:35 截圖。希爾諾瓦手環鐵匠（X 561 Z 1364 Y 84，網站 561,1363 差 1 格不改）的盜賊手環＝官網 1624，網站資料本來就對；強盜飾品工坊（「P3 - 製作飾品 強盜」，F3 玩家 1191.0 / 63 / 748.1 面向南，網站 1191,750 不改）的盜賊手環、盜賊戒指、盜賊護符、盜賊手套、竊賊頭套提示框（都是 11/29 公告調整後的值）
 - 改的檔案：`data23.js`（SAO23_ITEMS 最後加「盜賊手環 (2)」＝`e|x65`，EXTRA note 寫配方）、`sets.js`（盜賊套裝成員）、`gamestats.js`（2519、1331、2075、1553 改成遊戲數值；2075 的攻擊傷害 2.5 補上）、`events.js`（eqPatch 拿掉 2519、1331、2075：遊戲數值會蓋過公告；44→41 筆）、`changelog.js`
