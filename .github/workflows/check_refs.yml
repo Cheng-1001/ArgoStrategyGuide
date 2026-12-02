@@ -1,12 +1,13 @@
 # R0.5 stage 1 (B9): reference check on every push / pull request.
 # CI only reports: GitHub Pages deploys from main directly (Apps Script, jm_merge, jm_held also push to main),
 # so a red run here does NOT stop a deploy. The gate that stops a bad build is src/build.py (exit 1).
+# v15.1.0 (GPT 2026-12-02): jmmeta.js, tiles/** and floor1_jm.jpg are the repair tool's reference maps, so they run CI too.
 name: check_refs
 on:
   push:
-    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js, jmmeta.js, 'tiles/**', floor1_jm.jpg]
+    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js]
   pull_request:
-    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js, jmmeta.js, 'tiles/**', floor1_jm.jpg]
+    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js]
 permissions:
   contents: read
 jobs:

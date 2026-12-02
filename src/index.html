@@ -3001,8 +3001,10 @@ async function jmFixPx(f,x){try{const bm=await jmFixBm(f);if(bm.width!==512||bm.
 // one surface image against one floor's map: [chunks compared, median colour difference]
 // v15.0.37: the image is drawn onto the map's level-1 grid at its true (fractional) world position, smoothing "high", like
 // jmQuick; only grid pixels wholly inside the image's 512 x 512 blocks are compared (a chunk needs 6 of them)
-async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=await jmFixBm(it.f)}catch(e){return[0,null]}
-  if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return[0,null]}
+// v15.1.0 (GPT 2026-12-02, f1half): also returns bad = chunks whose mean difference is above OWN (exactly OWN is not bad)
+const jmFixBadChunk=m=>m>JMFIX.OWN;
+async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=await jmFixBm(it.f)}catch(e){return[0,null,null]}
+  if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return[0,null,null]}
   const c=x.canvas;if(c.width!==130||c.height!==130){c.width=c.height=130}
   const fx=(it.rx*512-J.x0)/4,fz=(it.rz*512-J.z0)/4,ox=Math.floor(fx),oz=Math.floor(fz);
   x.clearRect(0,0,130,130);x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(bm,fx-ox,fz-oz,128,128);bm.close&&bm.close();
@@ -3011,7 +3013,7 @@ async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=
     const gx=ox+px,gz=oz+py;if(gx<0||gz<0||gx>=N||gz>=N)continue;const cx=(J.x0+gx*4+2)>>4,cz=(J.z0+gz*4+2)>>4;if(!ref.mask(cx,cz))continue;
     const j=(gz*N+gx)*4;if(R[j+3]<250)continue;
     const k=cz*100000+cx;let e=ch.get(k);if(!e){e={s:0,n:0};ch.set(k,e)}e.s+=(Math.abs(d[i]-R[j])+Math.abs(d[i+1]-R[j+1])+Math.abs(d[i+2]-R[j+2]))/3;e.n++}
-  const v=[...ch.values()].filter(e=>e.n>=6).map(e=>e.s/e.n).sort((a,b)=>a-b);return[v.length,v.length?v[v.length>>1]:null]}
+  const v=[...ch.values()].filter(e=>e.n>=6).map(e=>e.s/e.n).sort((a,b)=>a-b);return[v.length,v.length?v[v.length>>1]:null,v.filter(jmFixBadChunk).length]}
 // which floor a folder is, or why it is left alone (F.why); F.shown = squares ("x,z") whose surface image matches that floor's map
 // F1 A/C v15.0.36, plan v3: excluded squares never re-enter via the small-piece rule.
 // v15.0.37: a square that matches its own floor (NMIN chunks, median <= OWN) AND another floor (<= OTHER) is common to
@@ -3021,6 +3023,9 @@ async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=
 function jmFixWeightedMedian(rows){const a=rows.slice().sort((a,b)=>a.med-b.med),total=a.reduce((s,r)=>s+r.n,0);let n=0;
   for(const r of a){n+=r.n;if(2*n>=total)return r.med}return null}
 const jmFixOverLimit=(bad,total)=>5*bad>total;
+// v15.1.0 (GPT 2026-12-02): a square matches its own floor only with NMIN chunks, median <= OWN and at most 20% of its
+// chunks above OWN (5*bad <= n, exactly 20% accepted). A missing bad count never passes. OTHER is unchanged.
+const jmFixOwnOk=r=>r.n>=JMFIX.NMIN&&r.med<=JMFIX.OWN&&Number.isFinite(r.bad)&&r.bad>=0&&!jmFixOverLimit(r.bad,r.n);
 function jmFixRecent(fs){const t=Math.max(0,...fs.map(e=>e.latest));return t>0?fs.filter(e=>e.noGround&&e.latest===t).map(e=>e.label).sort():[]}
 async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.shown=new Set();F.site=new Set();F.sim=new Set();F.simBy=new Map();F.excl=new Set();F.exclInfo=[];F.common=new Set();
   const files=[...F.tiles].filter(([k])=>k.startsWith("day/")&&k!=="day/"+JMFIX_SKIP).map(([k,f])=>{const [x,z]=k.slice(4).split(",").map(Number);return{f,rx:x,rz:z,dir:"day"}}).sort((a,b)=>a.rx-b.rx||a.rz-b.rz);
@@ -3033,23 +3038,23 @@ async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.s
   const c=document.createElement("canvas");c.width=c.height=130;const x=c.getContext("2d",{willReadFrequently:true});
   const q=[],other=[];
   for(const it of files){const like=[];let own=null;
-    for(const ref of refs){const [n,med]=await jmFixTile(it,ref,x);if(n<JMFIX.NMIN||!Number.isFinite(med))continue;
-      const row={coord:it.rx+","+it.rz,rx:it.rx,rz:it.rz,n,med};
+    for(const ref of refs){const [n,med,bad]=await jmFixTile(it,ref,x);if(n<JMFIX.NMIN||!Number.isFinite(med))continue;
+      const row={coord:it.rx+","+it.rz,rx:it.rx,rz:it.rz,n,med,bad};
       if(ref.f!==fl&&med<=JMFIX.OTHER)like.push({...row,floor:ref.f});
       if(ref.f===fl)own=row}
     if(own)q.push(own);
-    if(like.length){if(own&&own.med<=JMFIX.OWN)F.common.add(own.coord);else other.push(...like)}}
+    if(like.length){if(own&&jmFixOwnOk(own))F.common.add(own.coord);else other.push(...like)}}
   if(other.length){other.sort((a,b)=>a.rx-b.rx||a.rz-b.rz||a.floor-b.floor);const r=other[0];F.why=`${r.coord} 這一格像第 ${r.floor} 層`;return}
   if(!q.length){F.noGround=true;F.why="沒有可比對的地面圖";return}
-  F.exclInfo=q.filter(r=>r.med>JMFIX.OWN);F.excl=new Set(F.exclInfo.map(r=>r.coord));
+  F.exclInfo=q.filter(r=>!jmFixOwnOk(r));F.excl=new Set(F.exclInfo.map(r=>r.coord));
   const total=q.reduce((s,r)=>s+r.n,0),bad=F.exclInfo.reduce((s,r)=>s+r.n,0),med=jmFixWeightedMedian(q);
   if(jmFixOverLimit(bad,total)){F.why=`不像第 ${fl} 層的部分佔 ${(100*bad/total).toFixed(2)}%（超過 20%）`;return}
   if(med>JMFIX.OWN){F.why=`整體差異 ${med.toFixed(2)}，不像第 ${fl} 層`;return}
-  if(!q.some(r=>r.med<=JMFIX.OWN&&!F.common.has(r.coord))){F.why=`能比對的格都和其他層相同，分不出是第 ${fl} 層`;return}
+  if(!q.some(r=>jmFixOwnOk(r)&&!F.common.has(r.coord))){F.why=`能比對的格都和其他層相同，分不出是第 ${fl} 層`;return}
   for(const r of q)if(!F.excl.has(r.coord)){F.shown.add(r.coord);F.site.add(r.coord)}
   F.floor=fl}
 // Read-only test entry points, alongside the existing __JMFIX / __jmRef hooks.
-window.__jmFixChecks={detect:jmFixDetect,tile:jmFixTile,folders:jmFixFolders,recent:jmFixRecent,weightedMedian:jmFixWeightedMedian,overLimit:jmFixOverLimit};
+window.__jmFixChecks={detect:jmFixDetect,tile:jmFixTile,folders:jmFixFolders,recent:jmFixRecent,weightedMedian:jmFixWeightedMedian,overLimit:jmFixOverLimit,ownOk:jmFixOwnOk,badChunk:jmFixBadChunk};
 // v4: a copy the site's map does not show is shown when it lies inside a copy the site's map shows (F.site): every pixel it
 // drew is drawn there too and JMFIX.AGREE of them are the same RGBA, in JMFIX.COLORS colours or more. Compared only with F.site copies, in one pass, so a copy
 // shown this way (F.sim) never shows another; the surface pixels are read once per square and dropped after
@@ -3310,7 +3315,7 @@ async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote")
     while(total+o.sz>JMFIX.TOTAL){const lo=[e,...out.map(x=>x.e)].reduce((a,b)=>rank.get(b)>rank.get(a)?b:a);cutoff=rank.get(lo);
       for(const x of new Set(out.map(x=>x.e)))if(gone(x))drop(x);if(gone(e))return false}
     out.push(o);total+=o.sz;own.set(e,(own.get(e)||0)+o.sz);return true};
-  for(const [fl,F] of [...byFl].sort((a,b)=>a[0]-b[0])){const s={floor:fl,folders:F.map(e=>e.label),n:0,cut:[],bad:[],unshown:[],held:[],simok:[],solo:[],skip:0,excl:F.flatMap(e=>e.exclInfo.map(r=>({folder:e.label,coord:r.coord,med:r.med,n:r.n}))),conflict:0,wp:0,wpf:0,wpBad:[],wpBig:[],wpMiss:0,wpMissing:[],next:[],big:[]};sum.push(s);
+  for(const [fl,F] of [...byFl].sort((a,b)=>a[0]-b[0])){const s={floor:fl,folders:F.map(e=>e.label),n:0,cut:[],bad:[],unshown:[],held:[],simok:[],solo:[],skip:0,excl:F.flatMap(e=>e.exclInfo.map(r=>({folder:e.label,coord:r.coord,med:r.med,n:r.n,bad:r.bad}))),conflict:0,wp:0,wpf:0,wpBad:[],wpBig:[],wpMiss:0,wpMissing:[],next:[],big:[]};sum.push(s);
     // v15.1.0 (S2, from main v15.0.36): a floor with one folder has nothing to merge, but what cannot be used is still listed
     if(F.length<2){for(const e of F)for(const [k,f] of e.tiles){const c=k.slice(k.indexOf("/")+1);
         if(c===JMFIX_SKIP){s.skip++;continue}if(e.excl.has(c))continue;
@@ -3395,7 +3400,7 @@ async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote")
     s.skip?`0,-1 那一格不動（${s.skip} 張）`:"",   // only a floor with one folder counts it (main v15.0.36)
     s.big.length?`<b class="warn">${s.big.length} 個資料夾無法修復：${few(s.big,short)}。${BIG}</b>`:"",
     s.next.length?`${s.next.length} 個資料夾這一批放不下（每批最多 ${mb(JMFIX.TOTAL)}），下一批再補：${few(s.next,short)}`:"",
-    s.excl.length?`${s.excl.length} 格和網站地圖不一致（可能是網站地圖本身的問題），這幾格不用也不改：${few(s.excl,r=>`${short(r.folder)} 的 ${r.coord}（差異 ${r.med.toFixed(2)}，${r.n} 區塊）`)}`:"",
+    s.excl.length?`${s.excl.length} 格和網站地圖不一致（可能是網站地圖本身的問題），這幾格不用也不改：${few(s.excl,r=>`${short(r.folder)} 的 ${r.coord}（差異 ${r.med.toFixed(2)}，${r.n} 區塊${Number.isFinite(r.bad)?`，${r.bad} 塊不一致`:""}）`)}`:"",
     s.bad.length?`${s.bad.length} 格有讀不到或尺寸不對的圖，這幾格不動：${few(s.bad)}`:"",
     s.solo.length?`${s.solo.length} 格無法確認是這一層的地圖，這幾格不用也不改：${few(s.solo,lb)}`:"",   // one folder: not shown, nothing judged (main v15.0.36)
     s.unshown.length?`${s.unshown.length} 格有一部分無法確認是這一層的地圖（沒有和已確認的地圖相連，例如登入畫面的世界），那一部分不用也不改：${few(s.unshown,lb)}`:"",
