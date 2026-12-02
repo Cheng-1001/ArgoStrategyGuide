@@ -8,6 +8,7 @@ about K x 50 MB to write (default K = 4, close to JMFIX.TOTAL = 256 MiB). Sample
 processes every 50 ms: after the page loads, while the folder is read and merged, and while every zip part is made.
 """
 import functools, http.server, os, shutil, sys, tempfile, threading, time
+class QServer(http.server.ThreadingHTTPServer): request_queue_size = 128   # default backlog 5 refuses page bursts on Windows (W4-M06)
 import psutil
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -42,7 +43,7 @@ try:
         def log_message(self, *a):
             pass
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
+    srv = QServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     me = psutil.Process()
     samples, phase = [], ["load"]

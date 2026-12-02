@@ -2669,15 +2669,55 @@ let JMREF=null;
 const jmLoadImg=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>ok(im);im.onerror=()=>no(new Error(src));im.src=src});
 // floors the packer can check (2026-11-12: floors 2 and 3 too): every floor that has an explored map (jmmeta.js + tiles)
 const JMFLS=()=>[1,2,3].filter(f=>FLOORS[f]&&FLOORS[f].map&&FLOORS[f].map.tiles&&(window.SAO_JM||{})[String(f)]);
-const JMREFS={};window.__jmRef=f=>jmRef(f);   // tests
-async function jmRef(f=1){if(JMREFS[f])return JMREFS[f];const J=jmFrame(f),N=J.full/4,n=Math.ceil(N/256);   // level 1 = 1 px per 4 blocks
-  const v=JMV(f),c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d",{willReadFrequently:true});
-  x.fillStyle="#070c11";x.fillRect(0,0,N,N);
-  const jobs=[];for(let r=0;r<n;r++)for(let k=0;k<n;k++)jobs.push(jmLoadImg(`${J.tiles}/1/${k}_${r}.jpg?v=${v}`).then(im=>x.drawImage(im,k*256,r*256)).catch(()=>{}));
-  const mim=await jmLoadImg(`${J.tiles}/explored.png?v=${v}`);await Promise.all(jobs);
-  const mc=document.createElement("canvas");mc.width=mim.width;mc.height=mim.height;const mx=mc.getContext("2d",{willReadFrequently:true});mx.drawImage(mim,0,0);
-  const md=mx.getImageData(0,0,mc.width,mc.height).data,mw=mc.width,mh=mc.height;
-  return JMREFS[f]={f,J,N,px:x.getImageData(0,0,N,N).data,mask:(cx,cz)=>{cx-=J.mx0;cz-=J.mz0;return cx>=0&&cz>=0&&cx<mw&&cz<mh&&md[(cz*mw+cx)*4]>127}}}
+// M07: complete, version-bound reference images only. Shared by the packer and repair engine.
+// Provisional parameters, to be finalized by R11; never change r3 matching/eligibility rules.
+const JMREF_CFG={parallel:6,retries:2,timeout:12000,backoff:250};
+const JMREFS={},JMREF_PENDING=new Map(),JMREF_QUEUE=[];let JMREF_ACTIVE=0,JMREF_RETRY_ID=0;
+function jmRefPump(){while(JMREF_ACTIVE<JMREF_CFG.parallel&&JMREF_QUEUE.length){const {task,ok,no}=JMREF_QUEUE.shift();JMREF_ACTIVE++;
+  Promise.resolve().then(task).then(v=>{JMREF_ACTIVE--;ok(v);jmRefPump()},e=>{JMREF_ACTIVE--;no(e);jmRefPump()})}}
+const jmRefSlot=task=>new Promise((ok,no)=>{JMREF_QUEUE.push({task,ok,no});jmRefPump()});
+const jmRefDelay=ms=>new Promise(r=>setTimeout(r,ms));
+// Time limit covers both loading and decoding; ignore any late callback after timeout/failure.
+function jmRefImage(url,w,h){return new Promise((ok,no)=>{const im=new Image();let ended=false,t;
+  const finish=err=>{if(ended)return;ended=true;clearTimeout(t);im.onload=im.onerror=null;
+    if(err){try{im.removeAttribute("src")}catch(e){}no(new Error(`${url}: ${err}`))}else ok(im)};
+  im.crossOrigin="anonymous";im.onload=async()=>{try{await im.decode();
+    if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error(`size ${im.naturalWidth}x${im.naturalHeight}, expected ${w}x${h}`);
+    finish(null)}catch(e){finish(String(e&&e.message||e))}};
+  im.onerror=()=>finish("load failed");t=setTimeout(()=>finish("load/decode timeout"),JMREF_CFG.timeout);
+  try{im.src=url}catch(e){finish(String(e&&e.message||e))}})}
+function jmRefSpec(f){const J=jmFrame(f),N=J.full/4,n=Math.ceil(N/256),v=JMV(f);
+  if(!J.tiles||!Number.isSafeInteger(N)||N<=0||!Number.isSafeInteger(J.mw)||J.mw<=0)throw Error(`invalid reference frame: floor ${f}`);
+  return {f,J,N,n,v,key:JSON.stringify([f,v,J.tiles,J.x0,J.z0,J.size,J.full,J.mx0,J.mz0,J.mw])}}
+const jmRefCurrent=s=>JMFLS().includes(s.f)&&jmRefSpec(s.f).key===s.key;
+async function jmRefBuild(s){const {f,J,N,n,v,key}=s,c=document.createElement("canvas");c.width=c.height=N;
+  const x=c.getContext("2d",{willReadFrequently:true}),mc=document.createElement("canvas");mc.width=mc.height=J.mw;
+  const mx=mc.getContext("2d",{willReadFrequently:true});x.fillStyle="#070c11";x.fillRect(0,0,N,N);
+  const assets=[{path:"explored.png",w:J.mw,h:J.mw,draw:im=>mx.drawImage(im,0,0)}];
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)assets.push({path:`1/${k}_${r}.jpg`,w:256,h:256,draw:im=>x.drawImage(im,k*256,r*256)});
+  let fatal=null;
+  const jobs=assets.map(a=>jmRefSlot(async()=>{if(fatal)return;let error;
+    for(let i=0;i<=JMREF_CFG.retries;i++){if(fatal)return;if(!jmRefCurrent(s)){fatal=Error(`reference version changed: floor ${f}`);return}
+      const url=`${J.tiles}/${a.path}?v=${v}${i?`&jmretry=${++JMREF_RETRY_ID}`:""}`;
+      try{const im=await jmRefImage(url,a.w,a.h);if(fatal)return;if(!jmRefCurrent(s)){fatal=Error(`reference version changed: floor ${f}`);return}a.draw(im);return}
+      catch(e){error=e;if(i<JMREF_CFG.retries&&!fatal)await jmRefDelay(JMREF_CFG.backoff*(i+1))}}
+    if(!fatal)fatal=Error(`floor ${f}: ${a.path}: ${String(error&&error.message||error)}`)}));
+  // Drain every started/queued task before returning; no background drawing after the repair gate unlocks.
+  const settled=await Promise.allSettled(jobs);const rejected=settled.find(r=>r.status==="rejected");
+  if(fatal||rejected)throw fatal||rejected.reason;if(!jmRefCurrent(s))throw Error(`reference version changed: floor ${f}`);
+  const md=mx.getImageData(0,0,J.mw,J.mw).data,mw=J.mw,px=x.getImageData(0,0,N,N).data;
+  if(!jmRefCurrent(s))throw Error(`reference version changed: floor ${f}`);
+  const ref={f,J,N,key,version:v,px,mask:(cx,cz)=>{cx-=J.mx0;cz-=J.mz0;return cx>=0&&cz>=0&&cx<mw&&cz<mw&&md[(cz*mw+cx)*4]>127}};
+  JMREFS[f]=ref;return ref}
+async function jmRef(f=1,s=jmRefSpec(f)){if(!jmRefCurrent(s))throw Error(`reference version changed: floor ${f}`);
+  if(JMREFS[f]?.key===s.key)return JMREFS[f];delete JMREFS[f];
+  if(JMREF_PENDING.has(s.key))return JMREF_PENDING.get(s.key);
+  const p=jmRefBuild(s);JMREF_PENDING.set(s.key,p);try{return await p}finally{JMREF_PENDING.delete(s.key)}}
+async function jmRefAll(){const floors=JMFLS();if(floors.join(",")!=="1,2,3")throw Error("reference floor metadata incomplete (expected 1,2,3)");const specs=floors.map(jmRefSpec);
+  const rows=await Promise.allSettled(specs.map(s=>jmRef(s.f,s))),bad=rows.find(r=>r.status==="rejected");if(bad)throw bad.reason;
+  if(JMFLS().join(",")!==floors.join(",")||specs.some(s=>!jmRefCurrent(s)))throw Error("reference versions changed");
+  return rows.map(r=>r.value)}
+window.__jmRef=f=>jmRef(f);window.__jmRefAll=()=>jmRefAll();   // tests
 // group the picked files by WORLD (the folder that holds "day"): "day" = the surface, integer folders = JourneyMap's
 // height layers (16-block slices, folder "1" = Y 16-31; the in-game minimap shows "y: 24 (1)"). Night / topo / biome
 // folders are ignored. Only "x,z.png" directly inside those folders count.
@@ -2874,12 +2914,25 @@ async function jmQuick(g,ref,cv){const {J,N}=ref,f=ref.f;cv.width=cv.height=N;co
 //   copy, 97.7-100 % the same, 159-1,777 colours. A copy that is not shown is neither used nor changed
 // - pixels: a folder's own drawn pixels are never changed; only its clear pixels are filled from the other shown copies.
 //   Where those disagree the newest file wins and the count is shown, so folders can end up not identical
-// - square 0,-1 is left out (owner's map: the login world was drawn there into whichever floor folder was open); a square
-//   with an unreadable or not 512 x 512 copy is left alone in every folder; all of it is shown, and a floor with anything
-//   left out is never called complete
+// - v13 (owner 2026-11-27: the repaired map had a straight cut at square 0,-1 and at squares the site's map hardly reaches):
+//   an image of a square a folder's surface image is not shown for (too few chunks on the site's map, or square 0,-1, which
+//   is never judged: the login world was drawn there into whichever floor folder was open) gives only its pieces that are
+//   connected to confirmed map. Pieces = 4-connected drawn pixels; two pieces touching across the side of two such images
+//   of one folder and layer are one piece. A piece is given when it touches drawn pixels of that layer in a square the
+//   site's map shows (F.site) of the same folder, and every side of a square it reaches leads to such a square or (with
+//   drawn pixels across) on into the same piece. Anything else (the login world, a piece reaching unexplored or unchecked
+//   squares) is neither given nor changed, and listed. A folder with its own unconfirmed copy there takes pieces only at
+//   0,-1 (never judged by the site's map, so the copy can never become a source of unchecked layers) or when nothing of its
+//   own there is unconfirmed
+// - v14 (GPT V13-M1: v13 checked that only inside one image): a folder's own pixels that are not given must not be given
+//   on the next run either. What a folder takes at or next to squares it has no shown surface image of is judged again as
+//   the next run would see it (jmFixKeep), across squares and with all it takes at once; what would make such a pixel given
+//   is not given, and listed
+// - a square with an unreadable or not 512 x 512 copy is left alone in every folder; all of it is shown, and a floor with
+//   anything left out is never called complete
 // - size (v3): each zip holds at most JMFIX.PART bytes counting zip headers and names (the packer's 40 MB), at most
 //   JMFIX.MAXN files; above JMFIX.TOTAL of images to write the tool stops. Peak memory measured in tests/jm_fix_mem.py
-const JMFIX={VERSION:"15.0.37",OWN:25,OTHER:20,NMIN:30,PXMIN:1024,AGREE:0.9,COLORS:32,PART:40*1048576,MAXN:1500,TOTAL:256*1048576};window.__JMFIX=JMFIX;   // exposed for tests
+const JMFIX={VERSION:"15.1.0",OWN:25,OTHER:20,NMIN:30,PXMIN:1024,AGREE:0.9,COLORS:32,PART:40*1048576,MAXN:1500,TOTAL:256*1048576};window.__JMFIX=JMFIX;   // exposed for tests
 const JMFIX_DIR=/^(day|night|topo|biome|-?\d+)$/i,JMFIX_SKIP="0,-1";
 function jmFixFolders(files){const m=new Map();
   for(const f of files){const p=(f.webkitRelativePath||f.name).split("/"),i=p.findIndex(s=>/^triggers_./i.test(s));
@@ -2888,6 +2941,59 @@ function jmFixFolders(files){const m=new Map();
     const lb=p[i];if(!m.has(lb))m.set(lb,{label:lb,tiles:new Map(),latest:0});const e=m.get(lb);
     e.tiles.set(p[i+2].toLowerCase()+"/"+(+r[1])+","+(+r[2]),f);if(Number.isFinite(f.lastModified)&&f.lastModified>0)e.latest=Math.max(e.latest,f.lastModified)}
   return[...m.values()]}
+// v11 (owner 2026-11-27「合併」, rules「照建議做」): the waypoints of one floor are shared between its folders. Only a folder's
+// own waypoints/WaypointData.dat is read (JourneyMap 6: uncompressed NBT, root {groups, waypoints}, each point keyed by its
+// guid). The merged file is the target's own bytes with whole point (and group) tags copied byte for byte from the other
+// folders inserted before the end of "waypoints" ("groups"): nothing the target had changes, and no string is re-encoded
+// (names are Java modified UTF-8). Not shared: death and temp points. A point the target already has (same guid, or same
+// name, position and dimension) is never changed; of a point several folders have, the newest file's copy is given (ties:
+// folder order). Nothing is deleted. A file that is not exactly this shape (gzip, cut off, trailing bytes, a point without
+// guid/group/position) is left alone and listed; a folder without a file takes nothing. A file with no points has no
+// "waypoints" tag: one is added at the end of the root, after "groups" (where JourneyMap writes it)
+const JMWP_SKIP=new Set(["journeymap_death","journeymap_temp"]),JMWP_MAX=4*1048576;
+function jmWpFiles(files){const m=new Map();for(const f of files){const p=(f.webkitRelativePath||f.name).split("/"),i=p.findIndex(s=>/^triggers_./i.test(s));
+  if(i>=0&&p.length===i+3&&p[i+1]==="waypoints"&&p[i+2]==="WaypointData.dat")m.set(p[i],f)}return m}
+function jmWpParse(u){if(!u||u.length<5||u.length>JMWP_MAX)return null;const v=new DataView(u.buffer,u.byteOffset,u.length);let p=0;
+  const need=n=>{if(p+n>u.length)throw 0},raw=s=>Array.from(s,b=>String.fromCharCode(b)).join(""),   // a string's bytes, as a key
+    str=()=>{need(2);const n=v.getUint16(p);p+=2;need(n);const s=u.subarray(p,p+n);p+=n;return raw(s)};
+  const skip=t=>{switch(t){case 1:need(1);p+=1;break;case 2:need(2);p+=2;break;case 3:case 5:need(4);p+=4;break;case 4:case 6:need(8);p+=8;break;
+    case 7:{need(4);const n=v.getInt32(p);p+=4;if(n<0)throw 0;need(n);p+=n;break}case 8:str();break;
+    case 9:{need(5);const et=u[p],n=v.getInt32(p+1);p+=5;if(n<0||(n>0&&(et<1||et>12)))throw 0;for(let i=0;i<n;i++)skip(et);break}
+    case 10:{const ks=new Set();for(;;){need(1);const tt=u[p++];if(tt===0)break;const k=str();if(ks.has(k))throw 0;ks.add(k);skip(tt)}break}
+    case 11:{need(4);const n=v.getInt32(p);p+=4;if(n<0)throw 0;need(4*n);p+=4*n;break}
+    case 12:{need(4);const n=v.getInt32(p);p+=4;if(n<0)throw 0;need(8*n);p+=8*n;break}default:throw 0}};
+  // the children of the compound whose payload starts at p: {o:[{k,t,a,b,body}], end} (a..b the whole child tag, end its TAG_End)
+  // a key twice in one compound (never written by JourneyMap) is not this shape: the file is left alone
+  const kids=()=>{const o=[],ks=new Set();for(;;){need(1);const a=p,t=u[p++];if(t===0)return{o,end:a};const k=str(),body=p;if(ks.has(k))throw 0;ks.add(k);skip(t);o.push({k,t,a,b:p,body})}};
+  try{if(u[0]!==10)return null;p=1;if(str().length)return null;const top=kids();if(p!==u.length)return null;
+    if(top.o.some(c=>c.k!=="groups"&&c.k!=="waypoints"))return null;   // the root holds "groups" and maybe "waypoints", nothing else
+    const g=top.o.find(c=>c.k==="groups"&&c.t===10),w=top.o.find(c=>c.k==="waypoints");if(!g||(w&&w.t!==10))return null;
+    p=g.body;const G=kids();let W={o:[],end:null};if(w){p=w.body;W=kids()}   // a file without points has no "waypoints" at all
+    if(G.o.some(c=>c.t!==10))return null;
+    const wps=[];for(const c of W.o){if(c.t!==10)return null;p=c.body;const f=kids().o,one=(n,t)=>f.find(y=>y.k===n&&y.t===t),sv=x=>{p=x.body;return str()};
+      const gd=one("guid",8),gi=one("groupId",8),ps=one("pos",10),nm=one("name",8);if(!gd||!gi||!ps||sv(gd)!==c.k)return null;
+      p=ps.body;const q=kids().o,iv=n=>{const x=q.find(y=>y.k===n&&y.t===3);return x?v.getInt32(x.body):null},dm=q.find(y=>y.k==="dimension"&&y.t===8);
+      const X=iv("x"),Y=iv("y"),Z=iv("z");if(X==null||Y==null||Z==null||!dm)return null;
+      wps.push({guid:c.k,group:sv(gi),ck:(nm?sv(nm):"")+"\u0000"+X+","+Y+","+Z+"\u0000"+sv(dm),a:c.a,b:c.b})}
+    return{u,groups:new Map(G.o.map(c=>[c.k,c])),gEnd:G.end,wps,wEnd:W.end,rootEnd:top.end}}catch(e){return null}}
+const JMWP_HEAD=new Uint8Array([10,0,9,...new TextEncoder().encode("waypoints")]),JMWP_END=new Uint8Array([0]);
+function jmWpSplice(t,addG,addW){const ins=[[t.gEnd,addG],t.wEnd==null?[t.rootEnd,[JMWP_HEAD,...addW,JMWP_END]]:[t.wEnd,addW]].sort((a,b)=>a[0]-b[0]),parts=[];let p=0;
+  for(const [at,l] of ins){parts.push(t.u.subarray(p,at),...l);p=at}parts.push(t.u.subarray(p));
+  const o=new Uint8Array(parts.reduce((a,b)=>a+b.length,0));let q=0;for(const x of parts){o.set(x,q);q+=x.length}return o}
+async function jmWpMerge(F,wf,s){const P=[];
+  for(let i=0;i<F.length;i++){const e=F[i],f=wf.get(e.label);if(!f)continue;let d=null;try{d=jmWpParse(new Uint8Array(await f.arrayBuffer()))}catch(x){}
+    if(!d){s.wpBad.push(e.label);continue}P.push({e,d,t:f.lastModified||0,i})}
+  if(P.some(({d})=>d.wps.some(w=>!JMWP_SKIP.has(w.group))))s.wpMissing=F.filter(e=>!wf.has(e.label)).map(e=>e.label);
+  const src=[...P].sort((a,b)=>b.t-a.t||a.i-b.i),res=[];   // newest file first: it gives the copy of a point several folders have
+  for(const T of P){const has=new Set(T.d.wps.map(w=>w.guid)),hc=new Set(T.d.wps.map(w=>w.ck)),addW=[],addG=[],gAdd=new Set(),miss=new Set();
+    for(const S of src){if(S===T)continue;for(const w of S.d.wps){if(JMWP_SKIP.has(w.group)||has.has(w.guid)||hc.has(w.ck))continue;
+      if(!T.d.groups.has(w.group)&&!gAdd.has(w.group)){const g=S.d.groups.get(w.group);if(!g){miss.add(w.guid);continue}addG.push(S.d.u.subarray(g.a,g.b));gAdd.add(w.group)}
+      addW.push(S.d.u.subarray(w.a,w.b));has.add(w.guid);hc.add(w.ck)}}
+    s.wpMiss+=[...miss].filter(g=>!has.has(g)).length;if(!addW.length)continue;const bytes=jmWpSplice(T.d,addG,addW);
+    if(bytes.length>JMWP_MAX){s.wpBig.push(T.e.label);continue}   // the merged file would be more than this page reads back: left alone, listed
+    res.push({e:T.e,n:addW.length,bytes})}
+  return res}
+window.__JMWP={parse:jmWpParse};   // exposed for tests
 const jmFixBm=f=>createImageBitmap(f,{premultiplyAlpha:"none",colorSpaceConversion:"none"});
 // the pixels of one image, or null when it cannot be read or is not 512 x 512
 async function jmFixPx(f,x){try{const bm=await jmFixBm(f);if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return null}
@@ -2895,8 +3001,10 @@ async function jmFixPx(f,x){try{const bm=await jmFixBm(f);if(bm.width!==512||bm.
 // one surface image against one floor's map: [chunks compared, median colour difference]
 // v15.0.37: the image is drawn onto the map's level-1 grid at its true (fractional) world position, smoothing "high", like
 // jmQuick; only grid pixels wholly inside the image's 512 x 512 blocks are compared (a chunk needs 6 of them)
-async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=await jmFixBm(it.f)}catch(e){return[0,null]}
-  if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return[0,null]}
+// v15.1.0 (GPT 2026-12-02, f1half): also returns bad = chunks whose mean difference is above OWN (exactly OWN is not bad)
+const jmFixBadChunk=m=>m>JMFIX.OWN;
+async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=await jmFixBm(it.f)}catch(e){return[0,null,null]}
+  if(bm.width!==512||bm.height!==512){bm.close&&bm.close();return[0,null,null]}
   const c=x.canvas;if(c.width!==130||c.height!==130){c.width=c.height=130}
   const fx=(it.rx*512-J.x0)/4,fz=(it.rz*512-J.z0)/4,ox=Math.floor(fx),oz=Math.floor(fz);
   x.clearRect(0,0,130,130);x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(bm,fx-ox,fz-oz,128,128);bm.close&&bm.close();
@@ -2905,7 +3013,7 @@ async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=
     const gx=ox+px,gz=oz+py;if(gx<0||gz<0||gx>=N||gz>=N)continue;const cx=(J.x0+gx*4+2)>>4,cz=(J.z0+gz*4+2)>>4;if(!ref.mask(cx,cz))continue;
     const j=(gz*N+gx)*4;if(R[j+3]<250)continue;
     const k=cz*100000+cx;let e=ch.get(k);if(!e){e={s:0,n:0};ch.set(k,e)}e.s+=(Math.abs(d[i]-R[j])+Math.abs(d[i+1]-R[j+1])+Math.abs(d[i+2]-R[j+2]))/3;e.n++}
-  const v=[...ch.values()].filter(e=>e.n>=6).map(e=>e.s/e.n).sort((a,b)=>a-b);return[v.length,v.length?v[v.length>>1]:null]}
+  const v=[...ch.values()].filter(e=>e.n>=6).map(e=>e.s/e.n).sort((a,b)=>a-b);return[v.length,v.length?v[v.length>>1]:null,v.filter(jmFixBadChunk).length]}
 // which floor a folder is, or why it is left alone (F.why); F.shown = squares ("x,z") whose surface image matches that floor's map
 // F1 A/C v15.0.36, plan v3: excluded squares never re-enter via the small-piece rule.
 // v15.0.37: a square that matches its own floor (NMIN chunks, median <= OWN) AND another floor (<= OTHER) is common to
@@ -2915,6 +3023,9 @@ async function jmFixTile(it,ref,x){const J=ref.J,N=ref.N,R=ref.px;let bm;try{bm=
 function jmFixWeightedMedian(rows){const a=rows.slice().sort((a,b)=>a.med-b.med),total=a.reduce((s,r)=>s+r.n,0);let n=0;
   for(const r of a){n+=r.n;if(2*n>=total)return r.med}return null}
 const jmFixOverLimit=(bad,total)=>5*bad>total;
+// v15.1.0 (GPT 2026-12-02): a square matches its own floor only with NMIN chunks, median <= OWN and at most 20% of its
+// chunks above OWN (5*bad <= n, exactly 20% accepted). A missing bad count never passes. OTHER is unchanged.
+const jmFixOwnOk=r=>r.n>=JMFIX.NMIN&&r.med<=JMFIX.OWN&&Number.isFinite(r.bad)&&r.bad>=0&&!jmFixOverLimit(r.bad,r.n);
 function jmFixRecent(fs){const t=Math.max(0,...fs.map(e=>e.latest));return t>0?fs.filter(e=>e.noGround&&e.latest===t).map(e=>e.label).sort():[]}
 async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.shown=new Set();F.site=new Set();F.sim=new Set();F.simBy=new Map();F.excl=new Set();F.exclInfo=[];F.common=new Set();
   const files=[...F.tiles].filter(([k])=>k.startsWith("day/")&&k!=="day/"+JMFIX_SKIP).map(([k,f])=>{const [x,z]=k.slice(4).split(",").map(Number);return{f,rx:x,rz:z,dir:"day"}}).sort((a,b)=>a.rx-b.rx||a.rz-b.rz);
@@ -2927,23 +3038,23 @@ async function jmFixDetect(F,refs,cv){F.floor=null;F.why="";F.noGround=false;F.s
   const c=document.createElement("canvas");c.width=c.height=130;const x=c.getContext("2d",{willReadFrequently:true});
   const q=[],other=[];
   for(const it of files){const like=[];let own=null;
-    for(const ref of refs){const [n,med]=await jmFixTile(it,ref,x);if(n<JMFIX.NMIN||!Number.isFinite(med))continue;
-      const row={coord:it.rx+","+it.rz,rx:it.rx,rz:it.rz,n,med};
+    for(const ref of refs){const [n,med,bad]=await jmFixTile(it,ref,x);if(n<JMFIX.NMIN||!Number.isFinite(med))continue;
+      const row={coord:it.rx+","+it.rz,rx:it.rx,rz:it.rz,n,med,bad};
       if(ref.f!==fl&&med<=JMFIX.OTHER)like.push({...row,floor:ref.f});
       if(ref.f===fl)own=row}
     if(own)q.push(own);
-    if(like.length){if(own&&own.med<=JMFIX.OWN)F.common.add(own.coord);else other.push(...like)}}
+    if(like.length){if(own&&jmFixOwnOk(own))F.common.add(own.coord);else other.push(...like)}}
   if(other.length){other.sort((a,b)=>a.rx-b.rx||a.rz-b.rz||a.floor-b.floor);const r=other[0];F.why=`${r.coord} 這一格像第 ${r.floor} 層`;return}
   if(!q.length){F.noGround=true;F.why="沒有可比對的地面圖";return}
-  F.exclInfo=q.filter(r=>r.med>JMFIX.OWN);F.excl=new Set(F.exclInfo.map(r=>r.coord));
+  F.exclInfo=q.filter(r=>!jmFixOwnOk(r));F.excl=new Set(F.exclInfo.map(r=>r.coord));
   const total=q.reduce((s,r)=>s+r.n,0),bad=F.exclInfo.reduce((s,r)=>s+r.n,0),med=jmFixWeightedMedian(q);
   if(jmFixOverLimit(bad,total)){F.why=`不像第 ${fl} 層的部分佔 ${(100*bad/total).toFixed(2)}%（超過 20%）`;return}
   if(med>JMFIX.OWN){F.why=`整體差異 ${med.toFixed(2)}，不像第 ${fl} 層`;return}
-  if(!q.some(r=>r.med<=JMFIX.OWN&&!F.common.has(r.coord))){F.why=`能比對的格都和其他層相同，分不出是第 ${fl} 層`;return}
+  if(!q.some(r=>jmFixOwnOk(r)&&!F.common.has(r.coord))){F.why=`能比對的格都和其他層相同，分不出是第 ${fl} 層`;return}
   for(const r of q)if(!F.excl.has(r.coord)){F.shown.add(r.coord);F.site.add(r.coord)}
   F.floor=fl}
 // Read-only test entry points, alongside the existing __JMFIX / __jmRef hooks.
-window.__jmFixChecks={detect:jmFixDetect,tile:jmFixTile,folders:jmFixFolders,recent:jmFixRecent,weightedMedian:jmFixWeightedMedian,overLimit:jmFixOverLimit};
+window.__jmFixChecks={detect:jmFixDetect,tile:jmFixTile,folders:jmFixFolders,recent:jmFixRecent,weightedMedian:jmFixWeightedMedian,overLimit:jmFixOverLimit,ownOk:jmFixOwnOk,badChunk:jmFixBadChunk};
 // v4: a copy the site's map does not show is shown when it lies inside a copy the site's map shows (F.site): every pixel it
 // drew is drawn there too and JMFIX.AGREE of them are the same RGBA, in JMFIX.COLORS colours or more. Compared only with F.site copies, in one pass, so a copy
 // shown this way (F.sim) never shows another; the surface pixels are read once per square and dropped after
@@ -2956,24 +3067,262 @@ async function jmFixShow(F,x1,prog){const sq=new Set();for(const e of F)for(cons
         for(let i=3;i<a.length;i+=4){if(!a[i])continue;if(!b[i]){out=true;break}n++;
           if(a[i]===b[i]&&a[i-1]===b[i-1]&&a[i-2]===b[i-2]&&a[i-3]===b[i-3]){same++;if(col.size<JMFIX.COLORS)col.add(((a[i-3]<<16|a[i-2]<<8|a[i-1])>>>0)*256+a[i])}}
         if(!out&&n>=JMFIX.PXMIN&&same>=JMFIX.AGREE*n&&col.size>=JMFIX.COLORS){e.shown.add(c);e.sim.add(c);e.simBy.set(c,h);break}}}}}
+// v14: the v13 judge for one folder and one layer. ks: the images to judge; A(k): an image's alpha (Uint8Array, 1 = drawn) or
+// null (none, or unreadable); site: the squares whose surface image the site's map shows. Returns ok (Map key -> Uint8Array,
+// 1 = pixel of a given piece), part (keys with drawn pixels not given, or unreadable) and, with rt, rt (Map key -> Int32Array:
+// each pixel's piece, -1 = clear, one numbering for all keys). Pieces = 4-connected drawn pixels; two pieces touching across
+// the side of two judged images are one; a piece is given when it touches drawn pixels of a site-shown square and every
+// side it reaches leads to a site-shown square or, with drawn pixels across, on into a judged image
+const JMFIX_SD=[[-1,0],[1,0],[0,-1],[0,1]],jmFixEdge=(s,t)=>s===0?[t*512,t*512+511]:s===1?[t*512+511,t*512]:s===2?[t,261632+t]:[261632+t,t];   // [here, across] on side s
+const jmFixAl=async(f,x1)=>{const a=f&&await jmFixPx(f,x1);if(!a)return null;const al=new Uint8Array(262144);for(let i=0;i<262144;i++)al[i]=a[i*4+3]?1:0;return al};
+async function jmFixJudge(L,ks,A,site,rt){const P=262144,info=new Map(),ok=new Map(),part=new Set();let base=0;
+  for(const k of ks){const al=await A(k);if(!al){part.add(k);continue}   // unreadable: gives nothing
+    const lab=new Int32Array(P).fill(-1),st=[];let n=0;
+    for(let s0=0;s0<P;s0++){if(!al[s0]||lab[s0]>=0)continue;lab[s0]=n;st.push(s0);
+      while(st.length){const i=st.pop(),x=i&511;
+        for(const j of [x>0?i-1:-1,x<511?i+1:-1,i>=512?i-512:-1,i<261632?i+512:-1])if(j>=0&&al[j]&&lab[j]<0){lab[j]=n;st.push(j)}}n++}
+    info.set(k,{al,lab,n,base});base+=n}
+  const par=new Int32Array(base).map((_,i)=>i),fd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  const bad=new Uint8Array(base),good=new Uint8Array(base);
+  for(const [k,I] of info){const [rx,rz]=k.slice(L.length+1).split(",").map(Number);
+    for(let s=0;s<4;s++){const nb=(rx+JMFIX_SD[s][0])+","+(rz+JMFIX_SD[s][1]),nk=L+"/"+nb,si=site.has(nb),J=info.get(nk);
+      const na=si?await A(nk):null,reach=new Uint8Array(I.n),touch=new Uint8Array(I.n);
+      for(let t=0;t<512;t++){const [i,j]=jmFixEdge(s,t),cI=I.lab[i];if(cI<0)continue;reach[cI]=1;
+        if(si){if(na&&na[j])good[I.base+cI]=1}
+        else if(J&&J.al[j]){touch[cI]=1;const a1=fd(I.base+cI),b1=fd(J.base+J.lab[j]);if(a1!==b1)par[a1]=b1}}
+      if(!si)for(let cI=0;cI<I.n;cI++)if(reach[cI]&&!touch[cI])bad[I.base+cI]=1}}   // reaches a side with nothing confirmed across
+  const rb=new Uint8Array(base),rg=new Uint8Array(base);for(let g=0;g<base;g++){const r=fd(g);if(bad[g])rb[r]=1;if(good[g])rg[r]=1}
+  const R=rt?new Map():null;
+  for(const [k,I] of info){const m=new Uint8Array(P),q=rt?new Int32Array(P).fill(-1):null;let left=false;
+    for(let i=0;i<P;i++){const cI=I.lab[i];if(cI<0)continue;const r=fd(I.base+cI);if(q)q[i]=r;if(rg[r]&&!rb[r])m[i]=1;else left=true}
+    ok.set(k,m);if(left)part.add(k);if(R)R.set(k,q)}
+  return{ok,part,rt:R}}
+// v13: for every folder, e.ok = Map(image key -> Uint8Array, 1 = pixel of a given piece) for each image of a square its surface
+// image is not shown for, and e.part = keys of those images with drawn pixels that are not given (listed, never complete)
+async function jmFixConn(F,x1){for(const e of F){e.ok=new Map();e.part=new Set();const byL=new Map();
+    for(const k of e.tiles.keys()){const c=k.slice(k.indexOf("/")+1);if(e.shown.has(c)||e.hold.has(c)||e.excl.has(c))continue;   // v15.1.0: excl (main v15.0.36) is never judged
+      const L=k.slice(0,k.indexOf("/"));if(!byL.has(L))byL.set(L,[]);byL.get(L).push(k)}
+    for(const [L,ks] of byL){const r=await jmFixJudge(L,ks,k=>jmFixAl(e.tiles.get(k),x1),e.site);
+      for(const [k,m] of r.ok)e.ok.set(k,m);for(const k of r.part)e.part.add(k)}}}
+// v15 (r3 §2, GPT P15-M1): e.E = Map(image key -> Uint8Array, 1 = a pixel e drew and does not give that is the same RGBA as the
+// same pixel of another folder's v14-confirmed copy: the whole drawn image where that folder's surface image is shown
+// (surface: h.shown, other layers: h.site), or a piece that folder's own h.ok gives; jmFixSrc is the same rule the merge
+// uses for its sources). Worked out after jmFixConn for every folder, from the others' v14 results only (never their E), so
+// two unconfirmed copies never confirm each other. e.allE = images whose every drawn pixel not given is in E. E is never a
+// source in this run (the merge still takes only e.ok from e); it only lets e take pixels (sure), keeps those pixels off
+// the list and out of jmFixKeep's "own, not given now, given then"
+const jmFixSrc=(h,k)=>{const c=k.slice(k.indexOf("/")+1);if(!h.tiles.has(k)||h.hold.has(c)||h.excl.has(c))return null;   // v15.1.0: an excl copy is no source
+  if(k.startsWith("day/")?h.shown.has(c):h.site.has(c))return true;const m=!h.shown.has(c)&&h.ok.get(k);return m&&m.some(v=>v)?m:null};
+async function jmFixE(F,x1){for(const e of F){e.E=new Map();e.allE=new Set()}
+  for(const e of F)for(const k of e.part){const m=e.ok.get(k);if(!m)continue;   // unreadable: never sure
+    const hs=F.filter(h=>h!==e&&jmFixSrc(h,k));if(!hs.length)continue;
+    const a=await jmFixPx(e.tiles.get(k),x1);if(!a)continue;const src=[];
+    for(const h of hs){const d=await jmFixPx(h.tiles.get(k),x1);if(d)src.push([d,jmFixSrc(h,k)])}
+    const E=new Uint8Array(262144);let left=0;
+    for(let p=0;p<262144;p++){const i=p*4;if(!a[i+3]||m[p])continue;let hit=false;
+      for(const [d,hm] of src){if(hm!==true&&!hm[p])continue;
+        if(d[i+3]&&d[i]===a[i]&&d[i+1]===a[i+1]&&d[i+2]===a[i+2]&&d[i+3]===a[i+3]){hit=true;break}}
+      if(hit)E[p]=1;else left++}
+    e.E.set(k,E);if(!left)e.allE.add(k)}}
+// v14 (GPT V13-M1): list = the images a folder would take ({k, al = its alpha after taking}), judged again as the next run would
+// see the folder: with the squares the site's map shows now, and again with every square whose surface image it takes shown
+// too (it may be next run). Where a pixel of its own that is not given now would be given, these are left out (cut): the
+// images with new pixels in that piece, those with new pixels right across from it in a site-shown square, and every image
+// of a square that becomes shown next to it. Judged again until nothing changes; with everything left out it is the folder
+// as it is now, so it ends
+async function jmFixKeep(e,list,x1){const ly=k=>k.slice(0,k.indexOf("/")),sq=k=>k.slice(k.indexOf("/")+1),P=262144;
+  const live=new Map(list.map(c=>[c.k,c])),cut=[],oc=new Map();
+  const orig=async k=>{if(!oc.has(k))oc.set(k,await jmFixAl(e.tiles.get(k),x1));return oc.get(k)};
+  const pre=[...e.tiles.keys()].filter(k=>!e.shown.has(sq(k))&&!e.hold.has(sq(k))&&!e.excl.has(sq(k)));   // v15.1.0: excl is never judged
+  for(;;){const nd=new Set([...live.keys()].filter(k=>ly(k)==="day"&&!e.site.has(sq(k))&&sq(k)!==JMFIX_SKIP).map(sq));
+    const A=async k=>live.has(k)?live.get(k).al:await orig(k),kill=new Set();let flip=false;
+    for(const site of [e.site,new Set([...e.site,...nd])]){const byL=new Map();
+      for(const k of new Set([...pre,...[...live.keys()].filter(k=>!e.shown.has(sq(k))&&!e.hold.has(sq(k))&&!e.excl.has(sq(k)))]))if(!site.has(sq(k))){
+        if(!byL.has(ly(k)))byL.set(ly(k),[]);byL.get(ly(k)).push(k)}
+      for(const [L,ks] of byL){const r=await jmFixJudge(L,ks,A,site,true),V=new Set();
+        for(const k of ks){const m=e.ok.get(k),own=m&&await orig(k),pm=r.ok.get(k),q=r.rt.get(k),Em=e.E&&e.E.get(k);if(!own||!pm)continue;
+          for(let i=0;i<P;i++)if(own[i]&&!m[i]&&pm[i]&&!(Em&&Em[i]))V.add(q[i])}   // own, not given now, given then (v15: not in E)
+        if(!V.size)continue;flip=true;
+        for(const k of ks){const q=r.rt.get(k);if(!q)continue;
+          if(live.has(k)){const al=live.get(k).al,own=await orig(k);for(let i=0;i<P;i++)if(al[i]&&!(own&&own[i])&&V.has(q[i])){kill.add(k);break}}
+          const [rx,rz]=sq(k).split(",").map(Number);
+          for(let s=0;s<4;s++){const nb=(rx+JMFIX_SD[s][0])+","+(rz+JMFIX_SD[s][1]),nk=L+"/"+nb;if(!site.has(nb))continue;
+            const c=live.get(nk),own=c&&await orig(nk);let side=false;
+            for(let t=0;t<512;t++){const [i,j]=jmFixEdge(s,t);if(q[i]<0||!V.has(q[i]))continue;side=true;
+              if(c&&c.al[j]&&!(own&&own[j]))kill.add(nk)}   // new pixels right across, in a site-shown square
+            if(side&&nd.has(nb))for(const x of live.keys())if(sq(x)===nb)kill.add(x)}}}}   // a square becoming shown next to it
+    if(!flip)break;if(!kill.size)for(const k of live.keys())kill.add(k);
+    for(const k of kill){live.delete(k);cut.push(k)}}
+  return{keep:[...live.values()],cut}}
+// v15 B (r3 §3, GPT P15-M2 / P15-r2-M1): every run that writes zips keeps a record (localStorage JMFIX_JOBS, the newest
+// JMFIX_KEEP; a new run always adds one and never changes another): its id (also in the zip names), the folders' names (only
+// to pick a candidate record), a fingerprint (SHA-256 of JMFIX_FP files the run does not write, spread evenly over them in
+// path order) and, per zip, every file it writes with its SHA-256 and the SHA-256 the file had before (null: there was
+// none). Picking the folder again compares contents only: a file is placed (as written), not placed (as before) or changed
+// for a reason not known; the time a file was changed only adds a hint. When the fingerprint or the files cannot tell which
+// copy of the data this is (a backup has the same names and, before the repair, the same contents), the player chooses
+const JMFIX_JOBS="jmFixJobs",JMFIX_KEEP=5,JMFIX_FP=32;
+const jmFixHash=async f=>{const b=f instanceof Uint8Array?f:new Uint8Array(await f.arrayBuffer()),h=new Uint8Array(await crypto.subtle.digest("SHA-256",b));
+  let s="";for(const x of h)s+=String.fromCharCode(x);return btoa(s)};   // base64 of the SHA-256 (44 characters)
+function jmFixPaths(files){const m=new Map();   // path from the Triggers_ folder on, lower case -> file
+  for(const f of files){const p=(f.webkitRelativePath||f.name).split("/"),i=p.findIndex(s=>/^triggers_./i.test(s));if(i>=0&&p.length>i+1)m.set(p.slice(i).join("/").toLowerCase(),f)}return m}
+function jmFixJobsRead(){try{const v=JSON.parse(localStorage.getItem(JMFIX_JOBS)||"[]");return Array.isArray(v)?v:[]}catch(e){return null}}
+const jmFixJobPath=(j,p)=>{const i=p.indexOf("|");return(j.names[+p.slice(0,i)]+"/"+p.slice(i+1)).toLowerCase()};
+// a new record: ids are checked against the kept ones and drawn again on a clash; the oldest records beyond JMFIX_KEEP go
+function jmFixNewId(jobs){const d=new Date(),p=n=>String(n).padStart(2,"0"),ds=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+  for(;;){const r=new Uint8Array(4);crypto.getRandomValues(r);const id=ds+"_"+[...r].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x&31]).join("");if(!(jobs||[]).some(j=>j.id===id))return id}}
+async function jmFixRecord(id,parts,byPath,labels,info){const names=[...labels].sort(),li=new Map(names.map((l,i)=>[l.toLowerCase(),i]));
+  const rel=n=>{const i=n.indexOf("/");return li.get(n.slice(0,i).toLowerCase())+"|"+n.slice(i+1)},written=new Set(parts.flatMap(p=>p.items.map(o=>o.name.toLowerCase())));
+  const rest=[...byPath.keys()].filter(p=>!written.has(p)&&li.has(p.slice(0,p.indexOf("/")))).sort(),fp=[];
+  const pick=rest.length<=JMFIX_FP?rest:Array.from({length:JMFIX_FP},(_,i)=>rest[Math.floor(i*rest.length/JMFIX_FP)]);
+  for(const p of pick){const i=p.indexOf("/");fp.push([li.get(p.slice(0,i))+"|"+p.slice(i+1),await jmFixHash(byPath.get(p))])}
+  const zs=[];for(const p of parts){const fl=[];for(const o of p.items)fl.push([rel(o.name),await jmFixHash(o.file),o.pre?await jmFixHash(o.pre):null]);zs.push({zip:p.zip,files:fl})}
+  return{id,at:Date.now(),names,fp,parts:zs,...info}}
+function jmFixSave(rec){const jobs=jmFixJobsRead();if(!jobs)return false;const all=[...jobs,rec];while(all.length>JMFIX_KEEP)all.shift();
+  try{localStorage.setItem(JMFIX_JOBS,JSON.stringify(all));return true}catch(e){return false}}   // QuotaExceededError, storage off
+window.__JMFIXB={newId:jmFixNewId,save:jmFixSave,read:jmFixJobsRead,KEEP:JMFIX_KEEP};   // exposed for tests
+// the newest record whose folders are all in this pick, checked against what is there now
+async function jmFixCheck(job,byPath){const cur=async p=>{const f=byPath.get(p);return f?await jmFixHash(f):null};
+  let fp=job.fp.length<JMFIX_FP?"few":"same";if(fp==="same")for(const [p,h] of job.fp)if(await cur(jmFixJobPath(job,p))!==h){fp="diff";break}
+  const packs=[];for(const z of job.parts){const st={zip:z.zip,n:z.files.length,placed:0,not:0,changed:[],newer:0};
+    for(const [p,o,b] of z.files){const P=jmFixJobPath(job,p),h=await cur(P);
+      if(h===o)st.placed++;else if(h===b)st.not++;else{st.changed.push(P);const f=byPath.get(P);if(f&&(f.lastModified||0)>job.at)st.newer++}}
+    st.state=st.placed===st.n?"placed":st.not===st.n?"not":"part";packs.push(st)}
+  return{fp,packs}}
+// v15.0.3 W4-M05 (GPT): one repair job at a time. JMS.phase: idle | work (reading, checking, working out, recording) | ask
+// (the check waits for the player) | ready (zips to download) | zip (one zip being made) | error. While work or zip nothing
+// else starts: the folder input and every button are disabled, and a pick or click that still arrives is refused in code.
+// Every pick that starts gets a new session (JMS.tok); a decision or download button of an older session does nothing
+const JMS={tok:0,phase:"idle",refused:0,error:null};window.__jmFixState=JMS;
+const JMS_TXT={work:"正在處理這份 mp：請不要關閉或重新整理這個分頁，完成前不能再選資料夾。你的 mp 不會被改動。",
+  ask:"等你選擇下一步（也可以重新選一次資料夾）。",ready:"修復檔已準備好：請逐一按下載，等瀏覽器下載完成後，再照第 5 步放進 mp。",
+  zip:"正在產生壓縮檔：完成前不能再選資料夾，也不能下載其他壓縮檔。",error:"處理失敗，你的 mp 沒有被改動。請依下方說明重試或重新選擇資料夾。",idle:""};
+const jmFixBusy=()=>JMS.phase==="work"||JMS.phase==="zip";
+function jmFixPhase(p){JMS.phase=p;const busy=jmFixBusy(),inp=$("jmFixDir"),lab=document.querySelector('label[for="jmFixDir"]'),st=$("jmFixState");
+  if(inp)inp.disabled=busy;if(lab){lab.setAttribute("aria-disabled",busy?"true":"false");lab.style.pointerEvents=busy?"none":"";lab.style.opacity=busy?".5":""}
+  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||""}
+// one step of session tok (a pick, or a button that starts a run): refused unless that session is the current one and
+// nothing is running; it ends in the phase its result shows, and an error ends in a message with everything usable again
+async function jmFixGate(tok,f){if(tok!==JMS.tok||jmFixBusy())return false;jmFixPhase("work");JMS.error=null;
+  try{await f();if(tok===JMS.tok)jmFixPhase(JMS.error?"error":window.__jmFix?(window.__jmFix.result==="zips"?"ready":"idle"):window.__jmFixCheck&&window.__jmFixCheck.view?"ask":"idle")}
+  catch(e){if(tok!==JMS.tok)return false;JMS.error=String(e&&e.message||e);
+    $("jmFixOut").innerHTML=`<div class="note warn">處理時發生錯誤（${esc(JMS.error)}），沒有產生修復檔，你的 mp 沒有被改動。可以重新選一次資料夾再試。</div>`;
+    $("jmFixNote").textContent="";$("jmFixDl").innerHTML="";window.__jmFix=null;jmFixPhase("error")}
+  return true}
+function jmFixStart(files){if(jmFixBusy()){JMS.refused++;const st=$("jmFixState");if(st)st.textContent="目前還在處理上一份資料，這次的選擇沒有開始。請等它完成後再選。";return false}
+  const tok=++JMS.tok;return jmFixGate(tok,()=>jmFixPick(files,tok))}
+window.__JMFIXS={start:jmFixStart};   // exposed for tests (a pick that arrives in code, not through the input)
+async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");window.__jmFix=null;window.__jmFixCheck=null;$("jmFixDl").innerHTML="";
+  const fs=jmFixFolders(files);if(!fs.length)return jmFixRun(files,{},tok);
+  const jobs=jmFixJobsRead(),labels=new Set(fs.map(F=>F.label.toLowerCase()));
+  const job=jobs&&[...jobs].reverse().find(j=>j.names.length&&j.names.every(l=>labels.has(l.toLowerCase())));
+  if(!job)return jmFixRun(files,{nojob:jobs?"none":"off"},tok);
+  note.textContent="正在檢查上次的修復檔有沒有放好…";O.innerHTML="";
+  const byPath=jmFixPaths(files),r=await jmFixCheck(job,byPath),P=r.packs,n=P.length;
+  const zips=ps=>ps.map(p=>`<code>${esc(p.zip)}</code>`).join("、"),nth=p=>`第 ${P.indexOf(p)+1}／${n} 包（<code>${esc(p.zip)}</code>）`;
+  const C=window.__jmFixCheck={job:job.id,fp:r.fp,packs:P.map(p=>({zip:p.zip,state:p.state,n:p.n,placed:p.placed,not:p.not,changed:p.changed.length,newer:p.newer})),view:null};
+  const btns=l=>`<div class="jmtools">${l.map(([k,t])=>`<button class="repbtn" data-jmc="${k}">${t}</button>`).join("")}</div>`;
+  const show=(view,html)=>{C.view=view;note.textContent="";O.innerHTML=`<div class="note">${html}</div>`;
+    O.querySelectorAll("[data-jmc]").forEach(b=>b.onclick=()=>press(b.dataset.jmc))};
+  const go=why=>jmFixRun(files,{from:job.id,why},tok);
+  // a button: only in the session it was made for and only while the check waits. Every choice goes through the gate
+  // (v15.0.4, GPT W4-M05-R1: 「檢查各包」 starts a run when every pack is placed, and 「我還有那一包」 also shows the packs),
+  // so a second click, another button or a new pick while it works does nothing
+  const press=k=>{if(tok!==JMS.tok||JMS.phase!=="ask")return false;return jmFixGate(tok,()=>act(k))};
+  const restore=`還原的方法：關掉遊戲，確認修復前的備份還在，把 <code>data</code> 裡的 <b>mp</b> 改名成 <b>mp_修復後</b>，再把備份的 <b>mp</b> 複製回 <code>data</code>。`;
+  const packsView=()=>{if(P.every(p=>p.state==="placed"))return act("done");
+    if(P.every(p=>p.state==="not"))return show("notyet",`上次的修復檔（作業代號 <code>${esc(job.id)}</code>）一包都還沒有放進這份 mp。這可能是上次修復的那份 mp，也可能是它的備份或已經還原的備份，網站分不出來，請選一個：${btns([["notyet","這是上次修復的 mp，我還沒放"],["new","這是另一份 mp（或已還原的備份），開始新的修復"]])}`);
+    const miss=P.filter(p=>p.state!=="placed"&&p.not),chg=P.reduce((a,p)=>a+p.changed.length,0),newer=P.reduce((a,p)=>a+p.newer,0);
+    const lines=[...P.filter(p=>p.state==="not").map(p=>`${nth(p)}沒有放進去`),...P.filter(p=>p.state==="part"&&p.not).map(p=>`${nth(p)}只放了一部分（${p.placed}／${p.n} 個檔案）`),
+      chg?`${chg} 個檔案的內容和修復檔不同，原因未確認${newer?`。其中 ${newer} 個在修復後被改過，可能是遊戲畫的，也可能是放錯檔案`:""}`:""].filter(Boolean);
+    const list=chg?`<details class="jmfold"><summary>內容不同的檔案 ${chg}</summary><div class="muted">${P.flatMap(p=>p.changed).slice(0,200).map(esc).join("<br>")}${chg>200?"<br>…":""}</div></details>`:"";
+    return show(chg?"changed":"missing",`上次的修復（作業代號 <code>${esc(job.id)}</code>，共 ${n} 包）沒有完整放好：<br>${lines.join("<br>")}${list}${chg?"<br><b>不要再放舊修復包，以免覆蓋內容已變更的檔案。</b>":""}${btns(!chg&&miss.length
+      ?[["have","① 我還有那一包"],["regen","② 找不到那一包，重新產生缺少的部分"],["restore","③ 還原備份"],["new","④ 這是另一份 mp，開始新的修復"]]
+      :[["regen","② 重新產生缺少的部分"],["restore","③ 還原備份"]])}`)};
+  const act=k=>{
+    if(k==="done"){C.view="done";return jmFixRun(files,{from:job.id,why:"done",done:n},tok)}
+    if(k==="regen"||k==="new")return go(k);
+    if(k==="inspect")return packsView();
+    if(k==="restore")return show("restore",`${restore}<br>還原後回到這裡再選一次 mp，選「這是另一份 mp（或已還原的備份），開始新的修復」。`);
+    if(k==="have"){if(P.some(p=>p.changed.length))return packsView();const m=P.filter(p=>p.state!=="placed");return show("have",`請把 ${zips(m)} 再放一次：關掉遊戲，打開壓縮檔，全選、複製，貼到 <b>mp</b> 資料夾，問到同名檔案時選「取代目的地中的檔案」。這一步不會產生新的檔案。放好後回到這裡再選一次 mp 檢查。`)}
+    if(k==="notyet")return show("notyet_how",`請照上面第 5 步把 ${zips(P)} 都放進 <b>mp</b>（放之前不要開遊戲）。放好後回到這裡再選一次 mp 檢查。`)};
+  if(r.fp!=="same")return show("diff",`${r.fp==="few"?"這份 mp 的檔案太少，網站無法確認它是不是上次修復（作業代號 <code>"+esc(job.id)+"</code>）的那一份。":"這份 mp 的內容和上次修復（作業代號 <code>"+esc(job.id)+"</code>）時不同，可能是另一份資料，或遊戲已經更新過。"}請選一個：${btns([["new","這是另一份 mp，開始新的修復"],["inspect","這是上次那份，檢查各包"]])}`);
+  return packsView()}
 const JMFIX_HEAD=n=>30+46+2*new TextEncoder().encode(n).length;   // zip local + central header and the name twice (jmZip)
-async function jmFixRun(files){const O=$("jmFixOut"),note=$("jmFixNote");window.__jmFix=null;$("jmFixDl").innerHTML="";note.textContent="正在讀取…";
-  const fs=jmFixFolders(files);
+// v15.0.6 W4-M04: local, per-batch evidence, separate from repair ZIPs and localStorage.
+// The source qualification comes from the repair engine; the external verifier independently checks bytes/selection.
+const jmAuditB64=b=>{let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+async function jmAuditMask(m){if(!m||m.length!==262144)throw Error("invalid eligibility mask");
+  const b=new Uint8Array(32768);for(let i=0;i<m.length;i++)if(m[i])b[i>>3]|=1<<(i&7);
+  const raw=jmAuditB64(b);
+  // zlib-wrapped DEFLATE, independently decoded to exactly 32768 bytes; raw fallback never loses evidence.
+  if(typeof CompressionStream!=="undefined"&&typeof Response!=="undefined")try{
+    const z=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    const packed="z:"+jmAuditB64(z);if(packed.length<raw.length)return packed
+  }catch(e){}return raw}
+async function jmFixAudit(id,parts,rec,byFl,wf,sum,unknown){
+  const tiles=[],waypoints=[],outputs=[],seen=new Set(),seenWp=new Set(),hashes=new Map();
+  const hash=async f=>{if(!hashes.has(f))hashes.set(f,await jmFixHash(f));return hashes.get(f)};
+  const folders=[...byFl].map(([floor,F])=>({floor,names:F.map(e=>e.label)}));
+  for(let pi=0;pi<parts.length;pi++){const p=parts[pi];for(let oi=0;oi<p.items.length;oi++){
+    const o=p.items[oi],floor=o.e.floor,F=byFl.get(floor),[rel,sha256,before]=rec.parts[pi].files[oi];
+    if(jmFixJobPath(rec,rel)!==o.name.toLowerCase())throw Error("audit output path mismatch");
+    const entry={path:o.name,zip:p.zip,floor,sha256,before,kind:o.wp?"waypoint":"png"};
+    if(o.wp){entry.added=o.wp;if(!seenWp.has(floor)){seenWp.add(floor);const sources=[];
+      for(const h of F){const f=wf.get(h.label);if(f)sources.push({folder:h.label,mtime:f.lastModified||0,sha256:await hash(f)})}
+      const v={floor,sources};waypoints.push(v)}}
+    else {const key=o.name.slice(o.name.indexOf("/overworld/")+11,-4),c=key.slice(key.indexOf("/")+1),tid=floor+":"+key;
+      if(!o.trace)throw Error("missing pixel provenance");entry.tile=tid;entry.added=o.trace.added;entry.conflict=o.conf;entry.chosen=o.trace.chosen;
+      if(!seen.has(tid)){seen.add(tid);const sources=[];
+        for(const h of F){const f=h.tiles.get(key);if(!f)continue;const src=jmFixSrc(h,key),mask=src&&!h.shown.has(c)?h.ok.get(key):null;
+          const shown=h.shown.has(c),site=h.site.has(c),held=h.hold.has(c),excl=h.excl.has(c),given=!shown&&!!h.ok.get(key)?.some(v=>v);
+          const ev={folder:h.label,mtime:f.lastModified||0,sha256:await hash(f),mode:!src?"excluded":mask?"mask":"full",shown,site,held,excl,given};
+          if(mask)ev.mask=await jmAuditMask(mask);sources.push(ev)}
+        tiles.push({id:tid,floor,key,sources})}}
+    outputs.push(entry)}}
+  const report={schema:"jm-fix-audit/2",producer:"v"+JMFIX.VERSION,job:id,qualification:"engine-declared",folders,unknown,
+    unresolved:sum,tiles,waypoints,outputs};
+  // Avoid a single report-sized JSON string. No arbitrary total byte cutoff; real allocation failure remains visible.
+  const chunks=["{"];let first=true;for(const [k,v] of Object.entries(report)){
+    if(!first)chunks.push(",");first=false;chunks.push(JSON.stringify(k),":");
+    if(Array.isArray(v)){chunks.push("[");for(let i=0;i<v.length;i++){if(i)chunks.push(",");chunks.push(JSON.stringify(v[i]))}chunks.push("]")}
+    else chunks.push(JSON.stringify(v))}
+  chunks.push("}");return new Blob(chunks,{type:"application/json"})}
+async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote");how=how||{};window.__jmFix=null;$("jmFixDl").innerHTML="";note.textContent="正在讀取…";
+  const fs=jmFixFolders(files),wf=jmWpFiles(files);
   if(!fs.length){O.innerHTML=`<div class="note warn">選的資料夾裡找不到 JourneyMap 的地圖。請確認選的是 <code>journeymap\\data\\mp</code>。</div>`;note.textContent="";return}
   O.innerHTML=`<div class="muted">找到 ${fs.length} 個世界資料夾，正在確認各是第幾層…</div>`;
-  let refs;try{refs=await Promise.all(JMFLS().map(f=>jmRef(f)))}catch(e){O.innerHTML=`<div class="note warn">讀不到網站的地圖資料，請重新整理頁面再試一次。</div>`;note.textContent="";return}
+  note.textContent="正在讀取網站的參考地圖（載入失敗會自動重試）…";
+  let refs;try{refs=await jmRefAll()}catch(e){JMS.error=String(e&&e.message||e);window.__jmFix=null;window.__jmFixCheck=null;$("jmFixDl").innerHTML="";
+    O.innerHTML=`<div class="note warn">讀不到網站的地圖資料（${esc(JMS.error)}）。參考地圖不完整，已停止修復，沒有產生修復檔，你的 mp 沒有被改動。請保持遊戲關閉、不要更動 mp；若已更動，請重新選取資料夾。若持續失敗，請稍後重試或重新整理網站。<div class="jmtools"><button class="repbtn" data-jmrefretry>重新讀取參考地圖</button></div></div>`;
+    note.textContent="";const b=O.querySelector("[data-jmrefretry]");if(b)b.onclick=()=>{if(tok!==JMS.tok||JMS.phase!=="error"||O.querySelector("[data-jmrefretry]")!==b)return false;return jmFixGate(tok,()=>jmFixRun(files,how,tok))};return}
+  note.textContent="參考地圖已完整載入，正在分析…";
   const cv=document.createElement("canvas");
   for(let i=0;i<fs.length;i++){O.firstElementChild.textContent=`正在確認第 ${i+1}／${fs.length} 個資料夾…`;await jmFixDetect(fs[i],refs,cv)}
   const byFl=new Map();for(const F of fs)if(F.floor){if(!byFl.has(F.floor))byFl.set(F.floor,[]);byFl.get(F.floor).push(F)}
   const c1=document.createElement("canvas");c1.width=c1.height=512;const x1=c1.getContext("2d",{willReadFrequently:true});
-  const out=[],sum=[];let total=0,stop=false;
-  for(const [fl,F] of [...byFl].sort((a,b)=>a[0]-b[0])){const s={floor:fl,folders:F.map(e=>e.label),n:0,skip:0,bad:[],unshown:[],held:[],simok:[],excl:F.flatMap(e=>e.exclInfo.map(r=>({folder:e.label,coord:r.coord,med:r.med,n:r.n}))),conflict:0};sum.push(s);
+  // M1 (r3 §4): what is written is counted per target folder. Folders take turns by floor, then by name (never by the order the
+  // browser lists them); when one more image would go over JMFIX.TOTAL, the last folder in that order that holds anything,
+  // or the one taking it, and every folder after it wait for the next batch: all they had is dropped and they are not worked
+  // out further, so a folder is in a batch with all of it or not at all. A folder over JMFIX.TOTAL by itself is not repaired
+  // (big); its floor is worked out again without it, so the folders it pushed out are not held back by it
+  const out=[],sum=[],rank=new Map(),own=new Map(),big=new Set();let total=0,cutoff=Infinity;
+  for(const [,F] of [...byFl].sort((a,b)=>a[0]-b[0]))for(const e of [...F].sort((a,b)=>a.label<b.label?-1:a.label>b.label?1:0))rank.set(e,rank.size);
+  const gone=e=>big.has(e)||rank.get(e)>=cutoff,byRk=(a,b)=>rank.get(a)-rank.get(b);
+  const drop=e=>{for(let i=out.length-1;i>=0;i--)if(out[i].e===e){total-=out[i].sz;out.splice(i,1)}own.delete(e)};
+  const add=(e,o)=>{if(gone(e))return false;o.e=e;o.sz=o.file.size+JMFIX_HEAD(o.name);
+    if((own.get(e)||0)+o.sz>JMFIX.TOTAL){big.add(e);drop(e);return false}
+    while(total+o.sz>JMFIX.TOTAL){const lo=[e,...out.map(x=>x.e)].reduce((a,b)=>rank.get(b)>rank.get(a)?b:a);cutoff=rank.get(lo);
+      for(const x of new Set(out.map(x=>x.e)))if(gone(x))drop(x);if(gone(e))return false}
+    out.push(o);total+=o.sz;own.set(e,(own.get(e)||0)+o.sz);return true};
+  for(const [fl,F] of [...byFl].sort((a,b)=>a[0]-b[0])){const s={floor:fl,folders:F.map(e=>e.label),n:0,cut:[],bad:[],unshown:[],held:[],simok:[],solo:[],skip:0,excl:F.flatMap(e=>e.exclInfo.map(r=>({folder:e.label,coord:r.coord,med:r.med,n:r.n,bad:r.bad}))),conflict:0,wp:0,wpf:0,wpBad:[],wpBig:[],wpMiss:0,wpMissing:[],next:[],big:[]};sum.push(s);
+    // v15.1.0 (S2, from main v15.0.36): a floor with one folder has nothing to merge, but what cannot be used is still listed
     if(F.length<2){for(const e of F)for(const [k,f] of e.tiles){const c=k.slice(k.indexOf("/")+1);
         if(c===JMFIX_SKIP){s.skip++;continue}if(e.excl.has(c))continue;
         if(!await jmFixPx(f,x1))s.bad.push(k);
-        if(!e.shown.has(c)&&!s.unshown.includes(e.label+" "+c))s.unshown.push(e.label+" "+c)}continue}
+        if(!e.shown.has(c)&&!s.solo.includes(e.label+" "+c))s.solo.push(e.label+" "+c)}continue}
+    if(F.every(gone))continue;   // the whole floor waits for the next batch
     await jmFixShow(F,x1,c=>{O.firstElementChild.textContent=`第 ${fl} 層：正在確認 ${c} 這一格…`});
-    for(const e of F)for(const k of e.tiles.keys()){const c=k.slice(k.indexOf("/")+1);if(c!==JMFIX_SKIP&&!e.excl.has(c)&&!e.shown.has(c)&&!s.unshown.includes(e.label+" "+c))s.unshown.push(e.label+" "+c)}
     // v5 (GPT review of v4 09e2526, V4-M1): a small surface piece (F.sim) shows the surface image only; nothing checked the
     // folder's other layers of that square (night, topo, biome, caves). A folder with such layers there is left alone in that
     // whole square (gives nothing, takes nothing, listed; the floor is not called complete): filling its surface image would
@@ -2990,62 +3339,119 @@ async function jmFixRun(files){const O=$("jmFixOut"),note=$("jmFixNote");window.
           let n=0,same=0;for(let i=3;i<a.length;i+=4){if(!a[i])continue;if(!b[i]){n=-1;break}n++;if(a[i]===b[i]&&a[i-1]===b[i-1]&&a[i-2]===b[i-2]&&a[i-3]===b[i-3])same++}
           if(n<0||same<JMFIX.AGREE*n){ok=false;break}}
         if(ok)s.simok.push(e.label+" "+c);else{e.hold.add(c);s.held.push(e.label+" "+c)}}}
-    const keys=[...new Set(F.flatMap(e=>[...e.tiles.keys()]))].sort();let k0=0;
-    for(const k of keys){if(stop)break;k0++;if(k0%20===1)O.firstElementChild.textContent=`第 ${fl} 層：正在合併 ${k0}／${keys.length} 張…`;
-      const c=k.slice(k.indexOf("/")+1);
-      if(c===JMFIX_SKIP){s.skip+=F.filter(e=>e.tiles.has(k)).length;continue}
-      const day=k.startsWith("day/");
-      const have=F.filter(e=>!e.excl.has(c)&&e.tiles.has(k)&&!e.hold.has(c)&&(day?e.shown.has(c):e.site.has(c))).sort((a,b)=>(a.tiles.get(k).lastModified||0)-(b.tiles.get(k).lastModified||0));
-      if(!have.length)continue;
-      // a folder takes new pixels here only when it has nothing of this square yet (no layer) or its own surface image is shown
-      const tgt=F.filter(e=>!e.excl.has(c)&&!e.hold.has(c)&&(e.shown.has(c)||![...e.tiles.keys()].some(t=>t.endsWith("/"+c))));
-      const px=new Map();let bad=false;   // every source copy of this square, oldest first, and a target's own copy it does not give
-      for(const e of [...have,...tgt.filter(e=>e.tiles.has(k)&&!have.includes(e))]){const d=await jmFixPx(e.tiles.get(k),x1);if(!d){bad=true;break}px.set(e,d.slice())}
-      if(bad){s.bad.push(k);continue}   // a copy that cannot be read: this image stays as it is in every folder
-      for(const e of tgt){const own=px.get(e),img=x1.createImageData(512,512),o=img.data;let added=0,conf=0;if(own)o.set(own);
-        for(let i=0;i<o.length;i+=4){if(o[i+3])continue;let pick=null,diff=false;
-          for(const h of have){if(h===e)continue;const d=px.get(h);if(!d[i+3])continue;
-            if(pick&&(pick[i]!==d[i]||pick[i+1]!==d[i+1]||pick[i+2]!==d[i+2]||pick[i+3]!==d[i+3]))diff=true;pick=d}   // later = newer
-          if(!pick)continue;o[i]=pick[i];o[i+1]=pick[i+1];o[i+2]=pick[i+2];o[i+3]=pick[i+3];added++;if(diff)conf++}
-        if(!added)continue;s.conflict+=conf;x1.putImageData(img,0,0);
-        const blob=await new Promise(r=>c1.toBlob(r,"image/png"));if(!blob){s.bad.push(k);continue}
-        const name=`${e.label}/overworld/${k}.png`;total+=blob.size+JMFIX_HEAD(name);if(total>JMFIX.TOTAL){stop=true;out.length=0;break}
-        out.push({name,file:blob});s.n++}}}
-  const unk=fs.filter(F=>!F.floor),flN=f=>`第 ${f} 層`;
+    O.firstElementChild.textContent=`第 ${fl} 層：正在確認無法比對的格子…`;await jmFixConn(F,x1);await jmFixE(F,x1);
+    for(const e of F)for(const k of e.part){if(e.allE.has(k))continue;const c=k.slice(k.indexOf("/")+1);if(!s.unshown.includes(e.label+" "+c))s.unshown.push(e.label+" "+c)}
+    // a folder with an unconfirmed copy of a square: a target there only at 0,-1 or when all it has there is confirmed (v13)
+    const mine=(e,c)=>[...e.tiles.keys()].filter(t=>t.endsWith("/"+c)),sure=(e,c)=>mine(e,c).every(t=>e.ok.has(t)&&(!e.part.has(t)||e.allE.has(t)));   // v15: or all of it not given is in E
+    const keys=[...new Set(F.flatMap(e=>[...e.tiles.keys()]))].sort();
+    // v14: what a folder takes at or next to a square whose surface image is not shown for it waits for jmFixKeep
+    const sqs=new Set(keys.map(k=>k.slice(k.indexOf("/")+1)));
+    const near=new Map(F.map(e=>{const n=new Set();for(const c of sqs){if(e.shown.has(c)||e.hold.has(c)||e.excl.has(c))continue;n.add(c);
+      const [x,z]=c.split(",").map(Number);for(const [dx,dz] of JMFIX_SD)n.add((x+dx)+","+(z+dz))}return[e,n]}));
+    const cut0=cutoff,s0=JSON.stringify(s);let cuts;
+    for(;;){const nbig=big.size,wait=new Map(F.map(e=>[e,[]]));cuts=[];let k0=0;
+      for(const k of keys){if(F.every(gone))break;k0++;if(k0%20===1)O.firstElementChild.textContent=`第 ${fl} 層：正在合併 ${k0}／${keys.length} 張…`;
+        const c=k.slice(k.indexOf("/")+1);
+        const day=k.startsWith("day/"),dm=e=>e.shown.has(c)?null:e.ok.get(k);   // dm: the pieces an unshown copy gives (v13)
+        const have=F.filter(e=>jmFixSrc(e,k))
+          .sort((a,b)=>(a.tiles.get(k).lastModified||0)-(b.tiles.get(k).lastModified||0));
+        if(!have.length)continue;
+        if(window.__jmFixTap)window.__jmFixTap({fl,k,F:F.map(e=>e.label),have:have.map(h=>({l:h.label,t:h.tiles.get(k).lastModified||0,m:dm(h)||null}))});   // tests: the sources (C-2)
+        // a folder takes new pixels here when its own surface image is shown, it has nothing of this square yet, or (v13) its own
+        // copy there is unconfirmed but cannot become a source: square 0,-1, or all of it confirmed
+        const tgt=F.filter(e=>!gone(e)&&!e.hold.has(c)&&!e.excl.has(c)&&(e.shown.has(c)||!mine(e,c).length||c===JMFIX_SKIP||sure(e,c))).sort(byRk);   // v15.1.0: an excl square takes nothing (checked here, not by sure(): mine() is not filtered)
+        const px=new Map();let bad=false;   // every source copy of this square, oldest first, and a target's own copy it does not give
+        for(const e of [...have,...tgt.filter(e=>e.tiles.has(k)&&!have.includes(e))]){const d=await jmFixPx(e.tiles.get(k),x1);if(!d){bad=true;break}px.set(e,d.slice())}
+        if(bad){s.bad.push(k);continue}   // a copy that cannot be read: this image stays as it is in every folder
+        for(const e of tgt){if(gone(e))continue;const own=px.get(e),img=x1.createImageData(512,512),o=img.data;let added=0,conf=0;const counts=new Uint32Array(have.length);if(own)o.set(own);
+          for(let i=0;i<o.length;i+=4){if(o[i+3])continue;let pick=null,diff=false,winner=-1;
+            for(let hi=0;hi<have.length;hi++){const h=have[hi];if(h===e)continue;const d=px.get(h);if(!d[i+3])continue;const hm=dm(h);if(hm&&!hm[i>>2])continue;
+              if(pick&&(pick[i]!==d[i]||pick[i+1]!==d[i+1]||pick[i+2]!==d[i+2]||pick[i+3]!==d[i+3]))diff=true;pick=d;winner=hi}   // later = newer
+            if(!pick)continue;o[i]=pick[i];o[i+1]=pick[i+1];o[i+2]=pick[i+2];o[i+3]=pick[i+3];added++;counts[winner]++;if(diff)conf++}
+          if(!added)continue;const trace={added,chosen:have.flatMap((h,i)=>counts[i]?[[h.label,counts[i]]]:[])};x1.putImageData(img,0,0);
+          const blob=await new Promise(r=>c1.toBlob(r,"image/png"));if(!blob){s.bad.push(k);continue}
+          if(near.get(e).has(c)){const al=new Uint8Array(262144);for(let i=0;i<262144;i++)al[i]=o[i*4+3]?1:0;wait.get(e).push({k,al,blob,conf,trace});continue}
+          add(e,{name:`${e.label}/overworld/${k}.png`,file:blob,conf,trace,pre:e.tiles.get(k)||null})}}
+      for(const e of [...F].sort(byRk)){const w=wait.get(e);if(gone(e)||!w.length)continue;O.firstElementChild.textContent=`第 ${fl} 層：正在確認補上的圖…`;
+        const r=await jmFixKeep(e,w,x1);for(const k of r.cut)cuts.push([e,e.label+" "+k]);
+        for(const c of r.keep)if(!add(e,{name:`${e.label}/overworld/${c.k}.png`,file:c.blob,conf:c.conf,trace:c.trace,pre:e.tiles.get(c.k)||null}))break}
+      for(const r of (await jmWpMerge(F,wf,s)).sort((a,b)=>byRk(a.e,b.e)))add(r.e,{name:`${r.e.label}/waypoints/WaypointData.dat`,file:new Blob([r.bytes]),wp:r.n,pre:wf.get(r.e.label)||null});
+      if(big.size===nbig)break;
+      for(const e of F)drop(e);cutoff=cut0;Object.assign(s,JSON.parse(s0))}   // a folder alone over the limit: this floor again without it
+    const kept=out.filter(o=>F.includes(o.e));s.n=kept.filter(o=>!o.wp).length;s.wp=kept.reduce((a,o)=>a+(o.wp||0),0);s.wpf=kept.filter(o=>o.wp).length;
+    s.conflict=kept.reduce((a,o)=>a+(o.conf||0),0);s.cut=cuts.filter(([e])=>!gone(e)).map(x=>x[1])}
+  for(const s of sum){const F=byFl.get(s.floor);s.big=F.filter(e=>big.has(e)).map(e=>e.label);s.next=s.folders.length<2?[]:F.filter(e=>!big.has(e)&&gone(e)).map(e=>e.label)}
+  const unk=fs.filter(F=>!F.floor),flN=f=>`第 ${f} 層`,nNext=sum.reduce((a,s)=>a+s.next.length,0),nBig=sum.reduce((a,s)=>a+s.big.length,0);
   const recent=jmFixRecent(fs);
-  window.__jmFix={version:JMFIX.VERSION,floors:sum,names:out.map(o=>o.name),unknown:unk.map(F=>F.label),why:Object.fromEntries(unk.map(F=>[F.label,F.why])),recent,excl:Object.fromEntries(fs.map(F=>[F.label,[...F.excl].sort()])),stop,shown:Object.fromEntries(fs.filter(F=>F.floor).map(F=>[F.label,[...F.shown].sort()])),
-    site:Object.fromEntries(fs.filter(F=>F.floor).map(F=>[F.label,[...F.site].sort()])),sim:Object.fromEntries(fs.filter(F=>F.floor).map(F=>[F.label,[...F.sim].sort()]))};
+  const J={version:JMFIX.VERSION,recent,excl:Object.fromEntries(fs.map(F=>[F.label,[...F.excl].sort()])),part:Object.fromEntries(fs.filter(F=>F.floor&&F.part).map(F=>[F.label,[...F.part].sort()])),floors:sum,names:out.map(o=>o.name),unknown:unk.map(F=>F.label),why:Object.fromEntries(unk.map(F=>[F.label,F.why])),
+    next:sum.flatMap(s=>s.next),big:sum.flatMap(s=>s.big),shown:Object.fromEntries(fs.filter(F=>F.floor).map(F=>[F.label,[...F.shown].sort()])),
+    site:Object.fromEntries(fs.filter(F=>F.floor).map(F=>[F.label,[...F.site].sort()])),sim:Object.fromEntries(fs.filter(F=>F.floor).map(F=>[F.label,[...F.sim].sort()])),
+    E:Object.fromEntries(fs.filter(F=>F.floor&&F.E).map(F=>[F.label,[...F.E].filter(([,m])=>m.some(v=>v)).map(([k])=>k).sort()])),how};
   const row=(t,sub,pill,c)=>`<div class="jmrow"><span class="t"><b>${esc(t)}</b><span>${sub}</span></span><span class="pill ${c}">${pill}</span></div>`;
   const short=l=>l.length>22?l.slice(0,22)+"…":l,few=(a,f=v=>v)=>a.slice(0,5).map(v=>esc(f(v))).join("、")+(a.length>5?"…":"");
-  const left=s=>s.bad.length+s.unshown.length+s.held.length+s.excl.length;   // anything besides 0,-1 left out: never "complete"
-  const extra=s=>[s.skip?`0,-1 那一格不動（${s.skip} 張）`:"",
-    s.excl.length?`${s.excl.length} 格和網站地圖不一致（可能是網站地圖本身的問題），這幾格不用也不改：${few(s.excl,r=>`${short(r.folder)} 的 ${r.coord}（差異 ${r.med.toFixed(2)}，${r.n} 區塊）`)}`:"",
+  const lb=v=>{const [l,c]=v.split(" ");return short(l).replace(/^Triggers_/,"").slice(0,8)+" 的 "+c};
+  const left=s=>s.bad.length+s.unshown.length+s.solo.length+s.held.length+s.excl.length+s.cut.length+s.wpBad.length+s.wpBig.length+s.wpMiss+s.wpMissing.length;   // anything left out: never "complete" (v15.0.2, GPT V15-M1: a point whose group is missing too)
+  // S4 (r3 §3.7): how many squares (and folders' waypoints) are left out on purpose
+  const leftSq=s=>new Set([...s.unshown,...s.solo,...s.held,...s.excl.map(r=>r.folder+" "+r.coord),...s.cut.map(v=>{const [l,k]=v.split(" ");return l+" "+k.slice(k.indexOf("/")+1)}),...s.bad.map(k=>"* "+k.slice(k.indexOf("/")+1))]).size;
+  const leftTxt=ss=>{const a=ss.reduce((x,s)=>x+leftSq(s),0),b=ss.reduce((x,s)=>x+s.wpBad.length+s.wpBig.length,0),c=ss.reduce((x,s)=>x+s.wpMiss,0),d=ss.reduce((x,s)=>x+s.wpMissing.length,0);
+    return[a?`${a} 格地圖`:"",b?`${b} 個資料夾的路標`:"",c?`${c} 個群組找不到的路標`:"",d?`${d} 個缺少路標檔的資料夾`:""].filter(Boolean).join("、")};
+  const BIG=`這個資料夾要補的地圖超過 ${mb(JMFIX.TOTAL)}，網站目前無法修復。你的地圖沒有被改動，不需要還原，也不要一直重試。如果需要處理，請在這一頁上面的回報表單選「更正或其他」回報，並附上這段說明。`;
+  const extra=s=>[
+    s.skip?`0,-1 那一格不動（${s.skip} 張）`:"",   // only a floor with one folder counts it (main v15.0.36)
+    s.big.length?`<b class="warn">${s.big.length} 個資料夾無法修復：${few(s.big,short)}。${BIG}</b>`:"",
+    s.next.length?`${s.next.length} 個資料夾這一批放不下（每批最多 ${mb(JMFIX.TOTAL)}），下一批再補：${few(s.next,short)}`:"",
+    s.excl.length?`${s.excl.length} 格和網站地圖不一致（可能是網站地圖本身的問題），這幾格不用也不改：${few(s.excl,r=>`${short(r.folder)} 的 ${r.coord}（差異 ${r.med.toFixed(2)}，${r.n} 區塊${Number.isFinite(r.bad)?`，${r.bad} 塊不一致`:""}）`)}`:"",
     s.bad.length?`${s.bad.length} 格有讀不到或尺寸不對的圖，這幾格不動：${few(s.bad)}`:"",
-    s.unshown.length?`${s.unshown.length} 格無法確認是這一層的地圖，這幾格不用也不改：${few(s.unshown,v=>{const [l,c]=v.split(" ");return short(l).replace(/^Triggers_/,"").slice(0,8)+" 的 "+c})}`:"",
-    s.held.length?`${s.held.length} 格只靠一小塊地面圖確認，同一格的夜間、地形或洞穴圖沒辦法確認，這幾格整格不用也不改：${few(s.held,v=>{const [l,c]=v.split(" ");return short(l).replace(/^Triggers_/,"").slice(0,8)+" 的 "+c})}`:"",
+    s.solo.length?`${s.solo.length} 格無法確認是這一層的地圖，這幾格不用也不改：${few(s.solo,lb)}`:"",   // one folder: not shown, nothing judged (main v15.0.36)
+    s.unshown.length?`${s.unshown.length} 格有一部分無法確認是這一層的地圖（沒有和已確認的地圖相連，例如登入畫面的世界），那一部分不用也不改：${few(s.unshown,lb)}`:"",
+    s.held.length?`${s.held.length} 格只靠一小塊地面圖確認，同一格的夜間、地形或洞穴圖沒辦法確認，這幾格整格不用也不改：${few(s.held,lb)}`:"",
+    s.cut.length?`${s.cut.length} 張圖補上去後，該資料夾自己無法確認的部分下次會被當成已確認，這幾張不動：${few(s.cut,lb)}`:"",
+    s.wpBad.length?`${s.wpBad.length} 個資料夾的路標檔讀不懂，這幾個資料夾的路標不動：${few(s.wpBad,short)}`:"",
+    s.wpBig.length?`${s.wpBig.length} 個資料夾補上路標後會超過 ${mb(JMWP_MAX)}，這幾個資料夾的路標不動：${few(s.wpBig,short)}`:"",
+    s.wpMiss?`${s.wpMiss} 個路標的群組找不到，沒有補`:"",
+    s.wpMissing.length?`${s.wpMissing.length} 個資料夾沒有路標檔，無法合併路標（未建立新檔）：${s.wpMissing.map(l=>esc(l)).join("、")}`:"",
     s.conflict?`補的時候有 ${s.conflict.toLocaleString()} 個像素各分流畫得不一樣，用最新的那份（各資料夾分開計算）`:""].filter(Boolean).map(t=>`<br>${t}`).join("");
-  const pill=s=>s.n?[`補 ${s.n} 張`,"ok"]:left(s)?["無法確認完整","no"]:["已經完整","no"];
-  O.innerHTML=`${recent.length?`<div class="note warn">有最近修改的資料夾尚無可用來判定樓層的地面圖：${recent.map(esc).join("、")}。若這是你剛連到的分流，請先離開登入區，在實際樓層走一小段，關閉遊戲後重新選擇 mp 再跑一次。</div>`:""}<div class="jmrows">${sum.map(s=>s.folders.length<2?row(flN(s.floor),`只有 1 個資料夾${extra(s)}`,"不用修復","no")
+  const pill=s=>s.n||s.wp?[[s.n?`這批補 ${s.n} 張`:"",s.wp?`路標 ${s.wp} 個`:""].filter(Boolean).join("、"),"ok"]:s.big.length?["無法修復","no"]:s.next.length?["下一批","no"]:left(s)?[`完成，${leftTxt([s])}不補`,"no"]:["已經完整","no"];
+  O.innerHTML=`${recent.length?`<div class="note warn">有最近修改的資料夾尚無可用來判定樓層的地面圖：${recent.map(esc).join("、")}。若這是你剛連到的分流，請先離開登入區，在實際樓層走一小段，關閉遊戲後重新選擇 mp 再跑一次。</div>`:""}<div class="jmrows">${sum.map(s=>s.folders.length<2?row(flN(s.floor),`只有 1 個資料夾，沒有可合併的其他資料夾${extra(s)}`,"不用修復","no")
       :row(flN(s.floor),`${s.folders.length} 個資料夾：${s.folders.map(l=>esc(short(l))).join("、")}${extra(s)}`,...pill(s))).join("")}
     ${unk.length?`<details class="jmfold" open><summary>不處理 ${unk.length}</summary><div class="jmrows">${unk.map(F=>row(short(F.label),esc(F.why||""),"不處理","no")).join("")}</div></details>`:""}</div>`;
-  if(stop){note.innerHTML=`<b class="warn">要補的地圖超過 ${mb(JMFIX.TOTAL)}，為了不讓瀏覽器記憶體不足，這次停止，沒有產生修復檔。</b>`;return}
-  const multi=sum.filter(s=>s.folders.length>1);
-  if(!out.length){note.textContent=!multi.length?"沒有同一層有好幾個資料夾的情形，不用修復。":multi.some(left)?"沒有產生修復檔。有些地圖讀不到或無法確認是哪一層，已經略過，所以無法確認是否完整。":"各分流的地圖已經完整，不用修復。";return}
-  const parts=[];for(const o of out){const sz=o.file.size+JMFIX_HEAD(o.name),p=parts[parts.length-1];
+  const multi=sum.filter(s=>s.folders.length>1),pre=how.done?`上次的 ${how.done} 包都已放好。`:how.nojob==="none"?"這個瀏覽器沒有這份 mp 的修復紀錄，無法檢查每包是否都放好。":how.nojob==="off"?"這個瀏覽器不能保存修復紀錄，無法檢查每包是否都放好。":"";
+  const unknownNote=unk.length?`另有 ${unk.length} 個資料夾未確認樓層，不處理，無法判定其完整性。`:"";
+  if(!out.length){J.result=nBig?"big":unk.length?"done_left":!multi.length?"none":multi.some(left)?"done_left":"complete";
+    note.innerHTML=pre+(nBig?`<b class="warn">沒有產生修復檔。${nBig} 個資料夾無法修復，見上面的說明。</b>`
+      :!multi.length?(unk.length?"已辨識的資料夾不足以確認是否需要修復。":"沒有同一層有好幾個資料夾的情形，不用修復。")
+      :multi.some(left)?`修復完成，有 ${leftTxt(multi)}本來就不補，原因見上面各樓層的說明。`:unk.length?"已辨識的同樓層分流沒有需補的項目。":"各分流的地圖已經完整，不用修復。")+unknownNote;window.__jmFix=J;return}
+  const parts=[];for(const o of out){const sz=o.sz,p=parts[parts.length-1];
     if(p&&p.bytes+sz+22<=JMFIX.PART&&p.items.length<JMFIX.MAXN){p.items.push(o);p.bytes+=sz}else parts.push({items:[o],bytes:sz})}
-  window.__jmFix.parts=parts.map(p=>p.items.map(o=>o.name));window.__jmFix.partBytes=parts.map(p=>p.bytes+22);
-  note.innerHTML=`共 ${out.length} 張（${mb(total)}）${parts.length>1?`，<b class="warn">分成 ${parts.length} 個壓縮檔，每個都要放進去</b>`:""}${multi.some(left)?"。有些地圖略過，見下面的說明":""}。下載後照上面第 5 步放進 <b>mp</b> 資料夾。`;
-  const d=new Date(),ds=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
-  $("jmFixDl").innerHTML=parts.map((p,i)=>`<button class="repbtn" data-jmfix="${i}" title="${mb(p.bytes)}">⬇ 下載修復檔${parts.length>1?` ${i+1}／${parts.length}`:""}</button>`).join("");
-  $("jmFixDl").querySelectorAll("[data-jmfix]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.jmfix;b.disabled=true;
-    try{const z=await jmZip(parts[i].items),a=document.createElement("a");a.href=URL.createObjectURL(z);a.download=`jm_fix_${ds}${parts.length>1?"_"+(i+1):""}.zip`;
-      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-    catch(e){note.innerHTML=`<b class="warn">壓縮檔產生失敗（${esc(e&&e.message||e)}）。可能是記憶體不足，請關掉其他分頁後重新選一次資料夾。</b>`}
-    finally{b.disabled=false}})}
+  const id=jmFixNewId(jmFixJobsRead());parts.forEach((p,i)=>p.zip=`jm_fix_${id}_${i+1}of${parts.length}.zip`);
+  J.parts=parts.map(p=>p.items.map(o=>o.name));J.partBytes=parts.map(p=>p.bytes+22);J.zips=parts.map(p=>p.zip);J.job=id;J.result="zips";
+  note.textContent="正在記下這次的修復檔…";
+  const rec=await jmFixRecord(id,parts,jmFixPaths(files),new Set(fs.map(F=>F.label)),{next:sum.flatMap(s=>s.next),big:sum.flatMap(s=>s.big),from:how.from||null,why:how.why||null});
+  note.textContent="正在建立來源追溯報告…";let audit=null;
+  try{audit=await jmFixAudit(id,parts,rec,byFl,wf,sum,J.unknown);J.audit={available:true,bytes:audit.size,verified:false}}
+  catch(e){J.audit={available:false,verified:false,error:String(e&&e.message||e)}}
+  const saved=jmFixSave(rec);J.saved=saved;
+  const nImg=out.filter(o=>!o.wp).length,nWp=out.length-nImg;
+  note.innerHTML=`${pre}這批補 ${[nImg?`${nImg} 張地圖`:"",nWp?`${nWp} 個分流的路標`:""].filter(Boolean).join("、")}（${mb(total)}）${nNext?`，<b class="warn">另 ${nNext} 個資料夾下一批</b>`:""}${parts.length>1?`，<b class="warn">分成 ${parts.length} 個壓縮檔，每個都要放進去</b>`:""}${multi.some(left)||nBig?"。有些地圖或路標未處理，見上面的說明":""}。作業代號 <code>${esc(id)}</code>。下載後照上面第 5 步放進 <b>mp</b> 資料夾（放進去之前不要開遊戲），放好後回到這裡再選一次 mp 檢查${nNext?"，會接著產生下一批":""}。${unknownNote}${saved?"":`<br><b class="warn">這次沒有留下紀錄，無法事後檢查。</b>`}`;
+  $("jmFixDl").innerHTML=parts.map((p,i)=>`<button class="repbtn" data-jmfix="${i}" title="${mb(p.bytes)}">⬇ 下載修復檔${parts.length>1?` ${i+1}／${parts.length}`:""}</button>`).join("")+`<span class="muted" id="jmFixDlMsg"></span>`+(audit?`<button class="repbtn" data-jmaudit>⬇ 來源追溯報告（JSON，${mb(audit.size)}）</button>`:"");
+  const auditNote=audit?`<br>來源追溯報告可另行下載；尚未獨立驗證。報告不放進 mp。`: ` <br><b class="warn">來源報告無法產生，輸出尚未獨立驗證（${esc(J.audit.error)}）。</b>`;note.innerHTML+=auditNote;
+  const ab=$("jmFixDl").querySelector("[data-jmaudit]");if(ab&&audit)ab.onclick=()=>{if(tok!==JMS.tok||JMS.phase!=="ready")return false;jmFixPhase("zip");
+    try{const a=document.createElement("a"),url=URL.createObjectURL(audit);a.href=url;a.download=`jm_fix_${id}_audit.json`;document.body.appendChild(a);try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}return true}
+    catch(e){const m=$("jmFixDlMsg");if(m)m.textContent=`來源報告下載失敗：${String(e&&e.message||e)}`;return false}
+    finally{if(tok===JMS.tok)jmFixPhase("ready")}};
+  // W4-M05: one zip at a time, only in this session and only while its zips are ready; "started" is all the page can know
+  J.started=[];J.zipErrors=0;
+  $("jmFixDl").querySelectorAll("[data-jmfix]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.jmfix;if(tok!==JMS.tok||JMS.phase!=="ready")return false;jmFixPhase("zip");
+    try{const z=await jmZip(parts[i].items);if(tok!==JMS.tok)return false;const a=document.createElement("a");a.href=URL.createObjectURL(z);a.download=parts[i].zip;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);J.started.push(i);
+      const m=$("jmFixDlMsg");if(m)m.textContent=` 已交給瀏覽器下載：${parts[i].zip}（請在瀏覽器確認下載完成）`}
+    catch(e){if(tok!==JMS.tok)return false;J.zipErrors++;const m=$("jmFixDlMsg");if(m)m.textContent="";
+      note.innerHTML=`<b class="warn">壓縮檔產生失敗（${esc(e&&e.message||e)}）。可能是記憶體不足，請關掉其他分頁後再按一次下載，或重新選一次資料夾。</b>`+auditNote}
+    finally{if(tok===JMS.tok)jmFixPhase("ready")}return true});window.__jmFix=J}
 async function jmRunFull(files){const O=$("jmOut");window.__jm=null;window.__jmFull=null;JMG=[];jmPopClose();
   $("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 全地圖打包</button>`;$("jmDlNote").textContent="正在讀取…";
   const groups=jmGroups(files);O.innerHTML=`<div class="muted">找到 ${groups.length} 個世界資料夾，正在確認哪個是第 1 層…</div>`;
-  let refs;try{refs=await Promise.all(JMFLS().map(f=>jmRef(f)))}catch(e){O.innerHTML=`<div class="note warn">讀不到網站的地圖資料，請重新整理頁面再試一次。</div>`;return}
+  let refs;try{refs=await jmRefAll()}catch(e){O.innerHTML=`<div class="note warn">讀不到網站的地圖資料，請重新整理頁面再試一次。</div>`;return}
   const cv=document.createElement("canvas");const worlds=groups.filter(g=>!g.dg);
   for(let i=0;i<worlds.length;i++){O.firstElementChild.textContent=`正在確認第 ${i+1}／${worlds.length} 個資料夾…`;await jmDetect(worlds[i],refs,cv,jmQuick)}
   const f1=groups.filter(g=>g.state==="f1");
@@ -3068,7 +3474,7 @@ async function jmRun(files){const O=$("jmOut");window.__jm=null;JMG=[];{const h=
   const groups=jmGroups(files);
   if(!groups.length){O.innerHTML=`<div class="note warn">選的資料夾裡找不到 JourneyMap 的地圖（<code>day</code> 或高度層資料夾裡 <code>3,7.png</code> 這種檔案）。請確認選的是 <code>journeymap\\data\\mp</code>。</div>`;return}
   O.innerHTML=`<div class="muted">找到 ${groups.length} 個世界資料夾，正在和網站地圖比對…</div>`;
-  let refs;try{refs=await Promise.all(JMFLS().map(f=>jmRef(f)))}catch(e){O.innerHTML=`<div class="note warn">讀不到網站的地圖資料，請重新整理頁面再試一次。</div>`;return}
+  let refs;try{refs=await jmRefAll()}catch(e){O.innerHTML=`<div class="note warn">讀不到網站的地圖資料，請重新整理頁面再試一次。</div>`;return}
   const cv=document.createElement("canvas");
   const worlds=groups.filter(g=>!g.dg);
   for(let i=0;i<worlds.length;i++){O.firstElementChild.textContent=`正在比對第 ${i+1}／${worlds.length} 個資料夾（${worlds[i].files.length} 張地面地圖）…`;await jmDetect(worlds[i],refs,cv,jmAnalyze)}
@@ -3383,12 +3789,12 @@ function buildFormReport(){
       <li><b>選資料夾</b>：按下面的按鈕，在路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」。這只是讓網頁讀取。這是官方啟動器的預設位置，遊戲裝在別的地方的話，請找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。</li>
       <li><b>先備份</b>：在同一個 <code>data</code> 資料夾裡，把 <b>mp</b> 資料夾整個複製到桌面。打開桌面那份，確認裡面有 <code>Triggers_</code> 開頭的資料夾。</li>
       <li><b>下載修復檔</b>：看下面的結果，標「補 N 張」的樓層才會修。按「下載修復檔」（分成好幾個時每個都要下載）。</li>
-      <li><b>放進去</b>：打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。</li>
-      <li><b>進遊戲確認</b>：結果裡標「補 N 張」的樓層，每個分流都會加上其他分流畫過的地方。每次連到新的分流，都要再跑一次。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話：關掉遊戲，確認桌面的備份還在，把 <code>data</code> 裡的 <b>mp</b> 改名成 <b>mp_修復後</b>，再把桌面備份的 <b>mp</b> 複製回 <code>data</code>。進遊戲確認恢復後，<b>mp_修復後</b> 要不要刪由你決定。</li></ol>
-    <div class="jmscope"><span><b>會補</b>：地面、夜晚、等高線、生態域和室內・洞穴各層的地圖</span><span><b>不動</b>：已經畫好的地方；路標（waypoint）；座標 0,-1 那一格（站長的地圖裡，登入畫面的世界被畫進了這一格）；認不出樓層或同時像好幾層的資料夾；和網站地圖、其他分流都對不起來，無法確認是哪一層的格子；讀不到的圖</span><span>從來沒走過的地方合併不出來。連到新分流後，請依第 6 步重新處理。</span></div>
+      <li><b>放進去</b>：打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。<b>下載後、放進去之前不要開遊戲</b>。放好後回到這裡再選一次 mp：網站會檢查每一包是否都放好，還有下一批的話會接著產生。</li>
+      <li><b>進遊戲確認</b>：結果裡標「補 N 張」的樓層，每個分流都會加上其他分流畫過的地方。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話：關掉遊戲，確認桌面的備份還在，把 <code>data</code> 裡的 <b>mp</b> 改名成 <b>mp_修復後</b>，再把桌面備份的 <b>mp</b> 複製回 <code>data</code>。進遊戲確認恢復後，<b>mp_修復後</b> 要不要刪由你決定。</li></ol>
+    <div class="jmscope"><span><b>會補</b>：地面、夜晚、等高線、生態域和室內・洞穴各層的地圖；路標（waypoint）：同一層各分流的路標合併，每個分流都有全部的路標（死亡和暫存的不共用）</span><span><b>路標</b>：只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉</span><span><b>不動</b>：已經畫好的地方；各分流原本就有的路標；認不出樓層或同時像好幾層的資料夾；和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）；無法確認是這一層、也沒有和已確認的地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）；讀不到的圖</span><span><b>檢查的限制</b>：每次產生修復檔，網站會在這個瀏覽器記下每個檔案的內容（最多記 5 次），再選一次 mp 時用來檢查有沒有放好。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</span><span>從來沒走過的地方合併不出來。每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</span></div>
     </details>
     <div class="jmtools"><label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden><span id="jmFixDl"></span></div>
-    <div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
+    <div class="muted jmdlnote" id="jmFixState" aria-live="polite"></div><div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
     <div id="jmFixOut" class="jmout" aria-live="polite"></div>
   </article>
   </div><div class="rcol rc-q">
@@ -3397,7 +3803,7 @@ function buildFormReport(){
   <article class="bcard"><h4 class="sec">已收錄 <span class="c" id="doneC"></span></h4><div id="doneL"></div></article></div></div></div>`;
   if(COLLAB_PAUSE){$("jmDir").disabled=true;pauseBtn($("jmPick"));$("jmPick").removeAttribute("for");$("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 下載壓縮檔</button>`;$("jmDlNote").textContent="暫停中，見上方說明。";$("jmPick").closest(".jmtools").insertAdjacentHTML("beforebegin",`<div class="note warn pausenote">${PAUSE_MSG}</div>`)}
   $("jmDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmChoose(fs)};
-  $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixRun(fs)};
+  $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
   rBuilt=true}
 function renderReport(){
   if(FORM_PREFILL){if(!rBuilt)buildFormReport();if(!COLLAB_PAUSE)$("formGo").href=formUrl(FL);pauseBtn($("formGo"));showCollab()}
