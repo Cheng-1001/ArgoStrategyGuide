@@ -41,7 +41,7 @@
 | `SAO.SPOTS[].dg.loot[][1]` | resolved | 7 |
 | `SAO.SPOTS[].items[]` | resolved | 10 |
 | `SAO.SPOTS[].mons[]` | resolved | 60 |
-| `SAO23.extra{key}` | resolved | 53 |
+| `SAO23.extra{key}` | resolved | 54 |
 | `SAO23.floors{}.BOSS_SPAWNS[][0]` | resolved | 15 |
 | `SAO23.floors{}.M[].drops[][0]` | resolved | 268 |
 | `SAO23.floors{}.M[].zone` | resolved | 137 |
@@ -51,7 +51,7 @@
 | `SAO23.floors{}.spots[].mons[]` | resolved | 108 |
 | `SAO23.floors{}.spots[].zone` | resolved | 22 |
 | `SAO23.floors{}.spots[].zone[]` | resolved | 2 |
-| `SAO23_ITEMS{}[0]` | excluded-row | 21 |
+| `SAO23_ITEMS{}[0]` | excluded-row | 22 |
 | `SAO23_ITEMS{}[0]` | no-catalogue | 1 |
 | `SAO23_ITEMS{}[0]` | resolved | 117 |
 | `SAO_BOSSES.world[].roulette0[][0]` | resolved | 3 |
@@ -70,8 +70,8 @@
 | `SAO_EVENTS.dungeons[].dg.loot[][0]` | unresolved | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | excluded-row | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | resolved | 4 |
-| `SAO_EVENTS.eqPatch.items{key}` | resolved | 44 |
-| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 44 |
+| `SAO_EVENTS.eqPatch.items{key}` | resolved | 41 |
+| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 41 |
 | `SAO_GACHA.banners[].items[].en` | resolved | 7 |
 | `SAO_GACHA.banners[].items[].en` | unresolved | 19 |
 | `SAO_GACHA.banners[].items[].id` | resolved | 2 |
@@ -85,7 +85,7 @@
 | `SAO_GAMEINFO.items[].oid[]` | resolved | 225 |
 | `SAO_GAMEINFO.items[].site` | excluded-row | 261 |
 | `SAO_GAMEINFO.items[].site` | resolved | 24 |
-| `SAO_GAMESTATS.items{key}` | resolved | 125 |
+| `SAO_GAMESTATS.items{key}` | resolved | 128 |
 | `SAO_HINTS{}{key}` | resolved | 49 |
 | `SAO_MAINQ{}[].npc` | excluded-row | 21 |
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
@@ -106,7 +106,7 @@
 | `SAO_SETS.potions[].name` | resolved | 60 |
 | `SAO_SETS.potions[].name` | unresolved | 5 |
 | `SAO_SETS.sets[].members[]` | ambiguous | 1 |
-| `SAO_SETS.sets[].members[]` | resolved | 171 |
+| `SAO_SETS.sets[].members[]` | resolved | 172 |
 | `SAO_SETS.sets[].members[]` | unresolved | 3 |
 | `SAO_ZHNAMES.items[].ids[]` | excluded-row | 42 |
 | `SAO_ZHNAMES.items[].ids[]` | resolved | 675 |
