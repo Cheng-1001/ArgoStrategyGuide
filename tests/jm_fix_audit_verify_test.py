@@ -124,7 +124,7 @@ def main():
         failcase('false_qualification','unsupported report schema',mut_report=lambda r:r.update(qualification='independent'))
         # v15.1.0 (GPT merge review): a square that does not match the site's map (excl) is left alone in every layer. The
         # verifier takes the whole square from unresolved[floor].excl (folder + square), not from one image's source rows
-        check(base['producer']=='v15.1.0' and all(isinstance(s.get('excl'),list) for s in base['unresolved']),'v15.1.0 report declares excl per floor',base['producer'])
+        check(base['producer'] in ('v15.1.0','v15.1.1') and all(isinstance(s.get('excl'),list) for s in base['unresolved']),'v15.1.0 report declares excl per floor',base['producer'])
         def excl_add(r,folder,coord,fl):next(s for s in r['unresolved'] if s['floor']==fl)['excl'].append(dict(folder=folder,coord=coord,med=40.0,n=64))
         pngs=[o for o in base['outputs'] if o['kind']=='png']
         sq=lambda key:key.split('/',1)[1]
