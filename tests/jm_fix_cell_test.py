@@ -422,7 +422,10 @@ try:
         check({f: set((r2.get("shown") or {}).get(f, [])) for f in SAFE} == {f: v for f, v in SHOWN3.items() if f in SAFE},
               f"D round 2 shown squares: what round 1 wrote is accepted by its own rules, X's 0,0 still not: {r2.get('shown')}")
         put(mp2, N, D % ("day", 1, 1), cut(1, 1))     # a new floor-3 folder
-        r3 = run(mp2, {"diff": "inspect", "missing": "regen", "changed": "regen", "notyet": "new"}, tag="D round 3 (continued, new folder)")
+        r3 = run(mp2, DONE, tag="D round 3 (continued, new folder)")
+        c3 = r3["_steps"][-1]["check"] or {}
+        check(c3.get("job") == r1.get("job") and c3.get("view") == "done" and all(x["state"] == "placed" for x in c3.get("packs") or [{"state": "?"}]),
+              f"D round 3 (continued): the check finds round 1's job, every pack placed, the page's done run: {[(x['phase'], x['view']) for x in r3['_steps']]}")
         rec["D_round3"] = {k: v for k, v in r3.items() if not k.startswith("_")}
         print("   D round 3 names:", sorted(r3["names"]))
         check(all(n.startswith(N + "/") for n in r3["names"]) and r3["names"], f"D round 3 (new folder): only the new folder takes anything: {sorted(r3['names'])}")
