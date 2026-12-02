@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="4e2fac23ca">
+<meta name="sao-build" content="438477ea24">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -3902,9 +3902,12 @@ function apply(){schedTiles();declutterSoon();world.style.transform=`translate($
   if(ZOOMING&&varSc&&Math.abs(Math.log(sc/varSc))<.12){clearTimeout(zoomEndT);zoomEndT=setTimeout(()=>{ZOOMING=false;applyVars()},120);return}
   applyVars()}
 function applyVars(){varSc=sc;const zr=fitSc()/sc;const k=Math.max(.8,Math.min(1,fitSc()/.75)),screen=k*Math.max(.92,Math.min(1.08,1.08*Math.pow(zr,.12)));world.style.setProperty("--inv",screen/sc);world.style.setProperty("--tk",Math.max(.62,Math.min(1,.62*Math.pow(1/zr,.23))).toFixed(3));world.style.setProperty("--areaw",Math.max(.7,Math.min(2,2*Math.pow(zr,.5))).toFixed(2));world.classList.toggle("compact",sc<fitSc()*1.9)}
+// zoom limit (GPT 2026-12-02): on a map with tiles, at most 4 CSS px per level-3 tile pixel (1 px = 1 block), an absolute
+// ratio that no longer depends on the stage or floor size; never below the whole-map fit. Maps without tiles keep 10 x fit
+const MAXPX=4;const maxSc=()=>{const m=MP();return m&&m.tiles?Math.max(fitSc(),MAXPX*m.size/1000):fitSc()*10};
 function fit(){const r=stage.getBoundingClientRect();if(!r.width)return;sc=fitSc();tx=(r.width-1000*sc)/2;ty=(r.height-1000*sc)/2;apply();fitted=true}
-function zoomAt(f,cx,cy){const ns=Math.max(fitSc()*.8,Math.min(fitSc()*10,sc*f));const k=ns/sc;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;sc=ns;apply()}
-function centerOn(bx,bz,minZoom){if(!MP())return;if(!fitted)fit();const r=stage.getBoundingClientRect();sc=Math.max(sc,fitSc()*(minZoom||2.2));
+function zoomAt(f,cx,cy){const ns=Math.max(fitSc()*.8,Math.min(maxSc(),sc*f));const k=ns/sc;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;sc=ns;apply()}
+function centerOn(bx,bz,minZoom){if(!MP())return;if(!fitted)fit();const r=stage.getBoundingClientRect();sc=Math.min(Math.max(sc,maxSc()),Math.max(sc,fitSc()*(minZoom||2.2)));
   const mobile=matchMedia("(max-width:820px)").matches;const cx=mobile?r.width/2:(r.width-(panel.hidden?0:Math.max(0,410-(innerWidth-r.right))))/2;
   tx=cx-toPxX(bx)*sc;ty=r.height/2-toPxZ(bz)*sc;apply()}
 window.__centerOn=centerOn;   // tests/jm_pack_test.py
@@ -3938,7 +3941,7 @@ $("dgBack").addEventListener("click",()=>{DGV=null;fitted=false;renderMap();requ
 ["pointerdown","wheel"].forEach(t=>$("dgSel").addEventListener(t,ev=>ev.stopPropagation(),{passive:true}));
 // dungeon mode: zoom to the part of the frame that has data
 function dgFit(){const m=MP();if(!m||!m.dg)return;fit();const r=stage.getBoundingClientRect(),b=m.e.bounds||[m.x0,m.z0,m.x0+m.size,m.z0+m.size];
-  const w=(b[2]-b[0])/m.size*1000,h=(b[3]-b[1])/m.size*1000;sc=Math.max(fitSc(),Math.min(fitSc()*10,0.85*Math.min(r.width/w,r.height/h)));
+  const w=(b[2]-b[0])/m.size*1000,h=(b[3]-b[1])/m.size*1000;sc=Math.max(fitSc(),Math.min(maxSc(),0.85*Math.min(r.width/w,r.height/h)));
   tx=r.width/2-toPxX((b[0]+b[2])/2)*sc;ty=r.height/2-toPxZ((b[1]+b[3])/2)*sc;apply();fitted=true}
 window.__dgMode=()=>DGV;
 // the dungeon panel's map: open it on the map tab
