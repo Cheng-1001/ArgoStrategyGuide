@@ -4,6 +4,9 @@ error), and a second pick of the same mp in one browser meets the job record: th
 presses the button that fits the fixture (「開始新的修復」 for an unplaced batch that the case means to analyse again).
 Added: the checklist's waypoint line (built with the page's own jmFixChecklist), the restore view inside the check, the
 stale note's analysis time, and that 「每個分流都會加上」 is gone.
+v15.1.1 r3 (GPT M1): case W runs real WaypointData.dat files through the page (pick, analyse, download): one folder gets a
+map and waypoints, two get waypoints only; the checklist's folders, floors and file paths equal the zip, and each
+「補 N 個」 equals the points actually added (read back here, death and temp points never shared, old points unchanged).
 
 Original scope: the 「修復分流地圖」 tool's operation flow (GPT W4 flow review of c84652f, item 4): selecting again while a run is
 not finished, runs finishing out of order, quick reselection, unexpected failures in each stage, and reselecting while a
@@ -90,6 +93,81 @@ INIT = r"""
 """
 
 
+# JourneyMap 6 WaypointData.dat (uncompressed NBT), written and read here independently of the page (same as jm_fix_test.py)
+import struct
+
+
+def nstr(t):
+    b = t.encode("utf-8") if isinstance(t, str) else t
+    return struct.pack(">H", len(b)) + b
+
+
+def ntag(t, name, payload):
+    return bytes([t]) + nstr(name) + payload
+
+
+def ncomp(*kids):
+    return b"".join(kids) + b"\0"
+
+
+def wp_point(guid, name, xyz, group, color=-12884949):
+    pos = ncomp(ntag(3, "x", struct.pack(">i", xyz[0])), ntag(3, "y", struct.pack(">i", xyz[1])), ntag(3, "z", struct.pack(">i", xyz[2])),
+                ntag(8, "dimension", nstr("minecraft:overworld")))
+    return ntag(10, guid, ncomp(ntag(10, "settings", ncomp(ntag(1, "enable", b"\1"))), ntag(3, "color", struct.pack(">i", color)),
+                                ntag(10, "pos", pos), ntag(8, "groupId", nstr(group)), ntag(8, "name", nstr(name)), ntag(8, "guid", nstr(guid)),
+                                ntag(9, "dimensions", b"\x08" + struct.pack(">i", 1) + nstr("minecraft:overworld"))))
+
+
+def wp_group(guid, name):
+    return ntag(10, guid, ncomp(ntag(8, "name", nstr(name)), ntag(8, "guid", nstr(guid)), ntag(8, "modId", nstr("journeymap"))))
+
+
+BUILTIN = [wp_group(g, n) for g, n in (("journeymap_all", "全部"), ("journeymap_death", "死亡"), ("journeymap_temp", "暫存"), ("journeymap_default", "預設"))]
+
+
+def wp_file(points):
+    kids = [ntag(10, "groups", ncomp(*BUILTIN))]
+    if points:
+        kids.append(ntag(10, "waypoints", ncomp(*points)))
+    return b"\x0a" + nstr("") + ncomp(*kids)
+
+
+def nkids(b, p):
+    out = []
+    while True:
+        t = b[p]
+        if t == 0:
+            return out, p + 1
+        a = p
+        n = struct.unpack(">H", b[p + 1:p + 3])[0]
+        name = b[p + 3:p + 3 + n]
+        p = nskip(b, t, p + 3 + n)
+        out.append((name, t, a, p))
+
+
+def nskip(b, t, p):
+    if t in (1, 2, 3, 4, 5, 6):
+        return p + {1: 1, 2: 2, 3: 4, 4: 8, 5: 4, 6: 8}[t]
+    if t == 8:
+        return p + 2 + struct.unpack(">H", b[p:p + 2])[0]
+    if t == 9:
+        et, n = b[p], struct.unpack(">i", b[p + 1:p + 5])[0]
+        p += 5
+        for _ in range(n):
+            p = nskip(b, et, p)
+        return p
+    if t == 10:
+        return nkids(b, p)[1]
+    raise ValueError(t)
+
+
+def wp_read(b):
+    assert b[:3] == b"\x0a\0\0"
+    top, end = nkids(b, 3)
+    assert end == len(b)
+    return {name.decode(): {k: b[x:y] for k, _, x, y in nkids(b, a + 3 + len(name))[0]} for name, t, a, e in top}
+
+
 def batch_of(labels):
     s = {("A" if "aaaa" in l else "B" if "bbbb" in l else "?") for l in labels}
     return s.pop() if len(s) == 1 else ("none" if not s else "mixed")
@@ -125,6 +203,27 @@ try:
     put(mpB, B3, D % R1, cut(*R1), T + 200)
     put(mpB, B3, D % R3, cut(*R3, (0, 0, 200, 200)), T + 200)
     put(mpB, B4, D % R2, cut(*R2), T + 300)
+
+    # case W: W1 has every map and points p1 + death + temp; W2 lacks half of R2 and has q1; W3 has every map and no point.
+    # Expected: W2 gets R2 (map) and p1; W1 gets q1 only; W3 gets p1 and q1 only. Death and temp points are never shared.
+    mpW = os.path.join(tmp, "mpW")
+    W1, W2, W3 = "Triggers_wwww0001~w1", "Triggers_wwww0002~w2", "Triggers_wwww0003~w3"
+    gp1, gpd, gpt, gq1 = ("44444444-0000-0000-0000-000000000001", "44444444-0000-0000-0000-00000000000d",
+                          "44444444-0000-0000-0000-00000000000e", "55555555-0000-0000-0000-000000000001")
+    WP = {"p1": wp_point(gp1, "W1 的點", (100, 70, 200), "journeymap_default"),
+          "pd": wp_point(gpd, "死亡 00:05:24 12-03-2026", (5, 6, 7), "journeymap_death"),
+          "pt": wp_point(gpt, "暫存", (8, 9, 10), "journeymap_temp"),
+          "q1": wp_point(gq1, "W2 的點", (300, 71, 400), "journeymap_default")}
+    WFW = {W1: wp_file([WP["p1"], WP["pd"], WP["pt"]]), W2: wp_file([WP["q1"]]), W3: wp_file([])}
+    put(mpW, W1, D % R1, cut(*R1), T); put(mpW, W1, D % R2, cut(*R2), T)
+    put(mpW, W2, D % R1, cut(*R1), T + 100); put(mpW, W2, D % R2, cut(*R2, (0, 0, 256, 512)), T + 100)
+    put(mpW, W3, D % R1, cut(*R1), T + 200); put(mpW, W3, D % R2, cut(*R2), T + 200)
+    for f, data in WFW.items():
+        q = os.path.join(mpW, f, "waypoints", "WaypointData.dat")
+        os.makedirs(os.path.dirname(q), exist_ok=True)
+        open(q, "wb").write(data)
+        os.utime(q, (T + 10, T + 10))
+    WANT_ADD = {W1: [gq1], W2: [gp1], W3: [gp1, gq1]}
 
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -172,7 +271,7 @@ try:
             st = pg.evaluate("""()=>{const o=document.getElementById('jmFixOut'),d=document.getElementById('jmFixDl'),i=document.getElementById('jmFixDir');
               return {out:o.innerText,note:document.getElementById('jmFixNote').innerText,btns:d.querySelectorAll('[data-jmfix]').length,   // v15.1.0 also has the audit button
                 names:(window.__jmFix&&window.__jmFix.names)||null,parts:(window.__jmFix&&window.__jmFix.parts)||null,job:(window.__jmFix&&window.__jmFix.job)||null,phase:window.__jmFixState.phase,refused:window.__jmFixState.refused,
-                view:(window.__jmFixCheck&&window.__jmFixCheck.view)||null,inputDisabled:i.disabled,log:window.__outLog.slice(),rej:window.__rej.slice()}}""")
+                view:(window.__jmFixCheck&&window.__jmFixCheck.view)||null,ck:window.__jmFixCheck||null,how:(window.__jmFix&&window.__jmFix.how)||null,inputDisabled:i.disabled,log:window.__outLog.slice(),rej:window.__rej.slice()}}""")
             st["outBatch"] = batch_of(re.findall(r"Triggers_(?:aaaa|bbbb)\d{4}~\w\d", st["out"]))
             st["nameBatch"] = batch_of([n.split("/")[0] for n in st["names"]]) if st["names"] else "none"
             st["bStarted"] = any("找到 4 個" in t or "bbbb" in t for t in st["log"])   # batch A has 3 folders, B has 4
@@ -198,16 +297,27 @@ try:
             pg.click(f"#jmFixOut [data-jmc='{key}']")
             return settle(pg)
 
-        def pick(pg, path, fit=("notyet", "diff"), key="new"):
-            """select, then, if the job record asks, record the view and prompt and press the fixture's button"""
+        def pick(pg, path, expect=None):
+            """select; when the browser holds a job for these folders (expect = its id) the page must ask about exactly that
+            job, with a view that fits its fingerprint and pack states (notyet: fp same and no pack placed; diff: fp few or
+            diff), and 「開始新的修復」 must start a new job from it (how = {from: expect, why: new}). expect None: no ask."""
             how = select(pg, path); settle(pg)
             st = state(pg)
-            if st["phase"] == "ask":
-                asks.append((st["view"], st["out"][:200]))
-                print(f"  [ask] view={st['view']} prompt: " + st["out"].replace("\n", " | ")[:200])
-                check(st["view"] in fit, f"pick: the job record asks with a view this case expects ({fit}): {st['view']}")
-                if st["view"] in fit:
-                    press(pg, key)
+            if expect is None:
+                check(st["phase"] != "ask", f"pick: no job record for these folders in this browser, so no ask: {st['phase']} {st['view']}")
+                return how
+            ck = st["ck"] or {}
+            asks.append((st["view"], st["out"][:200], ck.get("fp")))
+            print(f"  [ask] view={st['view']} fp={ck.get('fp')} job={ck.get('job')} prompt: " + st["out"].replace("\n", " | ")[:200])
+            fits = (st["view"] == "notyet" and ck.get("fp") == "same" and all(x["state"] == "not" for x in ck.get("packs") or [{"state": "?"}])) or \
+                   (st["view"] == "diff" and ck.get("fp") in ("few", "diff"))
+            check(st["phase"] == "ask" and ck.get("job") == expect and expect in st["out"] and fits,
+                  f"pick: the page asks about the last job {expect} with a view that fits fp and packs: {st['phase']} {st['view']} fp {ck.get('fp')} job {ck.get('job')}")
+            if st["phase"] == "ask" and pg.locator("#jmFixOut [data-jmc='new']").count():
+                press(pg, "new")
+                st2 = state(pg)
+                check(st2["phase"] == "ready" and st2["job"] and st2["job"] != expect and (st2["how"] or {}).get("from") == expect and (st2["how"] or {}).get("why") == "new",
+                      f"pick: 開始新的修復 starts a new job from {expect}: {st2['phase']} job {st2['job']} how {st2['how']}")
             return how
 
         def report(tag, st, extra=""):
@@ -228,8 +338,7 @@ try:
         check(not any(n.startswith(A3 + "/") for n in sA["names"] or []), "baseline: a folder that already has everything gets nothing")
         # item 2: every result has its own job id, shown in the note and in the zip's name, unique even within one second
         # (continued flow: mpA's job is recorded in this browser, so picking mpA again asks first; 開始新的修復 analyses again)
-        pick(pg, mpA); sA2 = state(pg)
-        check(asks and asks[-1][0] in ("notyet", "diff") and sA["job"] in asks[-1][1], f"continued flow: picking the same unplaced mp again shows the job check first (notyet, or diff when the fixture has too few files to fingerprint), naming the last job: {asks[-1:]}")
+        pick(pg, mpA, expect=sA["job"]); sA2 = state(pg)
         ids = [sA["job"], sB["job"], sA2["job"]]
         check(all(ids) and len(set(ids)) == 3, f"item 2: every analysis gets its own batch id: {ids}")
         check(bool(sA2["job"]) and sA2["job"] in sA2["note"], f"item 2: the note shows the batch id: {sA2['note'][:120]!r}")
@@ -253,8 +362,9 @@ try:
         pg = page()
         pg.clock.set_fixed_time("2026-12-02T14:30:05")
         two = []
+        last = None
         for _ in range(2):
-            pick(pg, mpA); s1 = state(pg)
+            pick(pg, mpA, expect=last); s1 = state(pg); last = s1["job"]
             d = download(pg); two.append((s1["job"], s1["note"], d.suggested_filename if d else None))
         print(f"  [same second] {[(b, f) for b, _, f in two]}")
         check(all(b for b, _, _ in two) and two[0][0] != two[1][0] and all(b in n and b in (f or "") for b, n, f in two)
@@ -399,6 +509,53 @@ try:
         check(zb[0] == "A", f"D: downloading again after the failure succeeds: {zb[0]} {zb[1]}")
         nt = pg.inner_text("#jmFixNote")
         check("失敗" not in nt and "整張取代" in nt, f"D: after a successful retry the note is the batch's note again, without the failure: {nt[:160]!r}")
+        pg.close()
+
+        # ---- case W (GPT M1): waypoints end to end: pick, analyse, download, then the list against the zip and the files
+        pg = page()
+        select(pg, mpW); settle(pg); st = state(pg); report("W", st)
+        zipsW = {}
+        for i in range(pg.locator("#jmFixDl [data-jmfix]").count()):
+            d = download(pg, i)
+            if d:
+                z = zipfile.ZipFile(d.path())
+                zipsW.update({n: z.read(n) for n in z.namelist()})
+        WK = lambda f: f + "/waypoints/WaypointData.dat"
+        want_names = sorted([W2 + "/overworld/day/%d,%d.png" % R2] + [WK(f) for f in (W1, W2, W3)])
+        check(sorted(zipsW) == want_names, f"W: the zip holds W2's map and the three waypoint files, nothing else: {sorted(zipsW)}")
+        lstW = pg.evaluate("""()=>{const d=document.querySelector('#jmFix details.jmcheck');if(!d)return null;
+            return {names:[...d.querySelectorAll('[data-jmnames]')].flatMap(e=>e.dataset.jmnames.split('|')),
+              folders:[...d.querySelectorAll('.jmckf')].map(f=>({head:f.querySelector('b').textContent,items:[...f.querySelectorAll('li')].map(l=>({t:l.textContent,n:l.dataset.jmnames}))})),
+              summary:d.querySelector('summary').textContent}}""")
+        print("  [W list]", lstW)
+        check(lstW is not None and sorted(lstW["names"]) == sorted(zipsW), f"W: the list's file paths equal the zip entry for entry: {lstW and sorted(lstW['names'])}")
+        heads = {f["head"]: f["items"] for f in (lstW or {}).get("folders", [])}
+        check(set(heads) == {f"第 3 層・{f}" for f in (W1, W2, W3)}, f"W: the list's folders and floors are the receiving ones, floor 3: {sorted(heads)}")
+        check(lstW is not None and "3 個資料夾" in lstW["summary"] and "1 格地圖" in lstW["summary"] and "3 個資料夾的路標" in lstW["summary"],
+              f"W: the summary counts 3 folders, 1 map square, 3 folders with waypoints: {lstW and lstW['summary']}")
+        wpok, detail = True, {}
+        for f in (W1, W2, W3):
+            items = heads.get(f"第 3 層・{f}", [])
+            wl = [x for x in items if x["n"] == WK(f)]
+            maps = [x for x in items if x["n"] != WK(f)]
+            try:
+                old, new = wp_read(WFW[f]), wp_read(zipsW[WK(f)])
+            except Exception as e:
+                check(False, f"W: {f}'s waypoint file reads back ({e!r})")
+                wpok = False
+                continue
+            ow, nw = old.get("waypoints", {}), new.get("waypoints", {})
+            added = [k.decode() for k in nw if k not in ow]
+            detail[f] = (added, [x["t"] for x in items])
+            n_in_list = int(wl[0]["t"].split("補 ")[1].split(" 個")[0]) if len(wl) == 1 and "補 " in wl[0]["t"] else None
+            check(len(wl) == 1 and n_in_list == len(added) and sorted(added) == sorted(WANT_ADD[f]),
+                  f"W: {f[-2:]}: 「補 N 個」 ({n_in_list}) equals the points actually added {added} (expected {WANT_ADD[f]})")
+            check(all(nw.get(k) == v for k, v in ow.items()) and not ({gpd, gpt} & set(added)),
+                  f"W: {f[-2:]}: every old point unchanged; death and temp points are not shared")
+            check((f == W2 and len(maps) == 1 and "地面" in maps[0]["t"] and maps[0]["n"] == W2 + "/overworld/day/%d,%d.png" % R2) or (f != W2 and not maps),
+                  f"W: {f[-2:]}: {'a map square and a waypoint item' if f == W2 else 'waypoints only, no map item'}: {[x['t'] for x in items]}")
+        print("  [W added]", detail)
+        check(not pg.errs and not pg.evaluate("window.__rej"), f"W: no page error: {pg.errs}")
         pg.close()
 
         # ---- case Z (v15.1.1): several packs; pack 1 fails, pack 2 succeeds, pack 1 is retried
