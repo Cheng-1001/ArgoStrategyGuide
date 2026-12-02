@@ -48,7 +48,17 @@
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外、沒有 stale
 - baseline_compare（對 main 94d2c15 的基準）：108 個面板改變，全部看過，都是這次改的物品、同套裝成員、用到它們的配方／NPC、三個地下城和它們的怪物頁；5 筆 E5（e|1292、i|Asterios's Bracelet、i|Black Shield、goview e|1292、goview r|20）都是同一筆資料換成中文標題，`fixed_links.json` 沒改；已重拍 `panels.json`、`transfer.json`（擷取工具改寫的 fixtures、fixed_links.json 已還原）
 
+## 第 2 版微腐化手環（2026-12-02 站長截圖，還沒上線）
+
+- 起點：main `6b5e9ef`
+- 依據：站長 2026-12-02 22:08 的 4 張截圖（F3 玩家 943.7 / -50 / 490.1 面向東、準星方塊 945, -51, 489；視窗「P3 - 鐵匠 手環 腐化」；提示框 神話 等級 18、技能加速 +5%、防禦 +10、HP -40、耐力恢復 +0.6/秒、微弱腐化套裝；屬性視窗「製作地點：P3 - Forgeron Bracelet Corrompu」）。站長這則訊息只有截圖，是接在「D-4 兩個的座標」後面，照 D-4 的第 2 版微腐化手環處理
+- 改的檔案：`data23.js`（SAO23_ITEMS 最後加「微腐化手環 (2)」＝`e|x64`，EXTRA note）、`sets.js`（微弱腐化套裝成員）、`tools/build_npcs.py`→`npcs.js`（NEW23 最後加「P3 - Forgeron Bracelet Corrompu (2)」945,489＝`n3_66`）、`tools/build_recipes.py`→`recipes.js`（新區塊接在最後＝`r|356`，舊的 356 列是前綴）、`events.js`（unmatched 文字）、`changelog.js`、`index.html`、`build/registry_report.md`
+- 身份判斷：和官網 1625 說明（「追獵者」vs「桀驁不馴」）和數值不同，照站長 11/18「圖片、數值不一樣就不覆蓋」當成遊戲才有的另一件；1625 不動
+- 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外；registry 沒改
+
 ## 待架構處理
+
+- **第 3 層同名的 NPC（D6 B14／C8 類）**：兩位「P3 - Forgeron Bracelet Corrompu」（紫水晶礦坑 890,397 做 1625；艾勒薩礦坑地下 945,489 做微腐化手環 (2)），網站內部名稱用「 (2)」區分、畫面顯示同名。兩件物品的遊戲取得途徑都寫同一個名字，沒有加 gameinfo，免得連錯工坊。
 
 - eqPatch 只有一個公告來源、只能改數值欄（不能改攻擊傷害），而且遊戲截圖數值（gamestats）會蓋過它：11/29 公告的 9 件截圖物品、5 件攻擊傷害調整只寫在 note。要支援多篇公告或公告蓋過截圖，要改程式。
 
