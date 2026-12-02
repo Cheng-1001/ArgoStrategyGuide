@@ -1921,8 +1921,11 @@ let CLM=(()=>{try{return localStorage.getItem("sao-cl-mode")==="full"?"full":"su
 function changelogCard(){const C=window.SAO_CHANGELOG||[];if(!C.length)return"";
   const SUM=window.SAO_CHANGELOG_SUM||{},list=(l,c)=>`<ul class="cll${c||""}">${l.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
   const sumLine=t=>{const i=t.indexOf("：");return i>0&&i<=8?`<b>${esc(t.slice(0,i))}</b>：${esc(t.slice(i+1))}`:esc(t)};
-  // the newest day has no summary yet (written the next day, user 2026-11-07): say so instead of listing everything
-  const day=([d,items],k)=>{const [,m,dd]=d.split("-").map(Number),sm=CLM==="sum"&&SUM[d],wait=CLM==="sum"&&!SUM[d]&&k===0;
+  // the newest day has no summary yet: say so instead of listing everything.
+  // 2026-12-03 user「跨日就要有摘要」: the summary is written the same day (tools/changelog_sum_check.py via smoke) but only
+  // shown once that day is over in Taiwan time (UTC+8); until then the newest day shows the waiting line
+  const twToday=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+  const day=([d,items],k)=>{const [,m,dd]=d.split("-").map(Number),sm=CLM==="sum"&&d<twToday&&SUM[d],wait=CLM==="sum"&&!sm&&k===0;
     return`<article class="bcard clday"><div class="clhd"><b class="cld">${m}/${dd}</b><span class="cln">${items.length} 項</span></div>${wait?`<p class="clwait">隔日更新摘要，請先看<button class="linkbtn" data-clm="full">詳細內容</button>。</p>`:sm?`<ul class="cll clsum">${sm.map(t=>`<li>${sumLine(t)}</li>`).join("")}</ul>`:list(items)}</article>`};
   return`<div id="clCard">${C.slice(0,3).map((x,k)=>day(x,k)).join("")}${C.length>3?`<details class="clold"><summary>較早的更新（${C.length-3} 天）</summary><div class="cloldl">${C.slice(3).map(x=>day(x,-1)).join("")}</div></details>`:""}</div>`}
 function renderChangelog(){const W=$("clWrap"),old=W.querySelector(".clold"),oldOpen=!!(old&&old.open),V=$("view-changelog"),y=V.scrollTop;
