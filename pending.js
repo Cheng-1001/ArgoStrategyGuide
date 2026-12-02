@@ -1,7 +1,7 @@
 // 處理中的玩家回報。Google Apps Script 自動產生，不要手改。
 // 只公開回報編號、種類、樓層、送出時間、狀態；名稱和內容要等審核員核准後，才會出現在 reports.js。
 window.SAO_PENDING = {
- "updated": "2026-12-01 18:54",
+ "updated": "2026-12-02 12:54",
  "list": [
   {
    "id": "R0023",
@@ -26,6 +26,13 @@ window.SAO_PENDING = {
    "date": "2026-11-19 16:18",
    "rdate": "2026-11-19",
    "status": "rejected"
+  },
+  {
+   "id": "R0030",
+   "type": "place",
+   "floor": 2,
+   "date": "2026-12-02 12:54",
+   "status": "pending"
   }
  ]
 };
