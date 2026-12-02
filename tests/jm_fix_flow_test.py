@@ -245,6 +245,7 @@ try:
         def rng(rx, rz):
             return f"x {rx * 512}～{rx * 512 + 511}、z {rz * 512}～{rz * 512 + 511}"
         check(lst is not None and rng(*R2) in lst["text"] and rng(*R1) in lst["text"], f"item 3: the list gives each square's world range ({rng(*R2)})")
+        check(lst is not None and f"第 3 層・{A1}" in lst["text"] and f"第 3 層・{A2}" in lst["text"], "item 3 (v15.1.1): each folder on the real list carries its floor (第 3 層)")
         check(lst is not None and "地面" in lst["text"] and "夜晚" in lst["text"] and "不代表" in lst["text"], "item 3: the list names the modes and says folders not on it got nothing (not 'already complete')")
         pg.close()
 
@@ -312,6 +313,9 @@ try:
         pg.close()
 
         # ---- case B: quick reselection, same data and different data, nothing held
+        # v15.1.1 note: the second half (A, then B) meets mpA's job record in this browser, so A stops at its check (ask)
+        # and B simply starts after it; that half shows the final result is one batch, not a race. The mutex is A3/A1/A2
+        # and the first half.
         pg = page()
         h1 = select(pg, mpA); h2 = select(pg, mpA); settle(pg)
         st = state(pg); report("B same", st, f"{h1} / {h2}")
@@ -395,6 +399,27 @@ try:
         check(zb[0] == "A", f"D: downloading again after the failure succeeds: {zb[0]} {zb[1]}")
         nt = pg.inner_text("#jmFixNote")
         check("失敗" not in nt and "整張取代" in nt, f"D: after a successful retry the note is the batch's note again, without the failure: {nt[:160]!r}")
+        pg.close()
+
+        # ---- case Z (v15.1.1): several packs; pack 1 fails, pack 2 succeeds, pack 1 is retried
+        pg = page()
+        pg.evaluate("window.__JMFIX.PART=1000000")
+        select(pg, mpA); settle(pg); st = state(pg)
+        nz = len(st["parts"] or [])
+        base_note = st["note"]
+        pg.evaluate("window.__inj.zipFail=true")
+        download(pg, 0, wait=False); pg.wait_for_timeout(1500)
+        z1 = pg.inner_text("#jmFixNote")
+        d2 = download(pg, 1); z2 = pg.inner_text("#jmFixNote")
+        d1 = download(pg, 0); z3 = pg.inner_text("#jmFixNote")
+        print(f"  [Z] packs {nz}; after fail 1: {z1[-120:]!r}; after 2 ok: {z2[-120:]!r}; after 1 retried: {z3[-80:]!r}")
+        check(nz >= 2 and "壓縮檔產生失敗" in z1 and f"第 1／{nz} 個" in z1 and z1.startswith(base_note.split(chr(10))[0]) and "整張取代" in z1,
+              "Z: pack 1's failure is added under the batch's note (which pack, stale warning kept)")
+        check(d2 is not None and "_2of" in d2.suggested_filename and f"第 1／{nz} 個" in z2 and "壓縮檔產生失敗" in z2,
+              "Z: pack 2 succeeding does not clear pack 1's failure")
+        check(d1 is not None and "_1of" in d1.suggested_filename and "失敗" not in z3 and z3 == base_note,
+              f"Z: retrying pack 1 successfully clears its failure, the note is the batch's note again: {z3[:80]!r}")
+        check(not pg.errs and not pg.evaluate("window.__rej"), f"Z: no page error: {pg.errs}")
         pg.close()
 
         # ---- case E (GPT M2): several parts; while part 1 is zipping, part 2 must not start (normal click, then forced enable)

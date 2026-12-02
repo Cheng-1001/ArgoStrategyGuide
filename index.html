@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="c23a6f1822">
+<meta name="sao-build" content="1ec81d82ec">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -911,7 +911,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=796a011d"></script>
+<script src="changelog.js?v=d9f109df"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=1176eebf"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -3470,13 +3470,14 @@ async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote")
     catch(e){const m=$("jmFixDlMsg");if(m)m.textContent=`來源報告下載失敗：${String(e&&e.message||e)}`;return false}
     finally{if(tok===JMS.tok)jmFixPhase("ready")}};
   // W4-M05: one zip at a time, only in this session and only while its zips are ready; "started" is all the page can know
-  J.started=[];J.zipErrors=0;const base=note.innerHTML;
+  // v15.1.1: a failed pack adds its own line under the batch's note; only that pack's later success removes it
+  J.started=[];J.zipErrors=0;const base=note.innerHTML,zf=new Map(),zfShow=()=>{note.innerHTML=base+[...zf].sort((a,b)=>a[0]-b[0]).map(([,t])=>`<br><b class="warn">${t}</b>`).join("")};
   $("jmFixDl").querySelectorAll("[data-jmfix]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.jmfix;if(tok!==JMS.tok||JMS.phase!=="ready")return false;jmFixPhase("zip");
     try{const z=await jmZip(parts[i].items);if(tok!==JMS.tok)return false;const a=document.createElement("a");a.href=URL.createObjectURL(z);a.download=parts[i].zip;
       document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);J.started.push(i);
-      note.innerHTML=base;const m=$("jmFixDlMsg");if(m)m.textContent=` 已交給瀏覽器下載：${parts[i].zip}（請在瀏覽器確認下載完成）`}
+      zf.delete(i);zfShow();const m=$("jmFixDlMsg");if(m)m.textContent=` 已交給瀏覽器下載：${parts[i].zip}（請在瀏覽器確認下載完成）`}
     catch(e){if(tok!==JMS.tok)return false;J.zipErrors++;const m=$("jmFixDlMsg");if(m)m.textContent="";
-      note.innerHTML=base+`<br><b class="warn">壓縮檔產生失敗（${parts.length>1?`第 ${i+1}／${parts.length} 個，`:""}<code>${esc(parts[i].zip)}</code>：${esc(e&&e.message||e)}）。可能是記憶體不足，請關掉其他分頁後再按一次下載，或重新選一次資料夾。</b>`}
+      zf.set(i,`壓縮檔產生失敗（${parts.length>1?`第 ${i+1}／${parts.length} 個，`:""}<code>${esc(parts[i].zip)}</code>：${esc(e&&e.message||e)}）。可能是記憶體不足，請關掉其他分頁後再按一次下載這一包，或重新選一次資料夾。`);zfShow()}
     finally{if(tok===JMS.tok)jmFixPhase("ready")}return true});window.__jmFix=J}
 async function jmRunFull(files){const O=$("jmOut");window.__jm=null;window.__jmFull=null;JMG=[];jmPopClose();
   $("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 全地圖打包</button>`;$("jmDlNote").textContent="正在讀取…";
