@@ -3868,7 +3868,7 @@ function updateTiles(){tileRaf=0;const m=MP();if(!useTiles()){if(TL.size){tilesE
   if(tilesEl.dataset.base!==base){tilesEl.innerHTML="";TL.clear();tilesEl.dataset.base=base}
   const want=new Set();const add=(lv,c,rr,cls,low)=>{const nm=lv===3?(c+ox)+"_"+(rr+oz):c+"_"+rr;if(lv===3&&l3&&!l3.has(nm))return;const S=sizes[lv],k=lv+"/"+nm;want.add(k);if(TL.has(k))return;
     const u=256*(m.tileFull/S)*(1000/m.size);const im=new Image();im.className=cls;im.alt="";im.decoding="async";im.draggable=false;if(low)im.fetchPriority="low";
-    im.style.cssText=`left:${c*u}px;top:${rr*u}px;width:${u+0.6}px;height:${u+0.6}px`;im.src=`${base}/${k}.jpg?v=${ver}`;im.onerror=()=>im.remove();tilesEl.appendChild(im);TL.set(k,im)};
+    im.style.cssText=`left:${c*u}px;top:${rr*u}px;width:${u}px;height:${u}px`;im.src=`${base}/${k}.jpg?v=${ver}`;im.onerror=()=>im.remove();tilesEl.appendChild(im);TL.set(k,im)};
   // blurry map while zooming (user 2026-11-08「讀取很慢會模糊」「模糊是全地圖」): only level 0 (the whole floor in 640 px, ~8 blocks
   // per pixel) used to sit under the sharp tiles while they loaded. Now the whole of level 1 (~0.4 MB, 4 blocks per pixel) is
   // always loaded, level 2 sits under level 3, tiles load from the middle of the screen outwards, and one ring of tiles
