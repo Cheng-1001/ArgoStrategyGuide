@@ -97,7 +97,6 @@ window.SAO_EVENTS = {
    "1523": { en: "Luminescent Boots", set: {"Critical Strike Chance":  0, "Damage Reduction":  -20} },
    "1525": { en: "Spider Web Boots", set: {"Damage Reduction":  -20, "Max Mana":  8} },
    "1526": { en: "Boots of the Web", set: {"Damage Reduction":  -20, "Mana Regeneration":  0.3} },
-   "1529": { en: "Thief Boots", set: {"Damage Reduction":  -20} },
    "1530": { en: "Amethyst Boots", set: {"Cooldown Reduction":  0} },
    "1539": { en: "Cloak of the Wood Fangs", set: {"Cooldown Reduction":  0, "HEAL_BONUS":  5, "Magic Damage":  -2.5, "Max Mana":  8} },
    "1541": { en: "Cloak of the Misty Fangs", set: {"Attack Speed":  0.3, "Critical Strike Chance":  0, "Stamina Regeneration":  -0.3} },
@@ -114,6 +113,6 @@ window.SAO_EVENTS = {
    "1625": { en: "Bracelet of Faint Corruption", set: {"Critical Strike Chance":  0, "Dodge Rating":  3, "Stamina Regeneration":  0.6} },
    "2522": { en: "Corrupted Draconic Ring", set: {"Critical Strike Chance":  8} }
   },
-  unmatched: "11/29 公告其他調整的物品沒有套用：調整前數值和官網圖鑑對不上的 14 件（失竊護符、寒冰手環、腐化裂隙腰帶、納拉克斯指環、公牛項鍊、阿斯特里歐斯手環、野性手套、鋁土礦耳環、黑盾、腐化面具、神祕短匕、神祕沙漏、神祕卷軸、盜賊手環），網站還沒有的 5 件（強盜幣、加利亞斯核心、無名之戒、赤狼手環、烏爾巴斯手套；公告的第 2 列微腐化手環＝網站「微腐化手環 (2)」、盜賊手環＝強盜飾品工坊的「盜賊手環 (2)」，數值都是站長 12/2 截圖的調整後數值；盜賊戒指、盜賊護符、盜賊手套也改用 12/2 截圖的遊戲數值，不在這裡），以及數值取自遊戲截圖的 9 件（契約之戒、群狼手套、雄鹿腰帶、膠質斗篷、被碾碎的鳥身女妖之戒、蜜色手環、純淨黑瑪瑙硬幣、凶猛手套、黑靴，等新截圖）。11/4 公告的 Lostvayne、Rhitta、Ancient Wood Catalyst／Lantern 也還沒對到。"
+  unmatched: "11/29 公告其他調整的物品沒有套用：調整前數值和官網圖鑑對不上的 14 件（失竊護符、寒冰手環、腐化裂隙腰帶、納拉克斯指環、公牛項鍊、阿斯特里歐斯手環、野性手套、鋁土礦耳環、黑盾、腐化面具、神祕短匕、神祕沙漏、神祕卷軸、盜賊手環），網站還沒有的 5 件（強盜幣、加利亞斯核心、無名之戒、赤狼手環、烏爾巴斯手套；公告的第 2 列微腐化手環＝網站「微腐化手環 (2)」、盜賊手環＝強盜飾品工坊的「盜賊手環 (2)」，數值都是站長 12/2 截圖的調整後數值；盜賊戒指、盜賊護符、盜賊手套、竊賊之靴也改用 12/2 截圖的遊戲數值，不在這裡），以及數值取自遊戲截圖的 9 件（契約之戒、群狼手套、雄鹿腰帶、膠質斗篷、被碾碎的鳥身女妖之戒、蜜色手環、純淨黑瑪瑙硬幣、凶猛手套、黑靴，等新截圖）。11/4 公告的 Lostvayne、Rhitta、Ancient Wood Catalyst／Lantern 也還沒對到。"
  }
 };

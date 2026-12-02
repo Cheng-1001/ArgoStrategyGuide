@@ -70,8 +70,8 @@
 | `SAO_EVENTS.dungeons[].dg.loot[][0]` | unresolved | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | excluded-row | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | resolved | 4 |
-| `SAO_EVENTS.eqPatch.items{key}` | resolved | 41 |
-| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 41 |
+| `SAO_EVENTS.eqPatch.items{key}` | resolved | 40 |
+| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 40 |
 | `SAO_GACHA.banners[].items[].en` | resolved | 7 |
 | `SAO_GACHA.banners[].items[].en` | unresolved | 19 |
 | `SAO_GACHA.banners[].items[].id` | resolved | 2 |
@@ -85,31 +85,31 @@
 | `SAO_GAMEINFO.items[].oid[]` | resolved | 225 |
 | `SAO_GAMEINFO.items[].site` | excluded-row | 261 |
 | `SAO_GAMEINFO.items[].site` | resolved | 24 |
-| `SAO_GAMESTATS.items{key}` | resolved | 128 |
+| `SAO_GAMESTATS.items{key}` | resolved | 130 |
 | `SAO_HINTS{}{key}` | resolved | 49 |
 | `SAO_MAINQ{}[].npc` | excluded-row | 21 |
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
 | `SAO_MOBCODEX.by{}{key}` | resolved | 56 |
 | `SAO_MOBPHOTO.by{}{key}` | resolved | 133 |
-| `SAO_NPC_CALC{key}` | resolved | 77 |
+| `SAO_NPC_CALC{key}` | resolved | 78 |
 | `SAO_RECICONS{key}` | resolved | 19 |
 | `SAO_RECIPES{key}` | ambiguous | 1 |
-| `SAO_RECIPES{key}` | resolved | 102 |
+| `SAO_RECIPES{key}` | resolved | 103 |
 | `SAO_RECIPES{}.items[][0]` | excluded-row | 81 |
-| `SAO_RECIPES{}.items[][0]` | resolved | 276 |
-| `SAO_RECIPES{}.items[][1]` | excluded-row | 276 |
+| `SAO_RECIPES{}.items[][0]` | resolved | 278 |
+| `SAO_RECIPES{}.items[][1]` | excluded-row | 278 |
 | `SAO_RECIPES{}.items[][1]` | resolved | 78 |
 | `SAO_RECIPES{}.items[][1]` | unresolved | 3 |
 | `SAO_RECIPES{}.items[][3][][0]` | ambiguous | 2 |
-| `SAO_RECIPES{}.items[][3][][0]` | resolved | 572 |
+| `SAO_RECIPES{}.items[][3][][0]` | resolved | 577 |
 | `SAO_RECIPES{}.items[][3][][0]` | unresolved | 2 |
 | `SAO_SETS.potions[].name` | resolved | 60 |
 | `SAO_SETS.potions[].name` | unresolved | 5 |
 | `SAO_SETS.sets[].members[]` | ambiguous | 1 |
-| `SAO_SETS.sets[].members[]` | resolved | 172 |
+| `SAO_SETS.sets[].members[]` | resolved | 173 |
 | `SAO_SETS.sets[].members[]` | unresolved | 3 |
 | `SAO_ZHNAMES.items[].ids[]` | excluded-row | 42 |
-| `SAO_ZHNAMES.items[].ids[]` | resolved | 675 |
+| `SAO_ZHNAMES.items[].ids[]` | resolved | 676 |
 | `SAO_ZHNAMES.items[].ids[]` | unresolved | 1 |
 | `SAO_ZHNAMES.mobsByName{key}` | resolved | 78 |
 | `SAO_ZHNAMES.mobs{key}` | resolved | 46 |
@@ -479,7 +479,7 @@
 
 ### W12
 
-- 數量：{"ITEMS fr": 6, "SAO23 fr": 95, "gameinfo oid": 10, "zhnames ids": 116, "配方 id": 5}
+- 數量：{"ITEMS fr": 6, "SAO23 fr": 95, "gameinfo oid": 10, "zhnames ids": 115, "配方 id": 5}
 
 ### 未量測（4）
 

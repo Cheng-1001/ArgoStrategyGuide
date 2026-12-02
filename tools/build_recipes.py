@@ -541,8 +541,11 @@ SHOTS23 = {
     # 2026-12-02 owner screenshot 22:08: the second「P3 - Forgeron Bracelet Corrompu」(window「P3 - 鐵匠 手環 腐化」): MYTHIC 10 min, 55 Col,
     # green / blue / purple Corrupted Fragment ×32 / 16 / 8 (same as the first smith). New key at the end, so no recipe id moves
     (3, "P3 - Forgeron Bracelet Corrompu (2)"): [("微腐化手環 (2)", "splus", 600, [["Corrupted Fragment", 32], ["Corrupted Fragment (2)", 16], ["Corrupted Fragment (3)", 8]], "55", "acc")],
+    # 2026-12-02 owner screenshots 22.36.16 / 22.36.22: window「P3 - Craft 靴子 強盜」(new NPC, so a new key at the end)
+    (3, "P3 - Craft 靴子 強盜"): [("Bottes de Bandit", "b", 300, [["Medium Pouch", 16], ["Bandit Gold Coin", 32]], "30", "acc"),
+                               ("Bottes de Voleur", "a", 300, [["Bottes de Bandit", 1], ["Medium Pouch", 32], ["Bandit Gold Coin", 64]], "30", "acc")],
 }
-OID23 = {"Anneau Occulte": 2486, "Quality Endurance Fortifier III": 1999, "Quality Knowledge Fortifier III": 1998, "Quality Ferocity Fortifier III": 1997,
+OID23 = {"Bottes de Bandit": 1528, "Bottes de Voleur": 1529, "Anneau Occulte": 2486, "Quality Endurance Fortifier III": 1999, "Quality Knowledge Fortifier III": 1998, "Quality Ferocity Fortifier III": 1997,
          "Quality Patience Fortifier III": 2001, "Quality Resistance Fortifier III": 2000, "Quality Vitality Fortifier III": 1996,
          "Quality Health Potion IV": 2466, "Quality Health Potion V": 2467, "Quality Health Potion VI": 2468, "Mana Potion III": 2470,
          "Pioche Renforcée": 2695, "Hache Renforcée": 2707, "Houe Renforcée": 2701, "Parchemin de Réallocation": 1708, "Parchemin de Maîtrise": 1707,
@@ -595,7 +598,7 @@ LV23 = {"Quality Health Potion II": 5, "Quality Mana Potion II": 5, "Quality Sta
         "Pioche de la Forêt": 18, "Houe de la Forêt": 18, "Hache de la Forêt": 18,
         # 2026-11-23 (in30 batch A): tooltip levels of the floor-2 Alchemist's tier I and IV, and the equipment merchant's bow
         "Quality Health Potion I": 1, "Quality Mana Potion I": 1, "Quality Stamina Potion I": 1, "Quality Mana Potion IV": 12,
-        "Quality Stamina Potion IV": 12, "Arc Basique": 3, "劣質法杖": 1, "劣質法杖 (2)": 1, "微腐化手環 (2)": 18}
+        "Quality Stamina Potion IV": 12, "Arc Basique": 3, "劣質法杖": 1, "劣質法杖 (2)": 1, "微腐化手環 (2)": 18, "Bottes de Bandit": 15, "Bottes de Voleur": 16}
 out23 = {}
 for (fl, npc), rows in SHOTS23.items():
     key = "%d|%s" % (fl, npc)

@@ -637,6 +637,7 @@ items:[
  {"zh": "簡易之靴", "ids": ["e|1508"], "en": "Simple Boots", "fr": "Bottes Simples", "src": "news1129"},
  {"zh": "高級長靴", "ids": ["e|1509"], "en": "Superior Boots", "fr": "Bottes Supérieures", "src": "news1129"},
  {"zh": "竊賊之靴", "ids": ["e|1529"], "en": "Thief Boots", "fr": "Bottes de Voleur", "src": "news1129"},
+ {"zh": "強盜之靴", "ids": ["e|1528"], "en": null, "fr": "Bottes de Bandit", "src": "shot1202"},
  {"zh": "蛛網護符", "ids": ["e|1548"], "en": "Talisman of the Web", "fr": "Talisman de la Toile", "src": "news1129"}
 ],
 "quests": {

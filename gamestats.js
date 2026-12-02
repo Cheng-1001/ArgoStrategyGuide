@@ -30,6 +30,8 @@ window.SAO_GAMESTATS = {date:"2026-11-04", items:{
  "2075":{"date": "2026-12-02", "en": "gants du voleur", "lvl": 15, "dmg": "2.5", "st": [["Critical Strike Chance", "+7.5%"], ["Critical Strike Power", "+7.5%"]]},   // 盜賊手套 RARE
  "2519":{"date": "2026-12-02", "en": "anneau du voleur", "lvl": 15, "dmg": null, "st": [["Critical Strike Chance", "+7.5%"], ["Critical Strike Power", "+7.5%"], ["Dodge Rating", "+2.5%"]]},   // 盜賊戒指 RARE
  "1331":{"date": "2026-12-02", "en": "amulette du voleur", "lvl": 15, "dmg": null, "st": [["Critical Strike Power", "+5%"], ["Lifesteal", "-1%"], ["Defense", "+2.5"]]},   // 盜賊護符 RARE
+ "1528":{"date": "2026-12-02", "en": "bottes de bandit", "lvl": 15, "dmg": null, "st": [["Attack Speed", "0.1/s"], ["Critical Strike Power", "+5%"], ["Physical Damage", "+1.5%"], ["Damage Reduction", "-25%"], ["Movement Speed", "+1%"]]},   // 強盜之靴 RARE (window「P3 - Craft 靴子 強盜」22.36.22)
+ "1529":{"date": "2026-12-02", "en": "bottes de voleur", "lvl": 16, "dmg": null, "st": [["Attack Speed", "0.1/s"], ["Critical Strike Power", "+7.5%"], ["Physical Damage", "+2%"], ["Damage Reduction", "-20%"], ["Movement Speed", "+12.5%"]]},   // 竊賊之靴 EPIC (22.36.16)
  "2696":{"date": "2026-11-16", "en": "pioche de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},
  "2702":{"date": "2026-11-16", "en": "houe de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},
  "2708":{"date": "2026-11-16", "en": "hache de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},
