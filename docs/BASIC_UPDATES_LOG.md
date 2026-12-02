@@ -4,7 +4,7 @@
 
 ## 上線紀錄
 
-推 main 之前的固定檢查（2026-12-02 起）：`python3 -I tools/changelog_sum_check.py` 要通過（前一天的更新紀錄摘要寫了沒）。
+推 main 之前的固定檢查（2026-12-02 起）：當天的更新紀錄摘要要和詳細項目一起寫（站長「跨日就要有摘要」）；`tests/smoke.py` 會跑 `tools/changelog_sum_check.py`，連今天也檢查。
 
 每次 cheng 說「上線」、合併到 main 後加一行。
 
