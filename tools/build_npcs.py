@@ -175,7 +175,9 @@ NEW23=[(3,'other','Vault',815,675,'2026-11-12'),(3,'other','Auction House',826,6
        (2,'lootBuyers','當地樵夫',150,-559,'2026-11-22','烏爾巴斯東南方的野外，Y 67；名牌「[NPC] 當地樵夫」（18.19.38／39 F3：玩家 150.0, -557.8，準星方塊 150, 66, -561）。物品的取得途徑寫「由第2層-當地樵夫回收」（相思木板 13 珂爾、金合歡粉末 28 珂爾）；回收清單要等收購清單支援第 2 層'),
        # 2026-12-02 (owner's screenshots 22:08, F3 player 943.7 / -50 / 490.1 facing east, targeted block 945, -51, 489 = the floor under the NPC):
        # a second smith with the same window title as the one at 890, 397; it makes the other 微腐化手環 (SAO23_ITEMS 微腐化手環 (2)). Key gets " (2)" like the Urbus smiths
-       (3,'accessoriesBlacksmith','P3 - Forgeron Bracelet Corrompu (2)',945,489,'2026-12-02','艾勒薩礦坑地下，Y -50；遊戲視窗「P3 - 鐵匠 手環 腐化」，物品的製作地點寫「P3 - Forgeron Bracelet Corrompu」，和紫水晶礦坑那位（X 890 Z 397）同名；做的是另一件微腐化手環（技能加速、防禦）。站長 12/2 截圖：玩家 943.7, 490.1，準星方塊 945, -51, 489（NPC 腳下），約 ±2 格')]
+       (3,'accessoriesBlacksmith','P3 - Forgeron Bracelet Corrompu (2)',945,489,'2026-12-02','艾勒薩礦坑地下，Y -50；遊戲視窗「P3 - 鐵匠 手環 腐化」，物品的製作地點寫「P3 - Forgeron Bracelet Corrompu」，和紫水晶礦坑那位（X 890 Z 397）同名；做的是另一件微腐化手環（技能加速、防禦）。站長 12/2 截圖：玩家 943.7, 490.1，準星方塊 945, -51, 489（NPC 腳下），約 ±2 格'),
+       # 2026-12-02 (owner 22.36.12～22: F3 player 1210.0 / 63 / 759.3 facing east, targeted block 1211, 61, 758): bandit boots smith, window「P3 - Craft 靴子 強盜」
+       (3,'equipmentBlacksmith','P3 - Craft 靴子 強盜',1210,759,'2026-12-02','Black Market 一帶（強盜飾品工坊東南方約 20 格），Y 63；遊戲視窗「P3 - Craft 靴子 強盜」（視窗標題就這樣中英混排）；做強盜之靴、竊賊之靴。站長 12/2 截圖：玩家 1210.0, 759.3，準星方塊 1211, 61, 758，約 ±2 格')]
 for fl,rs in F23.items():
     for r in rs:
         if (fl,r['n']) in CALC23: x,z,d,nt=CALC23[(fl,r['n'])]; r.update(x=x,z=z,src='calc')
