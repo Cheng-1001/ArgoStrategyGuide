@@ -81,6 +81,13 @@ FLOOR_CFG = {1: dict(x0=70, z0=70, size=4980, full=5120, base="floor1.jpg", prev
 FLOOR_WORDS = {2: ["taurus", "djtaurus", "rugiboeuf", "velindra", "breches"]}
 # Fractured Underworld server folders also hold an "overworld" (beside island_player_… / rulid / ice_cave …): never a floor
 UNDERWORLD = re.compile(r"^(island_|rulid$|ice_cave$|gigas_cedar$|tuto_arrivee$|scene_akihiko$|backrooms$)|_memoryice$", re.I)
+# Protected squares (2026-12-02, GPT ruling (b) on the floor-2 lobby island): JourneyMap draws the login lobby's island into
+# square 0,-1 of every server folder (21 of the owner's 22 folders, floors 1-3 and the lobby, the same pixels), and floor 2's
+# town lies in that square. An upload's surface / height regions at these squares are dropped as soon as a world is read,
+# before the colour check, the floor decision, the per-region floor moves, --seed and a new floor's first upload, so they can
+# neither count as overlap nor reach a map. Only the owner's explicit tools/jm_owner_square.py writes them (dungeon dimensions,
+# which have their own coordinates, are not affected).
+PROTECTED = {(0, -1)}
 FLOOR = 1
 Z0, CX0, CX1, CZ0, CZ1, MX0, MZ0 = X0, C0, C1, C0, C1, 0, 0
 
@@ -708,6 +715,14 @@ def main(argv):
             continue
         if d:
             dgs.append(dict(g, dg=d))
+            continue
+        dropped = 0
+        for key in list(g["layers"]):
+            rs = g["layers"][key]
+            g["layers"][key] = [r for r in rs if (r[0], r[1]) not in PROTECTED]
+            dropped += len(rs) - len(g["layers"][key])
+        if dropped and not g["layers"].get("day"):
+            skipped.append((g["name"], "只有 0,-1 這一格：這一格和登入大廳共用，不自動合併"))
             continue
         if not g["layers"].get("day"):
             skipped.append((g["name"], "沒有地面（day）地圖，無法確認是第 1 層（只打包高度層時也要附上幾張地面圖）"))
