@@ -10,6 +10,7 @@ and the report tab links to the Google Form with the floor filled in.
 Exits with status 1 on any failure.
 """
 import http.server, os, sys, threading
+class QServer(http.server.ThreadingHTTPServer): request_queue_size = 128   # default backlog 5 refuses page bursts on Windows (W4-M06)
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +37,7 @@ def check(cond, msg):
         fails.append(msg)
 
 
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+srv = QServer(("127.0.0.1", PORT), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{PORT}/index.html"
 with sync_playwright() as p:
