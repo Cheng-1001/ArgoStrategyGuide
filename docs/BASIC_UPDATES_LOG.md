@@ -4,6 +4,8 @@
 
 ## 上線紀錄
 
+推 main 之前的固定檢查（2026-12-02 起）：`python3 -I tools/changelog_sum_check.py` 要通過（前一天的更新紀錄摘要寫了沒）。
+
 每次 cheng 說「上線」、合併到 main 後加一行。
 
 | 日期 | 上線後的 main commit | 改了哪些檔案 | baseline_compare 改變的面板數 | 有沒有碰到第 3 節的範圍 | 7 個檔案和 bd073255 | recipes.js 列數 | NPC 數（第 1／2／3 層） |
