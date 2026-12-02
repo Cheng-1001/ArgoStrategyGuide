@@ -3213,7 +3213,7 @@ async function jmFixGate(tok,f){if(tok!==JMS.tok||jmFixBusy())return false;jmFix
   return true}
 function jmFixStart(files){if(jmFixBusy()){JMS.refused++;const st=$("jmFixState");if(st)st.textContent="目前還在處理上一份資料，這次的選擇沒有開始。請等它完成後再選。";return false}
   const tok=++JMS.tok;return jmFixGate(tok,()=>jmFixPick(files,tok))}
-window.__JMFIXS={start:jmFixStart};   // exposed for tests (a pick that arrives in code, not through the input)
+window.__JMFIXS={start:jmFixStart,checklist:jmFixChecklist};   // exposed for tests (a pick that arrives in code, not through the input)
 async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");window.__jmFix=null;window.__jmFixCheck=null;$("jmFixDl").innerHTML="";$("jmFixList").innerHTML="";
   const fs=jmFixFolders(files);if(!fs.length)return jmFixRun(files,{},tok);
   const jobs=jmFixJobsRead(),labels=new Set(fs.map(F=>F.label.toLowerCase()));
