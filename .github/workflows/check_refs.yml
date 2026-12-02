@@ -1,12 +1,13 @@
 # R0.5 stage 1 (B9): reference check on every push / pull request.
 # CI only reports: GitHub Pages deploys from main directly (Apps Script, jm_merge, jm_held also push to main),
 # so a red run here does NOT stop a deploy. The gate that stops a bad build is src/build.py (exit 1).
+# v15.1.0 (GPT 2026-12-02): jmmeta.js, tiles/** and floor1_jm.jpg are the repair tool's reference maps, so they run CI too.
 name: check_refs
 on:
   push:
-    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js, jmmeta.js, 'tiles/**', floor1_jm.jpg]
+    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js]
   pull_request:
-    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js, jmmeta.js, 'tiles/**', floor1_jm.jpg]
+    paths-ignore: [reports.js, 'reports/**', pending.js, formcfg.js]
 permissions:
   contents: read
 jobs:
@@ -60,6 +61,24 @@ jobs:
         run: |
           pip install "pillow==11.0.0"
           PYTHONIOENCODING=utf-8 python3 tests/jm_fix_test.py
+      # 修復分流地圖 v15 (plan r3, GPT PASS 2026-11-28): A, the repair records and their checks, on made-up folders
+      - name: JourneyMap instance repair v15 (jm_fix_v15_test)
+        if: always()
+        run: PYTHONIOENCODING=utf-8 python3 tests/jm_fix_v15_test.py
+      # W4 v15.0.6: audit actual PNG/NBT/ZIP content under declared eligibility evidence.
+      - name: JourneyMap independent output audit
+        if: always()
+        run: |
+          pip install "pillow==11.0.0" "numpy==2.3.5"
+          PYTHONIOENCODING=utf-8 python3 tests/jm_fix_audit_verify_test.py --repo .
+      # M07: deterministic loader faults, map publication contract, actual Chromium fault injection.
+      - name: JourneyMap reference integrity (M07)
+        if: always()
+        run: |
+          node tests/jm_fix_ref_node.cjs --repo .
+          PYTHONIOENCODING=utf-8 python3 tests/jm_ref_assets_test.py
+          PYTHONIOENCODING=utf-8 python3 tools/jm_check_reference_tiles.py --root .
+          PYTHONIOENCODING=utf-8 python3 tests/jm_fix_ref_test.py
       # W8 / W9 (plan v5 B7): the site audit and the untranslated-name list, served from a local copy of the repo
       - name: site audit and untranslated names (W8 / W9)
         if: always()

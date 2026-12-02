@@ -24,40 +24,40 @@ def run_cases(pg, run, check, put, tmp, fl_canvas, cut2, reg2, stamp):
             const F={label:'Triggers_numeric',tiles:new Map(a.map(v=>['day/'+v.x+','+v.z,new File([],'test.png')]))};
             const refs=(reverse?[3,2,1]:[1,2,3]).map(f=>({f}));
             const call=new Function('JMFIX','JMFIX_SKIP','JMIDS','jmQuick','jmFixTile',
-              'jmFixWeightedMedian','jmFixOverLimit','F','refs','cv',
+              'jmFixWeightedMedian','jmFixOverLimit','jmFixOwnOk','F','refs','cv',
               'return ('+checks.detect.toString()+')(F,refs,cv)');
             await call(window.__JMFIX,'0,-1',()=>({}),quick,tile,checks.weightedMedian,
-              checks.overLimit,F,refs,document.createElement('canvas'));
+              checks.overLimit,checks.ownOk,F,refs,document.createElement('canvas'));
             return {floor:F.floor,why:F.why,shown:[...F.shown],site:[...F.site],excl:[...F.excl]};
           }""", {"metrics": metrics, "reverse": reverse})
 
-    def row(x, n, med, other=None):
-        scores = {"1": [n, med]}
+    def row(x, n, med, bad, other=None):   # v15.1.0: bad (chunks above OWN) is always given explicitly; other = [n, med, bad]
+        scores = {"1": [n, med, bad]}
         if other:
             scores["3"] = other
         return {"x": x, "z": 1, "scores": scores}
 
-    boundary = [row(i, 1000, 1 if i <= 8 else 30) for i in range(1, 11)]
+    boundary = [row(i, 1000, 1 if i <= 8 else 30, 0 if i <= 8 else 1000) for i in range(1, 11)]
     exact = detect(boundary)
     check(exact["floor"] == 1 and exact["excl"] == ["9,1", "10,1"]
           and exact["shown"] == [f"{i},1" for i in range(1, 9)],
           "F1 #1/#9c numeric: 2000/10000 is accepted; the bad square stays excluded")
-    over = detect(boundary[:-1] + [row(10, 1001, 30)])
+    over = detect(boundary[:-1] + [row(10, 1001, 30, 1001)])
     check(over["floor"] is None and "超過 20%" in over["why"],
           "F1 #2 numeric: one more bad chunk beyond the exact 20% boundary is refused")
-    low = detect([row(1, 900, 1), row(2, 30, 30), row(3, 30, 30)])
-    high = detect([row(i, 30, 1) for i in range(1, 5)] + [row(5, 100, 30)])
+    low = detect([row(1, 900, 1, 0), row(2, 30, 30, 30), row(3, 30, 30, 30)])
+    high = detect([row(i, 30, 1, 0) for i in range(1, 5)] + [row(5, 100, 30, 100)])
     check(low["floor"] == 1 and high["floor"] is None,
           "F1 #3 numeric: chunk weights, not the count of good/bad squares, decide")
-    empty = detect([row(1, 29, 0)])
+    empty = detect([row(1, 29, 0, 0)])
     check(empty["floor"] is None and empty["why"] == "沒有可比對的地面圖",
           "F1 #8 numeric: empty Q is not accepted as zero percent")
-    mixed_rows = [row(9, 990, 0), row(2, 30, 30, [30, 10]), row(-1, 30, 0, [30, 8])]
+    mixed_rows = [row(9, 990, 0, 0), row(2, 30, 30, 30, [30, 10, 0]), row(-1, 30, 0, 0, [30, 8, 0])]
     mixed = detect(mixed_rows)
     check(mixed["floor"] is None and mixed["why"] == "2,1 這一格像第 3 層"
           and detect(mixed_rows, True) == mixed,
           "F1 #7 numeric: a common square does not refuse; a true other-floor square still does, the reason ordered by that square's coordinate and floor")
-    majority = detect([row(1, 49, 0), row(2, 51, 30)])
+    majority = detect([row(1, 49, 0, 0), row(2, 51, 30, 51)])
     check(majority["floor"] is None and "部分佔 51.00%" in majority["why"],
           "F1 #9b numeric: a bad majority is refused by the ratio first")
     values = pg.evaluate("""()=>[
