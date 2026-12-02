@@ -25,7 +25,13 @@ window.SAO_GAMESTATS = {date:"2026-11-04", items:{
  // 2696 / 2702 / 2708 (forest tools, props): the tooltip says minimum level 18 (catalogue 1) and EPIC; 2025 is a rune (props)
  // "1512" 開拓者之靴：11/16 遊戲截圖 -30%／-30%／-30%、移動 +50%、等級 16。2026-11-30 站長 D-2 A 改照 11/29 官方公告（-50%），數值移到 events.js eqPatch，截圖的值寫在那邊的 note。
  "2025":{"date": "2026-11-16", "en": "rune brumeuse", "lvl": null, "dmg": null, "st": [["Critical Strike Chance", "+2%"], ["Critical Strike Power", "+2%"], ["Weapon Damage", "+5%"], ["Stamina Regeneration", "-0.2/s"]]},
- "1553":{"date": "2026-11-15", "en": "cagoule du voleur", "r": "a", "lvl": 16, "dmg": null, "st": null},
+ // 2026-12-02 owner screenshots 22.3x (window「P3 - 製作飾品 強盜」, X 1191 Z 750): post-11/29-rebalance tooltips; these replace the events.js eqPatch rows for 2519 / 1331 / 2075
+ "1553":{"date": "2026-12-02", "en": "cagoule du voleur", "r": "a", "lvl": 16, "dmg": null, "st": [["Dodge Rating", "+4%"], ["Max Health", "-5"], ["Movement Speed", "+5%"]]},   // 竊賊頭套 EPIC
+ "2075":{"date": "2026-12-02", "en": "gants du voleur", "lvl": 15, "dmg": "2.5", "st": [["Critical Strike Chance", "+7.5%"], ["Critical Strike Power", "+7.5%"]]},   // 盜賊手套 RARE
+ "2519":{"date": "2026-12-02", "en": "anneau du voleur", "lvl": 15, "dmg": null, "st": [["Critical Strike Chance", "+7.5%"], ["Critical Strike Power", "+7.5%"], ["Dodge Rating", "+2.5%"]]},   // 盜賊戒指 RARE
+ "1331":{"date": "2026-12-02", "en": "amulette du voleur", "lvl": 15, "dmg": null, "st": [["Critical Strike Power", "+5%"], ["Lifesteal", "-1%"], ["Defense", "+2.5"]]},   // 盜賊護符 RARE
+ "1528":{"date": "2026-12-02", "en": "bottes de bandit", "lvl": 15, "dmg": null, "st": [["Attack Speed", "0.1/s"], ["Critical Strike Power", "+5%"], ["Physical Damage", "+1.5%"], ["Damage Reduction", "-25%"], ["Movement Speed", "+1%"]]},   // 強盜之靴 RARE (window「P3 - Craft 靴子 強盜」22.36.22)
+ "1529":{"date": "2026-12-02", "en": "bottes de voleur", "lvl": 16, "dmg": null, "st": [["Attack Speed", "0.1/s"], ["Critical Strike Power", "+7.5%"], ["Physical Damage", "+2%"], ["Damage Reduction", "-20%"], ["Movement Speed", "+12.5%"]]},   // 竊賊之靴 EPIC (22.36.16)
  "2696":{"date": "2026-11-16", "en": "pioche de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},
  "2702":{"date": "2026-11-16", "en": "houe de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},
  "2708":{"date": "2026-11-16", "en": "hache de la forêt", "lvl": 18, "r": "a", "dmg": null, "st": null},

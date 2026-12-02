@@ -41,7 +41,7 @@
 | `SAO.SPOTS[].dg.loot[][1]` | resolved | 7 |
 | `SAO.SPOTS[].items[]` | resolved | 10 |
 | `SAO.SPOTS[].mons[]` | resolved | 60 |
-| `SAO23.extra{key}` | resolved | 52 |
+| `SAO23.extra{key}` | resolved | 54 |
 | `SAO23.floors{}.BOSS_SPAWNS[][0]` | resolved | 15 |
 | `SAO23.floors{}.M[].drops[][0]` | resolved | 268 |
 | `SAO23.floors{}.M[].zone` | resolved | 137 |
@@ -51,7 +51,7 @@
 | `SAO23.floors{}.spots[].mons[]` | resolved | 108 |
 | `SAO23.floors{}.spots[].zone` | resolved | 22 |
 | `SAO23.floors{}.spots[].zone[]` | resolved | 2 |
-| `SAO23_ITEMS{}[0]` | excluded-row | 20 |
+| `SAO23_ITEMS{}[0]` | excluded-row | 22 |
 | `SAO23_ITEMS{}[0]` | no-catalogue | 1 |
 | `SAO23_ITEMS{}[0]` | resolved | 117 |
 | `SAO_BOSSES.world[].roulette0[][0]` | resolved | 3 |
@@ -70,8 +70,8 @@
 | `SAO_EVENTS.dungeons[].dg.loot[][0]` | unresolved | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | excluded-row | 3 |
 | `SAO_EVENTS.dungeons[].dg.loot[][1]` | resolved | 4 |
-| `SAO_EVENTS.eqPatch.items{key}` | resolved | 44 |
-| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 44 |
+| `SAO_EVENTS.eqPatch.items{key}` | resolved | 40 |
+| `SAO_EVENTS.eqPatch.items{}.en` | resolved | 40 |
 | `SAO_GACHA.banners[].items[].en` | resolved | 7 |
 | `SAO_GACHA.banners[].items[].en` | unresolved | 19 |
 | `SAO_GACHA.banners[].items[].id` | resolved | 2 |
@@ -85,31 +85,31 @@
 | `SAO_GAMEINFO.items[].oid[]` | resolved | 225 |
 | `SAO_GAMEINFO.items[].site` | excluded-row | 261 |
 | `SAO_GAMEINFO.items[].site` | resolved | 24 |
-| `SAO_GAMESTATS.items{key}` | resolved | 125 |
+| `SAO_GAMESTATS.items{key}` | resolved | 130 |
 | `SAO_HINTS{}{key}` | resolved | 49 |
 | `SAO_MAINQ{}[].npc` | excluded-row | 21 |
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
 | `SAO_MOBCODEX.by{}{key}` | resolved | 56 |
 | `SAO_MOBPHOTO.by{}{key}` | resolved | 133 |
-| `SAO_NPC_CALC{key}` | resolved | 76 |
+| `SAO_NPC_CALC{key}` | resolved | 78 |
 | `SAO_RECICONS{key}` | resolved | 19 |
 | `SAO_RECIPES{key}` | ambiguous | 1 |
-| `SAO_RECIPES{key}` | resolved | 101 |
-| `SAO_RECIPES{}.items[][0]` | excluded-row | 80 |
-| `SAO_RECIPES{}.items[][0]` | resolved | 276 |
-| `SAO_RECIPES{}.items[][1]` | excluded-row | 276 |
-| `SAO_RECIPES{}.items[][1]` | resolved | 77 |
+| `SAO_RECIPES{key}` | resolved | 103 |
+| `SAO_RECIPES{}.items[][0]` | excluded-row | 81 |
+| `SAO_RECIPES{}.items[][0]` | resolved | 278 |
+| `SAO_RECIPES{}.items[][1]` | excluded-row | 278 |
+| `SAO_RECIPES{}.items[][1]` | resolved | 78 |
 | `SAO_RECIPES{}.items[][1]` | unresolved | 3 |
 | `SAO_RECIPES{}.items[][3][][0]` | ambiguous | 2 |
-| `SAO_RECIPES{}.items[][3][][0]` | resolved | 569 |
+| `SAO_RECIPES{}.items[][3][][0]` | resolved | 577 |
 | `SAO_RECIPES{}.items[][3][][0]` | unresolved | 2 |
 | `SAO_SETS.potions[].name` | resolved | 60 |
 | `SAO_SETS.potions[].name` | unresolved | 5 |
 | `SAO_SETS.sets[].members[]` | ambiguous | 1 |
-| `SAO_SETS.sets[].members[]` | resolved | 170 |
+| `SAO_SETS.sets[].members[]` | resolved | 173 |
 | `SAO_SETS.sets[].members[]` | unresolved | 3 |
 | `SAO_ZHNAMES.items[].ids[]` | excluded-row | 42 |
-| `SAO_ZHNAMES.items[].ids[]` | resolved | 675 |
+| `SAO_ZHNAMES.items[].ids[]` | resolved | 676 |
 | `SAO_ZHNAMES.items[].ids[]` | unresolved | 1 |
 | `SAO_ZHNAMES.mobsByName{key}` | resolved | 78 |
 | `SAO_ZHNAMES.mobs{key}` | resolved | 46 |
@@ -307,7 +307,7 @@
 - gamestats 等級：46 件
 - 配方等級：46 件
 
-### W5（94）
+### W5（95）
 
 - 第 1 層 NPC：Lumberjack ↔ Cabinetmaker（3.6 格）
 - 第 1 層 NPC：Cursed Ruins - Loot Buyer ↔ Cursed Ruins - Loot Buyer (2)（223.4 格）
@@ -373,6 +373,7 @@
 - 第 3 層 NPC：Consumables Merchant ↔ Consumables Merchant（796.1 格）
 - 第 3 層 NPC：P3 - Craft Artefact Manteau Crocs Bois ↔ P3 - Craft Artefact Manteau Crocs Brumeux（302.7 格）
 - 第 3 層 NPC：P3 - Craft Clée des Bois Ancien ↔ P3 - Craft Outils des Bois Anciens（1043.5 格）
+- 第 3 層 NPC：P3 - Forgeron Bracelet Corrompu ↔ P3 - Forgeron Bracelet Corrompu (2)（107.2 格）
 - 物品：Amulet of the Nepenthes ↔ Bracelet of the Nepenthes
 - 物品：Bear Hide ↔ Boar Hide
 - 物品：Blazing Feather ↔ Flaming Feather
@@ -474,11 +475,11 @@
 
 ### W11
 
-- 數量：{"resolved": 3, "unresolved": 6}
+- 數量：{"resolved": 5, "unresolved": 7}
 
 ### W12
 
-- 數量：{"ITEMS fr": 6, "SAO23 fr": 95, "gameinfo oid": 10, "zhnames ids": 116, "配方 id": 5}
+- 數量：{"ITEMS fr": 6, "SAO23 fr": 95, "gameinfo oid": 10, "zhnames ids": 115, "配方 id": 5}
 
 ### 未量測（4）
 
