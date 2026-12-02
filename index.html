@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="57bdc0a646">
+<meta name="sao-build" content="c23a6f1822">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -3220,12 +3220,12 @@ async function jmFixGate(tok,f){if(tok!==JMS.tok||jmFixBusy())return false;jmFix
   try{await f();if(tok===JMS.tok)jmFixPhase(JMS.error?"error":window.__jmFix?(window.__jmFix.result==="zips"?"ready":"idle"):window.__jmFixCheck&&window.__jmFixCheck.view?"ask":"idle")}
   catch(e){if(tok!==JMS.tok)return false;JMS.error=String(e&&e.message||e);
     $("jmFixOut").innerHTML=`<div class="note warn">處理時發生錯誤（${esc(JMS.error)}），沒有產生修復檔，你的 mp 沒有被改動。可以重新選一次資料夾再試。</div>`;
-    $("jmFixNote").textContent="";$("jmFixDl").innerHTML="";$("jmFixList").innerHTML="";window.__jmFix=null;jmFixPhase("error")}
+    $("jmFixNote").textContent="";$("jmFixDl").innerHTML="";jmFixListSet("");window.__jmFix=null;jmFixPhase("error")}
   return true}
 function jmFixStart(files){if(jmFixBusy()){JMS.refused++;const st=$("jmFixState");if(st)st.textContent="目前還在處理上一份資料，這次的選擇沒有開始。請等它完成後再選。";return false}
   const tok=++JMS.tok;return jmFixGate(tok,()=>jmFixPick(files,tok))}
 window.__JMFIXS={start:jmFixStart,checklist:jmFixChecklist};   // exposed for tests (a pick that arrives in code, not through the input)
-async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");window.__jmFix=null;window.__jmFixCheck=null;$("jmFixDl").innerHTML="";$("jmFixList").innerHTML="";
+async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");window.__jmFix=null;window.__jmFixCheck=null;$("jmFixDl").innerHTML="";jmFixListSet("");
   const fs=jmFixFolders(files);if(!fs.length)return jmFixRun(files,{},tok);
   const jobs=jmFixJobsRead(),labels=new Set(fs.map(F=>F.label.toLowerCase()));
   const job=jobs&&[...jobs].reverse().find(j=>j.names.length&&j.names.every(l=>labels.has(l.toLowerCase())));
@@ -3263,6 +3263,7 @@ async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");wi
   return packsView()}
 // v15.1.1 (GPT 2026-12-03): a list for the player, built from the actual output (not the audit JSON): per folder the squares,
 // world coordinates and map modes written, and the folders whose waypoint file is written, listed apart
+const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h};   // the node harnesses stub only the older elements
 const JMFIX_LAYER=d=>({day:"地面",night:"夜晚",topo:"等高線",biome:"生態域"})[d]||`室內・洞穴（${d}）`;
 const jmFixHms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(":");
 function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const i=["day","night","topo","biome"].indexOf(d);return i<0?4+(+d||0):i};
@@ -3315,7 +3316,7 @@ async function jmFixAudit(id,parts,rec,byFl,wf,sum,unknown){
     if(Array.isArray(v)){chunks.push("[");for(let i=0;i<v.length;i++){if(i)chunks.push(",");chunks.push(JSON.stringify(v[i]))}chunks.push("]")}
     else chunks.push(JSON.stringify(v))}
   chunks.push("}");return new Blob(chunks,{type:"application/json"})}
-async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote"),T0=new Date();how=how||{};window.__jmFix=null;$("jmFixDl").innerHTML="";$("jmFixList").innerHTML="";note.textContent="正在讀取…";
+async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote"),T0=new Date();how=how||{};window.__jmFix=null;$("jmFixDl").innerHTML="";jmFixListSet("");note.textContent="正在讀取…";
   const fs=jmFixFolders(files),wf=jmWpFiles(files);
   if(!fs.length){O.innerHTML=`<div class="note warn">選的資料夾裡找不到 JourneyMap 的地圖。請確認選的是 <code>journeymap\\data\\mp</code>。</div>`;note.textContent="";return}
   O.innerHTML=`<div class="muted">找到 ${fs.length} 個世界資料夾，正在確認各是第幾層…</div>`;
@@ -3461,7 +3462,7 @@ async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote")
   const nImg=out.filter(o=>!o.wp).length,nWp=out.length-nImg;
   note.innerHTML=`${pre}這批補 ${[nImg?`${nImg} 張地圖`:"",nWp?`${nWp} 個分流的路標`:""].filter(Boolean).join("、")}（${mb(total)}）${nNext?`，<b class="warn">另 ${nNext} 個資料夾下一批</b>`:""}${parts.length>1?`，<b class="warn">分成 ${parts.length} 個壓縮檔，每個都要放進去</b>`:""}${multi.some(left)||nBig?"。有些地圖或路標未處理，見上面的說明":""}。作業代號 <code>${esc(id)}</code>。下載後照上面第 5 步放進 <b>mp</b> 資料夾（放進去之前不要開遊戲），放好後回到這裡再選一次 mp 檢查${nNext?"，會接著產生下一批":""}。${unknownNote}${saved?"":`<br><b class="warn">這次沒有留下紀錄，無法事後檢查。</b>`}`;
   note.innerHTML+=`<br>這批是 <b>${jmFixHms(T0)}</b> 開始分析的結果。<b class="warn">修復檔會整張取代 mp 裡同名的 png${nWp?"和路標檔（WaypointData.dat）":""}。分析後如果又進過遊戲，或 mp 有任何變動，這批就過期了：請關掉遊戲，重新選 mp 再分析一次，不要再放這批舊的修復檔${nWp?"；分析後才新增的路標，也會被這批的路標檔蓋掉":""}。網站沒辦法知道你電腦上後來的變動。</b>`;
-  $("jmFixList").innerHTML=jmFixChecklist(out);
+  jmFixListSet(jmFixChecklist(out));
   $("jmFixDl").innerHTML=parts.map((p,i)=>`<button class="repbtn" data-jmfix="${i}" title="${mb(p.bytes)}">⬇ 下載修復檔${parts.length>1?` ${i+1}／${parts.length}`:""}</button>`).join("")+`<span class="muted" id="jmFixDlMsg"></span>`+(audit?`<button class="repbtn" data-jmaudit>⬇ 來源追溯報告（JSON，${mb(audit.size)}）</button>`:"");
   const auditNote=audit?`<br>來源追溯報告可另行下載；尚未獨立驗證。報告不放進 mp。`: ` <br><b class="warn">來源報告無法產生，輸出尚未獨立驗證（${esc(J.audit.error)}）。</b>`;note.innerHTML+=auditNote;
   const ab=$("jmFixDl").querySelector("[data-jmaudit]");if(ab&&audit)ab.onclick=()=>{if(tok!==JMS.tok||JMS.phase!=="ready")return false;jmFixPhase("zip");
@@ -3475,7 +3476,7 @@ async function jmFixRun(files,how,tok){const O=$("jmFixOut"),note=$("jmFixNote")
       document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);J.started.push(i);
       note.innerHTML=base;const m=$("jmFixDlMsg");if(m)m.textContent=` 已交給瀏覽器下載：${parts[i].zip}（請在瀏覽器確認下載完成）`}
     catch(e){if(tok!==JMS.tok)return false;J.zipErrors++;const m=$("jmFixDlMsg");if(m)m.textContent="";
-      note.innerHTML=base+`<br><b class="warn">${parts.length>1?`第 ${i+1}／${parts.length} 個`:""}壓縮檔（<code>${esc(parts[i].zip)}</code>）產生失敗（${esc(e&&e.message||e)}）。可能是記憶體不足，請關掉其他分頁後再按一次下載，或重新選一次資料夾。</b>`}
+      note.innerHTML=base+`<br><b class="warn">壓縮檔產生失敗（${parts.length>1?`第 ${i+1}／${parts.length} 個，`:""}<code>${esc(parts[i].zip)}</code>：${esc(e&&e.message||e)}）。可能是記憶體不足，請關掉其他分頁後再按一次下載，或重新選一次資料夾。</b>`}
     finally{if(tok===JMS.tok)jmFixPhase("ready")}return true});window.__jmFix=J}
 async function jmRunFull(files){const O=$("jmOut");window.__jm=null;window.__jmFull=null;JMG=[];jmPopClose();
   $("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 全地圖打包</button>`;$("jmDlNote").textContent="正在讀取…";
