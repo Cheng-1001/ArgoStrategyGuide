@@ -14,6 +14,7 @@
 | 2026-11-24（台灣）17:20 | `02a34a15775cfde97eed7ea28a5dff4e22045d12`（f2fd057 快轉；afce191＋d28ef03＋02a34a1） | tools/build_recipes.py→recipes.js、data23.js、zhnames.js、gameinfo.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、registry/exceptions.json、tests/baseline/panels.json、transfer.json | 38＋新 6；E5 5 筆 | registry/exceptions.json（cheng 11-24 ④A：刪 `recipe:3\|Refaiter/out:金合歡細繩`，112→111） | 相同（合併後的 02a34a1 實際檢查） | 354→356 | 82／53／66 → 82／53／66 |
 | 2026-12-01（台灣）02:15 | `051cab5307a955d21033a420e4c4c2889ada38e4`（94d2c15 快轉；bcb351d＋14d7316＋051cab5） | zhnames.js、events.js、gamestats.js、data.js、data23.js、tools/build_npcs.py→npcs.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、tests/baseline/panels.json、transfer.json | 108；E5 5 筆（同一筆資料換成中文標題） | 沒有 | 7 個檔案對 94d2c15 相同（src/index.html 和 bd073255 的差異是架構工作線在 234d1d2 之後的修改，不是這批） | 356→356 | 82／53／66 → 82／53／66 |
 | 2026-12-02（台灣）23:20 | `d91565d91acce6108186cf3062622f9c92baa30d`（main 6015d2b 和工作分支 9577654 的合併提交；main 這段時間有 25 個提交：玩家回報、修復分流地圖 v15、探索地圖還原） | data23.js、sets.js、gamestats.js、events.js、zhnames.js、tools/build_npcs.py→npcs.js、tools/build_recipes.py→recipes.js、changelog.js（衝突：12-01 用 main 的版本、12-02 兩邊合在一起）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（重建）、build/registry_report.md、tests/baseline/panels.json、transfer.json | 合併結果對工作分支的基準 IDENTICAL（0 個面板差異）；E5 0 筆（main 9ded530 已更新固定連結） | 沒有 | 7 個檔案合併前後相同（src/index.html 的差異是架構工作線的） | 356→359 | 82／53／66 → 82／53／68 |
+| 2026-12-03（台灣）00:30 | `ae8c666`（main 27aaa31 和工作分支 732f8cb 的合併提交；main 這段時間有修復分流地圖 v15.1.0、玩家回報） | tools/changelog_sum_check.py、tests/smoke.py、src/index.html（站長 12/03 特准的 `changelogCard` 一處）、changelog.js（11/27、12/01、12/02 摘要）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（衝突：重建） | 合併結果對基準 IDENTICAL；E5 0 筆 | 沒有 | src/index.html 只多 `twToday` 一處（合併後 `git diff origin/main` 確認）；其他 6 個凍結檔案對 main 相同 | 359→359 | 82／53／68 → 82／53／68 |
 
 ## in30 A 批（2026-11-23 做、2026-11-24 上線）
 
@@ -69,10 +70,11 @@
 - 盜賊手環 (2) 的配方（RARE 5 分鐘 55 珂爾：中型錢袋 8、小錢袋 64、強盜金幣 32）沒有收進配方清單：強盜飾品工坊不是最後一個區塊，插入會移動編號，等架構
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外
 
-## 更新紀錄摘要：當天寫、跨日才顯示（2026-12-02～12-03，還沒上線）
+## 更新紀錄摘要：當天寫、跨日才顯示（2026-12-02～12-03，2026-12-03 上線）
 
 - 站長 2026-12-02「跨日就要有摘要，不是跨日才開始寫」→ `tools/changelog_sum_check.py` 連今天也檢查，`tests/smoke.py` 會跑它（沒寫當天摘要的推送 smoke 會失敗）。
 - 站長 2026-12-03「為什麼還沒跨日就顯示摘要」→ **選 A，但後面交給架構線調整**：特准這條工作線改 `src/index.html` 一處（`changelogCard` 的 `twToday`：摘要只在台灣時間那一天結束後顯示，當天顯示「隔日更新摘要」）。這是 7 個凍結檔案之一，**唯一的改動就是這一處**，其他程式沒動。
+- 上線：2026-12-03 00:30 main `ae8c666`（合併 worktree 裡 smoke ALL PASSED、基準 IDENTICAL、檢查器 exit 0）；之後檢查器的成功訊息改成分「今天的摘要也已經寫好／今天還沒有詳細項目」（原本沒有當天項目時也寫「今天也已經有摘要」，會誤導）。
 - 驗證：Playwright 模擬時鐘 12/2 23:50 顯示「隔日更新摘要」、12/3 00:10 顯示 12/2 摘要；smoke ALL PASSED。
 
 ## 待架構處理
