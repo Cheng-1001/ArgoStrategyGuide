@@ -55,6 +55,7 @@
 - 改的檔案：`data23.js`（SAO23_ITEMS 最後加「微腐化手環 (2)」＝`e|x64`，EXTRA note）、`sets.js`（微弱腐化套裝成員）、`tools/build_npcs.py`→`npcs.js`（NEW23 最後加「P3 - Forgeron Bracelet Corrompu (2)」945,489＝`n3_66`）、`tools/build_recipes.py`→`recipes.js`（新區塊接在最後＝`r|356`，舊的 356 列是前綴）、`events.js`（unmatched 文字）、`changelog.js`、`index.html`、`build/registry_report.md`
 - 身份判斷：和官網 1625 說明（「追獵者」vs「桀驁不馴」）和數值不同，照站長 11/18「圖片、數值不一樣就不覆蓋」當成遊戲才有的另一件；1625 不動
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外；registry 沒改
+- baseline_compare：12 個面板改變（新的 e|x64、i|微腐化手環 (2)、r|356、n|n3_66；套裝成員多一件的 1484／1625／2076／1565；可以拿去製作多一列的三種腐化碎片和 p|2380），E5 仍是 5 筆（11/29 那批的中文標題）；已重拍 panels.json、transfer.json（fixed_links、fixtures 已還原）
 
 ## 待架構處理
 
