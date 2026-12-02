@@ -6941,6 +6941,84 @@ null,
 "shot"
 ]
 ]
+},
+"3|P3 - Forgeron Bracelet Corrompu (2)": {
+"floor": 3,
+"items": [
+[
+null,
+"微腐化手環 (2)",
+600,
+[
+[
+"Corrupted Fragment",
+32
+],
+[
+"Corrupted Fragment (2)",
+16
+],
+[
+"Corrupted Fragment (3)",
+8
+]
+],
+"55",
+"splus",
+"acc",
+18,
+"shot"
+]
+]
+},
+"3|P3 - Craft 靴子 強盜": {
+"floor": 3,
+"items": [
+[
+1528,
+"Bottes de Bandit",
+300,
+[
+[
+"Medium Pouch",
+16
+],
+[
+"Bandit Gold Coin",
+32
+]
+],
+"30",
+"b",
+"acc",
+15,
+"shot"
+],
+[
+1529,
+"Bottes de Voleur",
+300,
+[
+[
+"Bottes de Bandit",
+1
+],
+[
+"Medium Pouch",
+32
+],
+[
+"Bandit Gold Coin",
+64
+]
+],
+"30",
+"a",
+"acc",
+16,
+"shot"
+]
+]
 }
 };
 window.SAO_RECIPE_QTY = {"Alchemist|Quality Health Potion I": 3, "Alchemist|Quality Health Potion II": 3, "Alchemist|Quality Health Potion III": 3, "Alchemist|Quality Mana Potion I": 3, "Alchemist|Quality Mana Potion II": 3, "Alchemist|Quality Mana Potion III": 3, "Alchemist|Quality Stamina Potion I": 3, "Alchemist|Quality Stamina Potion II": 3, "Alchemist|Quality Stamina Potion III": 3, "3|Alchemist|Quality Health Potion II": 3, "3|Alchemist|Quality Mana Potion II": 3, "3|Alchemist|Quality Stamina Potion II": 3, "3|Alchemist|Quality Health Potion III": 3, "3|Alchemist|Quality Mana Potion III": 3, "3|Alchemist|Quality Stamina Potion III": 3, "3|Alchemist|Quality Health Potion IV": 3, "3|Alchemist|Quality Health Potion V": 3, "3|Alchemist|Quality Health Potion VI": 3, "3|Alchemist|Quality Mana Potion V": 3, "3|Alchemist|Quality Mana Potion VI": 3, "3|Alchemist|Quality Stamina Potion V": 3, "3|Alchemist|Quality Stamina Potion VI": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Health Potion I": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Mana Potion I": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Stamina Potion I": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Health Potion II": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Mana Potion II": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Stamina Potion II": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Health Potion III": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Mana Potion III": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Stamina Potion III": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Health Potion IV": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Mana Potion IV": 3, "2|第 2 層 - 第 2 層鍊金術師|Quality Stamina Potion IV": 3};
