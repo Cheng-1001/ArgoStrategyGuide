@@ -616,5 +616,9 @@ with sync_playwright() as p:
     check(bool(pz["href"]) and not pz["off"] and not pz["dir"] and pz["note"] == 0 and not pz["bar"], f"collab area open again, no pause notice ({pz})")
     b.close()
 srv.shutdown()
+# 2026-12-02 user「跨日就要有摘要」: every day in changelog.js (today included) must already have its summary
+import subprocess
+_cs = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "changelog_sum_check.py")], capture_output=True, text=True)
+check(_cs.returncode == 0, "changelog summaries present for every day up to today (" + (_cs.stdout + _cs.stderr).strip() + ")")
 print("\n" + ("ALL PASSED" if not fails else f"{len(fails)} FAILED"))
 sys.exit(1 if fails else 0)
