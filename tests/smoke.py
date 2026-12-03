@@ -657,8 +657,12 @@ with sync_playwright() as p:
     # collab area keeps only the packer in its middle column; phones (820px and below) do not get the button
     pg.goto(base + "#map"); pg.wait_for_timeout(400)
     hb = pg.eval_on_selector_all(".hbtns > a, .hbtns > .amenu-w > button", "e=>e.map(x=>x.id)")
-    check(hb[:2] == ["jmfixBtn", "collabBtn"] and pg.locator("#jmfixBtn").inner_text().strip() == "修復分流地圖" and pg.is_visible("#jmfixBtn"),
-          f"header: 修復分流地圖 sits left of 協作區 ({hb})")
+    lbl = {}
+    for w in (1280, 1100):
+        q = b.new_page(viewport={"width": w, "height": 700}); q.goto(base + "#map"); q.wait_for_timeout(400)
+        lbl[w] = [q.locator("#jmfixBtn").inner_text().strip(), q.get_attribute("#jmfixBtn", "aria-label")]; q.close()
+    check(hb[:2] == ["jmfixBtn", "collabBtn"] and pg.is_visible("#jmfixBtn") and lbl == {1280: ["修復分流地圖", "修復分流地圖"], 1100: ["修復地圖", "修復分流地圖"]},
+          f"header: 修復分流地圖 sits left of 協作區; below 1200px it reads 修復地圖, its name stays 修復分流地圖 ({hb}, {lbl})")
     pg.click("#jmfixBtn"); pg.wait_for_timeout(400)
     nav = pg.evaluate("""[location.hash,!document.getElementById('view-jmfix').hidden,document.getElementById('view-report').hidden,
       !!document.querySelector('#view-jmfix #jmFix'),document.querySelectorAll('#jmFix').length,
@@ -670,6 +674,31 @@ with sync_playwright() as p:
     pg.click("#collabBtn"); pg.wait_for_timeout(400)
     mid = pg.evaluate("[...document.querySelectorAll('#rData .rc-jm > *')].map(e=>e.id)")
     check(mid == ["jmPack"] and pg.locator("#view-report #jmFix").count() == 0, f"collab area: the middle column keeps only the packer ({mid})")
+    # #jmfix layout (plan v2 §2, §3, §6): from 1200px the left column (「開始前先了解」, 18em) sits left of the steps (up to 44em)
+    # and sticks while it fits; below 1200px one column with the questions on top; 4 questions, all collapsed; left column 13/12/11px
+    lay = {}
+    for w in (1280, 1199):
+        q = b.new_page(viewport={"width": w, "height": 900}); q.goto(base + "#jmfix"); q.wait_for_timeout(600)
+        lay[w] = q.evaluate("""(()=>{const s=document.getElementById('jfSide'),m=document.querySelector('.jfmain'),S=s.getBoundingClientRect(),M=m.getBoundingClientRect();
+          return {side:Math.round(S.width),main:Math.round(M.width),beside:S.right<=M.left,above:S.bottom<=M.top,pos:getComputedStyle(s).position,
+            qs:[...s.querySelectorAll('details.jfq')].map(d=>[d.querySelector('summary').textContent,d.open]),
+            fs:['.jfst','.jfq>summary','.jfa'].map(x=>getComputedStyle(s.querySelector(x)).fontSize),restore:!!s.querySelector('details.jfq .jmrestore')}})()""")
+        if w == 1280:
+            q.click("#jfSide details.jfq:nth-of-type(1) > summary"); q.wait_for_timeout(150)
+            one = q.evaluate("[...document.querySelectorAll('#jfSide details.jfq')].map(d=>d.open)")
+            q.click("#jfSide details.jfq:nth-of-type(1) > summary"); q.wait_for_timeout(150)
+            shut = q.evaluate("[...document.querySelectorAll('#jfSide details.jfq')].map(d=>d.open)")
+            q.evaluate("document.querySelectorAll('#jfSide details.jfq').forEach(d=>d.open=true)"); q.wait_for_timeout(300)
+            tall = q.evaluate("getComputedStyle(document.getElementById('jfSide')).position")
+        q.close()
+    Q4 = ["它會改我的哪些東西？", "哪些不會被改？", "什麼時候要再跑？", "修壞了怎麼回復？"]
+    check(lay[1280]["side"] == 252 and lay[1280]["main"] == 616 and lay[1280]["beside"] and lay[1280]["pos"] == "sticky"
+          and lay[1199]["above"] and not lay[1199]["beside"] and lay[1199]["pos"] == "static",
+          f"#jmfix: two columns (18em + 44em) from 1200px, one column with the questions on top below ({lay[1280]['side']}, {lay[1280]['main']}, {lay[1199]['above']})")
+    check(all(lay[w]["qs"] == [[t, False] for t in Q4] for w in lay) and lay[1280]["fs"] == ["13px", "12px", "11px"] and lay[1280]["restore"],
+          f"#jmfix: 開始前先了解 has the 4 questions, all collapsed, at 13/12/11px; the restore text is the 4th ({lay[1280]['qs']}, {lay[1280]['fs']})")
+    check(one == [True, False, False, False] and shut == [False] * 4 and tall == "static",
+          f"#jmfix: a question opens and closes on click; with everything open the column scrolls with the page ({one}, {shut}, {tall})")
     ph = b.new_page(viewport={"width": 390, "height": 844}); ph.goto(base + "#jmfix"); ph.wait_for_timeout(500)
     mb = ph.evaluate("""[document.getElementById('jmfixBtn').offsetParent===null,!document.getElementById('view-jmfix').hidden,
       document.getElementById('jmFix').offsetParent===null,[...document.querySelectorAll('#jfWrap .mbonly')].filter(e=>e.offsetParent).map(e=>e.textContent)]""")

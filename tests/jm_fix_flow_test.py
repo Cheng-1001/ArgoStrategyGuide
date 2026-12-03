@@ -631,6 +631,8 @@ try:
         steps = pg.inner_text("#jmFix .jmhow")
         check("JM_修復前_" in steps and "新的空資料夾" in steps and "不要放進已經有的資料夾" in steps,
               "M1: step 3 makes a new uniquely named folder first and copies mp into it")
+        # 2026-12-04: the restore text is the left column's 修壞了怎麼回復？, collapsed by default; open it, then read what is shown (GPT G1)
+        pg.evaluate("(()=>{const d=document.querySelector('#jmFix .jmrestore');const q=d&&d.closest('details');if(q)q.open=true})()")
         rest = pg.inner_text("#jmFix .jmrestore") if pg.locator("#jmFix .jmrestore").count() else ""
         check("JM_修復前_" in rest and "不是還原" in rest and "沒有修復前備份" in rest, f"M1: the restore copies the mp inside JM_修復前_… back: {rest[:80]!r}")
         check("每個分流都會加上" not in pg.inner_text("#jmFix"), "step 6: the overgeneralised 「每個分流都會加上」 is gone")

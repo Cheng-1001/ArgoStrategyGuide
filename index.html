@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="3a567cd444">
+<meta name="sao-build" content="7c7d1bdf2c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -538,6 +538,21 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
   .mapnote.open{white-space:normal}
 }
 @media (min-width:821px){.jmcredit{left:220px}}
+/* the header button says 修復地圖 where 修復分流地圖 would push the header onto two rows (measured: up to 1150px) */
+#jmfixBtn .jfs{display:none}@media (max-width:1199px){#jmfixBtn .jfl{display:none}#jmfixBtn .jfs{display:inline}}
+/* 修復分流地圖 page (#jmfix, user 2026-12-04): left 「開始前先了解」 18em, right steps up to 44em; one column below 1200px */
+#jfWrap{max-width:none}
+.jfpage{display:grid;grid-template-columns:minmax(0,44em);justify-content:center;gap:16px;align-items:start;font-size:14px}
+@media (min-width:1200px){.jfpage{grid-template-columns:18em minmax(0,44em)}.jfside{position:sticky;top:0}.jfside.jftall{position:static}}
+.jfmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.jftitle{margin:0;font-size:18px}.jflead{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+.jfside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;line-height:1.55}
+.jfst{font-size:13px;font-weight:700}
+.jfq>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;padding:3px 0}.jfq>summary::-webkit-details-marker{display:none}
+.jfq>summary::before{content:"›";display:inline-block;width:1em;color:var(--muted);transition:transform .15s}.jfq[open]>summary::before{transform:rotate(90deg)}
+.jfa{font-size:11px;line-height:1.55;margin:2px 0 6px;padding-left:1.6em}.jfa li{margin:2px 0}.jfa p{margin:4px 0}.jfa ol{margin:4px 0;padding-left:1.4em}
+div.jfa.jmrestore{padding-left:1em;font-size:11px}
+.jfwarn>summary,.jfwarn>summary::before{color:var(--warn)}.jfwarn .jfa{color:var(--warn);border-left:2px solid var(--warn);margin-left:.4em;padding-left:.8em}
 .jmlead{margin:0}.jmhow{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.jmhow>summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
 .jmhow .steps{margin:8px 0 6px}.jmnf{display:block;margin:6px 0 2px;font-size:13px}.jmnf input{vertical-align:-2px;margin-right:4px}
 .jmscope{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
@@ -723,7 +738,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <a href="#classes" data-v="classes"><span class="tl">職業／技能</span><span class="ts">職業</span></a>
       <a href="#bosses" data-v="bosses">世界王</a>
     </nav>
-    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" href="#jmfix" data-v="jmfix" title="分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來">修復分流地圖</a><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
+    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
       <div class="amenu" id="aboutMenu" role="menu" hidden><a role="menuitem" id="aboutInfo" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
     <label class="gsearch" for="q">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -3848,8 +3863,36 @@ function buildFormReport(){
 let jfBuilt=false;
 function buildJmFix(){
   $("jfWrap").innerHTML=`<div class="note mbonly">🧩 修復分流地圖要在電腦上用 Chrome 或 Edge 開本站。</div>
-  <article class="bcard pconly" id="jmFix"><h4 class="sec">🧩 修復分流地圖（JourneyMap）</h4>
-    <p class="jmlead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖，連到新的一台時遊戲裡的地圖只剩一小塊。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，<b>已經畫好的地方不會改</b>。檔案只在你的瀏覽器裡處理，不會上傳。</p>
+  <div class="jfpage pconly" id="jmFix">
+  <aside class="jfside" id="jfSide"><div class="jfst">開始前先了解</div>
+    <details class="jfq"><summary>它會改我的哪些東西？</summary><ul class="jfa">
+      <li>只補其他分流畫過、這個資料夾還沒畫的地方：地面、夜晚、等高線、生態域，以及室內・洞穴的各層地圖。</li>
+      <li>路標（waypoint）：同一層各分流的路標合併，每個分流都會有全部的路標。死亡和暫存的路標不共用。</li>
+      <li>路標只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。</li>
+      <li>修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉。</li></ul></details>
+    <details class="jfq"><summary>哪些不會被改？</summary><ul class="jfa">
+      <li>已經畫好的地方。</li>
+      <li>各分流原本就有的路標。</li>
+      <li>認不出樓層，或同時像好幾層的資料夾。</li>
+      <li>和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）。</li>
+      <li>無法確認是這一層、也沒有和已確認地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）。</li>
+      <li>讀不到的圖。</li></ul></details>
+    <details class="jfq"><summary>什麼時候要再跑？</summary><ul class="jfa">
+      <li>每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</li>
+      <li>從來沒走過的地方合併不出來。</li>
+      <li>檢查的限制：每次產生修復檔，網站會在這個瀏覽器保留核對紀錄（最多 5 次作業），再選一次 mp 時用來檢查有沒有放好。這些紀錄不是備份，不能用來還原檔案。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</li></ul></details>
+    <details class="jfq jfwarn" id="jfRestore"><summary>修壞了怎麼回復？</summary><div class="jfa jmrestore">
+      <p>只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）：</p>
+      <ol><li>關掉遊戲。</li><li>確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在。</li>
+        <li>把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同）。</li>
+        <li>對 <b>JM_修復前_…</b> 裡的 <b>mp</b> 按右鍵「複製」，到 <code>data</code> 貼上（貼上後就叫 <b>mp</b>，不用改名）。</li></ol>
+      <p><b>把 mp 剪下、搬走或改名，只是把修復後的資料移開，不是還原。</b></p>
+      <p>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。</p>
+      <p>進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪，由你決定。</p></div></details>
+  </aside>
+  <div class="jfmain"><h2 class="jftitle">🧩 修復分流地圖（JourneyMap）</h2>
+    <p class="jflead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，已經畫好的地方不會改。檔案只在你的瀏覽器裡處理，不會上傳。</p>
+  <article class="bcard">
     <details class="jmhow" open><summary>怎麼用（6 步）</summary>
     <ol class="steps">
       <li><b>完全關閉遊戲</b>：關掉遊戲視窗和啟動器。JourneyMap 退出時會用記憶體裡的地圖蓋回檔案，遊戲開著時放進去的檔案會被蓋掉。</li>
@@ -3857,17 +3900,17 @@ function buildJmFix(){
       <li><b>先備份</b>：先在桌面按右鍵「新增 → 資料夾」，命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>。<b>一定要是新的空資料夾</b>：這個名稱已經有的話，換成現在的時間，不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。再回到 <code>data</code> 資料夾，對 <b>mp</b> 按右鍵選「複製」，打開剛建立的資料夾貼上，裡面會是一個 <b>mp</b>。<b>要用複製，不要剪下或拖曳搬移</b>，<code>data</code> 裡的 <b>mp</b> 要留在原位。等複製完成、沒有出現錯誤，再分別對 <code>data</code> 裡的 <b>mp</b> 和 <code>JM_修復前_…</code> 裡的 <b>mp</b> 按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣（這是基本檢查，不等於逐檔比對）。</li>
       <li><b>下載修復檔</b>：看下面的結果，標「補 N 張」的樓層才會修。按「下載修復檔」（分成好幾個時每個都要下載）。</li>
       <li><b>放進去</b>：先確認第 3 步的備份已經做好。修復檔會<b>整張取代</b>同名的 png 和路標檔；分析完如果又進過遊戲，或 <b>mp</b> 有任何變動，這批修復檔就過期了，請關掉遊戲，從第 2 步重新分析，不要放舊的修復檔（網站沒辦法知道你電腦上後來的變動）。打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。<b>下載後、放進去之前不要開遊戲</b>。放好後回到這裡再選一次 mp：網站會檢查每一包是否都放好，還有下一批的話會接著產生。</li>
-      <li><b>進遊戲確認</b>：照結果下面的「驗收清單」，到清單上的資料夾所屬的分流、列出的座標，用列出的模式看；有補路標的資料夾，另外打開路標清單確認。清單上沒有的資料夾和格子，這次沒有收到修復檔。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話，照下面「還原」的做法。</li></ol>
-    <div class="jmrestore"><b>還原</b>：只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）。關掉遊戲 → 確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在 → 把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同） → 對 <b>JM_修復前_…</b> 裡的 <b>mp</b> 按右鍵「複製」，到 <code>data</code> 貼上（貼上後就叫 <b>mp</b>，不用改名）。<b>把 mp 剪下、搬走或改名，只是把修復後的資料移開，不是還原。</b>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪由你決定。</div>
-    <div class="jmscope"><span><b>會補</b>：地面、夜晚、等高線、生態域和室內・洞穴各層的地圖；路標（waypoint）：同一層各分流的路標合併，每個分流都有全部的路標（死亡和暫存的不共用）</span><span><b>路標</b>：只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉</span><span><b>不動</b>：已經畫好的地方；各分流原本就有的路標；認不出樓層或同時像好幾層的資料夾；和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）；無法確認是這一層、也沒有和已確認的地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）；讀不到的圖</span><span><b>檢查的限制</b>：每次產生修復檔，網站會在這個瀏覽器記下每個檔案的內容（最多記 5 次），再選一次 mp 時用來檢查有沒有放好。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</span><span>從來沒走過的地方合併不出來。每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</span></div>
+      <li><b>進遊戲確認</b>：照結果下面的「驗收清單」，到清單上的資料夾所屬的分流、列出的座標，用列出的模式看；有補路標的資料夾，另外打開路標清單確認。清單上沒有的資料夾和格子，這次沒有收到修復檔。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話，看左欄「修壞了怎麼回復？」。</li></ol>
     </details>
     <div class="jmtools"><label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden><span id="jmFixDl"></span></div>
     <div class="muted jmdlnote" id="jmFixState" aria-live="polite"></div><div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
     <div id="jmFixOut" class="jmout" aria-live="polite"></div><div id="jmFixList"></div>
-  </article>
+  </article></div></div>
 `;
   $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
-  jfBuilt=true}
+  const side=$("jfSide"),fit=()=>{const v=$("view-jmfix");side.classList.toggle("jftall",side.scrollHeight>v.clientHeight-24)};
+  side.addEventListener("toggle",fit,true);addEventListener("resize",fit);
+  jfBuilt=true;requestAnimationFrame(fit)}
 function renderJmFix(){if(!jfBuilt)buildJmFix()}
 function renderReport(){
   if(FORM_PREFILL){if(!rBuilt)buildFormReport();if(!COLLAB_PAUSE)$("formGo").href=formUrl(FL);pauseBtn($("formGo"));showCollab()}
