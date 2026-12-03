@@ -46,25 +46,11 @@ window.SAO_PENDING = {
    "status": "pending"
   },
   {
-   "id": "R0036",
-   "type": "item",
-   "floor": null,
-   "date": "2026-12-03 09:56",
-   "status": "approved"
-  },
-  {
-   "id": "R0037",
-   "type": "item",
-   "floor": null,
-   "date": "2026-12-03 10:03",
-   "status": "pending"
-  },
-  {
    "id": "R0038",
    "type": "item",
    "floor": 3,
    "date": "2026-12-03 20:52",
-   "status": "pending"
+   "status": "approved"
   },
   {
    "id": "R0039",
