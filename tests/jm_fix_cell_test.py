@@ -95,7 +95,7 @@ tmp = tempfile.mkdtemp()
 try:
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get("JMFIX_CHROMIUM") or None)
-        URL = f"http://127.0.0.1:{srv.server_address[1]}/index.html#report"
+        URL = f"http://127.0.0.1:{srv.server_address[1]}/index.html#jmfix"
         errs = []
 
         def newpage():   # br.new_page() is a new browser context: empty localStorage, no job record

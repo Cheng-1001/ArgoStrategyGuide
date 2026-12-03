@@ -599,8 +599,8 @@ try:
         pg = b.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#report"); pg.wait_for_timeout(600)
-        check(pg.locator("#jmFix").count() == 1 and pg.locator("#jmFixDir").count() == 1, "the 修復分流地圖 card is on the report page")
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#jmfix"); pg.wait_for_timeout(600)
+        check(pg.locator("#jmFix").count() == 1 and pg.locator("#jmFixDir").count() == 1, "the 修復分流地圖 card is on its own page (#jmfix)")
 
         def run(path=mp):   # v15: no repair record (B is tested in tests/jm_fix_v15_test.py), so every pick is worked out afresh
             pg.evaluate("window.__jmFix=null;localStorage.removeItem('jmFixJobs')")

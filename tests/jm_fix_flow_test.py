@@ -231,7 +231,7 @@ try:
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    URL = f"http://127.0.0.1:{srv.server_address[1]}/index.html#report"
+    URL = f"http://127.0.0.1:{srv.server_address[1]}/index.html#jmfix"
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("JMFIX_CHROMIUM") or None)
 
@@ -645,6 +645,25 @@ try:
               and "Triggers_w1~a/waypoints/WaypointData.dat" in ck["names"] and "Triggers_w1~a/overworld/day/1,2.png|Triggers_w1~a/overworld/2/1,2.png" in ck["names"]
               and "室內・洞穴（2）" in ck["text"] and "x 512～1023、z 1024～1535" in ck["text"],
               "checklist: waypoints are their own items (also for a folder with no map), maps by square with world range and modes")
+        pg.close()
+
+        # ---- page switch (2026-12-04 修復分流地圖 on its own page #jmfix): built and bound once; leaving during an analysis
+        # and coming back keeps the same card, phase and output, and one pick is still one run
+        pg = page()
+        pg.evaluate("window.__card=document.getElementById('jmFix');window.__onch=document.getElementById('jmFixDir').onchange;window.__hold.A=true")
+        select(pg, mpA); pg.wait_for_timeout(1500)
+        before = pg.evaluate("[window.__jmFixState.phase,document.getElementById('jmFixOut').innerHTML,document.getElementById('jmFixNote').innerText]")
+        pg.evaluate("location.hash='#report'"); pg.wait_for_timeout(500)
+        away = pg.evaluate("[document.getElementById('view-jmfix').hidden,!!document.querySelector('#view-report #jmFix'),document.querySelectorAll('#jmFix').length]")
+        pg.evaluate("location.hash='#jmfix'"); pg.wait_for_timeout(500)
+        back = pg.evaluate("""[document.getElementById('jmFix')===window.__card,document.getElementById('jmFixDir').onchange===window.__onch,
+          window.__jmFixState.phase,document.getElementById('jmFixOut').innerHTML,document.getElementById('jmFixNote').innerText]""")
+        check(before[0] == "work" and away == [True, False, 1] and back[0] and back[1] and back[2:] == before,
+              f"page switch during an analysis: the same card, picker handler, phase and output after coming back (before {before[0]}, away {away}, back {back[:3]})")
+        pg.evaluate("window.__release('A')"); settle(pg); st = state(pg)
+        check(st["nameBatch"] == "A" and st["job"] and st["refused"] == 0 and sum("找到 3 個" in t for t in st["log"]) >= 1 and not st["bStarted"],
+              f"page switch: the held analysis finishes as one run of A (job {st['job']}, refused {st['refused']})")
+        check(not pg.errs and not st["rej"], f"page switch: no page errors ({pg.errs}, {st['rej']})")
         pg.close()
         b.close()
     srv.shutdown()

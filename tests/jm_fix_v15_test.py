@@ -152,7 +152,7 @@ try:
         pg = b.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#report")
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#jmfix")
         pg.wait_for_timeout(600)
         pg.evaluate("localStorage.removeItem('jmFixJobs')")
         WAIT = "window.__jmFix||(window.__jmFixCheck&&window.__jmFixCheck.view&&window.__jmFixCheck.view!=='done')"
