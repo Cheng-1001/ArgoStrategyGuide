@@ -1799,9 +1799,11 @@ const CLS_OFF=new Set(["guerrier","assassin","mage","shaman","archer","martial"]
 const clsSoon=c=>!Object.keys(c.weapons).length&&!c.base.length;
 // ---- dungeons tab (preliminary, user 2026-11-02: only the dungeon names for now; floor-boss towers are left out) ----
 const isTowerSp=sp=>/樓層首領/.test(sp.zh||"");
+const EV_HIDE=new Set(["souls"]);
 function renderDungeons(){const s=Sq();const a0=spotsOf(FL).filter(x=>x.kind==="dungeon"&&(!s||norm([x.n,x.zh].join(" ")).includes(s)));   // floor-boss towers too (user 2026-11-11)
   const a=a0.filter(isTowerSp).concat(a0.filter(x=>!isTowerSp(x)));   // order: event, floor-boss tower, other dungeons (user 2026-11-11)
-  const ev=FL===1?EVT.dungeons.filter(d=>!s||norm(JSON.stringify(d)).includes(s)):[];   // the event dungeon is entered from floor 1 (user 2026-11-11: 二三層出現了 Sanctuary of Souls)
+  const ev=FL===1?EVT.dungeons.filter(d=>!EV_HIDE.has(d.id)&&(!s||norm(JSON.stringify(d)).includes(s))):[];
+  // EV_HIDE: ended events not listed (owner 2026-12-03「移除萬聖節地下城」→「地下城可以先用隱藏的嗎」); the data stays in events.js; the event dungeon is entered from floor 1 (user 2026-11-11)
   $("cDg").textContent=`${a.length+ev.length} 個`;
   // card icon = the dungeon's own key (user 2026-11-07「圖示用各自的鑰匙」); no key known / no clean key picture → the old emoji
   const keyOf=sp=>{const k=dgKeys(sp).hit[0];return k?{r:k,n:recZh(k)||k.en}:null};
