@@ -610,6 +610,37 @@ with sync_playwright() as p:
     check(r"%APPDATA%\.Triggers Client\instances\Sword Art Online\screenshots" in codes
           and r"%APPDATA%\.Triggers Client\instances\Sword Art Online\journeymap\data" in codes,
           "report tab shows the F2 screenshot and JourneyMap folder paths with their backslashes")
+    # 2026-12-04 user「路徑做成可按鈕複製」: the 3 paths (screenshots, packer, repair step 2) each have a copy button that copies the
+    # full path; when the browser refuses the clipboard the whole path is selected and the button says 請按 Ctrl+C
+    SHOT = r"%APPDATA%\.Triggers Client\instances\Sword Art Online\screenshots"
+    DATA = r"%APPDATA%\.Triggers Client\instances\Sword Art Online\journeymap\data"
+    CPSEL = ".rform .cpbtn, #jmPack .cpbtn, #jmFix .cpbtn"
+    cps = pg.eval_on_selector_all(CPSEL, "e=>e.map(x=>[x.dataset.cp,x.previousElementSibling.textContent,x.previousElementSibling.title])")
+    check(len(cps) == 3 and [c[0] for c in cps] == [SHOT, DATA, DATA] and all(c[0] == c[1] == c[2] for c in cps),
+          f"the 3 game paths each have a copy button for the full path ({cps})")
+    ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base.rsplit("/", 1)[0])
+    cp = ctx.new_page(); cp.goto(base + "#report"); cp.wait_for_timeout(500)
+    cp.evaluate("document.querySelectorAll('.rform details.rhow').forEach(d=>d.open=true)")
+    got = []
+    for i in range(3):
+        cp.locator(CPSEL).nth(i).click(); cp.wait_for_timeout(150)
+        got.append([cp.evaluate("navigator.clipboard.readText()"), cp.locator(CPSEL).nth(i).inner_text()])
+    check(got == [[SHOT, "已複製"], [DATA, "已複製"], [DATA, "已複製"]], f"each copy button puts exactly the full path on the clipboard ({got})")
+    cp.wait_for_timeout(2300)
+    check(cp.locator(CPSEL).nth(0).inner_text() == "複製", "the copy button turns back after 2 seconds")
+    ctx.close()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('denied'))}})")
+    cp = ctx.new_page(); cp.goto(base + "#report"); cp.wait_for_timeout(500)
+    cp.evaluate("document.querySelectorAll('.rform details.rhow').forEach(d=>d.open=true)")
+    den = []
+    for i in range(3):
+        cp.locator(CPSEL).nth(i).click(); cp.wait_for_timeout(150)
+        den.append([cp.evaluate("getSelection().toString()"), cp.locator(CPSEL).nth(i).inner_text()])
+    check(den == [[SHOT, "請按 Ctrl+C"], [DATA, "請按 Ctrl+C"], [DATA, "請按 Ctrl+C"]],
+          f"clipboard refused: the whole path is selected and the button asks for Ctrl+C ({den})")
+    ctx.close()
 
     pg.goto(base + "#f2-report"); pg.wait_for_timeout(400)
     # pause lifted 2026-11-11 (official permission): form and folder buttons usable again, no pause notice

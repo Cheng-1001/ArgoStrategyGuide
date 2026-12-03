@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="049fb5d84d">
+<meta name="sao-build" content="d0c8eb93a9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -498,6 +498,13 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 .note.ok{border-left:3px solid var(--ok)}
 .steps.big{font-size:14.5px;gap:8px}
 .steps code{font-size:12px;background:var(--panel-2);padding:1px 5px;border-radius:4px}
+/* path with a copy button (cpPath): the head of the path shrinks to "…", the end stays visible */
+.cppath{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle;margin:2px 0}
+.cppath code.cpv{display:inline-flex;min-width:0;max-width:100%;font-family:var(--f-mono);font-size:13px;background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:normal}
+.cppath code.cpv.full{display:inline;white-space:normal;overflow-wrap:anywhere}
+.cpv .cph{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cpv .cpt{white-space:nowrap;flex:none}
+.cpbtn{flex:none;font:inherit;font-size:13px;padding:1px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer;white-space:nowrap}
+.cpbtn:hover{border-color:var(--accent)}
 .repbtn.off{opacity:.45;filter:grayscale(1);cursor:not-allowed;pointer-events:none}.pausenote{font-size:13px}.repbtn.big{font-size:17px;padding:12px 22px;align-self:flex-start}
 .rbtns{display:flex;gap:8px;flex-wrap:wrap}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
@@ -3771,6 +3778,17 @@ function showCollab(){const w=$("rWrap");if(!w.querySelector(".csub"))return;
     $("fbC").textContent=list.length+" 則";
     L.innerHTML=list.length?`<ul class="rows">${list.map(x=>`<li class="lrowx"><span class="t"><b><a href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span>#${x.number}・${new Date(x.created_at).toLocaleDateString("zh-TW")}${x.comments?"・"+x.comments+" 則回覆":""}</span></span></li>`).join("")}</ul>`:"目前沒有處理中的問題或建議。";
     L.classList.remove("muted")})}
+// game folder paths with a copy button (user 2026-12-04「路徑做成可按鈕複製」); the copy is always the full path
+const JM_DATA_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data",
+  SHOT_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots";
+function cpPath(p){const i=p.lastIndexOf("\\",p.lastIndexOf("\\")-1);
+  return `<span class="cppath"><code class="cpv" title="${esc(p)}"><span class="cph">${esc(p.slice(0,i+1))}</span><span class="cpt">${esc(p.slice(i+1))}</span></code><button type="button" class="cpbtn" data-cp="${esc(p)}">複製</button></span>`}
+// the browser may refuse the clipboard: then show the path as one plain text (the two spans would be copied with a line break),
+// select it and ask for Ctrl+C (as exportBtn does)
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cpbtn");if(!b)return;
+  let ok=true;try{await navigator.clipboard.writeText(b.dataset.cp)}catch(err){ok=false}
+  if(!ok){const c=b.previousElementSibling;c.textContent=b.dataset.cp;c.classList.add("full");const r=document.createRange();r.selectNodeContents(c);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+  b.textContent=ok?"已複製":"請按 Ctrl+C";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent="複製",ok?2000:4000)});
 function buildFormReport(){
   $("rWrap").innerHTML=collabHead()+`<div id="rFeedW" hidden>${feedbackHTML()}</div>
   <div id="rData">
@@ -3787,7 +3805,7 @@ function buildFormReport(){
           <li><b>拍任務追蹤</b>：畫面右側的任務追蹤（Tracked quest）有任務編號和目前步驟，直接按 F2。</li>
           <li><b>拍技能</b>：打開技能選單，點到那個技能再按 F2，名稱、解鎖等級、說明都要看得到。</li>
           <li class="pconly"><b>上傳探索地圖（JourneyMap）</b>：不用截圖，用中間的「打包探索地圖」產生壓縮檔，回報種類選「探索地圖」上傳。送出後自動檢查、合併，目前只合併第 1 層（地面和室內・洞穴高度層）。</li>
-          <li><b>檔案位置</b>：<code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots</code><br>按 <kbd>Win</kbd>＋<kbd>R</kbd>，貼上這一行按 Enter，就會直接打開資料夾。檔名就是拍攝時間，最新的排在最後面。</li>
+          <li><b>檔案位置</b>：${cpPath(SHOT_PATH)}<br>按 <kbd>Win</kbd>＋<kbd>R</kbd>，貼上這一行按 Enter，就會直接打開資料夾。檔名就是拍攝時間，最新的排在最後面。</li>
           <li><b>上傳</b>：表單最後一頁按「新增檔案」→「瀏覽」→ 到上面的資料夾選檔。按住 <kbd>Ctrl</kbd> 可以一次選多張（最多 5 張，每張 10 MB 以內，F2 的截圖都在範圍內）。</li>
           <li>不用裁切，也不用另外壓縮，原圖直接上傳。審核通過後網站會自動縮小。</li>
         </ul></details></li>
@@ -3805,7 +3823,7 @@ function buildFormReport(){
     <p class="jmlead">把你的 JourneyMap 地圖打包成壓縮檔，上傳後會合併進網站的「探索地圖」。<b>檔案只在你的瀏覽器裡處理</b>，你自己上傳到表單之前不會送到任何地方。</p>
     <details class="jmhow" id="jmHow" open><summary>怎麼用（4 步）</summary>
     <ol class="steps">
-      <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
+      <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 ${cpPath(JM_DATA_PATH)} 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
       <li><b>選打包方式</b>：「更新打包」只打包網站還沒有的地方（每張都比對，比較久）；「全地圖打包」第 1 層的地圖全部打包、不用挑（比較快）。工具自動找出第 1 層的地圖和地下城，不用自己挑資料夾。</li>
       <li><b>挑要上傳的</b>（更新打包）：在小地圖上點方格、點地下城的圖選取（或按各段的「全選」）。滑鼠指著會在右下角的預覽視窗先看那一塊的地圖。全地圖打包跳過這一步。</li>
       <li><b>上傳</b>：按「下載壓縮檔」（或「全地圖打包」），再按左邊的「填寫回報表單」，回報種類選 <b>探索地圖</b>、上傳壓縮檔後送出。不用截圖，送出後自動檢查、合併，結果顯示在右邊的「已收錄」。</li></ol>
@@ -3820,7 +3838,7 @@ function buildFormReport(){
     <details class="jmhow" open><summary>怎麼用（6 步）</summary>
     <ol class="steps">
       <li><b>完全關閉遊戲</b>：關掉遊戲視窗和啟動器。JourneyMap 退出時會用記憶體裡的地圖蓋回檔案，遊戲開著時放進去的檔案會被蓋掉。</li>
-      <li><b>選資料夾</b>：按下面的按鈕，在路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」。這只是讓網頁讀取。這是官方啟動器的預設位置，遊戲裝在別的地方的話，請找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。</li>
+      <li><b>選資料夾</b>：按下面的按鈕，在路徑列貼上 ${cpPath(JM_DATA_PATH)} 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」。這只是讓網頁讀取。這是官方啟動器的預設位置，遊戲裝在別的地方的話，請找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。</li>
       <li><b>先備份</b>：先在桌面按右鍵「新增 → 資料夾」，命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>。<b>一定要是新的空資料夾</b>：這個名稱已經有的話，換成現在的時間，不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。再回到 <code>data</code> 資料夾，對 <b>mp</b> 按右鍵選「複製」，打開剛建立的資料夾貼上，裡面會是一個 <b>mp</b>。<b>要用複製，不要剪下或拖曳搬移</b>，<code>data</code> 裡的 <b>mp</b> 要留在原位。等複製完成、沒有出現錯誤，再分別對 <code>data</code> 裡的 <b>mp</b> 和 <code>JM_修復前_…</code> 裡的 <b>mp</b> 按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣（這是基本檢查，不等於逐檔比對）。</li>
       <li><b>下載修復檔</b>：看下面的結果，標「補 N 張」的樓層才會修。按「下載修復檔」（分成好幾個時每個都要下載）。</li>
       <li><b>放進去</b>：先確認第 3 步的備份已經做好。修復檔會<b>整張取代</b>同名的 png 和路標檔；分析完如果又進過遊戲，或 <b>mp</b> 有任何變動，這批修復檔就過期了，請關掉遊戲，從第 2 步重新分析，不要放舊的修復檔（網站沒辦法知道你電腦上後來的變動）。打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。<b>下載後、放進去之前不要開遊戲</b>。放好後回到這裡再選一次 mp：網站會檢查每一包是否都放好，還有下一批的話會接著產生。</li>
