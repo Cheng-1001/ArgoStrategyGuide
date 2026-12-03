@@ -628,6 +628,8 @@ try:
                   f"restore: the check's restore text uses the JM_修復前_ backup, says moving is not restoring and no backup means no restore: {st['out'][:160]!r}")
         # GPT M1: the backup goes into a new, uniquely named folder first; restore copies that mp back
         pg.evaluate("document.querySelector('#jmFix .jmhow').open=true")
+        # 2026-12-04: the steps are cards, each collapsed with its 「為什麼要這樣做」; open them all, then read what is shown (GPT G1)
+        pg.evaluate("document.querySelectorAll('#jmFix .jftog[aria-expanded=false]').forEach(t=>t.click());document.querySelectorAll('#jmFix details.jfwhy').forEach(d=>d.open=true)")
         steps = pg.inner_text("#jmFix .jmhow")
         check("JM_修復前_" in steps and "新的空資料夾" in steps and "不要放進已經有的資料夾" in steps,
               "M1: step 3 makes a new uniquely named folder first and copies mp into it")
@@ -666,6 +668,139 @@ try:
         check(st["nameBatch"] == "A" and st["job"] and st["refused"] == 0 and sum("找到 3 個" in t for t in st["log"]) >= 1 and not st["bStarted"],
               f"page switch: the held analysis finishes as one run of A (job {st['job']}, refused {st['refused']})")
         check(not pg.errs and not st["rej"], f"page switch: no page errors ({pg.errs}, {st['rej']})")
+        pg.close()
+
+        # ---- step cards (impl plan v3 C4): the card states follow what the tool actually did, row by row of the C4 table.
+        # A card's state: ok (site-checked), self (ticked by you), sent (handed to the browser), part, bad, cur, todo, off;
+        # "now" marks the step to do now.
+        def cards(q):
+            return q.evaluate("""[...document.querySelectorAll('#jmFix .jfstep')].map(s=>{const c=[...s.classList].filter(x=>x!=='jfstep');
+              return {st:c.filter(x=>x!=='now')[0],now:c.includes('now'),t:s.querySelector('.jfstat').textContent,open:!s.querySelector('.jfbody').hidden}})""")
+
+        def row(q, tag):
+            c = cards(q)
+            print(f"  [{tag}] " + " ".join(f"{i+1}:{x['st']}{'*' if x['now'] else ''}" for i, x in enumerate(c)) + " | " + " | ".join(x["t"] for x in c if x["t"]))
+            return c
+
+        def place(q, i, mp):
+            d = download(q, i)
+            with zipfile.ZipFile(d.path()) as z:
+                z.extractall(mp)
+            return d
+
+        def recheck(q, mp):
+            """pick the mp again after putting packs in; a fingerprint the page cannot match asks first: 這是上次那份，檢查各包"""
+            select(q, mp); settle(q)
+            if q.evaluate("window.__jmFixCheck&&window.__jmFixCheck.view") == "diff":
+                press(q, "inspect")
+
+        def per_folder(q, mp):
+            select(q, mp); settle(q)
+            sizes = {}
+            for i in range(q.locator("#jmFixDl [data-jmfix]").count()):
+                with zipfile.ZipFile(download(q, i).path()) as z:
+                    for zi in z.infolist():
+                        k = zi.filename.split("/")[0]
+                        sizes[k] = sizes.get(k, 0) + zi.file_size + 30 + 46 + 2 * len(zi.filename.encode("utf-8"))
+            return sizes
+
+        # rows 1, 2, 8, 9, 13 and the self ticks
+        pg = page()
+        c = row(pg, "start")
+        check(c[0]["now"] and c[0]["open"] and [x["st"] for x in c] == ["todo", "todo", "todo", "off", "off", "off"],
+              f"steps: at the start step 1 is the one to do and opened; 4-6 are not active ({[x['st'] for x in c]})")
+        pg.click("#jfS1 [data-jfself]"); pg.click("#jfS3 [data-jfself]"); c = row(pg, "ticked")
+        check(c[0]["st"] == c[2]["st"] == "self" and c[1]["now"] and "你已勾選" in c[0]["t"],
+              "steps: 遊戲已關閉 / 我已完成備份 are ticked by you (their own look), then step 2 is the one to do")
+        pg.evaluate("window.__hold.A=true"); select(pg, mpA); pg.wait_for_timeout(1200); c = row(pg, "row 1")
+        check(c[1]["st"] == "cur" and c[1]["now"] and c[3]["st"] == "off", f"row 1: while the mp is analysed, step 2 is in progress ({c[1]})")
+        pg.evaluate("window.__release('A')"); settle(pg); c = row(pg, "row 8")
+        check(c[1]["st"] == "ok" and c[3]["now"] and c[3]["open"] and "已交給瀏覽器下載 0／1 包" in c[3]["t"] and pg.is_visible("#jmFixDl [data-jmfix]"),
+              f"row 8: with zips step 2 is done (site), step 4 is the one to do, its download button is shown ({c[3]})")
+        pg.evaluate("window.__hold.Z=true"); pg.locator("#jmFixDl [data-jmfix]").first.click(); pg.wait_for_timeout(600); c = row(pg, "row 2")
+        check(pg.evaluate("window.__jmFixState.phase") == "zip" and c[1]["st"] == "ok" and c[3]["now"], f"row 2: while a zip is made step 2 stays done, step 4 is the one ({c[1]['st']}, {c[3]})")
+        # page switch while zipping: same card, phase kept, one download
+        pg.evaluate("window.__card2=document.getElementById('jmFix');location.hash='#report'"); pg.wait_for_timeout(400)
+        pg.evaluate("location.hash='#jmfix'"); pg.wait_for_timeout(400)
+        same = pg.evaluate("[document.getElementById('jmFix')===window.__card2,window.__jmFixState.phase]")
+        n0 = len(pg.dls); pg.evaluate("window.__release('Z')"); settle(pg); pg.wait_for_timeout(800)
+        check(same == [True, "zip"] and len(pg.dls) == n0 + 1, f"page switch while zipping: the same card and phase, one download ({same}, {len(pg.dls) - n0})")
+        c = row(pg, "row 9")
+        check(c[3]["st"] == "sent" and "已交給瀏覽器下載 1／1 包" in c[3]["t"] and c[4]["now"],
+              f"row 9: 已交給瀏覽器下載 1／1 包 in step 4's own look (not the site's tick), then step 5 ({c[3]})")
+        pg.close()
+
+        # rows 9 (duplicate clicks), 5 (one pack fails), 3, 7, 6 with two packs
+        pg = page(); pg.evaluate("window.__JMFIX.PART=1000000")
+        select(pg, mpA); settle(pg)
+        y = pg.locator("#jmFixDl [data-jmfix]").count()
+        download(pg, 0); download(pg, 0); c = row(pg, "row 9 dup")
+        check(y >= 2 and f"已交給瀏覽器下載 1／{y} 包" in c[3]["t"] and c[3]["now"], f"row 9: the same pack twice counts once ({c[3]['t']})")
+        pg.evaluate("window.__inj.zipFail=true"); download(pg, 1, wait=False); settle(pg); c = row(pg, "row 5")
+        check(c[3]["st"] == "bad" and "第 2 包產生失敗" in c[3]["t"] and c[1]["st"] == "ok", f"row 5: the failed pack turns step 4 red, step 2 unchanged ({c[3]['t']})")
+        download(pg, 1); c = row(pg, "row 5 retry")
+        check(c[3]["st"] == "sent" and f"已交給瀏覽器下載 2／{y} 包" in c[3]["t"] and "失敗" not in c[3]["t"], f"row 5: pressing it again clears the red ({c[3]['t']})")
+        pg.evaluate("window.__hold.Z=true"); select(pg, mpA); pg.wait_for_timeout(1200); c = row(pg, "row 3")   # the check reads the files (Blob.arrayBuffer)
+        check(c[4]["st"] == "cur" and c[4]["now"] and "正在檢查" in c[4]["t"] and c[1]["st"] == "ok", f"row 3: picking again checks the packs in step 5 ({c[4]})")
+        pg.evaluate("window.__release('Z')"); settle(pg); c = row(pg, "row 7")
+        print("  [row 7] view", pg.evaluate("window.__jmFixCheck&&window.__jmFixCheck.view"), pg.evaluate("[...document.querySelectorAll('#jmFixOut [data-jmc]')].map(b=>[b.dataset.jmc,b.disabled,b.offsetParent!==null])"))
+        check(pg.evaluate("window.__jmFixState.phase") == "ask" and c[4]["now"] and c[4]["open"] and pg.is_visible("#jfS5 #jmFixOut [data-jmc]"),
+              f"row 7: the page waits for a choice in step 5, with its buttons in that card ({c[4]})")
+        pg.evaluate("window.__inj.zipFail=true"); select(pg, mpA); settle(pg); c = row(pg, "row 6")   # the check's file read fails
+        print("  [row 6] phase", pg.evaluate("window.__jmFixState.phase"), pg.evaluate("window.__jmFixState.error"))
+        check(pg.evaluate("window.__jmFixState.phase") == "error" and c[4]["st"] == "bad" and c[1]["st"] == "ok",
+              f"row 6: an error while checking turns step 5 red, step 2 stays done ({c[1]['st']}, {c[4]})")
+        pg.close()
+
+        # rows 4 and 13
+        pg = page(); pg.evaluate("window.__inj.detect=true"); select(pg, mpA); settle(pg); c = row(pg, "row 4")
+        check(pg.evaluate("window.__jmFixState.phase") == "error" and c[1]["st"] == "bad" and c[1]["now"] and c[1]["open"] and [x["st"] for x in c[3:]] == ["off"] * 3,
+              f"row 4: an analysis error turns step 2 red; 4-6 not active ({[x['st'] for x in c]})")
+        pg.close()
+
+        # rows 10, 11 (two batches, then complete), the kept lists, reload, another mp
+        pg = page()
+        sizes = per_folder(pg, mpA)
+        lim = max(sizes.values())
+        check(len(sizes) == 2 and sum(sizes.values()) > lim, f"C4 fixture: two folders get images, together over one batch: {sizes}")
+        pg.close()
+        mpM = os.path.join(tmp, "mpA_steps"); shutil.copytree(mpA, mpM)
+        pg = page(); pg.evaluate(f"window.__JMFIX.TOTAL={lim}")
+        select(pg, mpM); settle(pg); j1 = state(pg)["job"]; l1 = pg.evaluate("document.getElementById('jmFixList').textContent")
+        place(pg, 0, mpM); recheck(pg, mpM); c = row(pg, "row 10")
+        j2 = state(pg)["job"]
+        check(j2 and j2 != j1 and c[3]["now"] and "已交給瀏覽器下載 0／" in c[3]["t"] and c[4]["st"] == "todo" and "前 1 批已放好" in c[4]["t"] and c[5]["st"] == "off",
+              f"row 10: batch 1 checked, batch 2 is made: back to step 4; step 5 says batch 1 is in and is not reached again ({c[3]['t']} / {c[4]})")
+        place(pg, 0, mpM); recheck(pg, mpM); c = row(pg, "row 11")
+        kept = pg.evaluate("[document.getElementById('jmFixList').textContent,[...document.querySelectorAll('#jfKept .jfbatch')].map(b=>b.textContent)]")
+        check(state(pg)["phase"] == "idle" and c[4]["st"] == "ok" and c[5]["now"] and c[5]["open"] and kept[0] == "" and len(kept[1]) == 2
+              and j1 in kept[1][0] and j2 in kept[1][1] and "驗收清單" in kept[1][0] and pg.is_hidden("#jfLeft"),
+              f"row 11: both batches checked, complete: step 5 done, step 6 lists both batches' items although the last run cleared the list ({c[4]}, {len(kept[1])})")
+        jobs = pg.evaluate("localStorage.getItem('jmFixJobs')")
+        pg.reload(); pg.wait_for_selector("#jmFixDir", state="attached"); pg.wait_for_timeout(400); c = row(pg, "reload")
+        check(pg.evaluate("localStorage.getItem('jmFixJobs')") == jobs and pg.is_visible("#jfReset") and "本頁步驟已重設，請重新選取 mp 核對目前狀態。" in pg.inner_text("#jfReset")
+              and c[0]["now"] and [x["st"] for x in c[3:]] == ["off"] * 3 and pg.evaluate("document.getElementById('jfKept').textContent") == "",
+              "reload: the steps start again with the notice; the check records in this browser stay the same")
+        pg.close()
+        # row 13: a fresh browser and an mp with nothing to add
+        pg = page(); select(pg, mpM); settle(pg); c = row(pg, "row 13")
+        check(state(pg)["phase"] == "idle" and c[1]["st"] == "ok" and "分析完成" in c[1]["t"] and c[1]["open"] and pg.is_visible("#jfS2 #jmFixNote")
+              and [x["st"] for x in c[3:]] == ["off"] * 3, f"row 13: no repair needed at the first analysis: step 2 says so, step 5 is not marked, 4-6 not active ({[x['st'] for x in c]})")
+        pg.close()
+
+        # row 12: the bigger folder cannot be repaired; the other one's batch is checked, then big
+        mpL = os.path.join(tmp, "mpA_big"); shutil.copytree(mpA, mpL)
+        pg = page(); pg.evaluate(f"window.__JMFIX.TOTAL={min(sizes.values())}")
+        select(pg, mpL); settle(pg); place(pg, 0, mpL); recheck(pg, mpL); c = row(pg, "row 12")
+        res = pg.evaluate("window.__jmFix&&window.__jmFix.result")
+        check(res in ("big", "done_left") and c[4]["st"] == "part" and "本批修復包已放好；仍有未處理項目，見分析結果。" in c[4]["t"] and c[5]["now"]
+              and pg.is_visible("#jfLeft") and len(pg.evaluate("[...document.querySelectorAll('#jfKept .jfbatch')]")) == 1,
+              f"row 12: the batch is in, left-over items remain ({res}): step 5 says so and is not complete; step 6 keeps the warning and the list ({c[4]})")
+        # another mp: the page record starts again
+        pg.evaluate("window.__JMFIX.TOTAL=256*1048576"); select(pg, mpB); settle(pg); c = row(pg, "another mp")
+        check(pg.evaluate("document.getElementById('jfKept').textContent") == "" and c[3]["now"],
+              f"another mp: the kept lists are dropped and the new mp starts at step 4 ({c[3]})")
+        check(not pg.errs and not pg.evaluate("window.__rej"), f"steps: no page errors ({pg.errs})")
         pg.close()
         b.close()
     srv.shutdown()

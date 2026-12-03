@@ -545,6 +545,32 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 .jfa{font-size:11px;line-height:1.55;margin:2px 0 6px;padding-left:1.6em}.jfa li{margin:2px 0}.jfa p{margin:4px 0}.jfa ol{margin:4px 0;padding-left:1.4em}
 div.jfa.jmrestore{padding-left:1em;font-size:11px}
 .jfwarn>summary,.jfwarn>summary::before{color:var(--warn)}.jfwarn .jfa{color:var(--warn);border-left:2px solid var(--warn);margin-left:.4em;padding-left:.8em}
+/* step cards: the number shows the state (site-checked / ticked by you / handed to the browser / problem / now / not yet) */
+.jfphase:empty{display:none}.jfreset{margin:0}
+.jmhow.jfsteps{border:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jfstep{background:var(--panel);border:1px solid var(--line);border-radius:12px}.jfstep.now{border-width:2px;border-color:var(--accent)}
+.jfhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px}
+.jftog{flex:1 1 14em;min-width:0;display:flex;align-items:center;gap:10px;font:inherit;background:none;border:0;padding:0;text-align:left;color:var(--fg);cursor:pointer}
+.jfn{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--muted);background:var(--panel)}
+.jfname{font-size:15px}.jfstep.now .jfname{font-weight:700}.jfstat{font-size:12.5px;color:var(--muted)}
+.jfstep.todo .jfname,.jfstep.off .jfname{color:var(--muted)}
+.jfstep.now .jfn{background:var(--accent);border-color:var(--accent);color:#fff}
+.jfstep.ok .jfn{background:var(--ok);border-color:var(--ok);color:transparent;position:relative}.jfstep.ok .jfn::after{content:"✓";position:absolute;color:#fff}
+.jfstep.self .jfn{border-color:var(--ok);color:transparent;position:relative}.jfstep.self .jfn::after{content:"✓";position:absolute;color:var(--ok)}
+.jfstep.sent .jfn{border:1.5px dashed var(--accent);color:var(--accent);background:var(--panel)}.jfstep.sent .jfstat{color:var(--accent)}
+.jfstep.part .jfn{background:var(--panel);border-color:var(--ok);color:var(--ok)}.jfstep.part .jfstat{color:var(--warn)}
+.jfstep.bad .jfn{background:var(--warn);border-color:var(--warn);color:#fff}.jfstep.bad .jfstat{color:var(--warn)}
+.jfstep.off .jfre,.jfstep.todo .jfre{display:none}
+.jfbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.jfbtns .repbtn{font-size:14px}.jfself,.jfre{font:inherit;font-size:13px}
+.jfself{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}.jfself[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.jfbody{padding:0 14px 12px 46px;display:flex;flex-direction:column;gap:8px}
+.jfwarnbox{font-size:13.5px;color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 10px;line-height:1.55}
+.jfpre{margin:0;font-size:14px}.jfdone{margin:0;font-size:12.5px;color:var(--muted)}
+.jfacts{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7}.jfacts li::before{content:"→ ";color:var(--accent)}
+.jfslot:empty{display:none}.jfslot{display:flex;flex-direction:column;gap:8px}
+.jfwhy>summary{font-size:12.5px;color:var(--muted);cursor:pointer}.jfwhy ul{margin:4px 0 0;padding-left:1.4em;font-size:12.5px;color:var(--muted);line-height:1.55}
+.jfbatch{display:flex;flex-direction:column;gap:4px;margin-top:6px}.jfbh{font-size:12.5px;color:var(--ok)}
+.jmcheck li[data-jmnames]{cursor:pointer}.jmcheck li.jfok{color:var(--muted)}.jmcheck li.jfok::marker{content:"✓ ";color:var(--ok)}
 .jmlead{margin:0}.jmhow{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.jmhow>summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
 .jmhow .steps{margin:8px 0 6px}.jmnf{display:block;margin:6px 0 2px;font-size:13px}.jmnf input{vertical-align:-2px;margin-right:4px}
 .jmscope{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
@@ -3230,7 +3256,8 @@ const JMS_TXT={work:"正在處理這份 mp：請不要關閉或重新整理這�
 const jmFixBusy=()=>JMS.phase==="work"||JMS.phase==="zip";
 function jmFixPhase(p){JMS.phase=p;const busy=jmFixBusy(),inp=$("jmFixDir"),lab=document.querySelector('label[for="jmFixDir"]'),st=$("jmFixState");
   if(inp)inp.disabled=busy;if(lab){lab.setAttribute("aria-disabled",busy?"true":"false");lab.style.pointerEvents=busy?"none":"";lab.style.opacity=busy?".5":""}
-  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||""}
+  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||"";
+  if(typeof jfSync==="function")jfSync(p)}   // #jmfix step cards follow every phase change (display only)
 // one step of session tok (a pick, or a button that starts a run): refused unless that session is the current one and
 // nothing is running; it ends in the phase its result shows, and an error ends in a message with everything usable again
 async function jmFixGate(tok,f){if(tok!==JMS.tok||jmFixBusy())return false;jmFixPhase("work");JMS.error=null;
@@ -3280,7 +3307,7 @@ async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");wi
   return packsView()}
 // v15.1.1 (GPT 2026-12-03): a list for the player, built from the actual output (not the audit JSON): per folder the squares,
 // world coordinates and map modes written, and the folders whose waypoint file is written, listed apart
-const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h};   // the node harnesses stub only the older elements
+const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h;if(typeof jfList==="function")jfList(h)};   // the node harnesses stub only the older elements
 const JMFIX_LAYER=d=>({day:"地面",night:"夜晚",topo:"等高線",biome:"生態域"})[d]||`室內・洞穴（${d}）`;
 const jmFixHms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(":");
 function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const i=["day","night","topo","biome"].indexOf(d);return i<0?4+(+d||0):i};
@@ -3847,6 +3874,91 @@ function buildFormReport(){
   if(COLLAB_PAUSE){$("jmDir").disabled=true;pauseBtn($("jmPick"));$("jmPick").removeAttribute("for");$("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 下載壓縮檔</button>`;$("jmDlNote").textContent="暫停中，見上方說明。";$("jmPick").closest(".jmtools").insertAdjacentHTML("beforebegin",`<div class="note warn pausenote">${PAUSE_MSG}</div>`)}
   $("jmDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmChoose(fs)};
   rBuilt=true}
+// ---- 修復分流地圖 step cards (plan v2 §4, impl plan v3 C4). Everything here only shows what the repair tool did; it keeps a
+// small record in this page's memory (never JMFIX_JOBS or localStorage): ticks for steps 1 and 3, the batch waiting to be
+// put in, and the verification lists of batches whose check passed. Picking another mp or reloading starts it again.
+const JF={self:{1:false,3:false},busy:false,checking:false,zipping:false,err:0,pending:null,batches:[],last:"",result:null,
+  zipFail:new Set(),seenZipErr:0,click:null,open:new Set(),cur:0};
+function jfStep(n,name,o){const L=(a)=>a.map(x=>`<li>${x}</li>`).join("");
+  return`<section class="jfstep" id="jfS${n}" data-jfs="${n}"><div class="jfhd"><button type="button" class="jftog" aria-expanded="false" aria-controls="jfB${n}">
+    <span class="jfn" aria-hidden="true">${n}</span><span class="jfname">${name}</span><span class="jfstat" id="jfT${n}"></span></button>${o.btns?`<span class="jfbtns">${o.btns}</span>`:""}</div>
+  <div class="jfbody" id="jfB${n}" hidden>${o.warn?`<div class="jfwarnbox">${o.warn}</div>`:""}${o.pre?`<p class="jfpre">${o.pre}</p>`:""}
+    <ul class="jfacts">${L(o.acts)}</ul>${o.done?`<p class="jfdone">${o.done}</p>`:""}<div class="jfslot" id="jfSlot${n}"></div>${o.after||""}
+    ${o.why?`<details class="jfwhy"><summary>為什麼要這樣做</summary><ul>${L(o.why)}</ul></details>`:""}</div></section>`}
+function JF_STEPS(){return[
+  jfStep(1,"完全關閉遊戲",{btns:`<button type="button" class="jfself" data-jfself="1">遊戲已關閉</button>`,
+    acts:["關掉遊戲視窗","關掉啟動器"],done:"完成後按「遊戲已關閉」，自己勾選。",
+    why:["JourneyMap 退出時，會用記憶體裡的地圖蓋回檔案。遊戲開著時放進去的檔案會被蓋掉。"]}),
+  jfStep(2,"選資料夾",{btns:`<label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden>`,
+    acts:["按「📂 選擇 JourneyMap 的 mp 資料夾」",`在路徑列貼上 ${cpPath(JM_DATA_PATH)}`,"按 Enter，點一下 <b>mp</b>","按「上傳」"],
+    done:"分析成功完成時，網站會自動確認。",
+    why:["「上傳」只是讓網頁讀取，檔案不會離開你的電腦。","這是官方啟動器的預設位置；遊戲裝在別的地方的話，找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。","要在電腦上用 Chrome 或 Edge 開本站。"]}),
+  jfStep(3,"先備份 mp",{btns:`<button type="button" class="jfself" data-jfself="3">我已完成備份</button>`,
+    warn:"用「複製」，不要剪下或拖曳；一定要放進新的空資料夾。",
+    acts:["在桌面按右鍵「新增 → 資料夾」","命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>","回到 <code>data</code>，對 <b>mp</b> 按右鍵「複製」",
+      "打開剛建立的資料夾，貼上（裡面會是一個 <b>mp</b>）","等複製完成，確認沒有出現錯誤","對兩個 <b>mp</b> 各按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣"],
+    done:"完成後按「我已完成備份」，自己勾選。",
+    why:["這份備份是唯一能還原的方法。","這個名稱已經有的話，換成現在的時間；不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。","<code>data</code> 裡的 <b>mp</b> 要留在原位。","檔案數和大小一樣只是基本檢查，不等於逐檔比對。"]}),
+  jfStep(4,"下載修復檔",{btns:`<span id="jmFixDl"></span>`,pre:"分析結果和下載按鈕都顯示在這一步的卡片裡。",
+    acts:["看分析結果，標「補 N 張」的樓層才會修","按「下載修復檔」；分成好幾包時，每一包都要下載","在瀏覽器的下載清單確認全部下載完成"],
+    done:"網站只知道檔案已交給瀏覽器，不能確認已經存好。修復檔分成好幾批時，這裡只顯示目前這一批。",
+    after:`<div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div><div id="jmFixOut" class="jmout" aria-live="polite"></div>`}),
+  jfStep(5,"放進 mp",{btns:`<label class="repbtn jfre" for="jmFixDir">再選一次 mp 檢查</label>`,
+    warn:"放入前不要開遊戲；分析後進過遊戲或 mp 有變動，就關閉遊戲並從第 2 步重來。<br>只貼進 <code>data\\mp</code>，不要貼到其他位置，也不要在 mp 裡再放一個 mp。",
+    acts:["確認第 3 步的備份已經做好","打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，全選、複製","打開 <code>data</code> 裡的 <b>mp</b>（看得到同名的 <code>Triggers_</code> 資料夾），貼上",
+      "問到同名檔案時，選「取代目的地中的檔案」","回到這裡，按「再選一次 mp 檢查」"],
+    done:"網站檢查這一批每一包都放好才打勾；還有下一批時，會接著產生，回到第 4 步。",
+    why:["修復檔會整張取代同名的 png 和路標檔。","網站沒辦法知道你電腦上後來的變動，所以不要放舊的修復檔。"]}),
+  jfStep(6,"進遊戲確認",{acts:["打開這一步的「驗收清單」","到清單上的資料夾所屬的分流、列出的座標，用列出的模式看","有補路標的資料夾，另外打開路標清單確認","每確認一項就點一下那一項，打勾"],
+    done:"照驗收清單逐項自己勾選。",after:`<div class="note warn jfleft" id="jfLeft" hidden></div><div id="jmFixList"></div><div id="jfKept"></div>`,
+    why:["清單上沒有的資料夾和格子，這次沒有收到修復檔。","下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。","不對的話，看左欄「修壞了怎麼回復？」。"]})].join("")}
+// the list the repair tool just built (jmFixListSet); it belongs to the batch the analysis is about to report
+function jfList(h){if(h)JF.last=h}
+function jfSync(p){if(!jfBuilt)return;const J=window.__jmFix,C=window.__jmFixCheck;
+  if(p==="work"){if(!JF.busy){JF.busy=true;JF.checking=!!JF.pending;JF.err=0}}
+  else if(p==="zip")JF.zipping=true;
+  else{JF.busy=false;
+    if(p==="error")JF.err=JF.checking?5:2;
+    else if(JF.zipping){JF.zipping=false;   // a download button finished (ready again): a failed pack turns red, a later success clears it
+      if(J&&J.zipErrors>JF.seenZipErr){JF.seenZipErr=J.zipErrors;if(JF.click!=null)JF.zipFail.add(JF.click)}
+      else if(J&&JF.click!=null&&(J.started||[]).includes(JF.click))JF.zipFail.delete(JF.click)}
+    else if(J&&J!==JF.seen){JF.seen=J;const how=J.how||{};
+      if(!how.from||how.why==="new"){JF.batches=[];JF.pending=null}             // another mp, or a new repair: start again
+      if(how.why==="done"&&JF.pending)JF.batches.push(JF.pending);              // every pack of the waiting batch was found in place
+      JF.pending=J.result==="zips"?{job:J.job,n:J.zips.length,list:JF.last}:null;JF.result=J.result;JF.zipFail=new Set();JF.seenZipErr=0}
+    JF.checking=JF.busy&&JF.checking;JF.last=""}
+  jfRender(p)}
+function jfRender(p){const J=window.__jmFix,C=window.__jmFixCheck,st={},T=(n,c,t)=>{st[n]={c,t}};
+  const view=p==="ask"&&C?C.view:null,bad5=view==="missing"||view==="changed";let cur=0,home=4;
+  T(1,JF.self[1]?"self":"todo",JF.self[1]?"你已勾選":"");T(3,JF.self[3]?"self":"todo",JF.self[3]?"你已勾選":"");
+  T(2,"todo","");T(4,"off","");T(5,"off","");T(6,"off","");
+  const verified=JF.batches.length,res=JF.result,left=res==="done_left"||res==="big";
+  if(JF.err===2){T(2,"bad","處理失敗，見下方說明");cur=2;home=2}
+  else if(JF.busy&&!JF.checking){T(2,"cur","正在分析…");cur=2;home=2}
+  else if(JF.busy&&JF.checking||view||JF.err===5){T(2,"ok","已分析");if(JF.pending)T(4,"sent","這一批已交給瀏覽器");home=5;cur=5;
+    T(5,JF.err===5?"bad":bad5?"bad":"cur",JF.err===5?"檢查時發生錯誤，見下方說明":JF.busy?"正在檢查放好了沒有…":bad5?"沒有完整放好，見下方說明":"請在下方選擇下一步")}
+  else if(JF.pending){const x=new Set((J&&J.started)||[]).size,y=JF.pending.n;T(2,"ok","已分析");
+    T(4,JF.zipFail.size?"bad":x?"sent":"cur",(JF.zipFail.size?`第 ${[...JF.zipFail].sort((a,b)=>a-b).map(i=>i+1).join("、")} 包產生失敗，可以再按一次下載。`:"")+`已交給瀏覽器下載 ${x}／${y} 包；請在瀏覽器確認全部下載完成。`);
+    T(5,x>=y&&!JF.zipFail.size?"cur":"todo",verified?`前 ${verified} 批已放好；這是下一批`:"");cur=x>=y&&!JF.zipFail.size?5:4;home=4}
+  else if(res&&verified){T(2,"ok","已分析");T(4,"sent","已交給瀏覽器");home=5;
+    T(5,left?"part":"ok",left?"本批修復包已放好；仍有未處理項目，見分析結果。":`${verified} 批都已放好，網站已核對`);T(6,"cur","照驗收清單進遊戲確認");cur=6}
+  else if(res){T(2,"ok",{none:"分析完成：不用修復",complete:"分析完成：各分流的地圖已經完整",done_left:"分析完成：有未處理的項目",big:"分析完成：有資料夾無法修復"}[res]||"分析完成");home=2;cur=2}
+  if(!cur)cur=JF.self[1]?2:1;
+  for(let n=1;n<=6;n++){const S=$("jfS"+n);S.className="jfstep "+st[n].c+(n===cur?" now":"");$("jfT"+n).textContent=st[n].t}
+  // the result area and the batch note go to the card they belong to (the same nodes: ids and buttons stay as they are)
+  const slot=$("jfSlot"+home);for(const id of["jmFixNote","jmFixOut"])if($(id).parentNode!==slot)slot.appendChild($(id));
+  if(cur!==JF.cur||p==="ask"||p==="error"){JF.cur=cur;jfOpen(cur,true);if(home!==cur&&$("jmFixOut").innerHTML)jfOpen(home,true)}
+  if(bad5||view==="restore")$("jfRestore").open=true;
+  const kept=JF.batches,lf=$("jfLeft");$("jfKept").innerHTML=kept.length&&!JF.pending?kept.map((b,i)=>`<div class="jfbatch"><div class="jfbh">第 ${i+1} 批（作業代號 <code>${esc(b.job)}</code>）：已放好，網站已核對</div>${b.list||""}</div>`).join(""):"";
+  lf.hidden=!(kept.length&&!JF.pending&&left);lf.textContent="仍有未處理項目：上面的分析結果有說明。這次沒有處理的地方不在驗收清單上。"}
+function jfOpen(n,on){const b=$("jfB"+n),t=document.querySelector(`#jfS${n} .jftog`);b.hidden=!on;t.setAttribute("aria-expanded",on?"true":"false")}
+function jfWire(){const P=$("jmFix");
+  P.addEventListener("click",e=>{const t=e.target.closest(".jftog");if(t){const n=+t.closest(".jfstep").dataset.jfs;jfOpen(n,$("jfB"+n).hidden);return}
+    const s=e.target.closest("[data-jfself]");if(s){const n=+s.dataset.jfself;JF.self[n]=!JF.self[n];s.textContent=JF.self[n]?"✓ 你已勾選":(n===1?"遊戲已關閉":"我已完成備份");s.setAttribute("aria-pressed",JF.self[n]);jfRender(JMS.phase);return}
+    const d=e.target.closest("#jmFixDl [data-jmfix]");if(d)JF.click=+d.dataset.jmfix;
+    const li=e.target.closest(".jmcheck li[data-jmnames]");if(li)li.classList.toggle("jfok")},true);
+  const jobs=jmFixJobsRead();if(jobs&&jobs.length)$("jfReset").hidden=false;   // a reload starts the steps again; the check records stay
+  jfRender(JMS.phase)}
 // 修復分流地圖 has its own page (#jmfix). It is built and bound once: leaving the page and coming back keeps a running analysis,
 // its results and the download buttons as they are.
 let jfBuilt=false;
@@ -3881,25 +3993,15 @@ function buildJmFix(){
   </aside>
   <div class="jfmain"><h2 class="jftitle">🧩 修復分流地圖（JourneyMap）</h2>
     <p class="jflead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，已經畫好的地方不會改。檔案只在你的瀏覽器裡處理，不會上傳。</p>
-  <article class="bcard">
-    <details class="jmhow" open><summary>怎麼用（6 步）</summary>
-    <ol class="steps">
-      <li><b>完全關閉遊戲</b>：關掉遊戲視窗和啟動器。JourneyMap 退出時會用記憶體裡的地圖蓋回檔案，遊戲開著時放進去的檔案會被蓋掉。</li>
-      <li><b>選資料夾</b>：按下面的按鈕，在路徑列貼上 ${cpPath(JM_DATA_PATH)} 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」。這只是讓網頁讀取。這是官方啟動器的預設位置，遊戲裝在別的地方的話，請找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。</li>
-      <li><b>先備份</b>：先在桌面按右鍵「新增 → 資料夾」，命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>。<b>一定要是新的空資料夾</b>：這個名稱已經有的話，換成現在的時間，不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。再回到 <code>data</code> 資料夾，對 <b>mp</b> 按右鍵選「複製」，打開剛建立的資料夾貼上，裡面會是一個 <b>mp</b>。<b>要用複製，不要剪下或拖曳搬移</b>，<code>data</code> 裡的 <b>mp</b> 要留在原位。等複製完成、沒有出現錯誤，再分別對 <code>data</code> 裡的 <b>mp</b> 和 <code>JM_修復前_…</code> 裡的 <b>mp</b> 按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣（這是基本檢查，不等於逐檔比對）。</li>
-      <li><b>下載修復檔</b>：看下面的結果，標「補 N 張」的樓層才會修。按「下載修復檔」（分成好幾個時每個都要下載）。</li>
-      <li><b>放進去</b>：先確認第 3 步的備份已經做好。修復檔會<b>整張取代</b>同名的 png 和路標檔；分析完如果又進過遊戲，或 <b>mp</b> 有任何變動，這批修復檔就過期了，請關掉遊戲，從第 2 步重新分析，不要放舊的修復檔（網站沒辦法知道你電腦上後來的變動）。打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。<b>下載後、放進去之前不要開遊戲</b>。放好後回到這裡再選一次 mp：網站會檢查每一包是否都放好，還有下一批的話會接著產生。</li>
-      <li><b>進遊戲確認</b>：照結果下面的「驗收清單」，到清單上的資料夾所屬的分流、列出的座標，用列出的模式看；有補路標的資料夾，另外打開路標清單確認。清單上沒有的資料夾和格子，這次沒有收到修復檔。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話，看左欄「修壞了怎麼回復？」。</li></ol>
-    </details>
-    <div class="jmtools"><label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden><span id="jmFixDl"></span></div>
-    <div class="muted jmdlnote" id="jmFixState" aria-live="polite"></div><div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
-    <div id="jmFixOut" class="jmout" aria-live="polite"></div><div id="jmFixList"></div>
-  </article></div></div>
+  <div class="muted jmdlnote jfphase" id="jmFixState" aria-live="polite"></div>
+  <div class="note jfreset" id="jfReset" hidden>本頁步驟已重設，請重新選取 mp 核對目前狀態。</div>
+  <div class="jmhow jfsteps">${JF_STEPS()}</div>
+  </div></div>
 `;
   $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
   const side=$("jfSide"),fit=()=>{const v=$("view-jmfix");side.classList.toggle("jftall",side.scrollHeight>v.clientHeight-24)};
   side.addEventListener("toggle",fit,true);addEventListener("resize",fit);
-  jfBuilt=true;requestAnimationFrame(fit)}
+  jfBuilt=true;jfWire();requestAnimationFrame(fit)}
 function renderJmFix(){if(!jfBuilt)buildJmFix()}
 function renderReport(){
   if(FORM_PREFILL){if(!rBuilt)buildFormReport();if(!COLLAB_PAUSE)$("formGo").href=formUrl(FL);pauseBtn($("formGo"));showCollab()}
