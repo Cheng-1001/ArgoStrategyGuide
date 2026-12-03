@@ -492,5 +492,24 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "自動核准：探索地圖由程式比對網站地圖檢查"
+ },
+ {
+  "id": "R0036",
+  "type": "item",
+  "floor": null,
+  "name": "蜂針十字弓Arbalète du Dard",
+  "date": "2026-12-04",
+  "img": "reports/R0036.jpg",
+  "imgs": [
+   "reports/R0036.jpg",
+   "reports/R0036-2.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・備註": "攻擊傷害15. 攻擊速度1/秒. 技能暴擊率加3%. 合成配方:蜂甲殼10個. 蜂蜜6個. 鋁土礦石10個",
+   "回報者・遊戲內暱稱": "guoli"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
