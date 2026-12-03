@@ -594,5 +594,25 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0031",
+  "type": "place",
+  "floor": 2,
+  "name": "瑪羅姆收購商",
+  "date": "2026-12-04",
+  "img": "reports/R0031.jpg",
+  "imgs": [
+   "reports/R0031.jpg"
+  ],
+  "raw": {
+   "地點・種類": "NPC",
+   "地點・座標 x, z": "已經有",
+   "地點・說明": "補充可賣的物品",
+   "地點・在地下嗎": "地面",
+   "地點・NPC 類別": "收購商"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
