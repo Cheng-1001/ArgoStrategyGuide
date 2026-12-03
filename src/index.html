@@ -491,11 +491,13 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 .steps.big{font-size:14.5px;gap:8px}
 .steps code{font-size:12px;background:var(--panel-2);padding:1px 5px;border-radius:4px}
 /* path with a copy button (cpPath): the head of the path shrinks to "…", the end stays visible */
-.cppath{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle;margin:2px 0}
-.cppath code.cpv{display:inline-flex;min-width:0;max-width:100%;font-family:var(--f-mono);font-size:13px;background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:normal}
+/* the path box is a flex item (so it gets a real width), but the two halves inside it are inline-block, not flex items:
+   flex items are copied with a line break between them when the player selects the path */
+.cppath{display:inline-flex;align-items:center;max-width:100%;vertical-align:bottom;margin:2px 0}
+.cppath code.cpv{min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--f-mono);font-size:13px;background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:normal}
 .cppath code.cpv.full{display:inline;white-space:normal;overflow-wrap:anywhere}
-.cpv .cph{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cpv .cpt{white-space:nowrap;flex:none}
-.cpbtn{flex:none;font:inherit;font-size:13px;padding:1px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer;white-space:nowrap}
+.cpv .cph{display:inline-block;vertical-align:bottom;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - var(--tw))}.cpv .cpt{white-space:nowrap}
+.cpbtn{flex:none;margin-left:6px;font:inherit;font-size:13px;padding:1px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer;white-space:nowrap}
 .cpbtn:hover{border-color:var(--accent)}
 .repbtn.off{opacity:.45;filter:grayscale(1);cursor:not-allowed;pointer-events:none}.pausenote{font-size:13px}.repbtn.big{font-size:17px;padding:12px 22px;align-self:flex-start}
 .rbtns{display:flex;gap:8px;flex-wrap:wrap}
@@ -3770,8 +3772,8 @@ function showCollab(){const w=$("rWrap");if(!w.querySelector(".csub"))return;
 // game folder paths with a copy button (user 2026-12-04「路徑做成可按鈕複製」); the copy is always the full path
 const JM_DATA_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data",
   SHOT_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots";
-function cpPath(p){const i=p.lastIndexOf("\\",p.lastIndexOf("\\")-1);
-  return `<span class="cppath"><code class="cpv" title="${esc(p)}"><span class="cph">${esc(p.slice(0,i+1))}</span><span class="cpt">${esc(p.slice(i+1))}</span></code><button type="button" class="cpbtn" data-cp="${esc(p)}">複製</button></span>`}
+function cpPath(p){const i1=p.lastIndexOf("\\"),i2=p.lastIndexOf("\\",i1-1),i=p.length-i2-1<=18?i2:i1;   // keep the last 2 folders visible, or the last one if 2 are too long for a phone
+  return `<span class="cppath"><code class="cpv" title="${esc(p)}"><span class="cph" style="--tw:${p.length-i-1}ch">${esc(p.slice(0,i+1))}</span><span class="cpt">${esc(p.slice(i+1))}</span></code><button type="button" class="cpbtn" data-cp="${esc(p)}">複製</button></span>`}
 // the browser may refuse the clipboard: then show the path as one plain text (the two spans would be copied with a line break),
 // select it and ask for Ctrl+C (as exportBtn does)
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cpbtn");if(!b)return;

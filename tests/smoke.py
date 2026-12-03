@@ -627,6 +627,10 @@ with sync_playwright() as p:
         cp.locator(CPSEL).nth(i).click(); cp.wait_for_timeout(150)
         got.append([cp.evaluate("navigator.clipboard.readText()"), cp.locator(CPSEL).nth(i).inner_text()])
     check(got == [[SHOT, "已複製"], [DATA, "已複製"], [DATA, "已複製"]], f"each copy button puts exactly the full path on the clipboard ({got})")
+    # selecting the path by hand (no button) must also give one line: the shortened head and the end are not flex items
+    man = cp.evaluate("""[...document.querySelectorAll('.rform .cpv, #jmPack .cpv, #jmFix .cpv')].map(c=>{const r=document.createRange();
+      r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);return s.toString()})""")
+    check(man == [SHOT, DATA, DATA], f"selecting a path by hand gives the full path on one line ({man})")
     cp.wait_for_timeout(2300)
     check(cp.locator(CPSEL).nth(0).inner_text() == "複製", "the copy button turns back after 2 seconds")
     ctx.close()
