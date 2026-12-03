@@ -551,5 +551,25 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0038",
+  "type": "item",
+  "floor": 3,
+  "name": "腐化金屬錠",
+  "date": "2026-12-04",
+  "img": "reports/R0038.jpg",
+  "imgs": [
+   "reports/R0038.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・來源": "Refaconneur",
+   "物品・座標 x, z": "X:867 Z:412",
+   "物品・備註": "腐化獸血X1 不純黑瑪瑙錠X10",
+   "回報者・遊戲內暱稱": "f912"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
