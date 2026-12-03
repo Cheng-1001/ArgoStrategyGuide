@@ -571,5 +571,28 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0039",
+  "type": "recipe",
+  "floor": 3,
+  "name": "腐化龍族之戒 Anneau Draconique Corrompu",
+  "date": "2026-12-04",
+  "img": "reports/R0039.jpg",
+  "imgs": [
+   "reports/R0039.jpg"
+  ],
+  "raw": {
+   "回報者・遊戲內暱稱": "Toby_02626",
+   "配方・NPC": "P3-craft Draconique 腐化",
+   "配方・分類": "飾品",
+   "配方・材料": "腐化碎片(稀有) 16\n腐化金屬錠 1\n阿爾巴爾之牙 8",
+   "配方・費用 Col": "55",
+   "配方・製作時間（秒）": "600",
+   "配方・需求等級": "0",
+   "配方・備註": "神話"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
