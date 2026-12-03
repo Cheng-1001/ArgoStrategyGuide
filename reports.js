@@ -529,5 +529,27 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0030",
+  "type": "place",
+  "floor": 2,
+  "name": "烏爾巴斯",
+  "date": "2026-12-04",
+  "img": "reports/R0030.jpg",
+  "imgs": [
+   "reports/R0030.jpg",
+   "reports/R0030-2.jpg"
+  ],
+  "raw": {
+   "地點・種類": "NPC",
+   "地點・座標 x, z": "162,-312",
+   "地點・說明": "賣熊的掉落物的，之前網頁上標的點是任務NPC",
+   "回報者・遊戲內暱稱": "leon10019",
+   "地點・在地下嗎": "地面",
+   "地點・NPC 類別": "收購商"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
