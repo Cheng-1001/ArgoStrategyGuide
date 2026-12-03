@@ -301,7 +301,7 @@ def verify(report_path, snapshot, zips, applied=None, pixel=None):
     rp = Path(report_path)
     with rp.open(encoding="utf-8") as f:
         report = obj(json.load(f, object_pairs_hook=reject_json_duplicates), "report")
-    need((report.get("schema"), report.get("producer")) in {("jm-fix-audit/1", "v15.0.5"), ("jm-fix-audit/2", "v15.0.6"), ("jm-fix-audit/2", "v15.0.8"), ("jm-fix-audit/2", "v15.1.0")} and report.get("qualification") == "engine-declared", "unsupported report schema/producer")
+    need((report.get("schema"), report.get("producer")) in {("jm-fix-audit/1", "v15.0.5"), ("jm-fix-audit/2", "v15.0.6"), ("jm-fix-audit/2", "v15.0.8"), ("jm-fix-audit/2", "v15.1.0"), ("jm-fix-audit/2", "v15.1.1")} and report.get("qualification") == "engine-declared", "unsupported report schema/producer")
     compressed = report["schema"] == "jm-fix-audit/2"
     job = string(report["job"], "job"); need(JOB.fullmatch(job), "invalid job ID")
     files = scan(snapshot); present = recognized(files)
@@ -322,7 +322,7 @@ def verify(report_path, snapshot, zips, applied=None, pixel=None):
         need(not set(s["next"]).intersection(s["big"]), "overlapping deferred/big folders")
     # v15.1.0: squares that do not match the site's map (excl, main v15.0.36) are declared per floor as folder + square;
     # every layer of such a square is left alone, so this set, not the source rows of one image, decides
-    v151 = report["producer"] == "v15.1.0"; excl_sq = set()
+    v151 = report["producer"] in ("v15.1.0", "v15.1.1"); excl_sq = set()   # v15.1.1: same report, same (strictest) rules
     if v151:
         for fl, s in unresolved.items():
             for r in arr(s.get("excl"), "excl"):
