@@ -511,5 +511,23 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0037",
+  "type": "item",
+  "floor": null,
+  "name": "蜂針袖珍十字弓",
+  "date": "2026-12-04",
+  "img": "reports/R0037.jpg",
+  "imgs": [
+   "reports/R0037.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・備註": "投射物傷害增加4.5%. 最大耐力+8.5",
+   "回報者・遊戲內暱稱": "guoli"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];
