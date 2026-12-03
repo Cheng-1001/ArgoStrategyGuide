@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="8fd72e8278">
+<meta name="sao-build" content="ceb5446a2f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -962,7 +962,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=1fcf5ce7"></script>
+<script src="changelog.js?v=64a83ace"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=1176eebf"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -4534,6 +4534,8 @@ const STEPS=[
  {sel:".gsearch",t:"全站搜尋",b:"依分頁顯示搜尋內容，支援英文、法文、wiki舊版名稱。<br>在地圖上搜尋時，符合的位置會亮起來。"},
  {sel:()=>ph()?"#filterBtn":"#fpanel",go:"map",t:"篩選器",b:()=>(ph()?"使用上方的「篩選 ▾」":"使用左邊的篩選器")+"選要顯示的東西，設定會記在你的瀏覽器裡。"},
  {sel:"#stage",go:"map",pos:"tr",cut:"#fpanel",fit:"#stage img.map",t:"地圖",b:"點選圖示打開詳細資料，物品名稱都可以再連結相關分頁。"},
+ // 修復分流地圖 (2026-12-04, its own page): computers only, the button is not on phones
+ ...(ph()?[]:[{sel:"#jmfixBtn",t:"修復分流地圖",b:"分流後，遊戲裡的 JourneyMap 地圖只剩一小塊時，用這個工具把同一層其他分流畫過的地方補回來。要在電腦上使用。"}]),
  {sel:"#collabBtn",t:"協作區",b:"在遊戲裡發現新資料、錯誤或有建議，到這裡使用表單回報，審核後自動更新到網站。"},
  {sel:"#aboutBtn",t:"關於本站",b:"網站介紹、資料來源、版權聲明，還有「更新紀錄」看最近改了什麼。"},
  {t:"導覽結束",b:"想再看一次導覽，可以從「關於本站 → 網頁導覽」打開。"}
