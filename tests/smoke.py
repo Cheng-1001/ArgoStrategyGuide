@@ -620,6 +620,7 @@ with sync_playwright() as p:
     def at(q, h, box):
         q.evaluate(f"location.hash='{h}'"); q.wait_for_timeout(300)
         q.evaluate("document.querySelectorAll('.rform details.rhow').forEach(d=>d.open=true)")
+        q.evaluate("(()=>{const t=document.querySelector('#jfS2 .jftog');if(t&&t.getAttribute('aria-expanded')==='false')t.click()})()")   # #jmfix step 2 card
         return q.locator(box + " .cpbtn")
 
     cps = []
