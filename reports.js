@@ -478,5 +478,19 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0040",
+  "type": "jmap",
+  "floor": 1,
+  "name": "探索地圖",
+  "date": "2026-12-04",
+  "img": null,
+  "imgs": [],
+  "raw": {
+   "回報者・遊戲內暱稱": "IICHENGII"
+  },
+  "source": "form",
+  "review": "自動核准：探索地圖由程式比對網站地圖檢查"
  }
 ];
