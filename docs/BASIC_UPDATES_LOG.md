@@ -90,6 +90,16 @@
 - `tests/smoke.py`：傳送點 13→14（地標 6→7）、哈娜卡座標、地下城 6→5 並改用 `__detail('d','souls')` 檢查活動面板內容。
 - 驗證：smoke ALL PASSED；G5 288 筆差異逐類對過（座標 16、伊卡群島中文名、「附近」地名約 25 個）後重拍 panels.json／transfer.json（s|f2tarancave 那次擷取不穩，改回舊值）；剩 43 筆 E5＝`tests/fixed_links.json` 存的舊座標和舊「附近」地名，這條工作線不能改，等架構線更新；引用檢查 E1 82／E2 28／E3 1／E9 0。
 
+## main 維護：a6f3ceb 的三項 Gate 失敗（2026-12-04，GPT 裁定、站長交接，分支 `claude/main-fix-a6f3ceb`）
+
+- 證據：JMFIX_PAGE_IMPL_v4.zip（sha256 5eb07462…390aa）；main CI run 47299621834 G5 43、jm_fix_test 11 FAILED、jm_fix_v15 7 FAILED，本機 G5 46。
+- jm_fix 二分（只跑這兩支）：c616be7 PASS／bf7d9c3 PASS／d77d789（7ac4df1 的上一個）PASS／**7ac4df1 FAIL（11、7）**。7ac4df1＝探索地圖合併 R0040，只改 `tiles/` 2617 個檔、`floor1_jm.jpg`、`jmmeta.js`。
+- 第一個受影響的案例 v13（mp6）：shown／site 兩邊都是 0,0 0,2 1,-1 1,2；common 兩邊都空；excl 從 [] 變成 [donor 0,3 n 53 med 46.92 bad 35]。網站第 3 層地圖各格已探索區塊 d77d789→7ac4df1：0,3 17→53、1,3 22→48、0,0 864→928、0,2 792→961、-1,1 6→159、-1,2 1→32（第 3 層總數 6613→7425）。原因：測試的前提「0,3、1,3 不到 NMIN 30」被新地圖推翻，頁面照規格判斷 0,3 並排除。修復程式（src/index.html）沒改。
+- 修法（修素材）：兩支測試改讀 d77d789 的固定快照 `tests/jm_fix_snapshot/`（見 CLAUDE.md 檔案表），預期值、參考模型、頁面程式都沒改。結果：jm_fix_test ALL PASSED、jm_fix_v15 ALL PASSED。
+- G5：43 筆 E5 逐筆對照 12-04 已核准的傳送點改動，只改 `tests/fixed_links.json` 這 43 筆的 `expect`（其他欄位、其他 1478 筆不動，程式檢查過）：座標／名稱 16 筆（11 個城鎮和地點座標、伊卡群島名稱、凱順聖所和懷斯倫的座標來源）；第 3 層「尊弗特 附近」→「艾勒薩礦坑 附近」22 筆（尊弗特從 932,609 移到 912,706，這些 NPC 離新點 101～108 格、離艾勒薩礦坑 93～101 格）；第 2 層廢鐵飾品「X 238…」→「凱順聖所 附近」5 筆（凱順聖所加了 tp 才成為候選，距離 274 格 ≤ 400）。改完 G5 IDENTICAL。
+- CI 43 vs 本機 46：用 ID 取差集，本機多 `PANEL s|wolf`、`s|nenuphars`、`s|guild`，其他 43 筆相同。把 `tiles/f1jm_under/content.png` 暫時移開跑 G5，得到的 3 個雜湊和本機 log 逐字相同（390d3795／329c4d37／7b5c7b93）：`underNear` 在 content.png 還沒載入或讀取失敗時一律回傳 true，這三個本來沒有「查看地下／室內」按鈕的地點就多出按鈕。所以本機是 content.png 沒載入到（檔案缺少、讀取失敗或時序），不是資料差異；c616be7 時本機已經有這 3 筆。沒有改程式或基準。
+- jm_fix_test v13「images with pieces left out」那一項：CI 明細（ci_main/failed.log 第 991 行）也有 joins、login，只是排在最後（CI own03、donor、login、joins；本機 joins、own03、login、donor）；排序後兩邊完全相同（donor 6 張、joins、login 各 day/0,-1、own03 day/0,3），差別只是印出的順序。
+
 ## 待架構處理
 
 - **第 2 層城鎮的傳送點欄位（站長 2026-12-04「傳送點交給架構線」）**：烏爾巴斯（`urbus`）、凱洛爾（`f2west`）在遊戲傳送選單上，但 `SAO23.floors{}.towns[].tp` 沒有登記在 `tools/check_refs.py` 的 COVERAGE（加了報 E9）。座標已改成站長 2026-12-03 實測值，note 寫明。架構線登記欄位後，基本更新線補 `tp:"烏爾巴斯"`／`tp:"凱洛爾"`，並把 note 裡「地圖上還沒標成傳送點」那句拿掉。
