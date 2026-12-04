@@ -37,6 +37,9 @@ from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+import jm_fix_snap   # the site's map frozen at d77d789 (see that file): the expected results were written for it
+jm_fix_snap.verify()
 fails = []
 
 
@@ -49,11 +52,11 @@ def check(c, msg):
 def fl_canvas(f, full, x0, z0):
     """the site's explored map of floor f (frames as FLOOR_CFG in tools/jm_merge.py): cut(rx, rz) and explored-chunk count"""
     c = Image.new("RGB", (full, full))
-    d = os.path.join(ROOT, "tiles", f"f{f}jm", "3")
+    d = jm_fix_snap.tiles_dir(f, 3)
     for n in os.listdir(d):
         a, b = map(int, n[:-4].split("_"))
         c.paste(Image.open(os.path.join(d, n)), (a * 256, b * 256))
-    m = Image.open(os.path.join(ROOT, "tiles", f"f{f}jm", "explored.png")).convert("L")
+    m = Image.open(jm_fix_snap.explored(f)).convert("L")
     mx0, mz0 = x0 // 16, z0 // 16
 
     def expl(rx, rz):
@@ -592,7 +595,7 @@ try:
         def log_message(self, *a):
             pass
 
-    srv = QServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
+    srv = QServer(("127.0.0.1", 0), jm_fix_snap.handler(H))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("JMFIX_CHROMIUM") or None)

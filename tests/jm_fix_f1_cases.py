@@ -74,7 +74,8 @@ def run_cases(pg, run, check, put, tmp, fl_canvas, cut2, reg2, stamp):
     regions = sorted(((expl(x, z), x, z) for x in range(10) for z in range(10)), reverse=True)
     anchor, square = regions[0][1:], regions[1][1:]
     sx, sz = square
-    mask = Image.open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "tiles/f1jm/explored.png")).convert("L")
+    import jm_fix_snap   # the frozen site map (tests/jm_fix_snap.py), the same one fl_canvas and the page use
+    mask = Image.open(jm_fix_snap.explored(1)).convert("L")
     def overlap(x, y):
         return sum(bool(mask.getpixel((sx*32+cx-4, sz*32+cz-4)))
                    for cx in range(x//16, x//16+8) for cz in range(y//16, y//16+8))
