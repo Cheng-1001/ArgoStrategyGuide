@@ -92,6 +92,7 @@
 
 ## main 維護：a6f3ceb 的三項 Gate 失敗（2026-12-04，GPT 裁定、站長交接，分支 `claude/main-fix-a6f3ceb`）
 
+- 上線：站長 2026-12-04「上線」，main 從 a6f3ceb 快轉到 `9f1b9f6`（分支 CI run 47375162188 全部 success；合併前檢查快轉、乾淨 worktree、7 個凍結檔案未變、main 未變動）。
 - 證據：JMFIX_PAGE_IMPL_v4.zip（sha256 5eb07462…390aa）；main CI run 47299621834 G5 43、jm_fix_test 11 FAILED、jm_fix_v15 7 FAILED，本機 G5 46。
 - jm_fix 二分（只跑這兩支）：c616be7 PASS／bf7d9c3 PASS／d77d789（7ac4df1 的上一個）PASS／**7ac4df1 FAIL（11、7）**。7ac4df1＝探索地圖合併 R0040，只改 `tiles/` 2617 個檔、`floor1_jm.jpg`、`jmmeta.js`。
 - 第一個受影響的案例 v13（mp6）：shown／site 兩邊都是 0,0 0,2 1,-1 1,2；common 兩邊都空；excl 從 [] 變成 [donor 0,3 n 53 med 46.92 bad 35]。網站第 3 層地圖各格已探索區塊 d77d789→7ac4df1：0,3 17→53、1,3 22→48、0,0 864→928、0,2 792→961、-1,1 6→159、-1,2 1→32（第 3 層總數 6613→7425）。原因：測試的前提「0,3、1,3 不到 NMIN 30」被新地圖推翻，頁面照規格判斷 0,3 並排除。修復程式（src/index.html）沒改。
