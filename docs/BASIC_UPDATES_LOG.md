@@ -14,6 +14,7 @@
 | 2026-11-24（台灣）17:20 | `02a34a15775cfde97eed7ea28a5dff4e22045d12`（f2fd057 快轉；afce191＋d28ef03＋02a34a1） | tools/build_recipes.py→recipes.js、data23.js、zhnames.js、gameinfo.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、registry/exceptions.json、tests/baseline/panels.json、transfer.json | 38＋新 6；E5 5 筆 | registry/exceptions.json（cheng 11-24 ④A：刪 `recipe:3\|Refaiter/out:金合歡細繩`，112→111） | 相同（合併後的 02a34a1 實際檢查） | 354→356 | 82／53／66 → 82／53／66 |
 | 2026-12-01（台灣）02:15 | `051cab5307a955d21033a420e4c4c2889ada38e4`（94d2c15 快轉；bcb351d＋14d7316＋051cab5） | zhnames.js、events.js、gamestats.js、data.js、data23.js、tools/build_npcs.py→npcs.js、changelog.js、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html、build/registry_report.md、tests/baseline/panels.json、transfer.json | 108；E5 5 筆（同一筆資料換成中文標題） | 沒有 | 7 個檔案對 94d2c15 相同（src/index.html 和 bd073255 的差異是架構工作線在 234d1d2 之後的修改，不是這批） | 356→356 | 82／53／66 → 82／53／66 |
 | 2026-12-02（台灣）23:20 | `d91565d91acce6108186cf3062622f9c92baa30d`（main 6015d2b 和工作分支 9577654 的合併提交；main 這段時間有 25 個提交：玩家回報、修復分流地圖 v15、探索地圖還原） | data23.js、sets.js、gamestats.js、events.js、zhnames.js、tools/build_npcs.py→npcs.js、tools/build_recipes.py→recipes.js、changelog.js（衝突：12-01 用 main 的版本、12-02 兩邊合在一起）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（重建）、build/registry_report.md、tests/baseline/panels.json、transfer.json | 合併結果對工作分支的基準 IDENTICAL（0 個面板差異）；E5 0 筆（main 9ded530 已更新固定連結） | 沒有 | 7 個檔案合併前後相同（src/index.html 的差異是架構工作線的） | 356→359 | 82／53／66 → 82／53／68 |
+| 2026-12-03（台灣）00:30 | `ae8c666`（main 27aaa31 和工作分支 732f8cb 的合併提交；main 這段時間有修復分流地圖 v15.1.0、玩家回報） | tools/changelog_sum_check.py、tests/smoke.py、src/index.html（站長 12/03 特准的 `changelogCard` 一處）、changelog.js（11/27、12/01、12/02 摘要）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（衝突：重建） | 合併結果對基準 IDENTICAL；E5 0 筆 | 沒有 | src/index.html 只多 `twToday` 一處（合併後 `git diff origin/main` 確認）；其他 6 個凍結檔案對 main 相同 | 359→359 | 82／53／68 → 82／53／68 |
 
 ## in30 A 批（2026-11-23 做、2026-11-24 上線）
 
@@ -69,13 +70,28 @@
 - 盜賊手環 (2) 的配方（RARE 5 分鐘 55 珂爾：中型錢袋 8、小錢袋 64、強盜金幣 32）沒有收進配方清單：強盜飾品工坊不是最後一個區塊，插入會移動編號，等架構
 - 引用檢查：E1 82、E2 28、E3 1、E9 0，沒有新例外
 
-## 更新紀錄摘要：當天寫、跨日才顯示（2026-12-02～12-03，還沒上線）
+## 更新紀錄摘要：當天寫、跨日才顯示（2026-12-02～12-03，2026-12-03 上線）
 
 - 站長 2026-12-02「跨日就要有摘要，不是跨日才開始寫」→ `tools/changelog_sum_check.py` 連今天也檢查，`tests/smoke.py` 會跑它（沒寫當天摘要的推送 smoke 會失敗）。
 - 站長 2026-12-03「為什麼還沒跨日就顯示摘要」→ **選 A，但後面交給架構線調整**：特准這條工作線改 `src/index.html` 一處（`changelogCard` 的 `twToday`：摘要只在台灣時間那一天結束後顯示，當天顯示「隔日更新摘要」）。這是 7 個凍結檔案之一，**唯一的改動就是這一處**，其他程式沒動。
+- 上線：2026-12-03 00:30 main `ae8c666`（合併 worktree 裡 smoke ALL PASSED、基準 IDENTICAL、檢查器 exit 0）；之後檢查器的成功訊息改成分「今天的摘要也已經寫好／今天還沒有詳細項目」（原本沒有當天項目時也寫「今天也已經有摘要」，會誤導）。
 - 驗證：Playwright 模擬時鐘 12/2 23:50 顯示「隔日更新摘要」、12/3 00:10 顯示 12/2 摘要；smoke ALL PASSED。
 
+## 傳送點實測座標、隱藏萬聖節地下城（2026-12-04 台灣，2026-12-04 上線）
+
+- 站長 2026-12-03 傳了在網站地圖上實測的傳送點座標表（第 1 層 14、第 2 層 3、第 3 層 7 個），「請直接更新網站傳送點資訊」「3F 起始之鎮名稱改顯示為 起始之鎮(霧之避難所)」。
+  - `data.js`：7 個城鎮、7 個地點改座標；伊卡群島 `ika` 加 `tp:"伊卡群島"`（原本不是傳送點）。
+  - `data23.js`：第 2 層烏爾巴斯、凱洛爾（城鎮）、凱順聖所 `f2khesun`（加 `tp`）；第 3 層霧之避難所 `f3mistrefuge`（`tp:"起始之鎮"`）、希琳嘉 `f3sylinga`、特里亞格 `f3triyag`（加 `tp`）、阿爾達里亞之樹、尊弗特、懷斯倫、莉薩特。改過的點 `src` 改 `player`，note 寫「傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X… Z…」，拿掉「位置取自參考互動地圖…」那句。
+  - `zhnames.js` places 加 Ika Archipelago＝伊卡群島、Mist Refuge＝起始之鎮（霧之避難所）、Sylinga＝希琳嘉。
+  - **烏爾巴斯、凱洛爾沒有標成傳送點**：第 2 層城鎮從來沒有 `tp` 欄位，加了引用檢查報 E9（`SAO23.floors{}.towns[].tp` 沒登記），要改 `tools/check_refs.py`，這條工作線不能動 → 座標已改，note 寫明遊戲傳送選單有它，待架構線登記欄位後再加 `tp`。
+  - 連帶影響：NPC／配方面板的「附近」地名依最近的地點算，尊弗特一帶約 25 個面板從「尊弗特 附近」變成「艾勒薩礦坑 附近」（尊弗特的點往南移約 100 格）；廢鐵飾品工坊改成「凱順聖所 附近」。
+- 站長 2026-12-03「移除萬聖節地下城」→「地下城可以先用隱藏的嗎」：**特准改 `src/index.html` 一處**：`renderDungeons` 前加 `EV_HIDE=new Set(["souls"])`，地下城分頁不列。資料留在 `events.js`（直接刪會讓例外清單 3 筆 events.js 的 E1 變 stale、`tests/check_refs_test.py` 也讀 `dungeons[0]`）；物品面板的連結照樣打得開。要恢復＝從 `EV_HIDE` 拿掉。
+- `tests/smoke.py`：傳送點 13→14（地標 6→7）、哈娜卡座標、地下城 6→5 並改用 `__detail('d','souls')` 檢查活動面板內容。
+- 驗證：smoke ALL PASSED；G5 288 筆差異逐類對過（座標 16、伊卡群島中文名、「附近」地名約 25 個）後重拍 panels.json／transfer.json（s|f2tarancave 那次擷取不穩，改回舊值）；剩 43 筆 E5＝`tests/fixed_links.json` 存的舊座標和舊「附近」地名，這條工作線不能改，等架構線更新；引用檢查 E1 82／E2 28／E3 1／E9 0。
+
 ## 待架構處理
+
+- **第 2 層城鎮的傳送點欄位（站長 2026-12-04「傳送點交給架構線」）**：烏爾巴斯（`urbus`）、凱洛爾（`f2west`）在遊戲傳送選單上，但 `SAO23.floors{}.towns[].tp` 沒有登記在 `tools/check_refs.py` 的 COVERAGE（加了報 E9）。座標已改成站長 2026-12-03 實測值，note 寫明。架構線登記欄位後，基本更新線補 `tp:"烏爾巴斯"`／`tp:"凱洛爾"`，並把 note 裡「地圖上還沒標成傳送點」那句拿掉。
 
 - **更新紀錄摘要的顯示規則（站長 2026-12-03「後面交給架構線調整」）**：這條工作線先在 `src/index.html` 的 `changelogCard` 加了 `twToday`（`new Date(Date.now()+8*3600e3)` 算台灣日期；`sm=CLM==="sum"&&d<twToday&&SUM[d]`，`wait=CLM==="sum"&&!sm&&k===0`）。架構線接手時可以改成自己的做法（例如把台灣日期判斷抽成共用函式、加進 smoke 的時鐘測試），條件是：當天寫好的摘要要到台灣 0 點才顯示，跨日那一刻就要顯示。
 

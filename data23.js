@@ -73,8 +73,8 @@ const F2 = {
     ["","Taurus","Boss","A","taurusD",5,[],"wiki 的樓層總表寫第 2 層樓層首領是 Asterius；圖鑑裡最接近的是這隻 Taurus，兩者是否同一隻未確認。","🐂"]
   ]),
   towns: [
-    { id:"urbus", n:"Urbus", zh:"主城", x:64, z:-348, src:"ref", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。 wiki 第 2 層地圖標的主城位置約 X 110 Z -360。遊戲的傳送選單還沒有截圖，不知道能不能傳送。" },
-    { id:"f2west", n:"Kaelor", x:-583, z:-264, src:"ref", old:"西部聚落", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。 原本網站依 wiki 舊支線 NPC 暫稱「西部聚落」。傳送選單還沒有截圖。" },
+    { id:"urbus", n:"Urbus", zh:"主城", x:159, z:-331, src:"player", note:"遊戲傳送選單有「烏爾巴斯」（地圖上還沒標成傳送點：第 2 層城鎮的傳送欄位要架構線先登記）。傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 64 Z -348。 wiki 第 2 層地圖標的主城位置約 X 110 Z -360。" },
+    { id:"f2west", n:"Kaelor", x:-521, z:-259, src:"player", old:"西部聚落", note:"遊戲傳送選單有「凱洛爾」（地圖上還沒標成傳送點：第 2 層城鎮的傳送欄位要架構線先登記）。傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X -583 Z -264。 原本網站依 wiki 舊支線 NPC 暫稱「西部聚落」。" },
     { id:"f2east", n:"Marome", x:721, z:-281, src:"ref", old:"東部聚落", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。 原本網站依 wiki 舊支線 NPC 暫稱「東部聚落」。傳送選單還沒有截圖。" },
     { id:"f2sw", n:"Taran", x:-427, z:272, src:"ref", old:"西南聚落", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。 原本網站依 wiki 舊支線 NPC 暫稱「西南聚落」。傳送選單還沒有截圖。" }
   ],
@@ -88,7 +88,7 @@ const F2 = {
     { id:"f2ember", area:[[-720,190],[-620,140],[-470,150],[-430,260],[-500,370],[-660,370],[-730,290]], kind:"mob", n:"Brazier Nest", zh:"烈焰巢穴", x:-581, z:234, src:"ref", zone:"ember", u:1, note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
     { id:"f2emerald", area:[[-720,420],[-560,390],[-400,420],[-380,520],[-500,590],[-680,570]], kind:"mob", n:"Emerald Wings Forest", zh:"翠翼森林", x:-550, z:476, src:"ref", zone:"emerald", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
     { id:"f2bay", area:[[-920,40],[-860,-30],[-720,-20],[-560,-10],[-560,120],[-700,170],[-880,180]], kind:"mob", n:"Wavy Monster Bay", zh:"漣漪怪物灣", x:-780, z:171, src:"ref", zone:"bay", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
-    { id:"f2khesun", area:[[-150,120],[-60,40],[80,60],[130,170],[80,280],[-60,300],[-160,230]], kind:"mob", n:"Sanctuary of Khesun", zh:"Khesûn 聖所", x:-6, z:181, src:"ref", zone:"khesun", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
+    { id:"f2khesun", tp:"凱順聖所", area:[[-150,120],[-60,40],[80,60],[130,170],[80,280],[-60,300],[-160,230]], kind:"mob", n:"Sanctuary of Khesun", zh:"Khesûn 聖所", x:-22, z:236, src:"player", zone:"khesun", note:"傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X -6 Z 181。" },
     { id:"f2veins", area:[[110,200],[230,170],[330,220],[320,330],[200,370],[110,300]], kind:"mob", n:"Sablemor Veins", zh:"薩布勒莫礦脈", x:225, z:295, src:"ref", zone:"veins", u:1, note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
     { id:"f2oasis", area:[[730,220],[800,190],[880,220],[880,300],[800,330],[730,290]], kind:"mob", n:"Secret Oasis", zh:"秘密綠洲", x:798, z:253, src:"ref", zone:"oasis", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
     { id:"f2altar", kind:"poi", n:"Altar of Two Moons", zh:"雙月祭壇", x:570, z:-470, src:"ref", note:"位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 2 層座標系統和遊戲一致（站長的 JourneyMap 上 Taurus 塔的中心和它的座標同一格），但這個點本身還沒在遊戲裡對過。" },
@@ -258,17 +258,17 @@ const F3 = {
     {"id": "f3entrancetothel", "kind": "mob", "n": "Entrance to the Labyrinth", "x": 382, "z": 433, "src": "ref", "zone": "labE", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3dungeonthemyst", "kind": "dungeon", "n": "Dungeon The Mysterious Islands", "x": 860, "z": 288, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3elessarhmine", "kind": "poi", "n": "Elessarh Mine", "x": 928, "z": 505, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
-    // tp = name on the floor-3 teleport map (Chinese UI, owner 2026-11-13 03.07.58 / 05.46.02; user D1). Its 「起始之鎮」 has no coordinates yet, not added
-    {"id": "f3lysaat", "tp": "莉薩特", "kind": "poi", "n": "Lysaat", "x": 346, "z": 592, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
-    {"id": "f3weisslum", "tp": "懷斯倫", "kind": "mob", "n": "Weisslum", "x": 650, "z": 607, "src": "ref", "zone": "weiss", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
+    // tp = name on the floor-3 teleport map (Chinese UI, owner 2026-11-13 03.07.58 / 05.46.02; user D1). its 「起始之鎮」 is Mist Refuge (owner 2026-12-03 measured teleport coordinates)
+    {"id": "f3lysaat", "tp": "莉薩特", "kind": "poi", "n": "Lysaat", "x": 366, "z": 603, "src": "player", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 346 Z 592。"},
+    {"id": "f3weisslum", "tp": "懷斯倫", "kind": "mob", "n": "Weisslum", "x": 655, "z": 628, "src": "player", "zone": "weiss", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 650 Z 607。"},
     {"id": "f3sylnovarw", "kind": "mob", "n": "Sylnovar Archer Corrompu", "zh": "腐化的希爾諾瓦弓箭手出沒處", "x": 427, "z": 717, "src": "player", "mons": ["Sylnovar Archer Corrompu"], "note": "站長 2026-11-18 截圖在這裡看到等級 17 的腐化的希爾諾瓦弓箭手（站長站的位置 X 427 Z 717，11-18_02.53.07），離懷斯倫約 250 格；站長 2026-11-18 指定把出沒範圍擴大到這裡。範圍多大還不知道，只標看到的地方。"},
-    {"id": "f3zumfut", "tp": "尊弗特", "kind": "poi", "n": "Zumfut", "x": 932, "z": 609, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。 網站的怪物區域「Zumfut Mine」（wiki 圖鑑，Amethyst Spider）可能在這一帶，名稱不同、還沒確認，先不連起來。"},
-    {"id": "f3aldarya", "tp": "阿爾達里亞之樹", "kind": "poi", "n": "Aldarya", "x": 1083, "z": 592, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
-    {"id": "f3sylinga", "kind": "poi", "n": "Sylinga", "x": 163, "z": 721, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
+    {"id": "f3zumfut", "tp": "尊弗特", "kind": "poi", "n": "Zumfut", "x": 912, "z": 706, "src": "player", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 932 Z 609。 網站的怪物區域「Zumfut Mine」（wiki 圖鑑，Amethyst Spider）可能在這一帶，名稱不同、還沒確認，先不連起來。"},
+    {"id": "f3aldarya", "tp": "阿爾達里亞之樹", "kind": "poi", "n": "Aldarya", "x": 1088, "z": 624, "src": "player", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 1083 Z 592。"},
+    {"id": "f3sylinga", "tp": "希琳嘉", "kind": "poi", "n": "Sylinga", "x": 170, "z": 745, "src": "player", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 163 Z 721。"},
     {"id": "f3ruinsofavrylne", "kind": "poi", "n": "Ruins of Avrylne", "x": 543, "z": 760, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3earanforest", "kind": "mob", "n": "Earan Forest", "x": 477, "z": 875, "src": "ref", "zone": "earan", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3caverns", "kind": "mob", "n": "Caverns", "x": 528, "z": 858, "src": "ref", "zone": "caverns", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
-    {"id": "f3mistrefuge", "kind": "poi", "n": "Mist Refuge", "x": 705, "z": 847, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
+    {"id": "f3mistrefuge", "tp": "起始之鎮", "kind": "poi", "n": "Mist Refuge", "x": 968, "z": 998, "src": "player", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 705 Z 847。"},
     {"id": "f3mistcanyon", "kind": "mob", "n": "Mist Canyon", "x": 807, "z": 855, "src": "ref", "zone": "mist", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3wolfforest", "kind": "mob", "n": "Wolf Forest", "x": 970, "z": 828, "src": "ref", "zone": "wolfF", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3ilmarin", "kind": "poi", "n": "Ilmarin", "x": 1049, "z": 862, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
@@ -280,7 +280,7 @@ const F3 = {
     {"id": "f3guildbase", "kind": "poi", "n": "Guild Base", "x": 775, "z": 1200, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3adoryllscage", "kind": "mob", "n": "Adoryll's cage", "x": 274, "z": 1244, "src": "ref", "zone": "cage", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
     {"id": "f3orccamps", "kind": "mob", "n": "Orc Camps", "x": 285, "z": 1191, "src": "ref", "zone": "orc", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
-    {"id": "f3triyag", "kind": "poi", "n": "Triyag", "x": 582, "z": 1381, "src": "ref", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"},
+    {"id": "f3triyag", "tp": "特里亞格", "kind": "poi", "n": "Triyag", "x": 576, "z": 1387, "src": "player", "note": "傳送點座標：站長 2026-12-03 在網站地圖上實測。原本 X 582 Z 1381。"},
     {"id": "f3swamp", "kind": "mob", "n": "Swamp", "x": 633, "z": 1258, "src": "ref", "zone": "swamp", "note": "位置取自參考互動地圖（玩家製作的 Beta 資料）。它的第 3 層座標系統和遊戲只差約 2 格（和站長的 JourneyMap 比對），但這個點本身還沒在遊戲裡對過。"}
   ],
   // boss spawn points from the reference map (names mapped to this site's monster names)

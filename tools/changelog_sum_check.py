@@ -13,4 +13,4 @@ today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours
 miss = [d for d in out["d"] if "2026-11-01" <= d <= today and d not in out["s"]]
 if miss:
     print("缺摘要（台灣今天 %s；推送玩家看得到的改動時，當天的摘要要一起寫）：%s" % (today, "、".join(miss)), file=sys.stderr); sys.exit(1)
-print("摘要齊全（台灣今天 %s，今天也已經有摘要）" % today)
+print("摘要齊全（台灣今天 %s，%s）" % (today, "今天的摘要也已經寫好" if today in out["d"] else "今天還沒有詳細項目"))
