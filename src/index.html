@@ -538,13 +538,15 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 @media (min-width:1200px){.jfpage{grid-template-columns:18em minmax(0,44em)}.jfside{position:sticky;top:0}.jfside.jftall{position:static}}
 .jfmain{display:flex;flex-direction:column;gap:12px;min-width:0}
 .jftitle{margin:0;font-size:18px}.jflead{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
-.jfside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;line-height:1.55}
+/* each question is its own card, like the step cards (mockup shown to cheng 2026-12-04) */
+.jfside{display:flex;flex-direction:column;gap:8px;line-height:1.55}
+.jfq{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 .jfst{font-size:13px;font-weight:700}
-.jfq>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;padding:3px 0}.jfq>summary::-webkit-details-marker{display:none}
+.jfq>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;padding:4px 0}.jfq>summary::-webkit-details-marker{display:none}
 .jfq>summary::before{content:"›";display:inline-block;width:1em;color:var(--muted);transition:transform .15s}.jfq[open]>summary::before{transform:rotate(90deg)}
 .jfa{font-size:11px;line-height:1.55;margin:2px 0 6px;padding-left:1.6em}.jfa li{margin:2px 0}.jfa p{margin:4px 0}.jfa ol{margin:4px 0;padding-left:1.4em}
 div.jfa.jmrestore{padding-left:1em;font-size:11px}
-.jfwarn>summary,.jfwarn>summary::before{color:var(--warn)}.jfwarn .jfa{color:var(--warn);border-left:2px solid var(--warn);margin-left:.4em;padding-left:.8em}
+.jfq.jfwarn{border-color:var(--warn)}.jfwarn>summary,.jfwarn>summary::before{color:var(--warn)}.jfwarn .jfa{color:var(--warn)}
 /* step cards: the number shows the state (site-checked / ticked by you / handed to the browser / problem / now / not yet) */
 .jfphase:empty{display:none}.jfreset{margin:0}
 .jmhow.jfsteps{border:0;padding:0;display:flex;flex-direction:column;gap:10px}
