@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="1d9332fa90">
+<meta name="sao-build" content="21e78e9e11">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -3330,7 +3330,7 @@ function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const
   const nsq=[...by.values()].reduce((n,m)=>n+m.size,0),xy=c=>c.split(",").map(Number),srt=(a,b)=>(fl.get(a)-fl.get(b))||(a<b?-1:1);
   const ls=[...new Set([...by.keys(),...wp.map(w=>w.l)])].sort(srt);
   return`<details class="jmcheck jmfold"><summary>驗收清單：${ls.length} 個資料夾${nsq?`、${nsq} 格地圖`:""}${wp.length?`、${wp.length} 個資料夾的路標`:""}（放進去之後，照這張表進遊戲看）</summary>
-    <div class="jmckhow">怎麼看：到表上資料夾所屬的分流，打開 JourneyMap 全螢幕地圖，移到列出的世界座標，切換到列出的每一種模式。<b>正常</b>：原本空白的地方補上了地圖；沒有錯位、沒有不自然的接縫、不是別層的地形、沒有變成空白；這一格原本已經畫好的地方和放進去之前一樣。路標：打開路標清單，原本的路標都還在，並多了同一層其他分流的路標。<b>異常</b>：照上面「還原」的做法處理。表上沒有的資料夾和格子，這次沒有收到修復檔，不代表那裡已經完整。</div>
+    <div class="jmckhow">怎麼看：到表上資料夾所屬的分流，打開 JourneyMap 全螢幕地圖，移到列出的世界座標，切換到列出的每一種模式。<b>正常</b>：原本空白的地方補上了地圖；沒有錯位、沒有不自然的接縫、不是別層的地形、沒有變成空白；這一格原本已經畫好的地方和放進去之前一樣。路標：打開路標清單，原本的路標都還在，並多了同一層其他分流的路標。<b>異常</b>：看「開始前先了解」中的「修壞了怎麼回復？」。表上沒有的資料夾和格子，這次沒有收到修復檔，不代表那裡已經完整。</div>
     ${ls.map(l=>{const m=by.get(l),w=wp.find(v=>v.l===l);return`<div class="jmckf"><b>第 ${fl.get(l)} 層・${esc(l)}</b><ul>${m?[...m].sort((a,b)=>{const p=xy(a[0]),q=xy(b[0]);return p[0]-q[0]||p[1]-q[1]}).map(([c,a])=>{const [x,z]=xy(c);a.sort((u,v)=>ord(u.d)-ord(v.d));
       return`<li data-jmnames="${esc(a.map(o=>o.name).join("|"))}">格 ${esc(c)}（世界座標 x ${x*512}～${x*512+511}、z ${z*512}～${z*512+511}）：${a.map(o=>esc(JMFIX_LAYER(o.d))).join("、")}</li>`}).join(""):""}${w?`<li data-jmnames="${esc(l)}/waypoints/WaypointData.dat">路標：補 ${w.n} 個（打開路標清單確認）</li>`:""}</ul></div>`}).join("")}</details>`}
 const JMFIX_HEAD=n=>30+46+2*new TextEncoder().encode(n).length;   // zip local + central header and the name twice (jmZip)
@@ -3962,7 +3962,11 @@ function jfRender(p){const J=window.__jmFix,C=window.__jmFixCheck,st={},T=(n,c,t
   const slot=$("jfSlot"+home);for(const id of["jmFixNote","jmFixOut"])if($(id).parentNode!==slot)slot.appendChild($(id));
   if(cur!==JF.cur||p==="ask"||p==="error"){JF.cur=cur;jfOpen(cur,true);if(home!==cur&&$("jmFixOut").innerHTML)jfOpen(home,true)}
   if(bad5||view==="restore")$("jfRestore").open=true;
-  const kept=JF.batches,lf=$("jfLeft");$("jfKept").innerHTML=kept.length&&!JF.pending?kept.map((b,i)=>`<div class="jfbatch"><div class="jfbh">第 ${i+1} 批（作業代號 <code>${esc(b.job)}</code>）：已放好，網站已核對</div>${b.list||""}</div>`).join(""):"";
+  // the checklist is rebuilt only when the batches change; ticks the player made stay (kept in page memory, a reload clears them)
+  const kept=JF.batches,lf=$("jfLeft"),K=$("jfKept"),html=kept.length&&!JF.pending?kept.map((b,i)=>`<div class="jfbatch" data-jfjob="${esc(b.job)}"><div class="jfbh">第 ${i+1} 批（作業代號 <code>${esc(b.job)}</code>）：已放好，網站已核對</div>${b.list||""}</div>`).join(""):"";
+  if(html!==JF.keptHtml){const lis=()=>[...K.querySelectorAll(".jfbatch")].flatMap(d=>[...d.querySelectorAll(".jmcheck li[data-jmnames]")].map((li,j)=>[d.dataset.jfjob+"|"+j,li])),
+    on=new Set(lis().filter(([,li])=>li.classList.contains("jfok")).map(([k])=>k));
+    K.innerHTML=html;JF.keptHtml=html;for(const[k,li]of lis())if(on.has(k))li.classList.add("jfok")}
   lf.hidden=!(kept.length&&!JF.pending&&left);lf.textContent="仍有未處理項目：上面的分析結果有說明。這次沒有處理的地方不在驗收清單上。"}
 function jfOpen(n,on){const b=$("jfB"+n),t=document.querySelector(`#jfS${n} .jftog`);b.hidden=!on;t.setAttribute("aria-expanded",on?"true":"false")}
 function jfWire(){const P=$("jmFix");
