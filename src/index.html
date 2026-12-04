@@ -490,6 +490,15 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 .note.ok{border-left:3px solid var(--ok)}
 .steps.big{font-size:14.5px;gap:8px}
 .steps code{font-size:12px;background:var(--panel-2);padding:1px 5px;border-radius:4px}
+/* path with a copy button (cpPath): the head of the path shrinks to "…", the end stays visible */
+/* the path box is a flex item (so it gets a real width), but the two halves inside it are inline-block, not flex items:
+   flex items are copied with a line break between them when the player selects the path */
+.cppath{display:inline-flex;align-items:center;max-width:100%;vertical-align:bottom;margin:2px 0}
+.cppath code.cpv{min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--f-mono);font-size:13px;background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:normal}
+.cppath code.cpv.full{display:inline;white-space:normal;overflow-wrap:anywhere}
+.cpv .cph{display:inline-block;vertical-align:bottom;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - var(--tw))}.cpv .cpt{white-space:nowrap}
+.cpbtn{flex:none;margin-left:6px;font:inherit;font-size:13px;padding:1px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer;white-space:nowrap}
+.cpbtn:hover{border-color:var(--accent)}
 .repbtn.off{opacity:.45;filter:grayscale(1);cursor:not-allowed;pointer-events:none}.pausenote{font-size:13px}.repbtn.big{font-size:17px;padding:12px 22px;align-self:flex-start}
 .rbtns{display:flex;gap:8px;flex-wrap:wrap}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
@@ -521,6 +530,49 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
   .mapnote.open{white-space:normal}
 }
 @media (min-width:821px){.jmcredit{left:220px}}
+/* the header button says 修復地圖 where 修復分流地圖 would push the header onto two rows (measured: up to 1150px) */
+#jmfixBtn .jfs{display:none}@media (max-width:1199px){#jmfixBtn .jfl{display:none}#jmfixBtn .jfs{display:inline}}
+/* 修復分流地圖 page (#jmfix, user 2026-12-04): left 「開始前先了解」 18em, right steps up to 44em; one column below 1200px */
+#jfWrap{max-width:none}
+.jfpage{display:grid;grid-template-columns:minmax(0,44em);justify-content:center;gap:16px;align-items:start;font-size:14px}
+@media (min-width:1200px){.jfpage{grid-template-columns:18em minmax(0,44em)}.jfside{position:sticky;top:0}.jfside.jftall{position:static}}
+.jfmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.jftitle{margin:0;font-size:18px}.jflead{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+/* each question is its own card, like the step cards (mockup shown to cheng 2026-12-04) */
+.jfside{display:flex;flex-direction:column;gap:8px;line-height:1.55}
+.jfq{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.jfst{font-size:13px;font-weight:700}
+.jfq>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;padding:4px 0}.jfq>summary::-webkit-details-marker{display:none}
+.jfq>summary::before{content:"›";display:inline-block;width:1em;color:var(--muted);transition:transform .15s}.jfq[open]>summary::before{transform:rotate(90deg)}
+.jfa{font-size:11px;line-height:1.55;margin:2px 0 6px;padding-left:1.6em}.jfa li{margin:2px 0}.jfa p{margin:4px 0}.jfa ol{margin:4px 0;padding-left:1.4em}
+div.jfa.jmrestore{padding-left:1em;font-size:11px}
+.jfq.jfwarn{border-color:var(--warn)}.jfwarn>summary,.jfwarn>summary::before{color:var(--warn)}.jfwarn .jfa{color:var(--warn)}
+/* step cards: the number shows the state (site-checked / ticked by you / handed to the browser / problem / now / not yet) */
+.jfphase:empty{display:none}.jfreset{margin:0}
+.jmhow.jfsteps{border:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jfstep{background:var(--panel);border:1px solid var(--line);border-radius:12px}.jfstep.now{border-width:2px;border-color:var(--accent)}
+.jfhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px}
+.jftog{flex:1 1 14em;min-width:0;display:flex;align-items:center;gap:10px;font:inherit;background:none;border:0;padding:0;text-align:left;color:var(--fg);cursor:pointer}
+.jfn{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--muted);background:var(--panel)}
+.jfname{font-size:15px}.jfstep.now .jfname{font-weight:700}.jfstat{font-size:12.5px;color:var(--muted)}
+.jfstep.todo .jfname,.jfstep.off .jfname{color:var(--muted)}
+.jfstep.now .jfn{background:var(--accent);border-color:var(--accent);color:#fff}
+.jfstep.ok .jfn{background:var(--ok);border-color:var(--ok);color:transparent;position:relative}.jfstep.ok .jfn::after{content:"✓";position:absolute;color:#fff}
+.jfstep.self .jfn{border-color:var(--ok);color:transparent;position:relative}.jfstep.self .jfn::after{content:"✓";position:absolute;color:var(--ok)}
+.jfstep.sent .jfn{border:1.5px dashed var(--accent);color:var(--accent);background:var(--panel)}.jfstep.sent .jfstat{color:var(--accent)}
+.jfstep.part .jfn{background:var(--panel);border-color:var(--ok);color:var(--ok)}.jfstep.part .jfstat{color:var(--warn)}
+.jfstep.bad .jfn{background:var(--warn);border-color:var(--warn);color:#fff}.jfstep.bad .jfstat{color:var(--warn)}
+.jfstep.off .jfre,.jfstep.todo .jfre{display:none}
+.jfbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.jfbtns .repbtn{font-size:14px}.jfself,.jfre{font:inherit;font-size:13px}
+.jfself{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}.jfself[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.jfbody{padding:0 14px 12px 46px;display:flex;flex-direction:column;gap:8px}
+.jfwarnbox{font-size:13.5px;color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 10px;line-height:1.55}
+.jfpre{margin:0;font-size:14px}.jfdone{margin:0;font-size:12.5px;color:var(--muted)}
+.jfacts{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7}.jfacts li::before{content:"→ ";color:var(--accent)}
+.jfslot:empty{display:none}.jfslot{display:flex;flex-direction:column;gap:8px}
+.jfwhy>summary{font-size:12.5px;color:var(--muted);cursor:pointer}.jfwhy ul{margin:4px 0 0;padding-left:1.4em;font-size:12.5px;color:var(--muted);line-height:1.55}
+.jfbatch{display:flex;flex-direction:column;gap:4px;margin-top:6px}.jfbh{font-size:12.5px;color:var(--ok)}
+.jmcheck li[data-jmnames]{cursor:pointer}.jmcheck li.jfok{color:var(--muted)}.jmcheck li.jfok::marker{content:"✓ ";color:var(--ok)}
 .jmlead{margin:0}.jmhow{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.jmhow>summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
 .jmhow .steps{margin:8px 0 6px}.jmnf{display:block;margin:6px 0 2px;font-size:13px}.jmnf input{vertical-align:-2px;margin-right:4px}
 .jmscope{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
@@ -703,7 +755,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <a href="#classes" data-v="classes"><span class="tl">職業／技能</span><span class="ts">職業</span></a>
       <a href="#bosses" data-v="bosses">世界王</a>
     </nav>
-    <div class="hbtns"><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
+    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
       <div class="amenu" id="aboutMenu" role="menu" hidden><a role="menuitem" id="aboutInfo" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
     <label class="gsearch" for="q">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -875,6 +927,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 
   <!-- REPORT -->
   <section class="view bossview" id="view-report" hidden><div class="bwrap" id="rWrap"></div></section>
+  <section class="view bossview" id="view-jmfix" hidden><div class="bwrap" id="jfWrap"></div></section>
   <section class="view bossview" id="view-about" hidden><div class="bwrap" id="aWrap"></div></section>
   <section class="view bossview" id="view-changelog" hidden><div class="bwrap" id="clWrap"></div></section>
 </div>
@@ -3207,7 +3260,8 @@ const JMS_TXT={work:"正在處理這份 mp：請不要關閉或重新整理這�
 const jmFixBusy=()=>JMS.phase==="work"||JMS.phase==="zip";
 function jmFixPhase(p){JMS.phase=p;const busy=jmFixBusy(),inp=$("jmFixDir"),lab=document.querySelector('label[for="jmFixDir"]'),st=$("jmFixState");
   if(inp)inp.disabled=busy;if(lab){lab.setAttribute("aria-disabled",busy?"true":"false");lab.style.pointerEvents=busy?"none":"";lab.style.opacity=busy?".5":""}
-  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||""}
+  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||"";
+  if(typeof jfSync==="function")jfSync(p)}   // #jmfix step cards follow every phase change (display only)
 // one step of session tok (a pick, or a button that starts a run): refused unless that session is the current one and
 // nothing is running; it ends in the phase its result shows, and an error ends in a message with everything usable again
 async function jmFixGate(tok,f){if(tok!==JMS.tok||jmFixBusy())return false;jmFixPhase("work");JMS.error=null;
@@ -3257,7 +3311,7 @@ async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");wi
   return packsView()}
 // v15.1.1 (GPT 2026-12-03): a list for the player, built from the actual output (not the audit JSON): per folder the squares,
 // world coordinates and map modes written, and the folders whose waypoint file is written, listed apart
-const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h};   // the node harnesses stub only the older elements
+const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h;if(typeof jfList==="function")jfList(h)};   // the node harnesses stub only the older elements
 const JMFIX_LAYER=d=>({day:"地面",night:"夜晚",topo:"等高線",biome:"生態域"})[d]||`室內・洞穴（${d}）`;
 const jmFixHms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(":");
 function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const i=["day","night","topo","biome"].indexOf(d);return i<0?4+(+d||0):i};
@@ -3267,7 +3321,7 @@ function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const
   const nsq=[...by.values()].reduce((n,m)=>n+m.size,0),xy=c=>c.split(",").map(Number),srt=(a,b)=>(fl.get(a)-fl.get(b))||(a<b?-1:1);
   const ls=[...new Set([...by.keys(),...wp.map(w=>w.l)])].sort(srt);
   return`<details class="jmcheck jmfold"><summary>驗收清單：${ls.length} 個資料夾${nsq?`、${nsq} 格地圖`:""}${wp.length?`、${wp.length} 個資料夾的路標`:""}（放進去之後，照這張表進遊戲看）</summary>
-    <div class="jmckhow">怎麼看：到表上資料夾所屬的分流，打開 JourneyMap 全螢幕地圖，移到列出的世界座標，切換到列出的每一種模式。<b>正常</b>：原本空白的地方補上了地圖；沒有錯位、沒有不自然的接縫、不是別層的地形、沒有變成空白；這一格原本已經畫好的地方和放進去之前一樣。路標：打開路標清單，原本的路標都還在，並多了同一層其他分流的路標。<b>異常</b>：照上面「還原」的做法處理。表上沒有的資料夾和格子，這次沒有收到修復檔，不代表那裡已經完整。</div>
+    <div class="jmckhow">怎麼看：到表上資料夾所屬的分流，打開 JourneyMap 全螢幕地圖，移到列出的世界座標，切換到列出的每一種模式。<b>正常</b>：原本空白的地方補上了地圖；沒有錯位、沒有不自然的接縫、不是別層的地形、沒有變成空白；這一格原本已經畫好的地方和放進去之前一樣。路標：打開路標清單，原本的路標都還在，並多了同一層其他分流的路標。<b>異常</b>：看「開始前先了解」中的「修壞了怎麼回復？」。表上沒有的資料夾和格子，這次沒有收到修復檔，不代表那裡已經完整。</div>
     ${ls.map(l=>{const m=by.get(l),w=wp.find(v=>v.l===l);return`<div class="jmckf"><b>第 ${fl.get(l)} 層・${esc(l)}</b><ul>${m?[...m].sort((a,b)=>{const p=xy(a[0]),q=xy(b[0]);return p[0]-q[0]||p[1]-q[1]}).map(([c,a])=>{const [x,z]=xy(c);a.sort((u,v)=>ord(u.d)-ord(v.d));
       return`<li data-jmnames="${esc(a.map(o=>o.name).join("|"))}">格 ${esc(c)}（世界座標 x ${x*512}～${x*512+511}、z ${z*512}～${z*512+511}）：${a.map(o=>esc(JMFIX_LAYER(o.d))).join("、")}</li>`}).join(""):""}${w?`<li data-jmnames="${esc(l)}/waypoints/WaypointData.dat">路標：補 ${w.n} 個（打開路標清單確認）</li>`:""}</ul></div>`}).join("")}</details>`}
 const JMFIX_HEAD=n=>30+46+2*new TextEncoder().encode(n).length;   // zip local + central header and the name twice (jmZip)
@@ -3762,6 +3816,17 @@ function showCollab(){const w=$("rWrap");if(!w.querySelector(".csub"))return;
     $("fbC").textContent=list.length+" 則";
     L.innerHTML=list.length?`<ul class="rows">${list.map(x=>`<li class="lrowx"><span class="t"><b><a href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span>#${x.number}・${new Date(x.created_at).toLocaleDateString("zh-TW")}${x.comments?"・"+x.comments+" 則回覆":""}</span></span></li>`).join("")}</ul>`:"目前沒有處理中的問題或建議。";
     L.classList.remove("muted")})}
+// game folder paths with a copy button (user 2026-12-04「路徑做成可按鈕複製」); the copy is always the full path
+const JM_DATA_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data",
+  SHOT_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots";
+function cpPath(p){const i1=p.lastIndexOf("\\"),i2=p.lastIndexOf("\\",i1-1),i=p.length-i2-1<=18?i2:i1;   // keep the last 2 folders visible, or the last one if 2 are too long for a phone
+  return `<span class="cppath"><code class="cpv" title="${esc(p)}"><span class="cph" style="--tw:${p.length-i-1}ch">${esc(p.slice(0,i+1))}</span><span class="cpt">${esc(p.slice(i+1))}</span></code><button type="button" class="cpbtn" data-cp="${esc(p)}">複製</button></span>`}
+// the browser may refuse the clipboard: then show the path as one plain text (the two spans would be copied with a line break),
+// select it and ask for Ctrl+C (as exportBtn does)
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cpbtn");if(!b)return;
+  let ok=true;try{await navigator.clipboard.writeText(b.dataset.cp)}catch(err){ok=false}
+  if(!ok){const c=b.previousElementSibling;c.textContent=b.dataset.cp;c.classList.add("full");const r=document.createRange();r.selectNodeContents(c);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+  b.textContent=ok?"已複製":"請按 Ctrl+C";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent="複製",ok?2000:4000)});
 function buildFormReport(){
   $("rWrap").innerHTML=collabHead()+`<div id="rFeedW" hidden>${feedbackHTML()}</div>
   <div id="rData">
@@ -3778,7 +3843,7 @@ function buildFormReport(){
           <li><b>拍任務追蹤</b>：畫面右側的任務追蹤（Tracked quest）有任務編號和目前步驟，直接按 F2。</li>
           <li><b>拍技能</b>：打開技能選單，點到那個技能再按 F2，名稱、解鎖等級、說明都要看得到。</li>
           <li class="pconly"><b>上傳探索地圖（JourneyMap）</b>：不用截圖，用中間的「打包探索地圖」產生壓縮檔，回報種類選「探索地圖」上傳。送出後自動檢查、合併，目前只合併第 1 層（地面和室內・洞穴高度層）。</li>
-          <li><b>檔案位置</b>：<code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots</code><br>按 <kbd>Win</kbd>＋<kbd>R</kbd>，貼上這一行按 Enter，就會直接打開資料夾。檔名就是拍攝時間，最新的排在最後面。</li>
+          <li><b>檔案位置</b>：${cpPath(SHOT_PATH)}<br>按 <kbd>Win</kbd>＋<kbd>R</kbd>，貼上這一行按 Enter，就會直接打開資料夾。檔名就是拍攝時間，最新的排在最後面。</li>
           <li><b>上傳</b>：表單最後一頁按「新增檔案」→「瀏覽」→ 到上面的資料夾選檔。按住 <kbd>Ctrl</kbd> 可以一次選多張（最多 5 張，每張 10 MB 以內，F2 的截圖都在範圍內）。</li>
           <li>不用裁切，也不用另外壓縮，原圖直接上傳。審核通過後網站會自動縮小。</li>
         </ul></details></li>
@@ -3796,7 +3861,7 @@ function buildFormReport(){
     <p class="jmlead">把你的 JourneyMap 地圖打包成壓縮檔，上傳後會合併進網站的「探索地圖」。<b>檔案只在你的瀏覽器裡處理</b>，你自己上傳到表單之前不會送到任何地方。</p>
     <details class="jmhow" id="jmHow" open><summary>怎麼用（4 步）</summary>
     <ol class="steps">
-      <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
+      <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 ${cpPath(JM_DATA_PATH)} 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
       <li><b>選打包方式</b>：「更新打包」只打包網站還沒有的地方（每張都比對，比較久）；「全地圖打包」第 1 層的地圖全部打包、不用挑（比較快）。工具自動找出第 1 層的地圖和地下城，不用自己挑資料夾。</li>
       <li><b>挑要上傳的</b>（更新打包）：在小地圖上點方格、點地下城的圖選取（或按各段的「全選」）。滑鼠指著會在右下角的預覽視窗先看那一塊的地圖。全地圖打包跳過這一步。</li>
       <li><b>上傳</b>：按「下載壓縮檔」（或「全地圖打包」），再按左邊的「填寫回報表單」，回報種類選 <b>探索地圖</b>、上傳壓縮檔後送出。不用截圖，送出後自動檢查、合併，結果顯示在右邊的「已收錄」。</li></ol>
@@ -3806,31 +3871,146 @@ function buildFormReport(){
     <div class="muted jmdlnote" id="jmDlNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
     <div id="jmOut" class="jmout" aria-live="polite"></div>
   </article>
-  <article class="bcard pconly" id="jmFix"><h4 class="sec">🧩 修復分流地圖（JourneyMap）</h4>
-    <p class="jmlead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖，連到新的一台時遊戲裡的地圖只剩一小塊。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，<b>已經畫好的地方不會改</b>。檔案只在你的瀏覽器裡處理，不會上傳。</p>
-    <details class="jmhow" open><summary>怎麼用（6 步）</summary>
-    <ol class="steps">
-      <li><b>完全關閉遊戲</b>：關掉遊戲視窗和啟動器。JourneyMap 退出時會用記憶體裡的地圖蓋回檔案，遊戲開著時放進去的檔案會被蓋掉。</li>
-      <li><b>選資料夾</b>：按下面的按鈕，在路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」。這只是讓網頁讀取。這是官方啟動器的預設位置，遊戲裝在別的地方的話，請找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。</li>
-      <li><b>先備份</b>：先在桌面按右鍵「新增 → 資料夾」，命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>。<b>一定要是新的空資料夾</b>：這個名稱已經有的話，換成現在的時間，不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。再回到 <code>data</code> 資料夾，對 <b>mp</b> 按右鍵選「複製」，打開剛建立的資料夾貼上，裡面會是一個 <b>mp</b>。<b>要用複製，不要剪下或拖曳搬移</b>，<code>data</code> 裡的 <b>mp</b> 要留在原位。等複製完成、沒有出現錯誤，再分別對 <code>data</code> 裡的 <b>mp</b> 和 <code>JM_修復前_…</code> 裡的 <b>mp</b> 按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣（這是基本檢查，不等於逐檔比對）。</li>
-      <li><b>下載修復檔</b>：看下面的結果，標「補 N 張」的樓層才會修。按「下載修復檔」（分成好幾個時每個都要下載）。</li>
-      <li><b>放進去</b>：先確認第 3 步的備份已經做好。修復檔會<b>整張取代</b>同名的 png 和路標檔；分析完如果又進過遊戲，或 <b>mp</b> 有任何變動，這批修復檔就過期了，請關掉遊戲，從第 2 步重新分析，不要放舊的修復檔（網站沒辦法知道你電腦上後來的變動）。打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。<b>下載後、放進去之前不要開遊戲</b>。放好後回到這裡再選一次 mp：網站會檢查每一包是否都放好，還有下一批的話會接著產生。</li>
-      <li><b>進遊戲確認</b>：照結果下面的「驗收清單」，到清單上的資料夾所屬的分流、列出的座標，用列出的模式看；有補路標的資料夾，另外打開路標清單確認。清單上沒有的資料夾和格子，這次沒有收到修復檔。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話，照下面「還原」的做法。</li></ol>
-    <div class="jmrestore"><b>還原</b>：只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）。關掉遊戲 → 確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在 → 把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同） → 對 <b>JM_修復前_…</b> 裡的 <b>mp</b> 按右鍵「複製」，到 <code>data</code> 貼上（貼上後就叫 <b>mp</b>，不用改名）。<b>把 mp 剪下、搬走或改名，只是把修復後的資料移開，不是還原。</b>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪由你決定。</div>
-    <div class="jmscope"><span><b>會補</b>：地面、夜晚、等高線、生態域和室內・洞穴各層的地圖；路標（waypoint）：同一層各分流的路標合併，每個分流都有全部的路標（死亡和暫存的不共用）</span><span><b>路標</b>：只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉</span><span><b>不動</b>：已經畫好的地方；各分流原本就有的路標；認不出樓層或同時像好幾層的資料夾；和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）；無法確認是這一層、也沒有和已確認的地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）；讀不到的圖</span><span><b>檢查的限制</b>：每次產生修復檔，網站會在這個瀏覽器記下每個檔案的內容（最多記 5 次），再選一次 mp 時用來檢查有沒有放好。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</span><span>從來沒走過的地方合併不出來。每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</span></div>
-    </details>
-    <div class="jmtools"><label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden><span id="jmFixDl"></span></div>
-    <div class="muted jmdlnote" id="jmFixState" aria-live="polite"></div><div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
-    <div id="jmFixOut" class="jmout" aria-live="polite"></div><div id="jmFixList"></div>
-  </article>
   </div><div class="rcol rc-q">
   <article class="bcard" id="qCard"><h4 class="sec">處理中的回報 <span class="c" id="qC"></span></h4><div id="qL" class="muted">讀取中…</div>
     <div class="muted" style="font-size:12.5px">為了不公開還沒審核的內容，這裡只列回報編號、種類、樓層和送出時間，請用送出時間找你的回報。核准後名稱和內容會出現在下面的「已收錄」；退回的回報保留 14 天。</div></article>
   <article class="bcard"><h4 class="sec">已收錄 <span class="c" id="doneC"></span></h4><div id="doneL"></div></article></div></div></div>`;
   if(COLLAB_PAUSE){$("jmDir").disabled=true;pauseBtn($("jmPick"));$("jmPick").removeAttribute("for");$("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 下載壓縮檔</button>`;$("jmDlNote").textContent="暫停中，見上方說明。";$("jmPick").closest(".jmtools").insertAdjacentHTML("beforebegin",`<div class="note warn pausenote">${PAUSE_MSG}</div>`)}
   $("jmDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmChoose(fs)};
-  $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
   rBuilt=true}
+// ---- 修復分流地圖 step cards (plan v2 §4, impl plan v3 C4). Everything here only shows what the repair tool did; it keeps a
+// small record in this page's memory (never JMFIX_JOBS or localStorage): ticks for steps 1 and 3, the batch waiting to be
+// put in, and the verification lists of batches whose check passed. Picking another mp or reloading starts it again.
+const JF={self:{1:false,3:false},busy:false,checking:false,zipping:false,err:0,pending:null,batches:[],last:"",result:null,
+  zipFail:new Set(),seenZipErr:0,click:null,open:new Set(),cur:0};
+function jfStep(n,name,o){const L=(a)=>a.map(x=>`<li>${x}</li>`).join("");
+  return`<section class="jfstep" id="jfS${n}" data-jfs="${n}"><div class="jfhd"><button type="button" class="jftog" aria-expanded="false" aria-controls="jfB${n}">
+    <span class="jfn" aria-hidden="true">${n}</span><span class="jfname">${name}</span><span class="jfstat" id="jfT${n}"></span></button>${o.btns?`<span class="jfbtns">${o.btns}</span>`:""}</div>
+  <div class="jfbody" id="jfB${n}" hidden>${o.warn?`<div class="jfwarnbox">${o.warn}</div>`:""}${o.pre?`<p class="jfpre">${o.pre}</p>`:""}
+    <ul class="jfacts">${L(o.acts)}</ul>${o.done?`<p class="jfdone">${o.done}</p>`:""}<div class="jfslot" id="jfSlot${n}"></div>${o.after||""}
+    ${o.why?`<details class="jfwhy"><summary>為什麼要這樣做</summary><ul>${L(o.why)}</ul></details>`:""}</div></section>`}
+function JF_STEPS(){return[
+  jfStep(1,"完全關閉遊戲",{btns:`<button type="button" class="jfself" data-jfself="1">遊戲已關閉</button>`,
+    acts:["關掉遊戲視窗","關掉啟動器"],done:"完成後按「遊戲已關閉」，自己勾選。",
+    why:["JourneyMap 退出時，會用記憶體裡的地圖蓋回檔案。遊戲開著時放進去的檔案會被蓋掉。"]}),
+  jfStep(2,"選資料夾",{btns:`<label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden>`,
+    acts:["按「📂 選擇 JourneyMap 的 mp 資料夾」",`在路徑列貼上 ${cpPath(JM_DATA_PATH)}`,"按 Enter，點一下 <b>mp</b>","按「上傳」"],
+    done:"分析成功完成時，網站會自動確認。",
+    why:["「上傳」只是讓網頁讀取，檔案不會離開你的電腦。","這是官方啟動器的預設位置；遊戲裝在別的地方的話，找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。","要在電腦上用 Chrome 或 Edge 開本站。"]}),
+  jfStep(3,"先備份 mp",{btns:`<button type="button" class="jfself" data-jfself="3">我已完成備份</button>`,
+    warn:"用「複製」，不要剪下或拖曳；一定要放進新的空資料夾。",
+    acts:["在桌面按右鍵「新增 → 資料夾」","命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>","回到 <code>data</code>，對 <b>mp</b> 按右鍵「複製」",
+      "打開剛建立的資料夾，貼上（裡面會是一個 <b>mp</b>）","等複製完成，確認沒有出現錯誤","對兩個 <b>mp</b> 各按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣"],
+    done:"完成後按「我已完成備份」，自己勾選。",
+    why:["這份備份是唯一能還原的方法。","這個名稱已經有的話，換成現在的時間；不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。","<code>data</code> 裡的 <b>mp</b> 要留在原位。","檔案數和大小一樣只是基本檢查，不等於逐檔比對。"]}),
+  jfStep(4,"下載修復檔",{btns:`<span id="jmFixDl"></span>`,pre:"分析結果和下載按鈕都顯示在這一步的卡片裡。",
+    acts:["看分析結果，標「補 N 張」的樓層才會修","按「下載修復檔」；分成好幾包時，每一包都要下載","在瀏覽器的下載清單確認全部下載完成"],
+    done:"網站只知道檔案已交給瀏覽器，不能確認已經存好。修復檔分成好幾批時，這裡只顯示目前這一批。",
+    after:`<div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div><div id="jmFixOut" class="jmout" aria-live="polite"></div>`}),
+  jfStep(5,"放進 mp",{btns:`<label class="repbtn jfre" for="jmFixDir">再選一次 mp 檢查</label>`,
+    warn:"放入前不要開遊戲；分析後進過遊戲或 mp 有變動，就關閉遊戲並從第 2 步重來。<br>只貼進 <code>data\\mp</code>，不要貼到其他位置，也不要在 mp 裡再放一個 mp。",
+    acts:["確認第 3 步的備份已經做好","打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，全選、複製","打開 <code>data</code> 裡的 <b>mp</b>（看得到同名的 <code>Triggers_</code> 資料夾），貼上",
+      "問到同名檔案時，選「取代目的地中的檔案」","回到這裡，按「再選一次 mp 檢查」"],
+    done:"網站檢查這一批每一包都放好才打勾；還有下一批時，會接著產生，回到第 4 步。",
+    why:["修復檔會整張取代同名的 png 和路標檔。","網站沒辦法知道你電腦上後來的變動，所以不要放舊的修復檔。"]}),
+  jfStep(6,"進遊戲確認",{acts:["打開這一步的「驗收清單」","到清單上的資料夾所屬的分流、列出的座標，用列出的模式看","有補路標的資料夾，另外打開路標清單確認","每確認一項就點一下那一項，打勾"],
+    done:"照驗收清單逐項自己勾選。",after:`<div class="note warn jfleft" id="jfLeft" hidden></div><div id="jmFixList"></div><div id="jfKept"></div>`,
+    why:["清單上沒有的資料夾和格子，這次沒有收到修復檔。","下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。","不對的話，看左欄「修壞了怎麼回復？」。"]})].join("")}
+// the list the repair tool just built (jmFixListSet); it belongs to the batch the analysis is about to report
+function jfList(h){if(h)JF.last=h}
+function jfSync(p){if(!jfBuilt)return;const J=window.__jmFix,C=window.__jmFixCheck;
+  if(p==="work"){if(!JF.busy){JF.busy=true;JF.checking=!!JF.pending;JF.err=0}}
+  else if(p==="zip")JF.zipping=true;
+  else{JF.busy=false;
+    if(p==="error")JF.err=JF.checking?5:2;
+    else if(JF.zipping){JF.zipping=false;   // a download button finished (ready again): a failed pack turns red, a later success clears it
+      if(J&&J.zipErrors>JF.seenZipErr){JF.seenZipErr=J.zipErrors;if(JF.click!=null)JF.zipFail.add(JF.click)}
+      else if(J&&JF.click!=null&&(J.started||[]).includes(JF.click))JF.zipFail.delete(JF.click)}
+    else if(J&&J!==JF.seen){JF.seen=J;const how=J.how||{};
+      if(!how.from||how.why==="new"){JF.batches=[];JF.pending=null}             // another mp, or a new repair: start again
+      if(how.why==="done"&&JF.pending)JF.batches.push(JF.pending);              // every pack of the waiting batch was found in place
+      JF.pending=J.result==="zips"?{job:J.job,n:J.zips.length,list:JF.last}:null;JF.result=J.result;JF.zipFail=new Set();JF.seenZipErr=0}
+    JF.checking=JF.busy&&JF.checking;JF.last=""}
+  jfRender(p)}
+function jfRender(p){const J=window.__jmFix,C=window.__jmFixCheck,st={},T=(n,c,t)=>{st[n]={c,t}};
+  const view=p==="ask"&&C?C.view:null,bad5=view==="missing"||view==="changed";let cur=0,home=4;
+  T(1,JF.self[1]?"self":"todo",JF.self[1]?"你已勾選":"");T(3,JF.self[3]?"self":"todo",JF.self[3]?"你已勾選":"");
+  T(2,"todo","");T(4,"off","");T(5,"off","");T(6,"off","");
+  const verified=JF.batches.length,res=JF.result,left=res==="done_left"||res==="big";
+  if(JF.err===2){T(2,"bad","處理失敗，見下方說明");cur=2;home=2}
+  else if(JF.busy&&!JF.checking){T(2,"cur","正在分析…");cur=2;home=2}
+  else if(JF.busy&&JF.checking||view||JF.err===5){T(2,"ok","已分析");if(JF.pending)T(4,"sent","這一批已交給瀏覽器");home=5;cur=5;
+    T(5,JF.err===5?"bad":bad5?"bad":"cur",JF.err===5?"檢查時發生錯誤，見下方說明":JF.busy?"正在檢查放好了沒有…":bad5?"沒有完整放好，見下方說明":"請在下方選擇下一步")}
+  else if(JF.pending){const x=new Set((J&&J.started)||[]).size,y=JF.pending.n;T(2,"ok","已分析");
+    T(4,JF.zipFail.size?"bad":x?"sent":"cur",(JF.zipFail.size?`第 ${[...JF.zipFail].sort((a,b)=>a-b).map(i=>i+1).join("、")} 包產生失敗，可以再按一次下載。`:"")+`已交給瀏覽器下載 ${x}／${y} 包；請在瀏覽器確認全部下載完成。`);
+    T(5,x>=y&&!JF.zipFail.size?"cur":"todo",verified?`前 ${verified} 批已放好；這是下一批`:"");cur=x>=y&&!JF.zipFail.size?5:4;home=4}
+  else if(res&&verified){T(2,"ok","已分析");T(4,"sent","已交給瀏覽器");home=5;
+    T(5,left?"part":"ok",left?"本批修復包已放好；仍有未處理項目，見分析結果。":`${verified} 批都已放好，網站已核對`);T(6,"cur","照驗收清單進遊戲確認");cur=6}
+  else if(res){T(2,"ok",{none:"分析完成：不用修復",complete:"分析完成：各分流的地圖已經完整",done_left:"分析完成：有未處理的項目",big:"分析完成：有資料夾無法修復"}[res]||"分析完成");home=2;cur=2}
+  if(!cur)cur=JF.self[1]?2:1;
+  for(let n=1;n<=6;n++){const S=$("jfS"+n);S.className="jfstep "+st[n].c+(n===cur?" now":"");$("jfT"+n).textContent=st[n].t}
+  // the result area and the batch note go to the card they belong to (the same nodes: ids and buttons stay as they are)
+  const slot=$("jfSlot"+home);for(const id of["jmFixNote","jmFixOut"])if($(id).parentNode!==slot)slot.appendChild($(id));
+  if(cur!==JF.cur||p==="ask"||p==="error"){JF.cur=cur;jfOpen(cur,true);if(home!==cur&&$("jmFixOut").innerHTML)jfOpen(home,true)}
+  if(bad5||view==="restore")$("jfRestore").open=true;
+  // the checklist is rebuilt only when the batches change; ticks the player made stay (kept in page memory, a reload clears them)
+  const kept=JF.batches,lf=$("jfLeft"),K=$("jfKept"),html=kept.length&&!JF.pending?kept.map((b,i)=>`<div class="jfbatch" data-jfjob="${esc(b.job)}"><div class="jfbh">第 ${i+1} 批（作業代號 <code>${esc(b.job)}</code>）：已放好，網站已核對</div>${b.list||""}</div>`).join(""):"";
+  if(html!==JF.keptHtml){const lis=()=>[...K.querySelectorAll(".jfbatch")].flatMap(d=>[...d.querySelectorAll(".jmcheck li[data-jmnames]")].map((li,j)=>[d.dataset.jfjob+"|"+j,li])),
+    on=new Set(lis().filter(([,li])=>li.classList.contains("jfok")).map(([k])=>k));
+    K.innerHTML=html;JF.keptHtml=html;for(const[k,li]of lis())if(on.has(k))li.classList.add("jfok")}
+  lf.hidden=!(kept.length&&!JF.pending&&left);lf.textContent="仍有未處理項目：上面的分析結果有說明。這次沒有處理的地方不在驗收清單上。"}
+function jfOpen(n,on){const b=$("jfB"+n),t=document.querySelector(`#jfS${n} .jftog`);b.hidden=!on;t.setAttribute("aria-expanded",on?"true":"false")}
+function jfWire(){const P=$("jmFix");
+  P.addEventListener("click",e=>{const t=e.target.closest(".jftog");if(t){const n=+t.closest(".jfstep").dataset.jfs;jfOpen(n,$("jfB"+n).hidden);return}
+    const s=e.target.closest("[data-jfself]");if(s){const n=+s.dataset.jfself;JF.self[n]=!JF.self[n];s.textContent=JF.self[n]?"✓ 你已勾選":(n===1?"遊戲已關閉":"我已完成備份");s.setAttribute("aria-pressed",JF.self[n]);jfRender(JMS.phase);return}
+    const d=e.target.closest("#jmFixDl [data-jmfix]");if(d)JF.click=+d.dataset.jmfix;
+    const li=e.target.closest(".jmcheck li[data-jmnames]");if(li)li.classList.toggle("jfok")},true);
+  const jobs=jmFixJobsRead();if(jobs&&jobs.length)$("jfReset").hidden=false;   // a reload starts the steps again; the check records stay
+  jfRender(JMS.phase)}
+// 修復分流地圖 has its own page (#jmfix). It is built and bound once: leaving the page and coming back keeps a running analysis,
+// its results and the download buttons as they are.
+let jfBuilt=false;
+function buildJmFix(){
+  $("jfWrap").innerHTML=`<div class="note mbonly">🧩 修復分流地圖要在電腦上用 Chrome 或 Edge 開本站。</div>
+  <div class="jfpage pconly" id="jmFix">
+  <aside class="jfside" id="jfSide"><div class="jfst">開始前先了解</div>
+    <details class="jfq"><summary>它會改我的哪些東西？</summary><ul class="jfa">
+      <li>只補其他分流畫過、這個資料夾還沒畫的地方：地面、夜晚、等高線、生態域，以及室內・洞穴的各層地圖。</li>
+      <li>路標（waypoint）：同一層各分流的路標合併，每個分流都會有全部的路標。死亡和暫存的路標不共用。</li>
+      <li>路標只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。</li>
+      <li>修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉。</li></ul></details>
+    <details class="jfq"><summary>哪些不會被改？</summary><ul class="jfa">
+      <li>已經畫好的地方。</li>
+      <li>各分流原本就有的路標。</li>
+      <li>認不出樓層，或同時像好幾層的資料夾。</li>
+      <li>和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）。</li>
+      <li>無法確認是這一層、也沒有和已確認地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）。</li>
+      <li>讀不到的圖。</li></ul></details>
+    <details class="jfq"><summary>什麼時候要再跑？</summary><ul class="jfa">
+      <li>每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</li>
+      <li>從來沒走過的地方合併不出來。</li>
+      <li>檢查的限制：每次產生修復檔，網站會在這個瀏覽器保留核對紀錄（最多 5 次作業），再選一次 mp 時用來檢查有沒有放好。這些紀錄不是備份，不能用來還原檔案。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</li></ul></details>
+    <details class="jfq jfwarn" id="jfRestore"><summary>修壞了怎麼回復？</summary><div class="jfa jmrestore">
+      <p>只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）：</p>
+      <ol><li>關掉遊戲。</li><li>確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在。</li>
+        <li>把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同）。</li>
+        <li>對 <b>JM_修復前_…</b> 裡的 <b>mp</b> 按右鍵「複製」，到 <code>data</code> 貼上（貼上後就叫 <b>mp</b>，不用改名）。</li></ol>
+      <p><b>把 mp 剪下、搬走或改名，只是把修復後的資料移開，不是還原。</b></p>
+      <p>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。</p>
+      <p>進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪，由你決定。</p></div></details>
+  </aside>
+  <div class="jfmain"><h2 class="jftitle">🧩 修復分流地圖（JourneyMap）</h2>
+    <p class="jflead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，已經畫好的地方不會改。檔案只在你的瀏覽器裡處理，不會上傳。</p>
+  <div class="muted jmdlnote jfphase" id="jmFixState" aria-live="polite"></div>
+  <div class="note jfreset" id="jfReset" hidden>本頁步驟已重設，請重新選取 mp 核對目前狀態。</div>
+  <div class="jmhow jfsteps">${JF_STEPS()}</div>
+  </div></div>
+`;
+  $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
+  const side=$("jfSide"),fit=()=>{const v=$("view-jmfix");side.classList.toggle("jftall",side.scrollHeight>v.clientHeight-24)};
+  side.addEventListener("toggle",fit,true);addEventListener("resize",fit);
+  jfBuilt=true;jfWire();requestAnimationFrame(fit)}
+function renderJmFix(){if(!jfBuilt)buildJmFix()}
 function renderReport(){
   if(FORM_PREFILL){if(!rBuilt)buildFormReport();if(!COLLAB_PAUSE)$("formGo").href=formUrl(FL);pauseBtn($("formGo"));showCollab()}
   else{if(!rBuilt)buildReport();if(rFloorShown!==FL){$("rf_floor").value=FL;rFloorShown=FL;if(RF[rType].list==="monster")rDrawFields()}}
@@ -4200,11 +4380,11 @@ $("exportBtn").onclick=async()=>{const out={};Object.entries(userPos[FL]).forEac
 $("resetBtn").onclick=()=>{userPos[FL]={};savePos(FL);renderMap();renderZoneList()};
 
 // ================= floor switch + routing =================
-const VIEWS=["map","monsters","items","npcs","props","recipes","dungeons","quests","equip","classes","bosses","report","about","changelog"];let view="map";
+const VIEWS=["map","monsters","items","npcs","props","recipes","dungeons","quests","equip","classes","bosses","report","jmfix","about","changelog"];let view="map";
 const CODEX=["monsters","equip","items","props","npcs"];let lastCodex="monsters";
 const hashFor=(v,f)=>(f===1?"":"f"+f+"-")+v;
 function go(v,f){location.hash=hashFor(v,f??FL)}
-document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.v==="codex"?lastCodex:a.dataset.v)}));
+document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn,#jmfixBtn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.v==="codex"?lastCodex:a.dataset.v)}));
 // 關於本站 dropdown: 介紹及資訊 (#about) and 更新紀錄 (#changelog)
 {const btn=$("aboutBtn"),menu=$("aboutMenu");const close=()=>{menu.hidden=true;btn.setAttribute("aria-expanded","false");document.body.classList.remove("amenu-open")};
  btn.addEventListener("click",e=>{e.stopPropagation();const op=menu.hidden;menu.hidden=!op;btn.setAttribute("aria-expanded",String(op));document.body.classList.toggle("amenu-open",op);
@@ -4247,11 +4427,11 @@ document.querySelectorAll(".browse .filters").forEach(F=>{const gs=F.querySelect
   F.insertBefore(bar,gs.length>1?gs[1]:F.firstChild);
   bar.querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{const t=b.dataset.t,op=F.classList.toggle(t);if(t==="nopen"){b.textContent=`ⓘ 說明 ${op?"▴":"▾"}`;b.setAttribute("aria-expanded",op)}else fbarSync()});
   const sy=()=>requestAnimationFrame(fbarSync);F.addEventListener("click",sy);F.addEventListener("change",sy);F.addEventListener("input",sy)});
-function show(){const h=location.hash.replace("#","");const pv=view;const mm=h.match(/^(?:f(\d{1,3})-)?(map|monsters|items|npcs|props|recipes|quests|equip|classes|bosses|report|feedback|about|changelog|dungeons)$/);
+function show(){const h=location.hash.replace("#","");const pv=view;const mm=h.match(/^(?:f(\d{1,3})-)?(map|monsters|items|npcs|props|recipes|quests|equip|classes|bosses|report|jmfix|feedback|about|changelog|dungeons)$/);
   view=mm?mm[2]:"map";if(view==="feedback"){view="report";rSub="feedback"}else if(view==="report")rSub="data";const want=mm&&mm[1]?+mm[1]:1;setFloor(FLOORS[want]?want:1);
-  VIEWS.forEach(v=>$("view-"+v).hidden=v!==view);document.body.dataset.view=view;if(INL[pv]&&view!==pv&&!panel.hidden&&INL[pv].ok(stack[0])&&innerWidth>820)closeP();fitClsPanel();if(pv!==view&&GVW.length)gvCloseAll();if(RW&&RW.view!==view){$("rwin").hidden=true;RW=null}if(CW&&CW.view!==view)closeCW();if((view==="report"||view==="bosses"||view==="about"||view==="changelog"||(pv!==view&&!viewPending&&matchMedia("(max-width:820px)").matches))&&!panel.hidden)closeP();
+  VIEWS.forEach(v=>$("view-"+v).hidden=v!==view);document.body.dataset.view=view;if(INL[pv]&&view!==pv&&!panel.hidden&&INL[pv].ok(stack[0])&&innerWidth>820)closeP();fitClsPanel();if(pv!==view&&GVW.length)gvCloseAll();if(RW&&RW.view!==view){$("rwin").hidden=true;RW=null}if(CW&&CW.view!==view)closeCW();if((view==="report"||view==="jmfix"||view==="bosses"||view==="about"||view==="changelog"||(pv!==view&&!viewPending&&matchMedia("(max-width:820px)").matches))&&!panel.hidden)closeP();
   if(CODEX.includes(view))lastCodex=view;const inCodex=CODEX.includes(view);$("codexTabs").hidden=!inCodex;
-  document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn").forEach(a=>{const v=a.dataset.v==="codex"?lastCodex:a.dataset.v;a.href="#"+hashFor(v,FL);
+  document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn,#jmfixBtn").forEach(a=>{const v=a.dataset.v==="codex"?lastCodex:a.dataset.v;a.href="#"+hashFor(v,FL);
     if(a.dataset.v===view||(a.dataset.v==="codex"&&inCodex))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   [["aboutInfo","about"],["logBtn","changelog"]].forEach(([b,v])=>{const ab=$(b);ab.href="#"+hashFor(v,FL);if(view===v)ab.setAttribute("aria-current","page");else ab.removeAttribute("aria-current")});
   if(view==="about"||view==="changelog")$("aboutBtn").setAttribute("aria-current","page");else $("aboutBtn").removeAttribute("aria-current");
@@ -4305,7 +4485,7 @@ document.addEventListener("click",e=>{if(e.target.closest(".filters,.topf,.rsel"
 document.addEventListener("change",e=>{if(e.target.closest(".filters,.topf,.rsel"))setTimeout(actSync,0)});
 document.addEventListener("input",e=>{if(e.target.closest(".filters,.topf,.rsel"))setTimeout(actSync,0)});
 placeTopFilters();
-function renderCurrent(){requestAnimationFrame(fixCols);requestAnimationFrame(fbarSync);requestAnimationFrame(syncVTabs);requestAnimationFrame(actSync);if(view==="map")filterMap();else if(view==="monsters")renderMon();else if(view==="items")renderItems();else if(view==="npcs")renderNpcs();else if(view==="bosses")renderBosses();else if(view==="report")renderReport();else if(view==="about")renderAbout();else if(view==="changelog")renderChangelog();else if(view==="equip")renderEquip();else if(view==="props")renderProps();else if(view==="recipes")renderRecipes();else if(view==="dungeons")renderDungeons();else if(view==="classes")renderClasses();else renderQuests()}
+function renderCurrent(){requestAnimationFrame(fixCols);requestAnimationFrame(fbarSync);requestAnimationFrame(syncVTabs);requestAnimationFrame(actSync);if(view==="map")filterMap();else if(view==="monsters")renderMon();else if(view==="items")renderItems();else if(view==="npcs")renderNpcs();else if(view==="bosses")renderBosses();else if(view==="report")renderReport();else if(view==="jmfix")renderJmFix();else if(view==="about")renderAbout();else if(view==="changelog")renderChangelog();else if(view==="equip")renderEquip();else if(view==="props")renderProps();else if(view==="recipes")renderRecipes();else if(view==="dungeons")renderDungeons();else if(view==="classes")renderClasses();else renderQuests()}
 window.addEventListener("hashchange",show);
 q.addEventListener("input",renderCurrent);
 
@@ -4351,6 +4531,8 @@ const STEPS=[
  {sel:".gsearch",t:"全站搜尋",b:"依分頁顯示搜尋內容，支援英文、法文、wiki舊版名稱。<br>在地圖上搜尋時，符合的位置會亮起來。"},
  {sel:()=>ph()?"#filterBtn":"#fpanel",go:"map",t:"篩選器",b:()=>(ph()?"使用上方的「篩選 ▾」":"使用左邊的篩選器")+"選要顯示的東西，設定會記在你的瀏覽器裡。"},
  {sel:"#stage",go:"map",pos:"tr",cut:"#fpanel",fit:"#stage img.map",t:"地圖",b:"點選圖示打開詳細資料，物品名稱都可以再連結相關分頁。"},
+ // 修復分流地圖 (2026-12-04, its own page): computers only, the button is not on phones
+ ...(ph()?[]:[{sel:"#jmfixBtn",t:"修復分流地圖",b:"分流後，遊戲裡的 JourneyMap 地圖只剩一小塊時，用這個工具把同一層其他分流畫過的地方補回來。要在電腦上使用。"}]),
  {sel:"#collabBtn",t:"協作區",b:"在遊戲裡發現新資料、錯誤或有建議，到這裡使用表單回報，審核後自動更新到網站。"},
  {sel:"#aboutBtn",t:"關於本站",b:"網站介紹、資料來源、版權聲明，還有「更新紀錄」看最近改了什麼。"},
  {t:"導覽結束",b:"想再看一次導覽，可以從「關於本站 → 網頁導覽」打開。"}

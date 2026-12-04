@@ -74,7 +74,7 @@ class Session:
         self.pg.on('pageerror',lambda e:self.errors.append(str(e)))
         self.ctx.route('**/*', self.route)
         self.ctx.add_init_script("(()=>{const c=window.__m07Src={},d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return d.get.call(this)},set(v){const k=new URL(String(v),location.href).pathname;c[k]=(c[k]||0)+1;d.set.call(this,v)}})})()")
-        self.pg.goto(ORIGIN+'/index.html#report',wait_until='load',timeout=60000)
+        self.pg.goto(ORIGIN+'/index.html#jmfix',wait_until='load',timeout=60000)
         self.pg.locator('#jmFixDir').wait_for(state='attached',timeout=30000)
         self.pg.evaluate("localStorage.removeItem('jmFixJobs')")
         self.capture=True
