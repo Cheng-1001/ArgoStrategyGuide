@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="049fb5d84d">
+<meta name="sao-build" content="72f494ce3a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -898,10 +898,10 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   <div class="pbody" id="pBody"></div>
 </aside>
 
-<script src="data.js?v=270952f8"></script>
-<script src="data23.js?v=8160309d"></script>
+<script src="data.js?v=9d147b63"></script>
+<script src="data23.js?v=8adeb157"></script>
 <script src="bosses.js?v=77b7ad43"></script>
-<script src="reports.js?v=c6783095"></script>
+<script src="reports.js?v=0e9f12c1"></script>
 <script src="hints.js?v=fcf000d6"></script>
 <script src="codex.js?v=48141603"></script>
 <script src="mobphotos.js?v=5479cb35"></script>
@@ -911,9 +911,9 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=1fcf5ce7"></script>
+<script src="changelog.js?v=66902098"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
-<script src="jmmeta.js?v=1176eebf"></script>
+<script src="jmmeta.js?v=63cbb418"></script>
 <script src="formcfg.js?v=54663be2"></script>
 <script src="classes.js?v=1be646b7"></script>
 <script src="gameskills.js?v=bb1e5a5a"></script>
@@ -921,7 +921,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="gacha.js?v=48cf03e8"></script>
 <script src="gamestats.js?v=e25a5009"></script>
 <script src="sets.js?v=03561fda"></script>
-<script src="zhnames.js?v=231eb947"></script>
+<script src="zhnames.js?v=43762d2c"></script>
 <script src="staticons.js?v=dadb2164"></script>
 <script src="gameicons.js?v=708f19d9"></script>
 <script src="recicons.js?v=9e931339"></script>
@@ -1812,9 +1812,11 @@ const CLS_OFF=new Set(["guerrier","assassin","mage","shaman","archer","martial"]
 const clsSoon=c=>!Object.keys(c.weapons).length&&!c.base.length;
 // ---- dungeons tab (preliminary, user 2026-11-02: only the dungeon names for now; floor-boss towers are left out) ----
 const isTowerSp=sp=>/樓層首領/.test(sp.zh||"");
+const EV_HIDE=new Set(["souls"]);
 function renderDungeons(){const s=Sq();const a0=spotsOf(FL).filter(x=>x.kind==="dungeon"&&(!s||norm([x.n,x.zh].join(" ")).includes(s)));   // floor-boss towers too (user 2026-11-11)
   const a=a0.filter(isTowerSp).concat(a0.filter(x=>!isTowerSp(x)));   // order: event, floor-boss tower, other dungeons (user 2026-11-11)
-  const ev=FL===1?EVT.dungeons.filter(d=>!s||norm(JSON.stringify(d)).includes(s)):[];   // the event dungeon is entered from floor 1 (user 2026-11-11: 二三層出現了 Sanctuary of Souls)
+  const ev=FL===1?EVT.dungeons.filter(d=>!EV_HIDE.has(d.id)&&(!s||norm(JSON.stringify(d)).includes(s))):[];
+  // EV_HIDE: ended events not listed (owner 2026-12-03「移除萬聖節地下城」→「地下城可以先用隱藏的嗎」); the data stays in events.js; the event dungeon is entered from floor 1 (user 2026-11-11)
   $("cDg").textContent=`${a.length+ev.length} 個`;
   // card icon = the dungeon's own key (user 2026-11-07「圖示用各自的鑰匙」); no key known / no clean key picture → the old emoji
   const keyOf=sp=>{const k=dgKeys(sp).hit[0];return k?{r:k,n:recZh(k)||k.en}:null};
