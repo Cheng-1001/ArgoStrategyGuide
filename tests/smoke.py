@@ -684,7 +684,9 @@ with sync_playwright() as p:
         lay[w] = q.evaluate("""(()=>{const s=document.getElementById('jfSide'),m=document.querySelector('.jfmain'),S=s.getBoundingClientRect(),M=m.getBoundingClientRect();
           return {side:Math.round(S.width),main:Math.round(M.width),beside:S.right<=M.left,above:S.bottom<=M.top,pos:getComputedStyle(s).position,
             qs:[...s.querySelectorAll('details.jfq')].map(d=>[d.querySelector('summary').textContent,d.open]),
-            fs:['.jfst','.jfq>summary','.jfa'].map(x=>getComputedStyle(s.querySelector(x)).fontSize),restore:!!s.querySelector('details.jfq .jmrestore')}})()""")
+            fs:['.jfst','.jfq>summary','.jfa'].map(x=>getComputedStyle(s.querySelector(x)).fontSize),restore:!!s.querySelector('details.jfq .jmrestore'),
+            side_border:getComputedStyle(s).borderTopWidth,warn:getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(),
+            cards:[...s.querySelectorAll('details.jfq')].map(d=>{const c=getComputedStyle(d),r=d.getBoundingClientRect();return [c.borderTopWidth,c.borderTopColor,c.borderRadius,Math.round(r.top),Math.round(r.bottom)]})}})()""")
         if w == 1280:
             q.click("#jfSide details.jfq:nth-of-type(1) > summary"); q.wait_for_timeout(150)
             one = q.evaluate("[...document.querySelectorAll('#jfSide details.jfq')].map(d=>d.open)")
@@ -699,6 +701,12 @@ with sync_playwright() as p:
           f"#jmfix: two columns (18em + 44em) from 1200px, one column with the questions on top below ({lay[1280]['side']}, {lay[1280]['main']}, {lay[1199]['above']})")
     check(all(lay[w]["qs"] == [[t, False] for t in Q4] for w in lay) and lay[1280]["fs"] == ["13px", "12px", "11px"] and lay[1280]["restore"],
           f"#jmfix: 開始前先了解 has the 4 questions, all collapsed, at 13/12/11px; the restore text is the 4th ({lay[1280]['qs']}, {lay[1280]['fs']})")
+    # each question is its own card with a gap between, the 4th in the warning colour; no frame around the whole column (mockup, cheng 2026-12-04)
+    cd = lay[1280]["cards"]
+    probe = b.new_page(); wc = probe.evaluate("w=>{const e=document.createElement('i');e.style.color=w;document.body.append(e);return getComputedStyle(e).color}", lay[1280]["warn"]); probe.close()
+    check(lay[1280]["side_border"] == "0px" and all(c[0] == "1px" and c[2] != "0px" for c in cd) and all(cd[i + 1][3] - cd[i][4] >= 6 for i in range(3))
+          and cd[3][1] == wc and all(c[1] != wc for c in cd[:3]),
+          f"#jmfix: each question is its own card, apart from the next; 修壞了怎麼回復？ has the warning frame ({cd}, {wc})")
     check(one == [True, False, False, False] and shut == [False] * 4 and tall == "static",
           f"#jmfix: a question opens and closes on click; with everything open the column scrolls with the page ({one}, {shut}, {tall})")
     ph = b.new_page(viewport={"width": 390, "height": 844}); ph.goto(base + "#jmfix"); ph.wait_for_timeout(500)
