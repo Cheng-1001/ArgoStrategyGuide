@@ -478,5 +478,141 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0040",
+  "type": "jmap",
+  "floor": 1,
+  "name": "探索地圖",
+  "date": "2026-12-04",
+  "img": null,
+  "imgs": [],
+  "raw": {
+   "回報者・遊戲內暱稱": "IICHENGII"
+  },
+  "source": "form",
+  "review": "自動核准：探索地圖由程式比對網站地圖檢查"
+ },
+ {
+  "id": "R0036",
+  "type": "item",
+  "floor": null,
+  "name": "蜂針十字弓Arbalète du Dard",
+  "date": "2026-12-04",
+  "img": "reports/R0036.jpg",
+  "imgs": [
+   "reports/R0036.jpg",
+   "reports/R0036-2.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・備註": "攻擊傷害15. 攻擊速度1/秒. 技能暴擊率加3%. 合成配方:蜂甲殼10個. 蜂蜜6個. 鋁土礦石10個",
+   "回報者・遊戲內暱稱": "guoli"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0037",
+  "type": "item",
+  "floor": null,
+  "name": "蜂針袖珍十字弓",
+  "date": "2026-12-04",
+  "img": "reports/R0037.jpg",
+  "imgs": [
+   "reports/R0037.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・備註": "投射物傷害增加4.5%. 最大耐力+8.5",
+   "回報者・遊戲內暱稱": "guoli"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0030",
+  "type": "place",
+  "floor": 2,
+  "name": "烏爾巴斯",
+  "date": "2026-12-04",
+  "img": "reports/R0030.jpg",
+  "imgs": [
+   "reports/R0030.jpg",
+   "reports/R0030-2.jpg"
+  ],
+  "raw": {
+   "地點・種類": "NPC",
+   "地點・座標 x, z": "162,-312",
+   "地點・說明": "賣熊的掉落物的，之前網頁上標的點是任務NPC",
+   "回報者・遊戲內暱稱": "leon10019",
+   "地點・在地下嗎": "地面",
+   "地點・NPC 類別": "收購商"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0038",
+  "type": "item",
+  "floor": 3,
+  "name": "腐化金屬錠",
+  "date": "2026-12-04",
+  "img": "reports/R0038.jpg",
+  "imgs": [
+   "reports/R0038.jpg"
+  ],
+  "raw": {
+   "物品・怎麼拿到的": "合成或鍛造",
+   "物品・來源": "Refaconneur",
+   "物品・座標 x, z": "X:867 Z:412",
+   "物品・備註": "腐化獸血X1 不純黑瑪瑙錠X10",
+   "回報者・遊戲內暱稱": "f912"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0039",
+  "type": "recipe",
+  "floor": 3,
+  "name": "腐化龍族之戒 Anneau Draconique Corrompu",
+  "date": "2026-12-04",
+  "img": "reports/R0039.jpg",
+  "imgs": [
+   "reports/R0039.jpg"
+  ],
+  "raw": {
+   "回報者・遊戲內暱稱": "Toby_02626",
+   "配方・NPC": "P3-craft Draconique 腐化",
+   "配方・分類": "飾品",
+   "配方・材料": "腐化碎片(稀有) 16\n腐化金屬錠 1\n阿爾巴爾之牙 8",
+   "配方・費用 Col": "55",
+   "配方・製作時間（秒）": "600",
+   "配方・需求等級": "0",
+   "配方・備註": "神話"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
+ },
+ {
+  "id": "R0031",
+  "type": "place",
+  "floor": 2,
+  "name": "瑪羅姆收購商",
+  "date": "2026-12-04",
+  "img": "reports/R0031.jpg",
+  "imgs": [
+   "reports/R0031.jpg"
+  ],
+  "raw": {
+   "地點・種類": "NPC",
+   "地點・座標 x, z": "已經有",
+   "地點・說明": "補充可賣的物品",
+   "地點・在地下嗎": "地面",
+   "地點・NPC 類別": "收購商"
+  },
+  "source": "form",
+  "review": "審核：lintcbruce"
  }
 ];

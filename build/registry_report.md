@@ -119,7 +119,7 @@
 | `SAO_ZHNAMES.npcs{key}` | quest-npc | 20 |
 | `SAO_ZHNAMES.npcs{key}` | resolved | 66 |
 | `SAO_ZHNAMES.places{key}` | ambiguous | 2 |
-| `SAO_ZHNAMES.places{key}` | resolved | 42 |
+| `SAO_ZHNAMES.places{key}` | resolved | 45 |
 | `SAO_ZHNAMES.places{key}` | unresolved | 1 |
 | `SAO_ZHNAMES.quests{key}` | resolved | 40 |
 | `SAO_ZHNAMES.sets{key}` | resolved | 19 |
@@ -471,11 +471,11 @@
 
 ### W10
 
-- 數量：160
+- 數量：149
 
 ### W11
 
-- 數量：{"resolved": 5, "unresolved": 7}
+- 數量：{"resolved": 6, "unresolved": 9}
 
 ### W12
 
