@@ -196,9 +196,9 @@ with sync_playwright() as p:
           "top tabs: recipes after quests, then dungeons, classes, world bosses; collaboration is a button by the changelog")
     pg.click('nav.tabs a[data-v="dungeons"]'); pg.wait_for_timeout(300)
     dn = pg.eval_on_selector_all("#lDg .card b", "e=>e.map(x=>x.textContent)")
-    check(len(dn) == 6 and dn[0] == "Sanctuary of Souls" and "狗頭人之塔" in dn and "墮落者迷宮區" in dn, f"dungeons tab lists the event dungeon first, then the floor-1 dungeons including the boss tower (user 2026-11-11) ({dn})")
-    pg.click('#lDg [data-go="d|souls"]'); pg.wait_for_timeout(300)
-    check("靈魂聖所鑰匙" in pg.inner_text("#pBody") and pg.locator("#pBody .btbl").count() == 2 and "一般抽取" not in pg.inner_text("#pBody"),
+    check(len(dn) == 5 and "Sanctuary of Souls" not in dn and "狗頭人之塔" in dn and "墮落者迷宮區" in dn, f"dungeons tab: the ended Halloween dungeon is hidden (owner 2026-12-03), floor-1 dungeons including the boss tower listed ({dn})")
+    evh = pg.evaluate("window.__detail('d','souls')")
+    check("靈魂聖所鑰匙" in evh and evh.count('class="btbl') == 2 and "一般抽取" not in evh,
           "event dungeon panel: key recipe, fragment zones and forge tables; no gacha rate table (gacha is only a source)")
     dg = pg.evaluate("(()=>({cols:getComputedStyle(document.getElementById('lDg')).gridTemplateColumns.split(' ').length,keys:document.querySelectorAll('#lDg .th.dgk').length,inline:document.body.classList.contains('cls-inline'),close:!!document.getElementById('pClose').offsetParent,kn:[...document.querySelectorAll('#lDg .dgkn')].map(e=>e.textContent)}))()")
     pg.click('#lDg [data-go="s|xal"]'); pg.wait_for_timeout(250)
@@ -431,8 +431,8 @@ with sync_playwright() as p:
 
     pg.goto(base + "#f1-map"); pg.wait_for_timeout(500)
     zl = pg.inner_text("#zlist")
-    check("傳送點－城鎮 7" in zl and "傳送點－地標 6" in zl and pg.locator(".town.tp").count() == 13 and pg.locator(".town.land").count() == 4,
-          "13 teleports (7 towns, 6 landmarks) share one marker style; landmarks (Vallhat, hidden well, Lac des Nénuphars, Valley of Petals) another")
+    check("傳送點－城鎮 7" in zl and "傳送點－地標 7" in zl and pg.locator(".town.tp").count() == 14 and pg.locator(".town.land").count() == 4,
+          "14 teleports (7 towns, 7 landmarks; 2026-12-03 伊卡群島 added) share one marker style; landmarks (Vallhat, hidden well, Lac des Nénuphars, Valley of Petals) another")
     check(pg.locator(".areas path").count() >= 13 and pg.get_attribute(".areas path", "vector-effect") == "non-scaling-stroke",
           "monster areas are outlined with a zoom-independent line width")
     n = pg.locator(".zone.npc").count()
@@ -470,7 +470,7 @@ with sync_playwright() as p:
     check(off < 2, f"gathering-spot pin is centred on its coordinate (off by {off:.1f}px)")
     tp = pg.evaluate("""(()=>{const e=[...document.querySelectorAll('.town.tp')].find(x=>x.textContent.trim()==='哈娜卡');const b=e.querySelector('.pin').getBoundingClientRect(),n=e.querySelector('.tname').getBoundingClientRect();
       const w=document.getElementById('world').getBoundingClientRect();const k=w.width/1000;
-      const x=w.left+(1492-70)/4980*1000*k, y=w.top+(3453-70)/4980*1000*k;return [Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y),n.bottom<=b.top+1,getComputedStyle(e.querySelector('.tname')).backgroundColor]})()""")
+      const x=w.left+(1531-70)/4980*1000*k, y=w.top+(3423-70)/4980*1000*k;return [Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y),n.bottom<=b.top+1,getComputedStyle(e.querySelector('.tname')).backgroundColor]})()""")
     check(tp[0] < 2 and tp[1] and tp[2] == "rgb(255, 255, 255)", f"teleport point: dot on the coordinate (off {tp[0]:.1f}px), white name box above it")
     sz0 = pg.evaluate("document.querySelector('.town.tp .pin').getBoundingClientRect().width")
     w0 = pg.evaluate("getComputedStyle(document.querySelector('.areas path')).strokeWidth")
