@@ -776,11 +776,26 @@ try:
         check(state(pg)["phase"] == "idle" and c[4]["st"] == "ok" and c[5]["now"] and c[5]["open"] and kept[0] == "" and len(kept[1]) == 2
               and j1 in kept[1][0] and j2 in kept[1][1] and "驗收清單" in kept[1][0] and pg.is_hidden("#jfLeft"),
               f"row 11: both batches checked, complete: step 5 done, step 6 lists both batches' items although the last run cleared the list ({c[4]}, {len(kept[1])})")
+        # GPT review of v2: ticks in the checklist survive a redraw of the steps; the 異常 line points to the left-column question
+        LI = "#jfKept .jfbatch .jmcheck li[data-jmnames]"
+        n_li = pg.evaluate(f"document.querySelectorAll('{LI}').length")
+        pg.evaluate("document.querySelectorAll('#jfKept .jmcheck').forEach(d=>d.open=true)")
+        pg.evaluate(f"(()=>{{const b=[...document.querySelectorAll('#jfKept .jfbatch')];for(const d of b)d.querySelector('.jmcheck li[data-jmnames]').click()}})()")
+        ticked = pg.evaluate(f"[...document.querySelectorAll('{LI}')].map(li=>li.classList.contains('jfok'))")
+        for n in (1, 3, 1, 3):
+            pg.evaluate(f"document.querySelector('[data-jfself=\"{n}\"]').click()"); pg.wait_for_timeout(80)
+        after = pg.evaluate(f"[...document.querySelectorAll('{LI}')].map(li=>li.classList.contains('jfok'))")
+        how = pg.evaluate("[...document.querySelectorAll('#jfKept .jmckhow')].map(x=>x.textContent)")
+        check(n_li >= 2 and sum(ticked) == 2 and after == ticked,
+              f"checklist ticks: one item ticked in each batch, then the step 1 and step 3 self buttons redraw the steps; the ticks stay ({sum(ticked)}/{n_li}, {after == ticked})")
+        check(how and all("看「開始前先了解」中的「修壞了怎麼回復？」。" in x and "照上面「還原」的做法" not in x for x in how),
+              f"checklist 異常 line points to 開始前先了解 → 修壞了怎麼回復？ ({len(how)} lists)")
         jobs = pg.evaluate("localStorage.getItem('jmFixJobs')")
         pg.reload(); pg.wait_for_selector("#jmFixDir", state="attached"); pg.wait_for_timeout(400); c = row(pg, "reload")
         check(pg.evaluate("localStorage.getItem('jmFixJobs')") == jobs and pg.is_visible("#jfReset") and "本頁步驟已重設，請重新選取 mp 核對目前狀態。" in pg.inner_text("#jfReset")
               and c[0]["now"] and [x["st"] for x in c[3:]] == ["off"] * 3 and pg.evaluate("document.getElementById('jfKept').textContent") == "",
               "reload: the steps start again with the notice; the check records in this browser stay the same")
+        check(pg.evaluate("document.querySelectorAll('li.jfok').length") == 0, "reload: no checklist ticks remain")
         pg.close()
         # row 13: a fresh browser and an mp with nothing to add
         pg = page(); select(pg, mpM); settle(pg); c = row(pg, "row 13")
