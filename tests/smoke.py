@@ -166,8 +166,9 @@ with sync_playwright() as p:
         seen.append(pg.inner_text("#tour .tour-card h3"))
         if k == 4: mapok = pg.url.endswith("#map")
         pg.click("#tour .tour-card button.pri"); pg.wait_for_timeout(350)
-    check(steps == 9 and seen[4] == "篩選器" and seen[5] == "地圖" and "兩種底圖" not in seen and mapok and pg.locator("#tour").count() == 0
-          and pg.evaluate("localStorage.getItem('sao-tour-v1')") == "done", "網頁導覽: 9 steps, the filter step switches to the map, finishing closes it and remembers")
+    # 2026-12-04: on a computer the tour has one more step, 修復分流地圖 (its header button), before 協作區
+    check(steps == 10 and seen[4] == "篩選器" and seen[5] == "地圖" and seen[6] == "修復分流地圖" and seen[7] == "協作區" and "兩種底圖" not in seen and mapok and pg.locator("#tour").count() == 0
+          and pg.evaluate("localStorage.getItem('sao-tour-v1')") == "done", "網頁導覽: 10 steps on a computer (修復分流地圖 before 協作區), the filter step switches to the map, finishing closes it and remembers")
     pg.evaluate("localStorage.removeItem('sao-tour-v1')")
     pg.click("#aboutBtn"); pg.wait_for_timeout(150); pg.click("#tourBtn"); pg.wait_for_timeout(400)
     pg.click("#tour .tour-card button.skip"); pg.wait_for_timeout(400)
@@ -610,6 +611,109 @@ with sync_playwright() as p:
     check(r"%APPDATA%\.Triggers Client\instances\Sword Art Online\screenshots" in codes
           and r"%APPDATA%\.Triggers Client\instances\Sword Art Online\journeymap\data" in codes,
           "report tab shows the F2 screenshot and JourneyMap folder paths with their backslashes")
+    # 2026-12-04 user「路徑做成可按鈕複製」: the 3 paths (screenshots and packer on 協作區, repair step 2 on 修復分流地圖) each have
+    # a copy button that copies the full path; when the browser refuses the clipboard the whole path is selected and the
+    # button says 請按 Ctrl+C
+    SHOT = r"%APPDATA%\.Triggers Client\instances\Sword Art Online\screenshots"
+    DATA = r"%APPDATA%\.Triggers Client\instances\Sword Art Online\journeymap\data"
+    PLACES = [("#report", ".rform", SHOT), ("#report", "#jmPack", DATA), ("#jmfix", "#jmFix", DATA)]
+
+    def at(q, h, box):
+        q.evaluate(f"location.hash='{h}'"); q.wait_for_timeout(300)
+        q.evaluate("document.querySelectorAll('.rform details.rhow').forEach(d=>d.open=true)")
+        q.evaluate("(()=>{const t=document.querySelector('#jfS2 .jftog');if(t&&t.getAttribute('aria-expanded')==='false')t.click()})()")   # #jmfix step 2 card
+        return q.locator(box + " .cpbtn")
+
+    cps = []
+    for h, box, _ in PLACES:
+        at(pg, h, box)
+        cps.append(pg.eval_on_selector_all(box + " .cpbtn", "e=>e.map(x=>[x.dataset.cp,x.previousElementSibling.textContent,x.previousElementSibling.title])"))
+    check([len(c) for c in cps] == [1, 1, 1] and [c[0][0] for c in cps] == [p for _, _, p in PLACES] and all(c[0][0] == c[0][1] == c[0][2] for c in cps),
+          f"the 3 game paths each have a copy button for the full path ({cps})")
+    ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base.rsplit("/", 1)[0])
+    cp = ctx.new_page(); cp.goto(base + "#report"); cp.wait_for_timeout(500)
+    got, man = [], []
+    for h, box, _ in PLACES:
+        btn = at(cp, h, box); btn.click(); cp.wait_for_timeout(150)
+        got.append([cp.evaluate("navigator.clipboard.readText()"), btn.inner_text()])
+        # selecting the path by hand (no button) must also give one line: the shortened head and the end are not flex items
+        man.append(cp.evaluate(f"""(()=>{{const c=document.querySelector('{box} .cpv'),r=document.createRange();
+          r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);return s.toString()}})()"""))
+    check(got == [[p, "已複製"] for _, _, p in PLACES], f"each copy button puts exactly the full path on the clipboard ({got})")
+    check(man == [p for _, _, p in PLACES], f"selecting a path by hand gives the full path on one line ({man})")
+    cp.wait_for_timeout(2300)
+    check(cp.locator("#jmFix .cpbtn").inner_text() == "複製", "the copy button turns back after 2 seconds")
+    ctx.close()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('denied'))}})")
+    cp = ctx.new_page(); cp.goto(base + "#report"); cp.wait_for_timeout(500)
+    den = []
+    for h, box, _ in PLACES:
+        btn = at(cp, h, box); btn.click(); cp.wait_for_timeout(150)
+        den.append([cp.evaluate("getSelection().toString()"), btn.inner_text()])
+    check(den == [[p, "請按 Ctrl+C"] for _, _, p in PLACES], f"clipboard refused: the whole path is selected and the button asks for Ctrl+C ({den})")
+    ctx.close()
+
+    # 2026-12-04 user「頂端獨立按鈕」: 修復分流地圖 has its own page (#jmfix) opened from a header button left of 協作區; the
+    # collab area keeps only the packer in its middle column; phones (820px and below) do not get the button
+    pg.goto(base + "#map"); pg.wait_for_timeout(400)
+    hb = pg.eval_on_selector_all(".hbtns > a, .hbtns > .amenu-w > button", "e=>e.map(x=>x.id)")
+    lbl = {}
+    for w in (1280, 1100):
+        q = b.new_page(viewport={"width": w, "height": 700}); q.goto(base + "#map"); q.wait_for_timeout(400)
+        lbl[w] = [q.locator("#jmfixBtn").inner_text().strip(), q.get_attribute("#jmfixBtn", "aria-label")]; q.close()
+    check(hb[:2] == ["jmfixBtn", "collabBtn"] and pg.is_visible("#jmfixBtn") and lbl == {1280: ["修復分流地圖", "修復分流地圖"], 1100: ["修復地圖", "修復分流地圖"]},
+          f"header: 修復分流地圖 sits left of 協作區; below 1200px it reads 修復地圖, its name stays 修復分流地圖 ({hb}, {lbl})")
+    pg.click("#jmfixBtn"); pg.wait_for_timeout(400)
+    nav = pg.evaluate("""[location.hash,!document.getElementById('view-jmfix').hidden,document.getElementById('view-report').hidden,
+      !!document.querySelector('#view-jmfix #jmFix'),document.querySelectorAll('#jmFix').length,
+      !!document.querySelector('#jmfixBtn[aria-current=page]'),!!document.querySelector('#collabBtn[aria-current=page]')]""")
+    check(nav == ["#jmfix", True, True, True, 1, True, False], f"the header button opens #jmfix with the repair card, marked as the current page ({nav})")
+    pg.goto(base + "#f2-jmfix"); pg.wait_for_timeout(400)
+    f2 = pg.evaluate("[!document.getElementById('view-jmfix').hidden,document.getElementById('jmfixBtn').getAttribute('href'),document.getElementById('collabBtn').getAttribute('href')]")
+    check(f2 == [True, "#f2-jmfix", "#f2-report"], f"#f2-jmfix opens the page on floor 2 and the header links keep the floor ({f2})")
+    pg.click("#collabBtn"); pg.wait_for_timeout(400)
+    mid = pg.evaluate("[...document.querySelectorAll('#rData .rc-jm > *')].map(e=>e.id)")
+    check(mid == ["jmPack"] and pg.locator("#view-report #jmFix").count() == 0, f"collab area: the middle column keeps only the packer ({mid})")
+    # #jmfix layout (plan v2 §2, §3, §6): from 1200px the left column (「開始前先了解」, 18em) sits left of the steps (up to 44em)
+    # and sticks while it fits; below 1200px one column with the questions on top; 4 questions, all collapsed; left column 13/12/11px
+    lay = {}
+    for w in (1280, 1199):
+        q = b.new_page(viewport={"width": w, "height": 900}); q.goto(base + "#jmfix"); q.wait_for_timeout(600)
+        lay[w] = q.evaluate("""(()=>{const s=document.getElementById('jfSide'),m=document.querySelector('.jfmain'),S=s.getBoundingClientRect(),M=m.getBoundingClientRect();
+          return {side:Math.round(S.width),main:Math.round(M.width),beside:S.right<=M.left,above:S.bottom<=M.top,pos:getComputedStyle(s).position,
+            qs:[...s.querySelectorAll('details.jfq')].map(d=>[d.querySelector('summary').textContent,d.open]),
+            fs:['.jfst','.jfq>summary','.jfa'].map(x=>getComputedStyle(s.querySelector(x)).fontSize),restore:!!s.querySelector('details.jfq .jmrestore'),
+            side_border:getComputedStyle(s).borderTopWidth,warn:getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(),
+            cards:[...s.querySelectorAll('details.jfq')].map(d=>{const c=getComputedStyle(d),r=d.getBoundingClientRect();return [c.borderTopWidth,c.borderTopColor,c.borderRadius,Math.round(r.top),Math.round(r.bottom)]})}})()""")
+        if w == 1280:
+            q.click("#jfSide details.jfq:nth-of-type(1) > summary"); q.wait_for_timeout(150)
+            one = q.evaluate("[...document.querySelectorAll('#jfSide details.jfq')].map(d=>d.open)")
+            q.click("#jfSide details.jfq:nth-of-type(1) > summary"); q.wait_for_timeout(150)
+            shut = q.evaluate("[...document.querySelectorAll('#jfSide details.jfq')].map(d=>d.open)")
+            q.evaluate("document.querySelectorAll('#jfSide details.jfq').forEach(d=>d.open=true)"); q.wait_for_timeout(300)
+            tall = q.evaluate("getComputedStyle(document.getElementById('jfSide')).position")
+        q.close()
+    Q4 = ["它會改我的哪些東西？", "哪些不會被改？", "什麼時候要再跑？", "修壞了怎麼回復？"]
+    check(lay[1280]["side"] == 252 and lay[1280]["main"] == 616 and lay[1280]["beside"] and lay[1280]["pos"] == "sticky"
+          and lay[1199]["above"] and not lay[1199]["beside"] and lay[1199]["pos"] == "static",
+          f"#jmfix: two columns (18em + 44em) from 1200px, one column with the questions on top below ({lay[1280]['side']}, {lay[1280]['main']}, {lay[1199]['above']})")
+    check(all(lay[w]["qs"] == [[t, False] for t in Q4] for w in lay) and lay[1280]["fs"] == ["13px", "12px", "11px"] and lay[1280]["restore"],
+          f"#jmfix: 開始前先了解 has the 4 questions, all collapsed, at 13/12/11px; the restore text is the 4th ({lay[1280]['qs']}, {lay[1280]['fs']})")
+    # each question is its own card with a gap between, the 4th in the warning colour; no frame around the whole column (mockup, cheng 2026-12-04)
+    cd = lay[1280]["cards"]
+    probe = b.new_page(); wc = probe.evaluate("w=>{const e=document.createElement('i');e.style.color=w;document.body.append(e);return getComputedStyle(e).color}", lay[1280]["warn"]); probe.close()
+    check(lay[1280]["side_border"] == "0px" and all(c[0] == "1px" and c[2] != "0px" for c in cd) and all(cd[i + 1][3] - cd[i][4] >= 6 for i in range(3))
+          and cd[3][1] == wc and all(c[1] != wc for c in cd[:3]),
+          f"#jmfix: each question is its own card, apart from the next; 修壞了怎麼回復？ has the warning frame ({cd}, {wc})")
+    check(one == [True, False, False, False] and shut == [False] * 4 and tall == "static",
+          f"#jmfix: a question opens and closes on click; with everything open the column scrolls with the page ({one}, {shut}, {tall})")
+    ph = b.new_page(viewport={"width": 390, "height": 844}); ph.goto(base + "#jmfix"); ph.wait_for_timeout(500)
+    mb = ph.evaluate("""[document.getElementById('jmfixBtn').offsetParent===null,!document.getElementById('view-jmfix').hidden,
+      document.getElementById('jmFix').offsetParent===null,[...document.querySelectorAll('#jfWrap .mbonly')].filter(e=>e.offsetParent).map(e=>e.textContent)]""")
+    check(mb[:3] == [True, True, True] and len(mb[3]) == 1 and "電腦" in mb[3][0], f"phone: no header button; #jmfix only says to use a computer ({mb})")
+    ph.close()
 
     pg.goto(base + "#f2-report"); pg.wait_for_timeout(400)
     # pause lifted 2026-11-11 (official permission): form and folder buttons usable again, no pause notice

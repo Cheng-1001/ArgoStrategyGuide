@@ -67,7 +67,7 @@ try:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         threading.Thread(target=sampler, daemon=True).start()
-        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#report"); pg.wait_for_timeout(1500)
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#jmfix"); pg.wait_for_timeout(1500)
         phase[0] = "merge"
         t0 = time.time()
         pg.set_input_files("#jmFixDir", mp)
