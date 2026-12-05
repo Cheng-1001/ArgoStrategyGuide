@@ -663,7 +663,7 @@ with sync_playwright() as p:
     for w in (1280, 1100):
         q = b.new_page(viewport={"width": w, "height": 700}); q.goto(base + "#map"); q.wait_for_timeout(400)
         lbl[w] = [q.locator("#jmfixBtn").inner_text().strip(), q.get_attribute("#jmfixBtn", "aria-label")]; q.close()
-    check(hb[:2] == ["jmfixBtn", "collabBtn"] and pg.is_visible("#jmfixBtn") and lbl == {1280: ["修復分流地圖", "修復分流地圖"], 1100: ["修復地圖", "修復分流地圖"]},
+    check(hb[:2] == ["jmfixBtn", "collabBtn"] and pg.is_visible("#jmfixBtn") and lbl == {1280: ["🔧\n修復分流地圖", "修復分流地圖"], 1100: ["🔧\n修復地圖", "修復分流地圖"]},
           f"header: 修復分流地圖 sits left of 協作區; below 1200px it reads 修復地圖, its name stays 修復分流地圖 ({hb}, {lbl})")
     pg.click("#jmfixBtn"); pg.wait_for_timeout(400)
     nav = pg.evaluate("""[location.hash,!document.getElementById('view-jmfix').hidden,document.getElementById('view-report').hidden,
@@ -676,13 +676,14 @@ with sync_playwright() as p:
     pg.click("#collabBtn"); pg.wait_for_timeout(400)
     mid = pg.evaluate("[...document.querySelectorAll('#rData .rc-jm > *')].map(e=>e.id)")
     check(mid == ["jmPack"] and pg.locator("#view-report #jmFix").count() == 0, f"collab area: the middle column keeps only the packer ({mid})")
-    # #jmfix layout (plan v2 §2, §3, §6): from 1200px the left column (「開始前先了解」, 18em) sits left of the steps (up to 44em)
-    # and sticks while it fits; below 1200px one column with the questions on top; 4 questions, all collapsed; left column 13/12/11px
+    # #jmfix layout (plan v2 §2, §3, §6; cheng 2026-12-05 columns swapped and every text 2px larger): from 1200px the steps
+    # (up to 44em) sit left of 「開始前先了解」 (18em), which sticks while it fits; below 1200px one column with the questions on top;
+    # 4 questions, all collapsed; 開始前先了解 at 15/14/13px
     lay = {}
     for w in (1280, 1199):
         q = b.new_page(viewport={"width": w, "height": 900}); q.goto(base + "#jmfix"); q.wait_for_timeout(600)
         lay[w] = q.evaluate("""(()=>{const s=document.getElementById('jfSide'),m=document.querySelector('.jfmain'),S=s.getBoundingClientRect(),M=m.getBoundingClientRect();
-          return {side:Math.round(S.width),main:Math.round(M.width),beside:S.right<=M.left,above:S.bottom<=M.top,pos:getComputedStyle(s).position,
+          return {side:Math.round(S.width),main:Math.round(M.width),beside:M.right<=S.left,above:S.bottom<=M.top,pos:getComputedStyle(s).position,
             qs:[...s.querySelectorAll('details.jfq')].map(d=>[d.querySelector('summary').textContent,d.open]),
             fs:['.jfst','.jfq>summary','.jfa'].map(x=>getComputedStyle(s.querySelector(x)).fontSize),restore:!!s.querySelector('details.jfq .jmrestore'),
             side_border:getComputedStyle(s).borderTopWidth,warn:getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(),
@@ -696,11 +697,23 @@ with sync_playwright() as p:
             tall = q.evaluate("getComputedStyle(document.getElementById('jfSide')).position")
         q.close()
     Q4 = ["它會改我的哪些東西？", "哪些不會被改？", "什麼時候要再跑？", "修壞了怎麼回復？"]
-    check(lay[1280]["side"] == 252 and lay[1280]["main"] == 616 and lay[1280]["beside"] and lay[1280]["pos"] == "sticky"
+    check(lay[1280]["side"] == 288 and lay[1280]["main"] == 704 and lay[1280]["beside"] and lay[1280]["pos"] == "sticky"
           and lay[1199]["above"] and not lay[1199]["beside"] and lay[1199]["pos"] == "static",
-          f"#jmfix: two columns (18em + 44em) from 1200px, one column with the questions on top below ({lay[1280]['side']}, {lay[1280]['main']}, {lay[1199]['above']})")
-    check(all(lay[w]["qs"] == [[t, False] for t in Q4] for w in lay) and lay[1280]["fs"] == ["13px", "12px", "11px"] and lay[1280]["restore"],
-          f"#jmfix: 開始前先了解 has the 4 questions, all collapsed, at 13/12/11px; the restore text is the 4th ({lay[1280]['qs']}, {lay[1280]['fs']})")
+          f"#jmfix: two columns from 1200px, the steps (44em) left of the questions (18em); one column with the questions on top below ({lay[1280]['side']}, {lay[1280]['main']}, {lay[1199]['above']})")
+    check(all(lay[w]["qs"] == [[t, False] for t in Q4] for w in lay) and lay[1280]["fs"] == ["15px", "14px", "13px"] and lay[1280]["restore"],
+          f"#jmfix: 開始前先了解 has the 4 questions, all collapsed, at 15/14/13px; the restore text is the 4th ({lay[1280]['qs']}, {lay[1280]['fs']})")
+    # every text on #jmfix is 2px larger than the same element would be without the page's size rules (cheng 2026-12-05); the title
+    # and the header button carry the wrench (cheng 2026-12-05「拼圖換成扳手，上方的按鈕也要加」)
+    q = b.new_page(viewport={"width": 1280, "height": 900}); q.goto(base + "#jmfix"); q.wait_for_timeout(600)
+    up = q.evaluate("""(()=>{document.querySelectorAll('#view-jmfix details').forEach(d=>d.open=true);document.querySelectorAll('#view-jmfix [id^=jfB]').forEach(e=>e.hidden=false);
+      const els=[...document.querySelectorAll('#view-jmfix .jfpage, #view-jmfix .jfpage *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
+      const st=document.getElementById('jfFontUp'),on=els.map(e=>parseFloat(getComputedStyle(e).fontSize));st.disabled=true;
+      const off=els.map(e=>parseFloat(getComputedStyle(e).fontSize));st.disabled=false;
+      const bad=els.map((e,i)=>[e.className||e.tagName,off[i],on[i]]).filter(x=>Math.abs(x[2]-x[1]-2)>0.01);
+      return {n:els.length,bad,title:document.querySelector('.jftitle').textContent.slice(0,2),btn:document.querySelector('#jmfixBtn .i').textContent}})()""")
+    q.close()
+    check(up["n"] >= 40 and not up["bad"] and up["title"] == "🔧" and up["btn"] == "🔧",
+          f"#jmfix: every text is 2px larger than without the page's size rules ({up['n']} elements, off: {up['bad'][:5]}); the title and the header button have the wrench")
     # each question is its own card with a gap between, the 4th in the warning colour; no frame around the whole column (mockup, cheng 2026-12-04)
     cd = lay[1280]["cards"]
     probe = b.new_page(); wc = probe.evaluate("w=>{const e=document.createElement('i');e.style.color=w;document.body.append(e);return getComputedStyle(e).color}", lay[1280]["warn"]); probe.close()
