@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="9439d6b8af">
+<meta name="sao-build" content="ab69ca44d2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -543,7 +543,8 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 /* 修復分流地圖 page (#jmfix, user 2026-12-04): left 「開始前先了解」 18em, right steps up to 44em; one column below 1200px */
 #jfWrap{max-width:none}
 .jfpage{display:grid;grid-template-columns:minmax(0,44em);justify-content:center;gap:16px;align-items:start;font-size:14px}
-@media (min-width:1200px){.jfpage{grid-template-columns:18em minmax(0,44em)}.jfside{position:sticky;top:0}.jfside.jftall{position:static}}
+/* from 1200px the steps are on the left and 開始前先了解 on the right (cheng 2026-12-05「左右區塊交換位置」); below, one column with the questions on top */
+@media (min-width:1200px){.jfpage{grid-template-columns:minmax(0,44em) 18em}.jfside{order:2;position:sticky;top:0}.jfside.jftall{position:static}}
 .jfmain{display:flex;flex-direction:column;gap:12px;min-width:0}
 .jftitle{margin:0;font-size:18px}.jflead{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
 /* each question is its own card, like the step cards (mockup shown to cheng 2026-12-04) */
@@ -766,7 +767,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <a href="#classes" data-v="classes"><span class="tl">職業／技能</span><span class="ts">職業</span></a>
       <a href="#bosses" data-v="bosses">世界王</a>
     </nav>
-    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
+    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="i" aria-hidden="true">🔧</span><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
       <div class="amenu" id="aboutMenu" role="menu" hidden><a role="menuitem" id="aboutInfo" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
     <label class="gsearch" for="q">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -964,7 +965,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=954555f4"></script>
+<script src="changelog.js?v=d027b697"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=63cbb418"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -3982,7 +3983,7 @@ function jfWire(){const P=$("jmFix");
 // its results and the download buttons as they are.
 let jfBuilt=false;
 function buildJmFix(){
-  $("jfWrap").innerHTML=`<div class="note mbonly">🧩 修復分流地圖要在電腦上用 Chrome 或 Edge 開本站。</div>
+  $("jfWrap").innerHTML=`<div class="note mbonly">🔧 修復分流地圖要在電腦上用 Chrome 或 Edge 開本站。</div>
   <div class="jfpage pconly" id="jmFix">
   <aside class="jfside" id="jfSide"><div class="jfst">開始前先了解</div>
     <details class="jfq"><summary>它會改我的哪些東西？</summary><ul class="jfa">
@@ -4010,7 +4011,7 @@ function buildJmFix(){
       <p>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。</p>
       <p>進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪，由你決定。</p></div></details>
   </aside>
-  <div class="jfmain"><h2 class="jftitle">🧩 修復分流地圖（JourneyMap）</h2>
+  <div class="jfmain"><h2 class="jftitle">🔧 修復分流地圖（JourneyMap）</h2>
     <p class="jflead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，已經畫好的地方不會改。檔案只在你的瀏覽器裡處理，不會上傳。</p>
   <div class="muted jmdlnote jfphase" id="jmFixState" aria-live="polite"></div>
   <div class="note jfreset" id="jfReset" hidden>本頁步驟已重設，請重新選取 mp 核對目前狀態。</div>
@@ -4021,7 +4022,18 @@ function buildJmFix(){
   const side=$("jfSide"),fit=()=>{const v=$("view-jmfix");side.classList.toggle("jftall",side.scrollHeight>v.clientHeight-24)};
   side.addEventListener("toggle",fit,true);addEventListener("resize",fit);
   jfBuilt=true;jfWire();requestAnimationFrame(fit)}
-function renderJmFix(){if(!jfBuilt)buildJmFix()}
+// 修復分流地圖 page: every text 2px larger than the same element elsewhere (cheng 2026-12-05「全部字放大2px」). Each style rule
+// with a px font-size gets a copy scoped to #view-jmfix with 2px more, so whatever the page shows (also the results and
+// the checklist made later) follows it; text without its own size inherits .jfpage (14px -> 16px). Built once.
+function jfFontUp(){if($("jfFontUp"))return;const out=[],split=t=>{const r=[];let d=0,b="";for(const c of t){if(c==="("||c==="[")d++;if(c===")"||c==="]")d--;
+    if(c===","&&!d){r.push(b.trim());b=""}else b+=c}if(b.trim())r.push(b.trim());return r};
+  const walk=(rules,media)=>{for(const r of rules){if(r.media&&r.cssRules){walk(r.cssRules,r.media.mediaText);continue}
+    const m=r.selectorText&&/^([\d.]+)px$/.exec(r.style.fontSize);if(!m)continue;
+    for(const sel of split(r.selectorText)){const pe=/(::?(?:before|after|marker|placeholder|first-line|first-letter))$/.exec(sel),base=pe?sel.slice(0,-pe[1].length):sel;
+      const css=`#view-jmfix :is(${base})${pe?pe[1]:""}{font-size:${+m[1]+2}px}`;out.push(media?`@media ${media}{${css}}`:css)}}};
+  for(const sh of document.styleSheets){try{walk(sh.cssRules,"")}catch(e){}}   // a cross-origin sheet (web fonts) cannot be read
+  const st=document.createElement("style");st.id="jfFontUp";st.textContent=out.join("\n");document.head.appendChild(st)}
+function renderJmFix(){if(!jfBuilt){jfFontUp();buildJmFix()}}
 function renderReport(){
   if(FORM_PREFILL){if(!rBuilt)buildFormReport();if(!COLLAB_PAUSE)$("formGo").href=formUrl(FL);pauseBtn($("formGo"));showCollab()}
   else{if(!rBuilt)buildReport();if(rFloorShown!==FL){$("rf_floor").value=FL;rFloorShown=FL;if(RF[rType].list==="monster")rDrawFields()}}
