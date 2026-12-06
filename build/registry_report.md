@@ -89,7 +89,7 @@
 | `SAO_HINTS{}{key}` | resolved | 49 |
 | `SAO_MAINQ{}[].npc` | excluded-row | 21 |
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
-| `SAO_MOBCODEX.by{}{key}` | resolved | 56 |
+| `SAO_MOBCODEX.by{}{key}` | resolved | 123 |
 | `SAO_MOBPHOTO.by{}{key}` | resolved | 133 |
 | `SAO_NPC_CALC{key}` | resolved | 78 |
 | `SAO_RECICONS{key}` | resolved | 19 |
