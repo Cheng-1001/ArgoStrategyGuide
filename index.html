@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="ab69ca44d2">
+<meta name="sao-build" content="85405dc2fc">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -959,13 +959,13 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="hints.js?v=fcf000d6"></script>
 <script src="codex.js?v=48141603"></script>
 <script src="mobphotos.js?v=5479cb35"></script>
-<script src="mobcodex.js?v=671ee192"></script>
+<script src="mobcodex.js?v=9a0bd876"></script>
 <script src="mainq.js?v=7f99b923"></script>
 <script src="equip.js?v=afe010ec"></script>
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=d027b697"></script>
+<script src="changelog.js?v=c6048b58"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=63cbb418"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -1202,8 +1202,9 @@ const flBadge=f=>`<span class="fl fl${f}">F${f}</span>`;
 const cls=t=>t==="Boss"?"boss":t==="Mini-Boss"?"mini":t==="Minion"?"minion":"";
 // monster pictures: the official news images (mobphotos.js, every floor; 使用者 2026-11-06 選 A), else the three old floor 1 photos
 const MPH=window.SAO_MOBPHOTO||{by:{}};const photoOf=m=>((MPH.by||{})[m.floor]||{})[m.name]||(m.floor===1&&S1.PHOTO[m.name]?{f:S1.PHOTO[m.name]}:null);
-// avatar: cut out of the owner's codex screenshot when there is one (mobcodex.js; owner 2026-11-18 「怪物圖片使用截圖，渲染圖先保留」:
-// the 3D renders stay in inbox / mobrenders.js unused), else the news image / old photo; the「官網公布的模樣」section keeps the news images
+// avatar: the approved monsters' icon re-rendered from the game's codex model data when there is one (mobcodex.js, 123 monsters;
+// owner 2026-12-06 approved SITE_THUMBS_PLAN_v1, replacing the 2026-11-18 codex screenshots; tools/import_mobicons.py),
+// else the news image / old photo, else the emoji; mobrenders.js stays unused; the「官網公布的模樣」section keeps the news images
 const MCX=(window.SAO_MOBCODEX||{}).by||{},renderOf=m=>(MCX[m.floor]||{})[m.name]||null;
 const face=m=>{const r=renderOf(m),p=photoOf(m),f=r||(p&&p.f);return f?`<img class="face" src="${f}" alt="">`:`<span aria-hidden="true">${m.icon}</span>`};
 // the news' balance lines ("HP: 220 → 250 (+14%)") in Chinese
@@ -1327,7 +1328,7 @@ function monDetail(id){const m=monById[id];const Fx=FLOORS[m.floor];const z=Fx.z
   ${(()=>{const C=((window.SAO_CODEX||{})[m.floor]||{})[m.num];return C?`<div class="hint cdx"><span class="hk">遊戲圖鑑說明</span><span class="muted">#${esc(m.num)}${C.reg?"・"+esc(C.reg):""}${C.n!==m.name?"・圖鑑名稱 "+esc(C.n):""}</span><span>${esc(C.desc)}</span></div>`:""})()}
   ${m.codexDesc?`<p class="lore">${esc(m.codexDesc)}</p>`:""}
   ${photoNote(m)}
-  ${renderOf(m)?`<div class="note srcn">頭像取自站長的遊戲圖鑑截圖（去掉背景）。</div>`:""}
+  ${renderOf(m)?`<div class="note srcn">頭像是用遊戲圖鑑的模型重畫的圖示。</div>`:""}
   ${repBlock(m)}
   <div class="note srcn">${esc(st.d)}${p.spot&&p.spot.note?"<br>"+esc(p.spot.note):""}${z.note?"<br>"+esc(z.note):""}</div>`}
 // ---- player reports ----
