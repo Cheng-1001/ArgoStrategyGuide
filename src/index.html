@@ -1191,8 +1191,9 @@ const flBadge=f=>`<span class="fl fl${f}">F${f}</span>`;
 const cls=t=>t==="Boss"?"boss":t==="Mini-Boss"?"mini":t==="Minion"?"minion":"";
 // monster pictures: the official news images (mobphotos.js, every floor; 使用者 2026-11-06 選 A), else the three old floor 1 photos
 const MPH=window.SAO_MOBPHOTO||{by:{}};const photoOf=m=>((MPH.by||{})[m.floor]||{})[m.name]||(m.floor===1&&S1.PHOTO[m.name]?{f:S1.PHOTO[m.name]}:null);
-// avatar: cut out of the owner's codex screenshot when there is one (mobcodex.js; owner 2026-11-18 「怪物圖片使用截圖，渲染圖先保留」:
-// the 3D renders stay in inbox / mobrenders.js unused), else the news image / old photo; the「官網公布的模樣」section keeps the news images
+// avatar: the approved monsters' icon re-rendered from the game's codex model data when there is one (mobcodex.js, 123 monsters;
+// owner 2026-12-06 approved SITE_THUMBS_PLAN_v1, replacing the 2026-11-18 codex screenshots; tools/import_mobicons.py),
+// else the news image / old photo, else the emoji; mobrenders.js stays unused; the「官網公布的模樣」section keeps the news images
 const MCX=(window.SAO_MOBCODEX||{}).by||{},renderOf=m=>(MCX[m.floor]||{})[m.name]||null;
 const face=m=>{const r=renderOf(m),p=photoOf(m),f=r||(p&&p.f);return f?`<img class="face" src="${f}" alt="">`:`<span aria-hidden="true">${m.icon}</span>`};
 // the news' balance lines ("HP: 220 → 250 (+14%)") in Chinese
@@ -1316,7 +1317,7 @@ function monDetail(id){const m=monById[id];const Fx=FLOORS[m.floor];const z=Fx.z
   ${(()=>{const C=((window.SAO_CODEX||{})[m.floor]||{})[m.num];return C?`<div class="hint cdx"><span class="hk">遊戲圖鑑說明</span><span class="muted">#${esc(m.num)}${C.reg?"・"+esc(C.reg):""}${C.n!==m.name?"・圖鑑名稱 "+esc(C.n):""}</span><span>${esc(C.desc)}</span></div>`:""})()}
   ${m.codexDesc?`<p class="lore">${esc(m.codexDesc)}</p>`:""}
   ${photoNote(m)}
-  ${renderOf(m)?`<div class="note srcn">頭像取自站長的遊戲圖鑑截圖（去掉背景）。</div>`:""}
+  ${renderOf(m)?`<div class="note srcn">頭像是用遊戲圖鑑的模型重畫的圖示。</div>`:""}
   ${repBlock(m)}
   <div class="note srcn">${esc(st.d)}${p.spot&&p.spot.note?"<br>"+esc(p.spot.note):""}${z.note?"<br>"+esc(z.note):""}</div>`}
 // ---- player reports ----
