@@ -1,0 +1,85 @@
+# W1 S15-B2 V0.3｜來源覆蓋與報告契約
+
+開工 BASE：`f4927bfd2b1517eec49cc4ce72b2c256797873a3`；分支 `w1/s15-b2`。
+V0.3.1 固定增量基準：`ff5c1274e1ae63d15582c05525c5cf500a88db8d`／tree `c9afb4a696ca10815560ac9766af108223dfe754`。
+V0.3.2 固定增量基準：`4a59cc328b4bc77a796a5a5d88e3103a53a4de3c`／tree `a0017d4474b8a1a77ae6b5b6eed868c5ca754b10`。
+依據為 R0.5 定稿（SHA-256 `00ff695d8102b4d36e6417bd0f9d29ad557ceb7cec074980d10baec006487388`）、R0.6 正式版（`44ac1fc01af4d921984f573cb1302a644a1fe7d732f86b44a366ab8ef02a58cb`）、S15-B1 §7，以及本工作單位兩次來源鍵核准與 NPC 預先核准。
+
+## 覆蓋清冊
+
+| 種類／用途 | 輸入 | 分類與去處 |
+| --- | --- | --- |
+| 物品 | SAO.ITEMS、SAO23_ITEMS、equip、props、sets.potions | 實體來源紀錄，盤點；沒有正式 ID 仍保留來源鍵 |
+| 物品觀察 | gameinfo.items、gamestats.items、zhnames.items、pins | 屬性觀察，盤點；舊 oid／fr／ids 對照只提 candidate |
+| 怪物 | SAO.M、SAO23 各層 M；zhnames.mobs／mobsByName | 實體來源／名稱觀察，盤點；依 mo 類型比對 |
+| NPC | npcs 各層；zhnames.npcs／npcEn | 實體來源／名稱觀察，盤點；同名不合併 |
+| 任務 NPC | 任務 npc 欄位 | 引用；沿用既有參照掃描的解析結果；quest-only／其他非唯一解析列未解析引用，不新建身份 |
+| 地點 | TOWNS、SPOTS、ZONES，以及 data23 各層 towns／spots／zones；zhnames.places | 實體來源／名稱觀察，盤點 |
+| 任務 | mainq、QUESTS、data23 各層 quests；zhnames.quests | 實體來源／名稱觀察，盤點 |
+| 套裝 | sets.sets、zhnames.sets | 實體來源／名稱觀察，盤點 |
+| 配方 | recipes 成品 OID／名稱、材料、NPC | 引用；解析失敗保留在未解析引用，不把配方名稱變成新實體 |
+| 圖示 | gameicons、recicons | 圖示對照來源紀錄；引用另經參照掃描，不據此建立永久 ID |
+| EQX | src/index.html:1071–1073 的 ITEMS 合併、2154–2156 的 EQX_CATS 與實際篩選條件 | 依合併後有效 fr、cat 標記原 ITEMS:／SAO23_ITEMS:，不新增獨立來源／實體；SAO.ITEMS 46 筆、SAO23_ITEMS 19 筆，共 65 筆 |
+| 其他已知欄位 | 既有 check_refs 的精確 COVERAGE／SKIP 宣告 | 每個欄位值逐筆列盤點或明確排除及理由；未登記欄位為 E9 |
+| 動態資料 | reports／jmmeta／formcfg 等既有外部來源 | 明列排除理由；不將持續更新的回報／地圖資料混入身份索引 |
+
+四種分類為 `entity_source`、`attribute_observation`、`icon_mapping`、`reference`。三個去處為盤點、未解析引用、明確排除。排除欄位代表不作引用掃描，並非刪除原始資料。
+盤點器另以獨立的輸入集合筆數核對各 adapter 的輸出數量；遺漏整筆來源、未知欄位、loader 錯誤及重複來源鍵均阻擋工具。
+全部逐筆排除理由、原始欄位位置與數量寫入 `build/registry_source_coverage.json`；摘要在同名 `.md`。
+
+V0.3.2 修正：EQX_CATS 是現有前端分類集合，不是名為 EQX 的獨立資料檔。前端先複製 S1.ITEMS，再逐筆以 SAO23_ITEMS 的八欄建立物品並套用 S23.extra，最後以 S23.unknown 覆寫。兩個原始物品集合都依最終有效值判斷 `!it.fr && EQX_CATS.has(it.cat)`；保留各自來源鍵，不合併來源、不新增實體。65 筆包含 Occult Ring、Occult Amulet (2)。整合測試執行前端原文的三段合併及篩選，比較完整名稱集合與來源鍵集合；另測 extra 的 fr／cat 覆寫、跨集合同鍵與 unknown 最後覆寫。
+
+擷取規則及格式依賴：EQX_CATS 必須是單行 `const EQX_CATS=new Set(<JSON 字串陣列>)`；陣列必須非空且每項為非空字串。核對篩選條件及三段合併語句連續、順序一致（忽略空白），其餘 JavaScript 不由盤點器執行。檔案讀取失敗、分類無法擷取／JSON 不合法、欄位映射／extra 展開／合併順序／篩選格式改變時一律 E9，須人工審查 adapter；不靜默使用預設分類。直接呼叫 inventory 未指定測試分類時，同樣讀取前端契約。
+
+ITEMS 的圖示來源為前端 `.slot` 預設的 `items.png`，格子沿用 `ic`，不是 `props.png`。
+任務 NPC 引用數以 check_refs 的 `kind=npc` 以及 `npc_quest`／`npc_mainq` 掃描規則計算，不依引用鍵是否含 npc 字串。
+
+## 來源鍵與候選身份
+
+來源紀錄鍵、`type`、建議本站 ID 是不同欄位。`it/mo/np/pl/qu/st` 是種類，不代表正式身份已建立。
+`registry/ids.json`、`aliases.json`、決策、釘選、例外、正式遊戲資料、前端與 G5 基準均不由此工具修改。
+
+- gameinfo 有 oid 時用排序後的外部編號；無 oid 有 site 時用 site。
+- gameinfo 無 oid、無 site 時，站長核准用 `gameinfo:name:` 加 en 原始全文；不正規化、不加入 desc／lvl／obt。標為 `name_provisional`。
+- zhnames.items 有 ids 時，站長核准用「排序後 ids、src（區分未填）、en_state」的 JSON 組合作來源鍵。`en_state` 分 absent／null／text；鍵不加入 en／zh／fr 的名稱值。ids 本身的既有引用字串（例如 g|Kobold Key）原樣保留。
+- zhnames 無 ids 的同類紀錄沿用已核准的原名暫用規則；其他名稱對照 map 使用 map 原始鍵，亦明列為暫用來源鍵。數字圖鑑編號不作名稱暫用鍵。
+- NPC 依核准使用「樓層、原始名稱、X、Z」；缺座標用「樓層、原始名稱、nopos」。職業不入鍵；同名、不同座標仍是不同來源紀錄。
+- 撞鍵直接報錯，不補流水號、不合併輸入。決策引用 `name_provisional` 來源鍵為 E4，且不產生已確認關聯。
+- `build/registry_source_key_migrations.json` 完整保留本 BASE 的 gameinfo／zhnames.items 舊位置鍵到新來源鍵。這不是舊前端鍵到永久身份的 key_map。
+
+### 鍵變更限制
+
+有 ids 的 zhnames 名稱文字或 ids 順序改變不改鍵；**en_state、src、ids 值改變可能改鍵**。暫用鍵的名稱全文改變也會改鍵，當次舊鍵→新鍵對照會反映變更。
+位置舊鍵只對應該次輸入快照，不能把不同重排快照的同一陣列位置當成永久來源身份。
+既有人工決策若引用需要更換的來源鍵，仍須先交站長決定，不自動改寫。
+
+## 計數與審查清單
+
+`source_only` 是沒有任何來源紀錄關聯的來源紀錄數；關聯 candidate／confirmed／rejected 以無向配對計數，分種類列出，不能把兩者相加當實體總數。
+名稱候選只在同種類產生，不作連通元件或傳遞合併。
+
+- W5：同種類的實體來源名稱相近（SequenceMatcher ≥ 0.88），或同層 NPC 的平面距離 ≤ 5。結論先為 pending；這些是報告啟發式，並非身份判定。
+- W7：逐筆檢查沒有非拒絕官網關聯的本站來源。名稱相近（≥ 0.82），或有至少兩個相等屬性／完整多項數值相等時，列出可能官網配對。官網紀錄被其他來源使用不排除；已拒絕配對不再提出。結論 pending。
+- 已有 candidate 配對由 W12 追蹤，不重複進 W7。W12 按舊引用證據、僅名稱、其他候選證據排序；分數只供審閱，不自動 confirmed。
+- zhnames 的 8 組、16 筆同 ids 觀察另列「zhnames 重複登記」，結論 pending；本批不清理 zhnames.js。
+- 未解析／非唯一引用逐次保留。此數量不同於舊 E1/E2 報告的去重問題數，並不表示新增正式資料或改變既有例外。
+
+新編號建議僅寫 `build/registry_id_candidates.json/.md`，**只接受明確標記為 entity_source 的紀錄**；attribute_observation、icon_mapping、reference 及未分類輸入均排除。優先使用已知遊戲英文，再用官網法文、wiki；只有官網名稱的物品 slug 為 null，原因「待第 14 題」。
+V0.3.2：slug 本體必須含英文字母；數字、底線、it:／np: 等種類前綴及事後數字區別字均不能使無效名稱變有效。含 CJK 且沒有可用英文／法文／wiki 名稱者，suggested_slug=null、name_basis=game_zh、原因「缺少遊戲英文／官網法文／wiki 名稱」。純中文、中文 (2)、第 2 層 - 中文及純數字均不提出編號；有可用英文名稱仍正常產生候選。第 14 題未決限制不變。
+混合中文的 wiki 標籤（如「考古學家 de l'Antre」「P3 - Craft 靴子 強盜」）不能只靠擷取殘留拉丁片段產生 slug；另有完整可用 preferred_name 時才使用該名稱。已知遊戲英文任務名稱的中文附註（例如 What No One Will Touch（續））保留英文名稱依據。
+撞名先選來源已記錄的地點／情境／職業／部位、原名稱明載的星級或地點種類等有意義區別字；同組不足以區分時，按來源鍵排序選最小未佔用正整數，跳過既有 ID 與其他自然名稱候選。星級用 stars_2 等保留原名稱的意義，不算無意義數字補號。數字不來自雜湊，也不依輸入排列決定。這些只是候選，新增來源可能改變暫時編號；建議永遠不寫入正式 ids.json。
+
+## 驗證與 CI
+
+本機使用隔離 Python 3.12.10、jsonschema 4.26.0、Playwright 1.65.2／Chromium 159.0.8154.6。Windows `python3` 為 Store 佔位程式，因此以隔離環境 python.exe 的絕對路徑搭配 `-I` 執行。
+`check_refs.py --out <repo 外證據目錄>` 只調整報告目的地，避免覆寫既有追蹤報告，未改例外或加 --draft。
+
+`registry_identity_test.py` 保留既有期望，另載入 `registry_b2_test.py`，驗證重排／名稱改動、三種 en_state、撞鍵、完整映射、NPC 鍵、類型隔離、W7/W12 互斥、官網重用、拒絕配對、slug 碰撞與 CI 邊界。
+同名不同身份的隔離 fixture 從原始同名官網兩筆輸入開始，先經 inventory、build_report，再對照獨立的圖示／引用釘選。圖示或引用在處理前對調的子程序必須實際 exit 1，正常 fixture exit 0。引用驗收仍限 fixture 的明確來源鍵，不宣稱覆蓋全站前端互動或像素視覺驗收；**fixture 不取代後續全站引用和圖示驗收。**
+
+CI 只追加相同三個命令與新報告 artifact，既有檢查、觸發條件與部署行為不變。schema／E4／E8／重複鍵／E9／工具錯誤阻擋；unresolved、candidate、source_only、pending、空 ids、未核准政策與第 14 題未決不阻擋。完整正反例與原始退出碼在交付證據中。
+
+本批不宣告階段 1.5 G2 通過；不實作 confirmed 的獨立證據依據、T14 採用值、merged 別名自動轉、key_map 或 legacy_links。
+回復時在整合端撤回本 feature commit；未整合時直接保留／切回 BASE main 即可。正式資料不需還原。
+V0.3.1 的增量回復只撤回本次修正 commit，回到固定基準 ff5c1274，保留 V0.3；不要連同原工作單位一起撤回。
+V0.3.2 的增量回復只撤回本次修正 commit，回到固定基準 4a59cc32，保留已通過部分；忽略的 build JSON 可由該版本工具重新產生。
