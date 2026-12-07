@@ -1,0 +1,90 @@
+[
+  {
+    "sid": "snapshot:equip.js",
+    "ref": "equip.js",
+    "kind": "catalog",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:props.js",
+    "ref": "props.js",
+    "kind": "catalog",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:data.js",
+    "ref": "data.js",
+    "kind": "site",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:data23.js",
+    "ref": "data23.js",
+    "kind": "site",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:gamestats.js",
+    "ref": "gamestats.js",
+    "kind": "site",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:gameinfo.js",
+    "ref": "gameinfo.js",
+    "kind": "site",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:zhnames.js",
+    "ref": "zhnames.js",
+    "kind": "site",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  },
+  {
+    "sid": "snapshot:registry/pins.json",
+    "ref": "registry/pins.json",
+    "kind": "site",
+    "observed_at": null,
+    "version": null,
+    "evidence": null,
+    "public": null,
+    "input": "build",
+    "note": "暫用：一個資料檔一筆，之後改成依取得批次"
+  }
+]

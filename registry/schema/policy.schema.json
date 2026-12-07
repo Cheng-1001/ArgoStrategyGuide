@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "level": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "stats": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "rarity": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "official_zh_name": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "english_name": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "french_name": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "coordinates": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "drop_rate": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "icon": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "other_fields": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "source_priority": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "announcement": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "auction": {
+      "$ref": "#/$defs/unapproved"
+    },
+    "display_rules": {
+      "$ref": "#/$defs/unapproved"
+    }
+  },
+  "required": [
+    "level",
+    "stats",
+    "rarity",
+    "official_zh_name",
+    "english_name",
+    "french_name",
+    "coordinates",
+    "drop_rate",
+    "icon",
+    "other_fields",
+    "source_priority",
+    "announcement",
+    "auction",
+    "display_rules"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "unapproved": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "unapproved"
+        },
+        "rule": {
+          "type": "null"
+        },
+        "approved_by": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "status",
+        "rule",
+        "approved_by"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
