@@ -1,0 +1,48 @@
+[
+  {
+    "id": "owner-2026-11-18-occult",
+    "date": "2026-11-18",
+    "decided_by": "cheng",
+    "scope": "第 1 層物品與官網紀錄區分",
+    "relations": [
+      {
+        "a": "SAO23_ITEMS:Occult Ring",
+        "b": "equip:2486",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Occult Amulet",
+        "b": "equip:1298",
+        "relation": "different"
+      }
+    ],
+    "origin": "commit 460132e4f073c31fa2771d686af3786f20652a81",
+    "evidence": [
+      "CLAUDE.md in27 站長回饋紀錄",
+      "data23.js SAO23_ITEMS／EXTRA 註記",
+      "站長依據：圖片、數值不一樣就不應該覆蓋"
+    ],
+    "limitations": "只核准上述已確認的身份區分，不自動擴大為其他物品的通用合併規則，也不構成 D2 的來源順位決策。",
+    "history": []
+  },
+  {
+    "id": "owner-2026-11-12-occult-amulet-floor2",
+    "date": "2026-11-12",
+    "decided_by": "cheng",
+    "scope": "第 2 層同名護身符區分",
+    "relations": [
+      {
+        "a": "SAO23_ITEMS:Occult Amulet (2)",
+        "b": "SAO23_ITEMS:Occult Amulet",
+        "relation": "different"
+      }
+    ],
+    "origin": "commit bb410925205f766a1940d59be83daa9f009f3a16",
+    "evidence": [
+      "CLAUDE.md in24 描述；原始截圖位置待補",
+      "in24 描述：第 2 層商店的神祕護身符為深灰鏈子；第 1 層版本為暗紅色鏈子。"
+    ],
+    "limitations": "本次是依圖示區分這兩個已觀察到的版本，不把「同名物品依圖示判斷」自動擴張為全站通用規則。",
+    "history": []
+  }
+]

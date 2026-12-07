@@ -1,0 +1,227 @@
+"""S15-B1 batch2c: read-only identity report, never creates permanent IDs.
+
+Candidate edges are undirected; decisions override an edge, not entire
+connected components. No transitive inference or merge is performed.
+R0.5 confirmed 第 3 種依據（獨立證據）本批未實作；T09、T10 只驗證不會自動升級。
+"""
+import json
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from registry_sources import norm
+from registry_schema import validate
+
+
+def pair(a, b):
+    return tuple(sorted((a, b)))
+
+
+def build_edges(rows, decisions):
+    keys = {r['source_key'] for r in rows}
+    reasons = defaultdict(set)
+    evidence = defaultdict(list)
+    for row in rows:
+        a = row['source_key']
+        for candidate in row['candidates']:
+            b = candidate['source_key']
+            if b in keys and a != b:
+                reasons[pair(a, b)].update(candidate['reasons'])
+    for decision in decisions:
+        for relation in decision['relations']:
+            a, b = relation['a'], relation['b']
+            if a not in keys or b not in keys or a == b:
+                # Invalid endpoints are reported by check_errors.
+                continue
+            key = pair(a, b)
+            reasons[key].add('decision')
+            evidence[key].append((decision['id'], relation['relation'],
+                                  any(s.strip() for s in decision['evidence'])))
+    result = []
+    for (a, b), why in sorted(reasons.items()):
+        records = evidence[(a, b)]
+        # Explicit negative decisions take precedence, including conflicting
+        # positive decisions. Conflicts are also reported as E4.
+        if any(rel == 'different' for _, rel, _ in records):
+            status = 'rejected'
+        elif any(rel == 'same' and has_evidence for _, rel, has_evidence in records):
+            status = 'confirmed'
+        else:
+            status = 'candidate'
+        result.append(dict(a=a, b=b, status=status, reasons=sorted(why),
+                           decision_ids=sorted({d for d, _, _ in records})))
+    return result
+
+
+def external_keys(row):
+    """Only direct catalog record keys are authoritative external identifiers.
+
+    gameinfo oid, zhnames e|/p| and pins oid are legacy cross references;
+    they remain candidate edges, never authoritative identifiers. gamestats
+    also remains a separate observation until its identity is approved.
+    catalog is an optional shared namespace; equip/props are typed namespaces.
+    """
+    kind, _, ident = row['source_key'].partition(':')
+    if kind in ('equip', 'props') and ident in {str(x) for x in row['external_id']}:
+        return {(kind, ident), ('catalog', ident)}
+    return set()
+
+
+def alias_matches(alias, row):
+    if alias['type'] != row.get('type', 'it'):
+        return False
+    if norm(alias['name']) != norm(row['name']):
+        return False
+    # A scope must be positively supplied, never inferred from a name.
+    return all(alias[field] == row.get('source_kind' if field == 'source' else field)
+               for field in ('source', 'locale', 'floor', 'context') if field in alias)
+
+
+def specificity(alias):
+    return ('context' in alias, 'floor' in alias,
+            int('source' in alias) + int('locale' in alias))
+
+
+def resolve(row, ids, aliases, name_peers):
+    active = {r['id']: r for r in ids if r['status'] == 'active'}
+    kind = row.get('type', 'it')
+    active = {k: v for k, v in active.items() if k.split(':', 1)[0] == kind}
+
+    def result(matches, method):
+        matches = sorted(set(matches))
+        state = ('ambiguous' if len(matches) > 1 else
+                 'resolved' if len(matches) == 1 else 'unresolved')
+        return dict(status=state, method=method, target=matches[0] if state == 'resolved' else None,
+                    id_candidates=matches, source_candidates=sorted(name_peers))
+
+    ext = external_keys(row)
+    matches = [k for k, v in active.items() if any(
+        (e['kind'], e['id']) in ext for e in v.get('external', []))]
+    if matches:
+        return result(matches, 'external')
+    by_name = [k for k, v in active.items() if norm(v['name']) == norm(row['name'])]
+    applicable = [a for a in aliases if alias_matches(a, row) and a['target'] in active]
+    if applicable:
+        best = max(map(specificity, applicable))
+        targets = {a['target'] for a in applicable if specificity(a) == best}
+        # An unscoped alias must not hide a known collision.
+        if best == (False, False, 0) and len(by_name) > 1:
+            return result(targets | set(by_name), 'alias')
+        return result(targets, 'alias')
+    return result(by_name, 'name')
+
+
+def check_errors(rows, ids, aliases, decisions, sources):
+    """Check identity references and decision consistency without changing inputs."""
+    errors = set()
+
+    def error(code, reason, *refs):
+        errors.add((code, reason, tuple(str(ref) for ref in refs)))
+
+    identities = {r['id']: r for r in ids}
+    names = defaultdict(set)
+    for r in ids:
+        if r['status'] == 'active':
+            names[(r['id'].split(':', 1)[0], norm(r['name']))].add(r['id'])
+
+    def check_target(target, origin):
+        if target not in identities:
+            error('E4', 'missing_target', origin, target)
+        elif identities[target]['status'] in ('split', 'retired'):
+            error('E8', 'inactive_target', origin, target)
+
+    scopes = defaultdict(set)
+    for alias in aliases:
+        name = (alias['type'], norm(alias['name']))
+        scope = tuple(alias.get(field) for field in ('source', 'locale', 'floor', 'context'))
+        label = json.dumps([*name, *scope], ensure_ascii=False)
+        check_target(alias['target'], label)
+        scopes[(*name, *scope)].add(alias['target'])
+        if not any(value is not None for value in scope) and len(names[name]) > 1:
+            error('E4', 'unscoped_ambiguous_alias', label, *sorted(names[name]))
+    for scope, targets in scopes.items():
+        if len(targets) > 1:
+            error('E4', 'conflicting_alias_scope', json.dumps(scope, ensure_ascii=False), *sorted(targets))
+
+    for r in ids:
+        if r['status'] == 'merged':
+            target = r['merged_into']
+            check_target(target, r['id'])
+            # Every chain or cycle has a merged -> merged edge, including self-loops.
+            if identities.get(target, {}).get('status') == 'merged':
+                error('E4', 'merged_chain_or_cycle', r['id'], target)
+
+    for source in sources:
+        if source['kind'] == 'news' and 'effective_status' not in source:
+            error('E4', 'missing_effective_status', source['sid'])
+
+    keys = {r['source_key'] for r in rows}
+    relations = defaultdict(set)
+    for decision in decisions:
+        for relation in decision['relations']:
+            a, b = relation['a'], relation['b']
+            for key in sorted({a, b} - keys):
+                error('E4', 'missing_decision_source', decision['id'], key)
+            relations[pair(a, b)].add(relation['relation'])
+    for (a, b), kinds in relations.items():
+        if {'same', 'different'} <= kinds:
+            error('E4', 'conflicting_decisions', a, b)
+
+    return [dict(code=code, reason=reason, refs=list(refs))
+            for code, reason, refs in sorted(errors)]
+
+
+def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
+    source_kinds = defaultdict(set)
+    for source in sources:
+        source_kinds[source['ref']].add(source['kind'])
+    errors = check_errors(rows, ids, aliases, decisions, sources)
+    unapproved = sorted(k for k, v in (policy or {}).items() if v['status'] == 'unapproved')
+    edges = build_edges(rows, decisions)
+    name_index = defaultdict(set)
+    peers = defaultdict(set)
+    for row in rows:
+        name_index[norm(row['name'])].add(row['source_key'])
+    for edge in edges:
+        if 'name_match' in edge['reasons']:
+            peers[edge['a']].add(edge['b'])
+            peers[edge['b']].add(edge['a'])
+    records = []
+    for row in sorted(rows, key=lambda r: r['source_key']):
+        key = row['source_key']
+        same_name = (name_index[norm(row['name'])] | peers[key]) - {key}
+        kinds = source_kinds[row['source_file']]
+        scoped_row = dict(row, source_kind=next(iter(kinds)) if len(kinds) == 1 else None)
+        records.append(dict(source_key=key, source_file=row['source_file'],
+                            name=row['name'], **resolve(scoped_row, ids, aliases, same_name)))
+    rc = Counter(r['status'] for r in records)
+    ec = Counter(e['status'] for e in edges)
+    return dict(summary=dict(resolution={k: rc[k] for k in ('resolved', 'ambiguous', 'unresolved')},
+                             relations={k: ec[k] for k in ('candidate', 'confirmed', 'rejected')}),
+                records=records, relations=edges, errors=errors,
+                unapproved_fields=unapproved, adopted_values={})
+
+
+def main():
+    # Regenerate inventory from the current inputs; never trust a stale build file.
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools/registry_sources.py')],
+                   check=True, capture_output=True, encoding='utf-8')
+    rows = json.loads((ROOT / 'build/registry_sources.json').read_text(encoding='utf-8'))
+    data = {}
+    for kind in ('ids', 'aliases', 'decisions', 'sources', 'policy'):
+        data[kind] = json.loads((ROOT / 'registry' / (kind + '.json')).read_text(encoding='utf-8'))
+        validate(kind, data[kind])
+    report = build_report(rows, **data)
+    with (ROOT / 'build/registry_identity.json').open('w', encoding='utf-8', newline='\n') as f:
+        json.dump(report, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write('\n')
+    print('registry_identity: ' + ' '.join(f'{k}={v}' for counts in report['summary'].values()
+                                          for k, v in counts.items()) + f" errors={len(report['errors'])}")
+    return 1 if report['errors'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
