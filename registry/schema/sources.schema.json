@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "sid": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kind": {
+        "enum": [
+          "shot",
+          "log",
+          "pack",
+          "mod",
+          "news",
+          "catalog",
+          "wiki",
+          "ref",
+          "report",
+          "site"
+        ]
+      },
+      "observed_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "evidence": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "public": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "input": {
+        "enum": [
+          "build",
+          "private"
+        ]
+      },
+      "effective_status": {
+        "enum": [
+          "known",
+          "pending",
+          "unknown"
+        ]
+      },
+      "effective_at": {
+        "type": [
+          "string",
+          "array"
+        ]
+      },
+      "effective_event": {
+        "type": [
+          "string",
+          "array"
+        ]
+      },
+      "covers": {
+        "type": [
+          "string",
+          "array"
+        ]
+      },
+      "before": {
+        "type": [
+          "string",
+          "array"
+        ]
+      },
+      "after": {
+        "type": [
+          "string",
+          "array"
+        ]
+      },
+      "supersedes": {
+        "type": [
+          "string",
+          "array"
+        ]
+      },
+      "note": {
+        "type": [
+          "string",
+          "array"
+        ]
+      }
+    },
+    "required": [
+      "sid",
+      "ref",
+      "kind",
+      "observed_at",
+      "version",
+      "evidence",
+      "public",
+      "input"
+    ],
+    "additionalProperties": false
+  }
+}

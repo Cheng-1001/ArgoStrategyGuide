@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "enum": [
+          "it",
+          "mo",
+          "np",
+          "pl",
+          "qu",
+          "st"
+        ]
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "locale": {
+        "enum": [
+          "en",
+          "fr",
+          "zh"
+        ]
+      },
+      "floor": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "context": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target": {
+        "type": "string",
+        "pattern": "^(it|mo|np|pl|qu|st):[a-z0-9_]+$"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sid": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "name",
+      "type",
+      "target",
+      "date",
+      "reason",
+      "evidence"
+    ],
+    "additionalProperties": false
+  }
+}
