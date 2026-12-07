@@ -313,4 +313,6 @@ class RegistryIdentity(unittest.TestCase):
 
 
 if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'tests'))
+    from registry_b2_test import RegistryB2
     unittest.main(verbosity=2)
