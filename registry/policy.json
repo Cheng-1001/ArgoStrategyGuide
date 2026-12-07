@@ -1,0 +1,72 @@
+{
+  "level": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "stats": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "rarity": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "official_zh_name": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "english_name": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "french_name": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "coordinates": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "drop_rate": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "icon": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "other_fields": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "source_priority": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "announcement": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "auction": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  },
+  "display_rules": {
+    "status": "unapproved",
+    "rule": null,
+    "approved_by": null
+  }
+}
