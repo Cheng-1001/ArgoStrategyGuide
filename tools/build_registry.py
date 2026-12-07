@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from registry_sources import norm
 from registry_schema import validate
+from registry_reports import augment, write_reports
 
 
 def pair(a, b):
@@ -22,19 +23,23 @@ def pair(a, b):
 
 def build_edges(rows, decisions):
     keys = {r['source_key'] for r in rows}
+    index = {r['source_key']: r for r in rows}
     reasons = defaultdict(set)
     evidence = defaultdict(list)
     for row in rows:
         a = row['source_key']
         for candidate in row['candidates']:
             b = candidate['source_key']
-            if b in keys and a != b:
+            if b in keys and a != b and row.get('type', 'it') == index[b].get('type', 'it'):
                 reasons[pair(a, b)].update(candidate['reasons'])
     for decision in decisions:
         for relation in decision['relations']:
             a, b = relation['a'], relation['b']
             if a not in keys or b not in keys or a == b:
                 # Invalid endpoints are reported by check_errors.
+                continue
+            if (index[a].get('key_kind') == 'name_provisional' or index[b].get('key_kind') == 'name_provisional'
+                    or index[a].get('type', 'it') != index[b].get('type', 'it')):
                 continue
             key = pair(a, b)
             reasons[key].add('decision')
@@ -121,6 +126,19 @@ def check_errors(rows, ids, aliases, decisions, sources):
     def error(code, reason, *refs):
         errors.add((code, reason, tuple(str(ref) for ref in refs)))
 
+    counts = Counter(r['source_key'] for r in rows)
+    for key, n in counts.items():
+        if n > 1:
+            error('E9', 'duplicate_source_key', key)
+    row_index = {r['source_key']: r for r in rows}
+    for row in rows:
+        for candidate in row['candidates']:
+            target = row_index.get(candidate['source_key'])
+            if target is None:
+                error('E9', 'missing_candidate_source', row['source_key'], candidate['source_key'])
+            elif row.get('type', 'it') != target.get('type', 'it'):
+                error('E4', 'cross_type_candidate', row['source_key'], candidate['source_key'])
+
     identities = {r['id']: r for r in ids}
     names = defaultdict(set)
     for r in ids:
@@ -163,6 +181,11 @@ def check_errors(rows, ids, aliases, decisions, sources):
     for decision in decisions:
         for relation in decision['relations']:
             a, b = relation['a'], relation['b']
+            for key in (a, b):
+                if row_index.get(key, {}).get('key_kind') == 'name_provisional':
+                    error('E4', 'provisional_decision_source', decision['id'], key)
+            if a in row_index and b in row_index and row_index[a].get('type', 'it') != row_index[b].get('type', 'it'):
+                error('E4', 'cross_type_decision', decision['id'], a, b)
             for key in sorted({a, b} - keys):
                 error('E4', 'missing_decision_source', decision['id'], key)
             relations[pair(a, b)].add(relation['relation'])
@@ -184,7 +207,7 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
     name_index = defaultdict(set)
     peers = defaultdict(set)
     for row in rows:
-        name_index[norm(row['name'])].add(row['source_key'])
+        name_index[(row.get('type', 'it'), norm(row['name']))].add(row['source_key'])
     for edge in edges:
         if 'name_match' in edge['reasons']:
             peers[edge['a']].add(edge['b'])
@@ -192,17 +215,18 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
     records = []
     for row in sorted(rows, key=lambda r: r['source_key']):
         key = row['source_key']
-        same_name = (name_index[norm(row['name'])] | peers[key]) - {key}
+        same_name = (name_index[(row.get('type', 'it'), norm(row['name']))] | peers[key]) - {key}
         kinds = source_kinds[row['source_file']]
-        scoped_row = dict(row, source_kind=next(iter(kinds)) if len(kinds) == 1 else None)
+        scoped_row = dict(row, source_kind=row.get('source_kind', next(iter(kinds)) if len(kinds) == 1 else None))
         records.append(dict(source_key=key, source_file=row['source_file'],
                             name=row['name'], **resolve(scoped_row, ids, aliases, same_name)))
     rc = Counter(r['status'] for r in records)
     ec = Counter(e['status'] for e in edges)
-    return dict(summary=dict(resolution={k: rc[k] for k in ('resolved', 'ambiguous', 'unresolved')},
+    report = dict(summary=dict(resolution={k: rc[k] for k in ('resolved', 'ambiguous', 'unresolved')},
                              relations={k: ec[k] for k in ('candidate', 'confirmed', 'rejected')}),
                 records=records, relations=edges, errors=errors,
                 unapproved_fields=unapproved, adopted_values={})
+    return augment(report, rows, ids, edges)
 
 
 def main():
@@ -215,11 +239,16 @@ def main():
         data[kind] = json.loads((ROOT / 'registry' / (kind + '.json')).read_text(encoding='utf-8'))
         validate(kind, data[kind])
     report = build_report(rows, **data)
-    with (ROOT / 'build/registry_identity.json').open('w', encoding='utf-8', newline='\n') as f:
-        json.dump(report, f, ensure_ascii=False, indent=2, sort_keys=True)
-        f.write('\n')
+    def optional(name, default):
+        p = ROOT / 'build' / name
+        return json.loads(p.read_text(encoding='utf-8')) if p.exists() else default
+    references = optional('registry_references.json', [])
+    coverage = optional('registry_source_coverage.json', None)
+    duplicates = optional('registry_zhnames_duplicates.json', [])
+    augment(report, rows, data['ids'], report['relations'], references, coverage, duplicates)
+    write_reports(ROOT, report, rows, data['ids'], coverage)
     print('registry_identity: ' + ' '.join(f'{k}={v}' for counts in report['summary'].values()
-                                          for k, v in counts.items()) + f" errors={len(report['errors'])}")
+                                          for k, v in counts.items() if isinstance(v, int)) + f" errors={len(report['errors'])}")
     return 1 if report['errors'] else 0
 
 
