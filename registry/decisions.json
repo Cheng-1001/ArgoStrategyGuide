@@ -44,5 +44,1450 @@
     ],
     "limitations": "本次是依圖示區分這兩個已觀察到的版本，不把「同名物品依圖示判斷」自動擴張為全站通用規則。",
     "history": []
+  },
+  {
+    "id": "owner-2026-12-08-f1-items-review",
+    "date": "2026-12-08",
+    "decided_by": "cheng",
+    "scope": "第 1 層物品身份審查（W12、W5、W7）",
+    "relations": [
+      {
+        "a": "ITEMS:Boar Hide",
+        "b": "SAO23_ITEMS:Bear Hide",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Boar Meat",
+        "b": "potions:Boar Meat",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (2)",
+        "b": "ITEMS:Christmas Mittens (3)",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Cursed Skeleton Mage Staff",
+        "b": "ITEMS:Cursed Skeleton Shaman Staff",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi Bow ★★",
+        "b": "ITEMS:Nodachi Bow ★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi Bow ★★",
+        "b": "ITEMS:Nodachi Bow ★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi Bow ★★",
+        "b": "ITEMS:Nodachi Bow ★★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi Bow ★★★",
+        "b": "ITEMS:Nodachi Bow ★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi Bow ★★★",
+        "b": "ITEMS:Nodachi Bow ★★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi Bow ★★★★",
+        "b": "ITEMS:Nodachi Bow ★★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★",
+        "b": "ITEMS:Nodachi ★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★",
+        "b": "ITEMS:Nodachi ★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★★",
+        "b": "ITEMS:Nodachi ★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★★",
+        "b": "ITEMS:Nodachi ★★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★★★",
+        "b": "ITEMS:Nodachi ★★★★★",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★",
+        "b": "equip:2619",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Allium Flower",
+        "b": "zhnames:items:observation:[[\"i|Allium Flower\",\"p|1838\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Allium Flower",
+        "b": "props:1838",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Allium Flower",
+        "b": "gameinfo:oid:1838",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Amulet of the Nepenthes",
+        "b": "SAO_GAMEICONS:Amulet of the Nepenthes",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ancestral Root",
+        "b": "zhnames:items:observation:[[\"i|Ancestral Root\",\"p|2202\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ancestral Root",
+        "b": "props:2202",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ancestral Root",
+        "b": "gameinfo:oid:2202",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Archer's Scroll",
+        "b": "gameinfo:site:Archer's Scroll",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Archer's Scroll",
+        "b": "SAO_GAMEICONS:Archer's Scroll",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bandit's Dagger",
+        "b": "zhnames:items:observation:[[\"e|1770\",\"i|Bandit's Dagger\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bandit's Dagger",
+        "b": "equip:1770",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bandit's Dagger",
+        "b": "gameinfo:oid:1770",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bandit's Dagger",
+        "b": "SAO_GAMEICONS:Bandit's Dagger",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bandit's Dagger",
+        "b": "gamestats:1770",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Birch Log",
+        "b": "zhnames:items:observation:[[\"i|Birch Log\",\"p|2125\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Birch Log",
+        "b": "props:2125",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Birch Log",
+        "b": "gameinfo:oid:2125",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Boar Hide",
+        "b": "zhnames:items:observation:[[\"i|Boar Hide\",\"p|2174\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Boar Hide",
+        "b": "props:2174",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Boar Hide",
+        "b": "gameinfo:oid:2174",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Boar Meat",
+        "b": "zhnames:items:observation:[[\"i|Boar Meat\",\"p|1957\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Boar Meat",
+        "b": "props:1957",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Boar Meat",
+        "b": "gameinfo:oid:1957",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bone Dust",
+        "b": "zhnames:items:observation:[[\"i|Bone Dust\",\"p|2194\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bone Dust",
+        "b": "props:2194",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bone Dust",
+        "b": "gameinfo:oid:2194",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bracelet of the Nepenthes",
+        "b": "zhnames:items:observation:[[\"g|Bracelet of the Nepenthes\",\"i|Bracelet of the Nepenthes\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bracelet of the Nepenthes",
+        "b": "SAO_GAMEICONS:Bracelet of the Nepenthes",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bracelet of the Shark",
+        "b": "zhnames:items:observation:[[\"g|Bracelet of the Shark\",\"i|Bracelet of the Shark\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Bracelet of the Shark",
+        "b": "SAO_GAMEICONS:Bracelet of the Shark",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (2)",
+        "b": "zhnames:items:observation:[[\"i|Christmas Mittens (2)\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (2)",
+        "b": "gameinfo:site:Christmas Mittens (2)",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (2)",
+        "b": "SAO_GAMEICONS:Christmas Mittens (2)",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (3)",
+        "b": "zhnames:items:observation:[[\"i|Christmas Mittens (3)\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (3)",
+        "b": "gameinfo:site:Christmas Mittens (3)",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (3)",
+        "b": "SAO_GAMEICONS:Christmas Mittens (3)",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Colossus Pavise",
+        "b": "zhnames:items:observation:[[\"g|Colossus Pavise\",\"i|Colossus Pavise\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Colossus Pavise",
+        "b": "SAO_GAMEICONS:Colossus Pavise",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Copper Ingot",
+        "b": "zhnames:items:observation:[[\"i|Copper Ingot\",\"p|2399\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Copper Ingot",
+        "b": "props:2399",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Copper Ingot",
+        "b": "SAO_GAMEICONS:Copper Ingot",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Corrupted Crystal",
+        "b": "zhnames:items:observation:[[\"i|Corrupted Crystal\",\"p|2173\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Corrupted Crystal",
+        "b": "props:2173",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Corrupted Spore",
+        "b": "zhnames:items:observation:[[\"i|Corrupted Spore\",\"p|2172\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Corrupted Spore",
+        "b": "props:2172",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Corrupted Spore",
+        "b": "gameinfo:oid:2172",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Crossbow of the Bandits",
+        "b": "zhnames:items:observation:[[\"e|1730\",\"i|Crossbow of the Bandits\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Crossbow of the Bandits",
+        "b": "equip:1730",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Crossbow of the Bandits",
+        "b": "gameinfo:oid:1730",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Crossbow of the Bandits",
+        "b": "SAO_GAMEICONS:Crossbow of the Bandits",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Crossbow of the Bandits",
+        "b": "gamestats:1730",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Cursed Cloth",
+        "b": "zhnames:items:observation:[[\"i|Cursed Cloth\",\"p|2166\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Cursed Cloth",
+        "b": "props:2166",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Cursed Cloth",
+        "b": "gameinfo:oid:2166",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Cursed Hoof Shard",
+        "b": "zhnames:items:observation:[[\"i|Cursed Hoof Shard\",\"p|2207\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Cursed Hoof Shard",
+        "b": "props:2207",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Cursed Skeleton Mage Staff",
+        "b": "equip:2579",
+        "relation": "unconfirmed"
+      },
+      {
+        "a": "ITEMS:Cursed Skeleton Shaman Staff",
+        "b": "equip:2592",
+        "relation": "unconfirmed"
+      },
+      {
+        "a": "ITEMS:Cursed Skeleton Shaman Staff",
+        "b": "equip:2717",
+        "relation": "unconfirmed"
+      },
+      {
+        "a": "ITEMS:Dagger of Albal",
+        "b": "SAO_GAMEICONS:Dagger of Albal",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Elite Amulet",
+        "b": "SAO_GAMEICONS:Elite Amulet",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Elite Bracelet",
+        "b": "zhnames:items:observation:[[\"g|Elite Bracelet\",\"i|Elite Bracelet\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Elite Bracelet",
+        "b": "SAO_GAMEICONS:Elite Bracelet",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Elite Carapace",
+        "b": "SAO_GAMEICONS:Elite Carapace",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Elite Gloves",
+        "b": "zhnames:items:observation:[[\"g|Elite Gloves\",\"i|Elite Gloves\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Elite Gloves",
+        "b": "SAO_GAMEICONS:Elite Gloves",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Enchanted Metal Piece",
+        "b": "zhnames:items:observation:[[\"i|Enchanted Metal Piece\",\"p|2220\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Enchanted Metal Piece",
+        "b": "props:2220",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Enchanted Metal Piece",
+        "b": "gameinfo:oid:2220",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Enchanted Twig",
+        "b": "props:2198",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Essence of Gorbel",
+        "b": "zhnames:items:observation:[[\"i|Essence of Gorbel\",\"p|2181\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Essence of Gorbel",
+        "b": "props:2181",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Essence of Gorbel",
+        "b": "gameinfo:oid:2181",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fallen Artifact",
+        "b": "props:2210",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fangs of Albal",
+        "b": "zhnames:items:observation:[[\"i|Fangs of Albal\",\"p|2177\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fangs of Albal",
+        "b": "props:2177",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fangs of Albal",
+        "b": "gameinfo:oid:2177",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Flower of a Nepenthes",
+        "b": "zhnames:items:observation:[[\"i|Flower of a Nepenthes\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Flower of a Nepenthes",
+        "b": "gameinfo:site:Flower of a Nepenthes",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Flower of a Nepenthes",
+        "b": "SAO_GAMEICONS:Flower of a Nepenthes",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Forgotten Shield",
+        "b": "zhnames:items:observation:[[\"e|2545\",\"i|Forgotten Shield\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Forgotten Shield",
+        "b": "equip:2545",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Forgotten Shield",
+        "b": "gameinfo:oid:2545",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Forgotten Shield",
+        "b": "gamestats:2545",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Four-Armed Halberd",
+        "b": "SAO_GAMEICONS:Four-Armed Halberd",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fragment of the Bear's Soul",
+        "b": "zhnames:items:observation:[[\"i|Fragment of the Bear's Soul\",\"p|2190\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fragment of the Bear's Soul",
+        "b": "props:2190",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Fragment of the Bear's Soul",
+        "b": "gameinfo:oid:2190",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frost Dust",
+        "b": "zhnames:items:observation:[[\"i|Frost Dust\",\"p|2187\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frost Dust",
+        "b": "props:2187",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Amulet",
+        "b": "zhnames:items:observation:[[\"i|Frozen Amulet\"],[\"present\",\"shot28\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Amulet",
+        "b": "SAO_GAMEICONS:Frozen Amulet",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Bracelet",
+        "b": "zhnames:items:observation:[[\"g|Frozen Bracelet\",\"i|Frozen Bracelet\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Bracelet",
+        "b": "SAO_GAMEICONS:Frozen Bracelet",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Gloves",
+        "b": "zhnames:items:observation:[[\"g|Frozen Gloves\",\"i|Frozen Gloves\"],[\"present\",\"shot26\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Gloves",
+        "b": "SAO_GAMEICONS:Frozen Gloves",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Frozen Ring",
+        "b": "SAO_GAMEICONS:Frozen Ring",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Galiath's Axe",
+        "b": "zhnames:items:observation:[[\"i|Galiath's Axe\"],[\"present\",\"shot28\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Galiath's Axe",
+        "b": "SAO_GAMEICONS:Galiath's Axe",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Amulet",
+        "b": "SAO_GAMEICONS:Glacial Amulet",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Antenna",
+        "b": "zhnames:items:observation:[[\"g|Glacial Antenna\",\"i|Glacial Antenna\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Antenna",
+        "b": "SAO_GAMEICONS:Glacial Antenna",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Essence",
+        "b": "zhnames:items:observation:[[\"g|Glacial Essence\",\"i|Glacial Essence\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Essence",
+        "b": "SAO_GAMEICONS:Glacial Essence",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Magic Shard",
+        "b": "zhnames:items:observation:[[\"i|Glacial Magic Shard\",\"p|2188\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Magic Shard",
+        "b": "props:2188",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Magic Shard",
+        "b": "gameinfo:oid:2188",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Ring",
+        "b": "zhnames:items:observation:[[\"g|Glacial Ring\",\"i|Glacial Ring\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Glacial Ring",
+        "b": "SAO_GAMEICONS:Glacial Ring",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "zhnames:items:observation:[[\"e|2616\",\"i|Halberd of the Warden\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2616",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "gameinfo:oid:2616",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "SAO_GAMEICONS:Halberd of the Warden",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hammer of the Colossus",
+        "b": "zhnames:items:observation:[[\"e|2606\",\"i|Hammer of the Colossus\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hammer of the Colossus",
+        "b": "equip:2606",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hammer of the Colossus",
+        "b": "gameinfo:oid:2606",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hard Glacial Hide",
+        "b": "zhnames:items:observation:[[\"i|Hard Glacial Hide\",\"p|2189\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hard Glacial Hide",
+        "b": "props:2189",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hard Glacial Hide",
+        "b": "gameinfo:oid:2189",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Heart of Nymbrea",
+        "b": "zhnames:items:observation:[[\"i|Heart of Nymbrea\"],[\"present\",\"shot24\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Heart of Nymbrea",
+        "b": "props:2186",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Heart of Nymbrea",
+        "b": "gameinfo:oid:2186",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Hunter's Quiver",
+        "b": "SAO_GAMEICONS:Hunter's Quiver",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ika Shell",
+        "b": "props:2224",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Iron Ore",
+        "b": "zhnames:items:observation:[[\"i|Iron Ore\",\"p|2392\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Iron Ore",
+        "b": "props:2392",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Iron Quiver",
+        "b": "zhnames:items:observation:[[\"g|Iron Quiver\",\"i|Iron Quiver\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Iron Quiver",
+        "b": "SAO_GAMEICONS:Iron Quiver",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Leaf Fragments",
+        "b": "zhnames:items:observation:[[\"i|Leaf Fragments\",\"p|2209\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Leaf Fragments",
+        "b": "props:2209",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Leaf Fragments",
+        "b": "gameinfo:oid:2209",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Leaf Fragments",
+        "b": "SAO_GAMEICONS:Leaf Fragments",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Leg of a Spider",
+        "b": "zhnames:items:observation:[[\"i|Leg of a Spider\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Lostvayne",
+        "b": "zhnames:items:observation:[[\"g|Lostvayne\",\"i|Lostvayne\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Lostvayne",
+        "b": "SAO_GAMEICONS:Lostvayne",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Mage's Scroll",
+        "b": "gameinfo:site:Mage's Scroll",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Mycelium",
+        "b": "zhnames:items:observation:[[\"i|Magic Mycelium\",\"p|2196\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Mycelium",
+        "b": "props:2196",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Mycelium",
+        "b": "gameinfo:oid:2196",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Staff of the Revenants",
+        "b": "zhnames:items:observation:[[\"i|Magic Staff of the Revenants\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Staff of the Revenants",
+        "b": "gameinfo:site:Magic Staff of the Revenants",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Staff of the Revenants",
+        "b": "SAO_GAMEICONS:Magic Staff of the Revenants",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Staff of the Ruins",
+        "b": "zhnames:items:observation:[[\"e|2572\",\"i|Magic Staff of the Ruins\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Staff of the Ruins",
+        "b": "equip:2572",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Staff of the Ruins",
+        "b": "gameinfo:oid:2572",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Wood Shard",
+        "b": "zhnames:items:observation:[[\"i|Magic Wood Shard\",\"p|2191\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Wood Shard",
+        "b": "props:2191",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Magic Wood Shard",
+        "b": "gameinfo:oid:2191",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Metal Soul Piece",
+        "b": "zhnames:items:observation:[[\"i|Metal Soul Piece\",\"p|2218\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Metal Soul Piece",
+        "b": "props:2218",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Metal Soul Piece",
+        "b": "gameinfo:oid:2218",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Mountain Stag Hide",
+        "b": "zhnames:items:observation:[[\"i|Mountain Stag Hide\",\"p|2182\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Mountain Stag Hide",
+        "b": "props:2182",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Nodachi Staff",
+        "b": "zhnames:items:observation:[[\"g|Nodachi Staff\",\"i|Nodachi Staff\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Nodachi Staff",
+        "b": "SAO_GAMEICONS:Nodachi Staff",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Oak Log",
+        "b": "zhnames:items:observation:[[\"i|Oak Log\",\"p|2119\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Oak Log",
+        "b": "props:2119",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Oak Log",
+        "b": "gameinfo:oid:2119",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Piece of Spectral Mane",
+        "b": "zhnames:items:observation:[[\"i|Piece of Spectral Mane\",\"p|2206\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Piece of Spectral Mane",
+        "b": "props:2206",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Piece of Spectral Mane",
+        "b": "gameinfo:oid:2206",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Putrefied Heart",
+        "b": "zhnames:items:observation:[[\"i|Putrefied Heart\"],[\"present\",\"shot24\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Putrefied Heart",
+        "b": "props:2170",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Reinforced Skeleton Bone",
+        "b": "zhnames:items:observation:[[\"i|Reinforced Skeleton Bone\",\"p|2195\"],[\"present\",\"shot30\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Reinforced Skeleton Bone",
+        "b": "props:2195",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Reinforced Skeleton Bone",
+        "b": "gameinfo:oid:2195",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Rhitta",
+        "b": "zhnames:items:observation:[[\"g|Rhitta\",\"i|Rhitta\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Rhitta",
+        "b": "SAO_GAMEICONS:Rhitta",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of Narax",
+        "b": "zhnames:items:observation:[[\"i|Ring of Narax\"],[\"present\",\"shot24\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of Narax",
+        "b": "equip:1449",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of Narax",
+        "b": "gameinfo:oid:1449",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of Pumba",
+        "b": "zhnames:items:observation:[[\"e|2476\",\"i|Ring of Pumba\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of Pumba",
+        "b": "equip:2476",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Fallen",
+        "b": "zhnames:items:observation:[[\"e|2484\",\"i|Ring of the Fallen\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Fallen",
+        "b": "equip:2484",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Fallen",
+        "b": "gameinfo:oid:2484",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Fallen",
+        "b": "SAO_GAMEICONS:Ring of the Fallen",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Nepenthes",
+        "b": "SAO_GAMEICONS:Ring of the Nepenthes",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Shark",
+        "b": "zhnames:items:observation:[[\"g|Ring of the Shark\",\"i|Ring of the Shark\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Ring of the Shark",
+        "b": "SAO_GAMEICONS:Ring of the Shark",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sentinel's Mace",
+        "b": "zhnames:items:observation:[[\"e|2618\",\"i|Sentinel's Mace\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sentinel's Mace",
+        "b": "equip:2618",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Shark Amulet",
+        "b": "zhnames:items:observation:[[\"g|Shark Amulet\",\"i|Shark Amulet\"],[\"present\",\"log\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Shark Amulet",
+        "b": "SAO_GAMEICONS:Shark Amulet",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Shark Carapace",
+        "b": "zhnames:items:observation:[[\"i|Shark Carapace\",\"p|2204\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Shark Carapace",
+        "b": "props:2204",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Shark Fang",
+        "b": "zhnames:items:observation:[[\"g|Shark Fang\",\"i|Shark Fang\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Shark Fang",
+        "b": "SAO_GAMEICONS:Shark Fang",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeletal Sword",
+        "b": "zhnames:items:observation:[[\"e|2605\",\"i|Skeletal Sword\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeletal Sword",
+        "b": "equip:2605",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeletal Sword",
+        "b": "gameinfo:oid:2605",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeletal Sword",
+        "b": "SAO_GAMEICONS:Skeletal Sword",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeleton Bone",
+        "b": "zhnames:items:observation:[[\"i|Skeleton Bone\",\"p|2192\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeleton Bone",
+        "b": "props:2192",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeleton Bone",
+        "b": "gameinfo:oid:2192",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skeleton Bone",
+        "b": "SAO_GAMEICONS:Skeleton Bone",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skull of a Wolf",
+        "b": "zhnames:items:observation:[[\"i|Skull of a Wolf\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skull of a Wolf",
+        "b": "gameinfo:site:Skull of a Wolf",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Skull of a Wolf",
+        "b": "SAO_GAMEICONS:Skull of a Wolf",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Slime Core",
+        "b": "zhnames:items:observation:[[\"i|Slime Core\",\"p|2180\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Slime Core",
+        "b": "props:2180",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Slime Core",
+        "b": "gameinfo:oid:2180",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Slime Jelly",
+        "b": "zhnames:items:observation:[[\"i|Slime Jelly\",\"p|2179\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Slime Jelly",
+        "b": "props:2179",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Small Purse",
+        "b": "zhnames:items:observation:[[\"i|Small Purse\",\"p|2156\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Small Purse",
+        "b": "props:2156",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Herald",
+        "b": "zhnames:items:observation:[[\"i|Soul of the Herald\",\"p|2215\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Herald",
+        "b": "props:2215",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Herald",
+        "b": "gameinfo:oid:2215",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Reaper",
+        "b": "zhnames:items:observation:[[\"i|Soul of the Reaper\",\"p|2214\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Reaper",
+        "b": "props:2214",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Reaper",
+        "b": "gameinfo:oid:2214",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Ruins",
+        "b": "zhnames:items:observation:[[\"i|Soul of the Ruins\",\"p|2157\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Ruins",
+        "b": "props:2157",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Ruins",
+        "b": "gameinfo:oid:2157",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Warden",
+        "b": "zhnames:items:observation:[[\"i|Soul of the Warden\",\"p|2216\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Warden",
+        "b": "props:2216",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Soul of the Warden",
+        "b": "gameinfo:oid:2216",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spectral Cloth",
+        "b": "zhnames:items:observation:[[\"i|Spectral Cloth\",\"p|2208\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spectral Cloth",
+        "b": "props:2208",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Cloak",
+        "b": "zhnames:items:observation:[[\"i|Spider Cloak\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Cloak",
+        "b": "SAO_GAMEICONS:Spider Cloak",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Cloth",
+        "b": "zhnames:items:observation:[[\"i|Spider Cloth\",\"p|2205\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Cloth",
+        "b": "props:2205",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Cloth",
+        "b": "gameinfo:site:Spider Cloth",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Gloves",
+        "b": "SAO_GAMEICONS:Spider Gloves",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Ring",
+        "b": "SAO_GAMEICONS:Spider Ring",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Thread",
+        "b": "zhnames:items:observation:[[\"i|Spider Thread\",\"p|2158\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Thread",
+        "b": "props:2158",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Spider Thread",
+        "b": "gameinfo:oid:2158",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Swordsman's Scroll",
+        "b": "gameinfo:site:Swordsman's Scroll",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Swordsman's Scroll",
+        "b": "SAO_GAMEICONS:Swordsman's Scroll",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bark",
+        "b": "zhnames:items:observation:[[\"i|Sylvan Bark\",\"p|2201\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bark",
+        "b": "props:2201",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bark",
+        "b": "gameinfo:oid:2201",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bow",
+        "b": "zhnames:items:observation:[[\"e|1569\",\"i|Sylvan Bow\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bow",
+        "b": "equip:1569",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bow",
+        "b": "gameinfo:oid:1569",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bow",
+        "b": "SAO_GAMEICONS:Sylvan Bow",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bow",
+        "b": "gamestats:1569",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bowstring",
+        "b": "zhnames:items:observation:[[\"i|Sylvan Bowstring\",\"p|2200\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Bowstring",
+        "b": "props:2200",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Pavise",
+        "b": "zhnames:items:observation:[[\"e|2540\",\"i|Sylvan Pavise\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Pavise",
+        "b": "equip:2540",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Pavise",
+        "b": "gameinfo:oid:2540",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Staff",
+        "b": "zhnames:items:observation:[[\"e|2570\",\"i|Sylvan Staff\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Staff",
+        "b": "equip:2570",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Staff",
+        "b": "gameinfo:oid:2570",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylvan Staff",
+        "b": "SAO_GAMEICONS:Sylvan Staff",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylve Sprout",
+        "b": "zhnames:items:observation:[[\"i|Sylve Sprout\",\"p|2197\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylve Sprout",
+        "b": "props:2197",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Sylve Sprout",
+        "b": "gameinfo:oid:2197",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Titan Bark",
+        "b": "zhnames:items:observation:[[\"i|Titan Bark\",\"p|2203\"],[\"present\",\"auc\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Titan Bark",
+        "b": "props:2203",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Violet Broken Fragments",
+        "b": "props:2211",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wheat",
+        "b": "zhnames:items:observation:[[\"i|Wheat\",\"p|1834\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wheat",
+        "b": "props:1834",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wheat",
+        "b": "gameinfo:oid:1834",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wheat Seeds",
+        "b": "zhnames:items:observation:[[\"i|Wheat Seeds\"],[\"present\",\"log\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wolf Fangs",
+        "b": "zhnames:items:observation:[[\"i|Wolf Fangs\",\"p|2176\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wolf Fangs",
+        "b": "props:2176",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wolf Fur",
+        "b": "zhnames:items:observation:[[\"i|Wolf Fur\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wolf Fur",
+        "b": "gameinfo:site:Wolf Fur",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wood Heart",
+        "b": "zhnames:items:observation:[[\"i|Wood Heart\",\"p|2199\"],[\"absent\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Wood Heart",
+        "b": "props:2199",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Worn Leather",
+        "b": "zhnames:items:observation:[[\"i|Worn Leather\"],[\"present\",\"shot28\"],\"text\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Worn Leather",
+        "b": "props:2183",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:Worn Leather",
+        "b": "gameinfo:oid:2183",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:紫紅球花種子",
+        "b": "zhnames:items:observation:[[\"i|紫紅球花種子\"],[\"present\",\"log\"],\"absent\"]",
+        "relation": "same"
+      },
+      {
+        "a": "ITEMS:紫紅球花種子",
+        "b": "gameinfo:site:紫紅球花種子",
+        "relation": "same"
+      }
+    ],
+    "origin": "審核網頁 decisions 快照 sha256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43",
+    "evidence": [
+      "站長逐筆確認（2026-12-07～12-08，審核網頁）",
+      "名稱證據：name_check_result_v2.md（站長本機，2026-12-08；截圖與錄影只在本機）"
+    ],
+    "limitations": "只涵蓋這次審查列出的第 1 層物品關聯；不自動擴大到其他物品，不做遞移推論。",
+    "history": []
   }
 ]

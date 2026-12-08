@@ -1,5 +1,7 @@
 """S15-B1 T01–T14 and additional isolated checks; no browser."""
 import json
+import subprocess
+from collections import Counter
 import sys
 import unittest
 from pathlib import Path
@@ -12,12 +14,222 @@ from build_registry import build_report, build_edges, pair
 from jsonschema import ValidationError
 
 
+# S15-B3 fixed expectations transcribed from owner-approved input SHA-256
+# 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab.
+# These literals never read external input or derive targets from registry files.
+F1_DIRECT_EXPECTED = {'ITEMS:Allium Flower': 'it:allium_flower',
+ 'ITEMS:Amulet of the Nepenthes': 'it:amulet_of_the_nepenthes',
+ 'ITEMS:Ancestral Root': 'it:ancestral_root',
+ "ITEMS:Archer's Scroll": 'it:archers_scroll',
+ "ITEMS:Bandit's Dagger": 'it:bandits_dagger',
+ 'ITEMS:Birch Log': 'it:birch_log',
+ 'ITEMS:Boar Hide': 'it:boar_hide',
+ 'ITEMS:Boar Meat': 'it:boar_meat',
+ 'ITEMS:Bone Dust': 'it:bone_dust',
+ 'ITEMS:Bracelet of the Nepenthes': 'it:bracelet_of_the_nepenthes',
+ 'ITEMS:Bracelet of the Shark': 'it:bracelet_of_the_shark',
+ 'ITEMS:Christmas Mittens (2)': 'it:christmas_mittens_yellow',
+ 'ITEMS:Christmas Mittens (3)': 'it:christmas_mittens_red',
+ 'ITEMS:Colossus Pavise': 'it:colossus_pavise',
+ 'ITEMS:Copper Ingot': 'it:copper_ingot',
+ 'ITEMS:Corrupted Crystal': 'it:corrupted_crystal',
+ 'ITEMS:Corrupted Spore': 'it:corrupted_spore',
+ 'ITEMS:Crossbow of the Bandits': 'it:crossbow_of_the_bandits',
+ 'ITEMS:Cursed Cloth': 'it:cursed_cloth',
+ 'ITEMS:Cursed Hoof Shard': 'it:shard_of_the_cursed_hoof',
+ 'ITEMS:Dagger of Albal': 'it:dagger_of_albal',
+ 'ITEMS:Elite Amulet': 'it:elite_amulet',
+ 'ITEMS:Elite Bracelet': 'it:elite_bracelet',
+ 'ITEMS:Elite Carapace': 'it:elite_carapace',
+ 'ITEMS:Elite Gloves': 'it:elite_gloves',
+ 'ITEMS:Enchanted Metal Piece': 'it:enchanted_metal_piece',
+ 'ITEMS:Enchanted Twig': 'it:enchanted_twig',
+ 'ITEMS:Essence of Gorbel': 'it:essence_of_gorbel',
+ 'ITEMS:Fallen Artifact': 'it:artifact_of_the_fallens',
+ 'ITEMS:Fangs of Albal': 'it:fangs_of_albal',
+ 'ITEMS:Flower of a Nepenthes': 'it:flower_of_a_nepenthes',
+ 'ITEMS:Forgotten Shield': 'it:forgotten_shield',
+ 'ITEMS:Four-Armed Halberd': 'it:four_armed_halberd',
+ "ITEMS:Fragment of the Bear's Soul": 'it:fragment_of_the_bears_soul',
+ 'ITEMS:Frost Dust': 'it:frost_dust',
+ 'ITEMS:Frozen Amulet': 'it:frozen_amulet',
+ 'ITEMS:Frozen Bracelet': 'it:frozen_bracelet',
+ 'ITEMS:Frozen Gloves': 'it:frozen_gloves',
+ 'ITEMS:Frozen Ring': 'it:frozen_ring',
+ "ITEMS:Galiath's Axe": 'it:galiaths_axe',
+ 'ITEMS:Glacial Amulet': 'it:glacial_amulet',
+ 'ITEMS:Glacial Antenna': 'it:glacial_antenna',
+ 'ITEMS:Glacial Essence': 'it:glacial_essence',
+ 'ITEMS:Glacial Magic Shard': 'it:glacial_magic_shard',
+ 'ITEMS:Glacial Ring': 'it:glacial_ring',
+ 'ITEMS:Halberd of the Warden': 'it:halberd_of_the_warden',
+ 'ITEMS:Hammer of the Colossus': 'it:hammer_of_the_colossus',
+ 'ITEMS:Hard Glacial Hide': 'it:hard_glacial_hide',
+ 'ITEMS:Heart of Nymbrea': 'it:heart_of_nymbrea',
+ "ITEMS:Hunter's Quiver": 'it:hunters_quiver',
+ 'ITEMS:Ika Shell': 'it:ika_carapace',
+ 'ITEMS:Iron Ore': 'it:iron_ore',
+ 'ITEMS:Iron Quiver': 'it:iron_quiver',
+ 'ITEMS:Leaf Fragments': 'it:leaf_fragments',
+ 'ITEMS:Leg of a Spider': 'it:leg_of_a_spider',
+ 'ITEMS:Lostvayne': 'it:lostvayne',
+ "ITEMS:Mage's Scroll": 'it:mages_scroll',
+ 'ITEMS:Magic Mycelium': 'it:magic_mycelium',
+ 'ITEMS:Magic Staff of the Revenants': 'it:magic_staff_of_the_revenants',
+ 'ITEMS:Magic Staff of the Ruins': 'it:magic_staff_of_the_ruins',
+ 'ITEMS:Magic Wood Shard': 'it:magic_wood_shard',
+ 'ITEMS:Metal Soul Piece': 'it:metal_soul_piece',
+ 'ITEMS:Mountain Stag Hide': 'it:mountain_stag_hide',
+ 'ITEMS:Nodachi Bow ★★': 'it:nodachi_bow_stars_2',
+ 'ITEMS:Nodachi Bow ★★★': 'it:nodachi_bow_stars_3',
+ 'ITEMS:Nodachi Bow ★★★★': 'it:nodachi_bow_stars_4',
+ 'ITEMS:Nodachi Bow ★★★★★': 'it:nodachi_bow_stars_5',
+ 'ITEMS:Nodachi Staff': 'it:nodachi_staff',
+ 'ITEMS:Nodachi ★★': 'it:nodachi_stars_2',
+ 'ITEMS:Nodachi ★★★': 'it:nodachi_stars_3',
+ 'ITEMS:Nodachi ★★★★': 'it:nodachi_stars_4',
+ 'ITEMS:Nodachi ★★★★★': 'it:nodachi_stars_5',
+ 'ITEMS:Oak Log': 'it:oak_log',
+ 'ITEMS:Piece of Spectral Mane': 'it:piece_of_spectral_mane',
+ 'ITEMS:Putrefied Heart': 'it:putrefied_heart',
+ 'ITEMS:Reinforced Skeleton Bone': 'it:reinforced_skeleton_bone',
+ 'ITEMS:Rhitta': 'it:rhitta',
+ 'ITEMS:Ring of Narax': 'it:ring_of_narax',
+ 'ITEMS:Ring of Pumba': 'it:ring_of_pumba',
+ 'ITEMS:Ring of the Fallen': 'it:ring_of_the_fallen',
+ 'ITEMS:Ring of the Nepenthes': 'it:ring_of_the_nepenthes',
+ 'ITEMS:Ring of the Shark': 'it:ring_of_the_shark',
+ "ITEMS:Sentinel's Mace": 'it:mace_of_the_sentinels',
+ 'ITEMS:Shark Amulet': 'it:shark_amulet',
+ 'ITEMS:Shark Carapace': 'it:shark_carapace',
+ 'ITEMS:Shark Fang': 'it:shark_fang',
+ 'ITEMS:Skeletal Sword': 'it:skeletal_sword',
+ 'ITEMS:Skeleton Bone': 'it:skeleton_bone',
+ 'ITEMS:Skull of a Wolf': 'it:skull_of_a_wolf',
+ 'ITEMS:Slime Core': 'it:slime_core',
+ 'ITEMS:Slime Jelly': 'it:slime_jelly',
+ 'ITEMS:Small Purse': 'it:small_purse',
+ 'ITEMS:Soul of the Herald': 'it:soul_of_the_herald',
+ 'ITEMS:Soul of the Reaper': 'it:soul_of_the_reaper',
+ 'ITEMS:Soul of the Ruins': 'it:soul_of_the_ruins',
+ 'ITEMS:Soul of the Warden': 'it:soul_of_the_warden',
+ 'ITEMS:Spectral Cloth': 'it:spectral_cloth',
+ 'ITEMS:Spider Cloak': 'it:spider_cloak',
+ 'ITEMS:Spider Cloth': 'it:spider_cloth',
+ 'ITEMS:Spider Gloves': 'it:spider_gloves',
+ 'ITEMS:Spider Ring': 'it:spider_ring',
+ 'ITEMS:Spider Thread': 'it:spider_thread',
+ "ITEMS:Swordsman's Scroll": 'it:swordsmans_scroll',
+ 'ITEMS:Sylvan Bark': 'it:sylvan_bark',
+ 'ITEMS:Sylvan Bow': 'it:sylvan_bow',
+ 'ITEMS:Sylvan Bowstring': 'it:sylvan_bowstring',
+ 'ITEMS:Sylvan Pavise': 'it:sylvan_pavise',
+ 'ITEMS:Sylvan Staff': 'it:sylvan_staff',
+ 'ITEMS:Sylve Sprout': 'it:sylve_sprout',
+ 'ITEMS:Titan Bark': 'it:titan_bark',
+ 'ITEMS:Wheat': 'it:wheat',
+ 'ITEMS:Wheat Seeds': 'it:wheat_seeds',
+ 'ITEMS:Wolf Fangs': 'it:wolf_fangs',
+ 'ITEMS:Wolf Fur': 'it:wolf_fur',
+ 'ITEMS:Wood Heart': 'it:wood_heart',
+ 'ITEMS:Worn Leather': 'it:worn_leather',
+ 'ITEMS:紫紅球花種子': 'it:allium_seed'}
+
+F1_EXTERNAL_EXPECTED = {'equip:1449': 'it:ring_of_narax',
+ 'equip:1569': 'it:sylvan_bow',
+ 'equip:1730': 'it:crossbow_of_the_bandits',
+ 'equip:1770': 'it:bandits_dagger',
+ 'equip:2476': 'it:ring_of_pumba',
+ 'equip:2484': 'it:ring_of_the_fallen',
+ 'equip:2540': 'it:sylvan_pavise',
+ 'equip:2545': 'it:forgotten_shield',
+ 'equip:2570': 'it:sylvan_staff',
+ 'equip:2572': 'it:magic_staff_of_the_ruins',
+ 'equip:2605': 'it:skeletal_sword',
+ 'equip:2606': 'it:hammer_of_the_colossus',
+ 'equip:2616': 'it:halberd_of_the_warden',
+ 'equip:2618': 'it:mace_of_the_sentinels',
+ 'props:1834': 'it:wheat',
+ 'props:1838': 'it:allium_flower',
+ 'props:1957': 'it:boar_meat',
+ 'props:2119': 'it:oak_log',
+ 'props:2125': 'it:birch_log',
+ 'props:2156': 'it:small_purse',
+ 'props:2157': 'it:soul_of_the_ruins',
+ 'props:2158': 'it:spider_thread',
+ 'props:2166': 'it:cursed_cloth',
+ 'props:2170': 'it:putrefied_heart',
+ 'props:2172': 'it:corrupted_spore',
+ 'props:2173': 'it:corrupted_crystal',
+ 'props:2174': 'it:boar_hide',
+ 'props:2176': 'it:wolf_fangs',
+ 'props:2177': 'it:fangs_of_albal',
+ 'props:2179': 'it:slime_jelly',
+ 'props:2180': 'it:slime_core',
+ 'props:2181': 'it:essence_of_gorbel',
+ 'props:2182': 'it:mountain_stag_hide',
+ 'props:2183': 'it:worn_leather',
+ 'props:2186': 'it:heart_of_nymbrea',
+ 'props:2187': 'it:frost_dust',
+ 'props:2188': 'it:glacial_magic_shard',
+ 'props:2189': 'it:hard_glacial_hide',
+ 'props:2190': 'it:fragment_of_the_bears_soul',
+ 'props:2191': 'it:magic_wood_shard',
+ 'props:2192': 'it:skeleton_bone',
+ 'props:2194': 'it:bone_dust',
+ 'props:2195': 'it:reinforced_skeleton_bone',
+ 'props:2196': 'it:magic_mycelium',
+ 'props:2197': 'it:sylve_sprout',
+ 'props:2198': 'it:enchanted_twig',
+ 'props:2199': 'it:wood_heart',
+ 'props:2200': 'it:sylvan_bowstring',
+ 'props:2201': 'it:sylvan_bark',
+ 'props:2202': 'it:ancestral_root',
+ 'props:2203': 'it:titan_bark',
+ 'props:2204': 'it:shark_carapace',
+ 'props:2205': 'it:spider_cloth',
+ 'props:2206': 'it:piece_of_spectral_mane',
+ 'props:2207': 'it:shard_of_the_cursed_hoof',
+ 'props:2208': 'it:spectral_cloth',
+ 'props:2209': 'it:leaf_fragments',
+ 'props:2210': 'it:artifact_of_the_fallens',
+ 'props:2214': 'it:soul_of_the_reaper',
+ 'props:2215': 'it:soul_of_the_herald',
+ 'props:2216': 'it:soul_of_the_warden',
+ 'props:2218': 'it:metal_soul_piece',
+ 'props:2220': 'it:enchanted_metal_piece',
+ 'props:2224': 'it:ika_carapace',
+ 'props:2392': 'it:iron_ore',
+ 'props:2399': 'it:copper_ingot'}
+
+
 class RegistryIdentity(unittest.TestCase):
     def test_T01_duplicate_id(self):
         row = dict(id='it:test', name='test', created_at='2026-12-07', status='active', history=[])
         validate('ids', [row])
         with self.assertRaises(ValueError):
             validate('ids', [row, dict(row, name='different')])
+
+
+    def test_B3_f1_approved_183_mappings(self):
+        # Run the production CLI; do not validate a cached report or create
+        # expected mappings from the registry that is being checked.
+        completed = subprocess.run([sys.executable, '-B', str(ROOT / 'tools/build_registry.py')],
+                                   cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+        print('B3 production build stdout:\n' + completed.stdout)
+        print('B3 production build stderr:\n' + completed.stderr)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        report = json.loads((ROOT / 'build/registry_identity.json').read_text(encoding='utf-8'))
+        records = {r['source_key']: r for r in report['records']}
+        self.assertEqual(len(F1_DIRECT_EXPECTED), 117)
+        self.assertEqual(len(F1_EXTERNAL_EXPECTED), 66)
+        for group in (F1_DIRECT_EXPECTED, F1_EXTERNAL_EXPECTED):
+            for source_key, expected_id in group.items():
+                with self.subTest(source_key=source_key, expected_id=expected_id):
+                    self.assertIn(source_key, records)
+                    self.assertEqual(records[source_key]['status'], 'resolved')
+                    self.assertEqual(records[source_key]['target'], expected_id)
+        self.assertEqual(report['errors'], [])
 
     def test_schema(self):
         for kind in ('ids', 'aliases', 'decisions', 'sources', 'policy'):
@@ -60,6 +272,12 @@ class RegistryIdentity(unittest.TestCase):
     def test_batch2a_decisions_exact_relations(self):
         rows = json.loads((ROOT / 'registry/decisions.json').read_text(encoding='utf-8'))
         validate('decisions', rows)
+        review = [r for r in rows if r['id'] == 'owner-2026-12-08-f1-items-review']
+        self.assertEqual(len(review), 1)
+        self.assertEqual(Counter(p['relation'] for p in review[0]['relations']),
+                         {'same': 268, 'different': 15, 'unconfirmed': 3})
+        rows = [r for r in rows if r['id'] in
+                {'owner-2026-11-18-occult', 'owner-2026-11-12-occult-amulet-floor2'}]
         self.assertEqual(len(rows), 2)
         self.assertEqual({r['id'] for r in rows}, {'owner-2026-11-18-occult',
                                                  'owner-2026-11-12-occult-amulet-floor2'})
@@ -158,6 +376,8 @@ class RegistryIdentity(unittest.TestCase):
 
     def test_T13_formal_occult_decisions(self):
         decisions = json.loads((ROOT / 'registry/decisions.json').read_text(encoding='utf-8'))
+        decisions = [d for d in decisions if d['id'] in
+                     {'owner-2026-11-18-occult', 'owner-2026-11-12-occult-amulet-floor2'}]
         keys = {p[k] for d in decisions for p in d['relations'] for k in ('a', 'b')}
         rows = [self.source(k, k, candidates=[self.edge(other, 'name_match', 'legacy_oid')
                  for other in sorted(keys - {k})]) for k in sorted(keys)]
