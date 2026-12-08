@@ -112,8 +112,8 @@ def probe(case):
                 result=module.main()
             report=json.loads((root/'build/registry_identity.json').read_text(encoding='utf-8'))
             if case=='question14':
-                proposals=json.loads((root/'build/registry_id_candidates.json').read_text(encoding='utf-8'))
-                assert next(r for r in proposals if r['source_key']=='equip:42')['reason']=='待第 14 題'
+                proposals=json.loads((root/'build/registry_id_candidates.json').read_text(encoding='utf-8'))['candidates']
+                assert next(r for r in proposals if r['representative']=='equip:42')['reason']=='待第 14 題'
             assert report['unapproved_fields']
             print(json.dumps(dict(errors=report['errors'],summary=report['summary'],queues={k:len(report[k]) for k in ('W5','W7','W12')}),sort_keys=True))
             return result

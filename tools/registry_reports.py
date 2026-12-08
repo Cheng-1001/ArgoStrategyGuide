@@ -67,7 +67,7 @@ def slug(name):
     return body if re.search('[a-z]',body) else None
 
 
-def id_candidates(rows,ids,edges):
+def legacy_suggestions(rows,ids,edges):
     suggestions=[]; existing={v['id'] for v in ids}; groups=defaultdict(list)
     for r in rows:
         if r.get('record_class')!='entity_source': continue
@@ -131,6 +131,67 @@ def id_candidates(rows,ids,edges):
     return suggestions
 
 
+def id_candidates(rows, ids, edges, records=None, errors=()):
+    """Completed resolution is supplied explicitly by production, never inferred."""
+    if records is None:
+        # Compatibility for the pre-B4 isolated slug fixtures only.
+        return legacy_suggestions(rows, ids, edges)
+    index={r['source_key']:r for r in rows if r.get('record_class')=='entity_source'}
+    resolved={r['source_key']:r for r in records}
+    active={v['id'] for v in ids if v['status']=='active'}
+    edge_index={tuple(sorted((e['a'],e['b']))):e for e in edges}
+    adjacency={k:set() for k in index}
+    for e in edges:
+        a,b=e['a'],e['b']
+        if e['status']=='confirmed' and a in index and b in index:
+            adjacency[a].add(b);adjacency[b].add(a)
+    def is_active(k):
+        v=resolved.get(k,{})
+        return v.get('status')=='resolved' and v.get('target') in active
+    excluded={k for k,r in index.items() if r.get('id_eligibility')=='excluded_placeholder'}
+    groups=[];destinations={};seen=set(excluded)
+    for k in sorted(excluded):destinations[k]=dict(source_key=k,status='excluded_placeholder',group_key=None,suggested_id=None)
+    for start in sorted(index):
+        if start in seen:continue
+        # Neither an observation nor a resolved source may bridge unresolveds.
+        todo=[start];members=set()
+        while todo:
+            k=todo.pop()
+            if k in members:continue
+            members.add(k)
+            todo.extend(n for n in adjacency[k] if n not in excluded and is_active(n)==is_active(start) and n not in members)
+        seen.update(members);keys=sorted(members)
+        all_edges=[edge_index.get(tuple(sorted((a,b))),{}) for a,b in combinations(keys,2)]
+        reasons=[];targets=sorted({resolved[k]['target'] for k in keys if is_active(k)})
+        direct_active=sorted({resolved[n]['target'] for k in keys for n in adjacency[k] if is_active(n)})
+        status='existing' if is_active(start) else 'candidate'
+        if not is_active(start) and any(e.get('status')!='confirmed' for e in all_edges):reasons.append('incomplete_direct_group')
+        if len({index[k].get('type','it') for k in keys})>1:reasons.append('cross_type')
+        if len(targets)>1:reasons.append('different_active_targets')
+        if any(resolved.get(k,{}).get('status')=='ambiguous' for k in keys):reasons.append('ambiguous')
+        if any(resolved.get(k,{}).get('target') and not is_active(k) for k in keys):reasons.append('inactive_or_merged_target')
+        if errors:reasons.append('build_blocked')
+        if reasons:status='group_review_required'
+        elif not is_active(start) and direct_active:status='existing_id_review'
+        elif any(index[k].get('id_eligibility')=='held_deferred' for k in keys):status='held_deferred'
+        direct_ids=sorted({d for k in keys for n in adjacency[k] for d in edge_index[tuple(sorted((k,n)))].get('decision_ids',[])})
+        basis_rank={'game_en':0,'catalog_fr':1,'wiki':2}
+        ordered=sorted(keys,key=lambda k:(basis_rank.get(index[k].get('name_basis'),3),k))
+        representative=ordered[0];row=index[representative]
+        basis=[dict(source_key=k,name=index[k].get('preferred_name') or index[k]['name'],basis=index[k].get('name_basis','fixture')) for k in ordered]
+        group=dict(group_key=keys,members=[dict(source_key=k,name=index[k]['name'],status=resolved.get(k,{}).get('status','unresolved'),target=resolved.get(k,{}).get('target'),method=resolved.get(k,{}).get('method'),decision_ids=sorted({d for n in adjacency[k] for d in edge_index[tuple(sorted((k,n)))].get('decision_ids',[])})) for k in keys],status=status,existing_targets=sorted(set(targets+direct_active)),suggested_id=None,decision_ids=direct_ids,blocking_reasons=reasons,collision_with=[],name_basis=basis,representative=representative)
+        groups.append(group)
+    representatives=[dict(index[g['representative']],source_key=g['representative']) for g in groups if g['status']=='candidate']
+    proposals={v['source_key']:v for v in legacy_suggestions(representatives,ids,edges)}
+    for g in groups:
+        if g['status']=='candidate':
+            v=proposals[g['representative']];g.update(suggested_id=v['suggested_id'],suggested_slug=v['suggested_slug'],numeric_discriminator=v['numeric_discriminator'],collision_with=v['collision_with'],reason=v['reason'],distinction_basis=v['distinction_basis'])
+        for m in g['members']:
+            destinations[m['source_key']]=dict(source_key=m['source_key'],status=g['status'],group_key=g['group_key'],suggested_id=g['suggested_id'],target=m['target'],method=m['method'])
+    counts=dict(entity_sources=len(index),groups=len(groups),by_source_status=dict(sorted(Counter(x['status'] for x in destinations.values()).items())),by_group_status=dict(sorted(Counter(g['status'] for g in groups).items())),with_slug=sum(g['suggested_id'] is not None for g in groups),question14=sum(g.get('reason')=='待第 14 題' for g in groups),missing_name=sum(g['status']=='candidate' and g['suggested_id'] is None and g.get('reason')!='待第 14 題' for g in groups),held=sum(g['status']=='held_deferred' for g in groups),numeric_discriminator=sum(g.get('numeric_discriminator') is not None for g in groups))
+    return dict(groups=groups,candidates=[g for g in groups if g['status']=='candidate'],existing=[g for g in groups if g['status']=='existing'],held_excluded=[x for x in sorted(destinations.values(),key=lambda x:x['source_key']) if x['status'] in ('held_deferred','excluded_placeholder')],group_review_required=[g for g in groups if g['status']=='group_review_required'],existing_id_review=[g for g in groups if g['status']=='existing_id_review'],source_destinations=sorted(destinations.values(),key=lambda x:x['source_key']),summary=counts)
+
+
 def augment(report,rows,ids,edges,references=(),coverage=None,duplicates=()):
     touched={e[k] for e in edges for k in ('a','b')}
     index={r['source_key']:r for r in rows}
@@ -182,6 +243,7 @@ def identity_md(report):
         text+=table(['種類','來源 A','來源 B','證據／排名','結論'],[[r['type'],r['a'],r['b'],
             json.dumps({k:v for k,v in r.items() if k not in ('a','b','type','conclusion')},ensure_ascii=False,sort_keys=True),
             r.get('conclusion','candidate；待人工確認')] for r in report[code]])+'\n'
+    text+='## 有效人工配對證據\n\n```json\n'+json.dumps(report.get('manual_pair_evidence',[]),ensure_ascii=False,sort_keys=True,indent=2)+'\n```\n\n'
     text+='## name_provisional（'+str(len(report['name_provisional']))+' 筆）\n\n'
     text+=table(['種類','來源紀錄鍵','原始名稱'],[[r['type'],r['source_key'],r['name']] for r in report['name_provisional']])+'\n'
     text+='## zhnames 重複登記\n\n'
@@ -212,10 +274,11 @@ def write_reports(root,report,rows,ids,coverage=None):
     out=root/'build'
     write_json(out/'registry_identity.json',report)
     (out/'registry_identity.md').write_text(identity_md(report),encoding='utf-8',newline='\n')
-    candidates=id_candidates(rows,ids,report['relations'])
+    candidates=id_candidates(rows,ids,report['relations'],report['records'],report['errors'])
     write_json(out/'registry_id_candidates.json',candidates)
-    candidate_md='# 新編號候選\n\n僅 entity_source 產生候選；觀察、圖示對照與引用均排除。只供人工審查，不寫入 ids.json；未確認來源不共用候選 ID。完整碰撞與區別依據見 registry_id_candidates.json。\n\n'
-    candidate_md+=table(['種類','來源鍵','建議 slug','碰撞來源','區別依據／原因'],[[r['type'],r['source_key'],r['suggested_slug'],r['collision_with'],r['distinction_basis'] or r['reason']] for r in candidates])
+    candidate_md='# 新編號候選\n\n主清單僅尚無 ID 的候選組；完整 JSON 與下列內容相同，僅供人工審查。\n\n'
+    for section in ('summary','candidates','existing','held_excluded','group_review_required','existing_id_review','source_destinations'):
+        candidate_md+='## '+section+'\n\n```json\n'+json.dumps(candidates[section],ensure_ascii=False,sort_keys=True,indent=2)+'\n```\n\n'
     (out/'registry_id_candidates.md').write_text(candidate_md,encoding='utf-8',newline='\n')
     if coverage is not None:
         (out/'registry_source_coverage.md').write_text(coverage_md(coverage),encoding='utf-8',newline='\n')
