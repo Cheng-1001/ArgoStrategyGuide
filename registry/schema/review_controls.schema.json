@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decided_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "placeholder",
+              "deferred",
+              "catalog_absence"
+            ]
+          },
+          "source_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "catalog_scope": {
+            "type": "object",
+            "properties": {
+              "collections": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "equip",
+                    "props"
+                  ]
+                }
+              },
+              "scope": {
+                "const": "all_records"
+              }
+            },
+            "required": [
+              "collections",
+              "scope"
+            ],
+            "additionalProperties": false
+          },
+          "catalog_snapshot_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "checked_source_keys": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "conclusion": {
+            "const": "no_match_in_snapshot"
+          }
+        },
+        "required": [
+          "kind",
+          "source_key",
+          "source_fingerprint",
+          "date",
+          "decided_by",
+          "origin",
+          "evidence",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "catalog_absence"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "catalog_scope",
+                "catalog_snapshot_hash",
+                "checked_source_keys",
+                "conclusion"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "catalog_scope"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "catalog_snapshot_hash"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "checked_source_keys"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "conclusion"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -83,3 +83,16 @@ CI 只追加相同三個命令與新報告 artifact，既有檢查、觸發條�
 回復時在整合端撤回本 feature commit；未整合時直接保留／切回 BASE main 即可。正式資料不需還原。
 V0.3.1 的增量回復只撤回本次修正 commit，回到固定基準 ff5c1274，保留 V0.3；不要連同原工作單位一起撤回。
 V0.3.2 的增量回復只撤回本次修正 commit，回到固定基準 4a59cc32，保留已通過部分；忽略的 build JSON 可由該版本工具重新產生。
+
+## S15-B4 人工指紋、候選分組與控制（2026-12-09）
+
+決策者 cheng，核准日期 2026-12-08；實作依 W1_S15B4_SPEC_v2 §3–5、§8。
+D4-C／D4b 僅接受原 held 27 組的 gameinfo:name 內容指紋例外。指紋是完整原始 JSON 值的 SHA-256：UTF-8、ensure_ascii=false、sort_keys=true、separators=(',',':')，不附換行、不正規化名稱、不含位置或時間。失效時 E4，不刷新決策、不沿 confirmed 解析；R083 same 與 N025 暫緩同時存在。人工證據另列，method=name 不改稱 external。
+
+D2 主候選清單只含未解析的 entity_source；完整直連 confirmed 群才共用一個建議，缺任一直接邊整組待審。observation、已解析來源及 candidate 均不能作未解析群組的橋接。已有 active 來源另外展示，target/method 保留；同 active target 的展示不新增任何配對。不建立正式 ID。完整來源去處索引與分組統計見 registry_id_candidates.json，Markdown 嵌入相同內容。碰撞在過濾與分組後計算，正式 ID（含 inactive）保留不可重用。
+
+D1 正式入口顯式讀取 registry/review_controls.json，缺檔或 schema／來源鍵／指紋失效即 E4。placeholder 3 筆、deferred 6 筆，均保留來源紀錄與原引用。排除只依明確 source_key，不用名稱黑名單。placeholder 不參與 ID 候選、same 配對、W5 或 W7；任務引用附 identity_destination 原鍵去處，原文、數量、reference/status 不刪改。直接候選同群任一成員 deferred，整組 held。
+
+控制來源指紋 canonical JSON 結構固定為 `{"source_key":原鍵,"raw_value":完整原始JSON值}`。原鍵與完整原始值都納入；null、缺欄位與陣列順序的差異保留，物件欄位順序不影響。27 個 b 與 9 個控制的完整 canonical UTF-8 內容及 SHA-256 隨 repo 外證據包交付；固定預期值寫入測試，測試不讀 repo 外輸入。
+
+catalog_absence schema 僅支援明確 equip／props collections 的 all_records 範圍，checked_source_keys 必須完整相等；catalog_snapshot_hash 對排序後的 `[{"source_key":鍵,"source_fingerprint":完整原值指紋},…]` 使用同一 canonical JSON 算法。來源、官網集合或內容變動即失效；有效 no_match_in_snapshot 與既有正向 candidate／confirmed 同時成立 E4。本批正式資料沒有任何 catalog_absence；僅隔離 fixture 測試，不將其作結案依據。

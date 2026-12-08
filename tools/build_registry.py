@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from registry_sources import norm
 from registry_schema import validate
 import re
-from registry_inventory import fingerprint
+from registry_inventory import fingerprint, apply_review_controls
 from registry_reports import augment, write_reports
 
 
@@ -66,11 +66,13 @@ def build_edges(rows, decisions):
         a = row['source_key']
         for candidate in row['candidates']:
             b = candidate['source_key']
+            if (row.get('id_eligibility')=='excluded_placeholder' or index.get(b,{}).get('id_eligibility')=='excluded_placeholder'): continue
             if b in keys and a != b and row.get('type', 'it') == index[b].get('type', 'it'):
                 reasons[pair(a, b)].update(candidate['reasons'])
     for decision in decisions:
         for relation in decision['relations']:
             a, b = relation['a'], relation['b']
+            if index.get(a,{}).get('id_eligibility')=='excluded_placeholder' or index.get(b,{}).get('id_eligibility')=='excluded_placeholder': continue
             if a not in keys or b not in keys or a == b:
                 # Invalid endpoints are reported by check_errors.
                 continue
@@ -231,7 +233,8 @@ def check_errors(rows, ids, aliases, decisions, sources):
             for code, reason, refs in sorted(errors)]
 
 
-def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
+def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_controls=None):
+    rows=[dict(r) for r in rows]
     source_kinds = defaultdict(set)
     for source in sources:
         source_kinds[source['ref']].add(source['kind'])
@@ -254,6 +257,9 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
         scoped_row = dict(row, source_kind=row.get('source_kind', next(iter(kinds)) if len(kinds) == 1 else None))
         records.append(dict(source_key=key, source_file=row['source_file'],
                             name=row['name'], **resolve(scoped_row, ids, aliases, same_name)))
+    if review_controls is not None:
+        errors.extend(apply_review_controls(rows,review_controls,records,edges))
+        edges=build_edges(rows,decisions)
     rc = Counter(r['status'] for r in records)
     ec = Counter(e['status'] for e in edges)
     report = dict(summary=dict(resolution={k: rc[k] for k in ('resolved', 'ambiguous', 'unresolved')},
@@ -276,6 +282,7 @@ def main():
     for kind in ('ids', 'aliases', 'decisions', 'sources', 'policy'):
         data[kind] = json.loads((ROOT / 'registry' / (kind + '.json')).read_text(encoding='utf-8'))
         validate(kind, data[kind])
+    data['review_controls']=json.loads((ROOT/'registry/review_controls.json').read_text(encoding='utf-8'))
     report = build_report(rows, **data)
     def optional(name, default):
         p = ROOT / 'build' / name

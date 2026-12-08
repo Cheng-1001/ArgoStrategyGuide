@@ -178,6 +178,10 @@ def inventory(data,pins,migrations=None,eqx_cats=None):
     for glob,file in [('SAO_GAMEICONS','gameicons.js'),('SAO_RECICONS','recicons.js')]:
         for key,value in data.get(glob,{}).items():
             add(file,glob+':'+key,key,record_class='icon_mapping',source_kind='site',name_basis='none',icon=value,collection=glob)
+    originals={'ITEMS:'+k:v for k,v in site.get('ITEMS',{}).items()}
+    originals.update({prefix+':'+str(v[0]):v for prefix,glob in [('equip','SAO_EQUIP'),('props','SAO_PROPS')] for v in data.get(glob,[])})
+    for key,value in originals.items():
+        rows[key]['source_fingerprint']=fingerprint(dict(source_key=key,raw_value=value))
     links=defaultdict(lambda:defaultdict(set))
     def link(a,b,reason):
         if a!=b and b in rows and rows[a]['type']==rows[b]['type']:
@@ -196,6 +200,40 @@ def inventory(data,pins,migrations=None,eqx_cats=None):
     for k,r in rows.items():
         r['candidates']=[dict(source_key=b,status='candidate',reasons=sorted(why)) for b,why in sorted(links[k].items())]
     return [rows[k] for k in sorted(rows)]
+
+
+def apply_review_controls(rows, controls, records=(), edges=()):
+    """Validate explicit source keys and full snapshots; never parse notes."""
+    from registry_schema import validate
+    errors=[]
+    for row in rows:
+        row.pop('id_eligibility',None)
+        row.pop('catalog_absence',None)
+    try:
+        validate('review_controls', controls)
+    except Exception as exc:
+        return [dict(code='E4',reason='review_controls_schema',refs=[str(exc)])]
+    index={r['source_key']:r for r in rows}
+    resolved={r['source_key']:r for r in records}
+    for e in controls['entries']:
+        key=e['source_key'];row=index.get(key);reason=None
+        if row is None:reason='missing_control_source'
+        elif row.get('source_fingerprint')!=e['source_fingerprint']:reason='stale_source_fingerprint'
+        elif e['kind']=='placeholder' and (row.get('record_class')!='entity_source' or resolved.get(key,{}).get('status')=='resolved'):reason='ineligible_placeholder'
+        elif e['kind']=='catalog_absence':
+            scope=e['catalog_scope']['collections']
+            catalog=sorted((r for r in rows if r['source_key'].split(':',1)[0] in scope),key=lambda r:r['source_key'])
+            expected=[r['source_key'] for r in catalog]
+            digest=fingerprint([dict(source_key=r['source_key'],source_fingerprint=r.get('source_fingerprint')) for r in catalog])
+            if sorted(e['checked_source_keys'])!=expected or e['catalog_snapshot_hash']!=digest:reason='stale_catalog_snapshot'
+            elif any(x['status'] in ('candidate','confirmed') and ((x['a']==key and x['b'] in expected) or (x['b']==key and x['a'] in expected)) for x in edges):reason='positive_catalog_absence_conflict'
+        if reason:
+            errors.append(dict(code='E4',reason=reason,refs=[key,e['kind'],e['source_fingerprint'],str(row.get('source_fingerprint') if row else None)]))
+        elif e['kind']=='catalog_absence':
+            row['catalog_absence']=dict(e)
+        else:
+            row['id_eligibility']='excluded_placeholder' if e['kind']=='placeholder' else 'held_deferred'
+    return errors
 
 
 def reference_type(kind):
