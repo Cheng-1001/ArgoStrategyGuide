@@ -1,11 +1,20 @@
 """S15-B2 read-only observations: source keys never establish site identities."""
 import json
+import hashlib
 import re
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
 TYPES=('it','mo','np','pl','qu','st')
+
+
+def canonical_json(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def fingerprint(value):
+    return hashlib.sha256(canonical_json(value).encode('utf-8')).hexdigest()
 
 
 def eqx_categories(root):
@@ -112,6 +121,7 @@ def inventory(data,pins,migrations=None,eqx_cats=None):
         r=add('gameinfo.js',src,v.get('en') or v.get('site'),ids=v.get('oid') or [],record_class='attribute_observation',
               source_kind='site',name_basis='catalog_fr' if '英文名沒看過' in v.get('note','') else 'game_en',collection='SAO_GAMEINFO.items',attributes=dict(level=v.get('lvl'),rarity=v.get('r'),stats=v.get('st')))
         r['key_kind']=kk
+        r['content_fingerprint']=fingerprint(v)
         migrations.append(dict(old_key=f'gameinfo:{i}',new_key=src,key_kind=kk))
         explicit.extend((src,'oid',str(k)) for k in v.get('oid') or [])
         if v.get('site'): explicit.append((src,'i',v['site']))

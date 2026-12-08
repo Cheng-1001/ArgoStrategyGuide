@@ -532,6 +532,90 @@ class RegistryIdentity(unittest.TestCase):
             self.assertEqual(report['errors'][0]['code'], 'E4')
 
 
+
+# Fixed BASE fingerprints transcribed once; never generated at test runtime.
+B4_HELD = [('ITEMS:Amulet of the Nepenthes', 'gameinfo:name:Amulet of the Nepenthes', '5d0f64f54395906b6989053ddd3fc9ef4df70095e8a4bea559db86f2d74de365'), ('ITEMS:Bracelet of the Nepenthes', 'gameinfo:name:Bracelet of the Nepenthes', '0c7e441c5e468881eb6fb5c936524e407d0aaa3c639f4b0062c94a881142ae39'), ('ITEMS:Bracelet of the Shark', 'gameinfo:name:Bracelet of the Shark', '77b94858926d1e3e811744a18e80b5d4ed0043c820b1e0e4c66dfe277d0022c1'), ('ITEMS:Colossus Pavise', 'gameinfo:name:Colossus Pavise', '4f4ad79a783bf0fd040f33aa2c03da6979a6b0209c1e55c8ca1719a1e6f2bc62'), ('ITEMS:Dagger of Albal', 'gameinfo:name:Dagger of Albal', '00eb7b57834f313e431fcc3b5fdcf22d3609a724778e7756820dfe0eff231b28'), ('ITEMS:Dague glacé', 'gameinfo:name:Dague glacé', '29c19787f3b1dc8f6a429fa5d91292447ef5af3a3ced1e5d986c4df474f381eb'), ('ITEMS:Elite Bracelet', 'gameinfo:name:Elite Bracelet', '48b7e9ba89e9fabb1324a041cb1f7720237ef598d472705088e3e34992912a0f'), ('ITEMS:Elite Carapace', 'gameinfo:name:Elite Carapace', '5933b91c7daf1e78c8d45626d30083a578c68e6cf86f0d1eed8e9aa388f8e877'), ('ITEMS:Elite Gloves', 'gameinfo:name:Elite Gloves', 'db104b0985c31d4687b946c0d251b2dcbb179a26cd7ff4df5284cecd77d53133'), ('ITEMS:Four-Armed Halberd', 'gameinfo:name:Four-Armed Halberd', 'c4b005b96b920cb393f4c8e39f0c2e9a2c9386137c55873f5d6f85a00bbfbc08'), ('ITEMS:Frozen Amulet', 'gameinfo:name:Frozen Amulet', '17a93e741d939a0ac118671f0445ca2347feaa7dbb7340984082cbeb557466e3'), ('ITEMS:Frozen Bracelet', 'gameinfo:name:Frozen Bracelet', '851e4af182dc97e30ad5b60f40bdd3f1bf1035ccb440058ba740168d9049aeaf'), ('ITEMS:Frozen Gloves', 'gameinfo:name:Frozen Gloves', 'e170e7d24b8a5aaace014b096705239b768275318a6c0db3bcea90551402a8ae'), ('ITEMS:Frozen Ring', 'gameinfo:name:Frozen Ring', 'b2e643a419c4aebdb1cf6b110da03bbd34133484f6ea92989217707ec1d78084'), ("ITEMS:Galiath's Axe", "gameinfo:name:Galiath's Axe", 'df0c3546a833a3cca3f1c3f7616abb3c17b1b124866333d945df28b5385f42b1'), ('ITEMS:Glacial Amulet', 'gameinfo:name:Glacial Amulet', '803878ceb4cd62ba66f6165b6267eebdcdd2d7a30c614ac96986b3f28b157594'), ('ITEMS:Glacial Antenna', 'gameinfo:name:Glacial Antenna', '290b0f097358f6415edb49ae0a5c56c52002446165106b26e67225c19574841a'), ('ITEMS:Glacial Essence', 'gameinfo:name:Glacial Essence', '290e8bf5344ef68ecafb66ede4d1398df00196c201eb8c616765a5a890457657'), ('ITEMS:Glacial Ring', 'gameinfo:name:Glacial Ring', '9164b2166a111bd49050bbcf53580283de0b58087cf8397ac9e1fe63197a509a'), ("ITEMS:Hunter's Quiver", "gameinfo:name:Hunter's Quiver", '4c1ed6bf566c238904cdc8e27ce16c5bad003781834549e156e0386781842a6b'), ('ITEMS:Iron Quiver', 'gameinfo:name:Iron Quiver', '0cfb97f2b0066068ccf90ccd1ca58797050f40bfb2fa9414f310124c2edb8f56'), ('ITEMS:Lostvayne', 'gameinfo:name:Lostvayne', '7d571ee31aa7c9cc4461ca08a15f2166e09cb9cf55a5761d5e03b8294fa431d5'), ('ITEMS:Nodachi Staff', 'gameinfo:name:Nodachi Staff', '50cc3e5c3429af8bc0fc3fb0a60185c008fd1179e857de2bc282afc356ee2516'), ('ITEMS:Rhitta', 'gameinfo:name:Rhitta', '4bc385554fb80a17357c3cb05e2fbe6507b160c5b6df47b8b6f8feeeeb9026b5'), ('ITEMS:Ring of the Shark', 'gameinfo:name:Ring of the Shark', '6a68e3736e61461ca9270968b1156fbad8fd0ca771c779a4152911ea46fffb30'), ('ITEMS:Shark Amulet', 'gameinfo:name:Shark Amulet', 'b524e2e1757017a530f003a872a8df14ba4543945b667395ab023632de3de6f3'), ('ITEMS:Shark Fang', 'gameinfo:name:Shark Fang', '2757005625177b779bac3b7e936492bf38d4cf11018214afd8b9036d3282da62')]
+
+class RegistryB4Provisional(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import registry_inventory as inv
+        loaded=json.loads(subprocess.run(['node',str(ROOT/'tools/check_refs_load.js'),str(ROOT)],capture_output=True,check=True).stdout)
+        cls.raw=loaded['data']
+        cls.rows=inv.inventory(cls.raw,json.loads((ROOT/'registry/pins.json').read_text()))
+        cls.decisions=json.loads((ROOT/'registry/decisions.json').read_text())
+        cls.held=cls.decisions[-1]
+
+    def checked(self, rows, decisions):
+        from build_registry import check_errors
+        errors=check_errors(rows,[],[],decisions,[])
+        return errors,build_edges(rows,decisions)
+
+    def test_B4_P01_held_exact(self):
+        """B4-P01-held-exact"""
+        self.assertEqual([(x['a'],x['b'],x['fingerprints']['b']) for x in self.held['relations']],B4_HELD)
+        self.assertEqual([x['id'] for x in self.decisions[:3]],['owner-2026-11-18-occult','owner-2026-11-12-occult-amulet-floor2','owner-2026-12-08-f1-items-review'])
+        errors,edges=self.checked(self.rows,[self.held]);self.assertEqual(errors,[])
+        index={pair(x['a'],x['b']):x for x in edges}
+        for a,b,h in B4_HELD:self.assertEqual(index[pair(a,b)]['status'],'confirmed')
+        self.assertEqual((len(json.loads((ROOT/'registry/ids.json').read_text())),len(json.loads((ROOT/'registry/aliases.json').read_text()))),(117,5))
+
+    def test_B4_P02_fingerprint_stability(self):
+        """B4-P02-fingerprint-stability"""
+        import copy
+        from registry_inventory import fingerprint
+        raw=next(x for x in self.raw['SAO_GAMEINFO']['items'] if x.get('en')=='Amulet of the Nepenthes')
+        self.assertEqual(fingerprint(raw),B4_HELD[0][2])
+        self.assertEqual(fingerprint(dict(reversed(list(raw.items())))),B4_HELD[0][2])
+        self.assertEqual(fingerprint(json.loads(json.dumps(raw,indent=4))),B4_HELD[0][2])
+        for field in ('desc','obt','en','note','date'):
+            changed=copy.deepcopy(raw);changed[field]='mutated value'
+            rows=copy.deepcopy(self.rows);next(r for r in rows if r['source_key']==B4_HELD[0][1])['content_fingerprint']=fingerprint(changed)
+            errors,edges=self.checked(rows,[self.held]);self.assertTrue(any(e['code']=='E4' for e in errors))
+            self.assertNotEqual(next(e for e in edges if pair(e['a'],e['b'])==pair(*B4_HELD[0][:2]))['status'],'confirmed')
+            print('B4-P02 mutant',field,'caught E4; confirmed denied')
+
+    def test_B4_P03_provisional_deny(self):
+        """B4-P03-provisional-deny"""
+        import copy
+        for mutation in ('missing','hash','unknown','type','other','zhnames'):
+            rows=copy.deepcopy(self.rows);d=copy.deepcopy(self.held);d['relations']=d['relations'][:1];r=d['relations'][0]
+            if mutation=='missing':r.pop('fingerprints')
+            elif mutation=='hash':r['fingerprints']['b']='0'*64
+            elif mutation=='unknown':r['b']='gameinfo:name:unknown'
+            elif mutation=='type':next(x for x in rows if x['source_key']==r['b'])['type']='np'
+            else:r['b']=next(x['source_key'] for x in rows if x.get('key_kind')=='name_provisional' and x['source_key'].startswith('gameinfo:' if mutation=='other' else 'zhnames:') and x['source_key'] not in {b for a,b,h in B4_HELD})
+            errors,edges=self.checked(rows,[d]);self.assertTrue(any(x['code']=='E4' for x in errors));self.assertFalse(any(x['status']=='confirmed' for x in edges));print('B4-P03 mutant',mutation,'caught E4')
+        for f in ({'b':'A'*64},{'c':'0'*64},{'b':'bad'}):
+            d=copy.deepcopy(self.held);d['relations'][0]['fingerprints']=f
+            with self.assertRaises(ValidationError):validate('decisions',[d])
+
+    def test_B4_P04_no_inference(self):
+        """B4-P04-no-inference"""
+        from build_registry import resolve
+        ids=json.loads((ROOT/'registry/ids.json').read_text());aliases=json.loads((ROOT/'registry/aliases.json').read_text())
+        for a,b,h in B4_HELD:
+            row=next(x for x in self.rows if x['source_key']==b);v=resolve(row,ids,aliases,[])
+            self.assertEqual(v['method'],'name')
+            if b.endswith(':Dague glacé'):self.assertEqual((v['status'],v['target']),('unresolved',None))
+            else:self.assertEqual(v['target'],F1_DIRECT_EXPECTED[a])
+        a,b,h=B4_HELD[0];extra=dict(next(x for x in self.rows if x['source_key']==a),source_key='ITEMS:third',candidates=[])
+        _,edges=self.checked(self.rows+[extra],[self.held]);self.assertFalse(any('ITEMS:third' in (e['a'],e['b']) for e in edges))
+
+    def test_B4_P05_conflict(self):
+        """B4-P05-conflict"""
+        import copy
+        d=copy.deepcopy(self.held);d['id']='negative-fixture';d['relations']=d['relations'][:1];d['relations'][0]['relation']='different'
+        errors,edges=self.checked(self.rows,[self.held,d]);self.assertTrue(any(e['reason']=='conflicting_decisions' for e in errors))
+        self.assertEqual(next(e for e in edges if pair(e['a'],e['b'])==pair(*B4_HELD[0][:2]))['status'],'rejected')
+
+    def test_B4_P06_D4b_R083_N025(self):
+        """B4-P06-D4b-R083-N025; deferred assertion added at D1."""
+        _,edges=self.checked(self.rows,[self.held]);a='ITEMS:Dague glacé';b='gameinfo:name:Dague glacé'
+        self.assertEqual(next(e for e in edges if pair(e['a'],e['b'])==pair(a,b))['status'],'confirmed')
+        self.assertEqual(sum(x['a']==a and x['b']==b for x in self.held['relations']),1)
+        self.assertEqual(len(self.held['relations']),27)
+
 if __name__ == '__main__':
     sys.path.insert(0, str(ROOT / 'tests'))
     from registry_b2_test import RegistryB2

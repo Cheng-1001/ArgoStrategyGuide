@@ -39,6 +39,20 @@
                 "different",
                 "unconfirmed"
               ]
+            },
+            "fingerprints": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "b": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
             }
           },
           "required": [
