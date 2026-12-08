@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "name": "Cursed Hoof Shard",
+    "type": "it",
+    "source": "site",
+    "target": "it:shard_of_the_cursed_hoof",
+    "date": "2026-12-08",
+    "reason": "網站目前的物品鍵名（和遊戲英文不同）",
+    "evidence": "name_check_result_v2.md"
+  },
+  {
+    "name": "Fallen Artifact",
+    "type": "it",
+    "source": "site",
+    "target": "it:artifact_of_the_fallens",
+    "date": "2026-12-08",
+    "reason": "網站目前的物品鍵名（和遊戲英文不同）",
+    "evidence": "name_check_result_v2.md"
+  },
+  {
+    "name": "Ika Shell",
+    "type": "it",
+    "source": "site",
+    "target": "it:ika_carapace",
+    "date": "2026-12-08",
+    "reason": "網站目前的物品鍵名（和遊戲英文不同）",
+    "evidence": "name_check_result_v2.md"
+  },
+  {
+    "name": "紫紅球花種子",
+    "type": "it",
+    "source": "site",
+    "target": "it:allium_seed",
+    "date": "2026-12-08",
+    "reason": "網站目前的物品鍵名（和遊戲英文不同）",
+    "evidence": "name_check_result_v2.md"
+  },
+  {
+    "name": "Sentinel's Mace",
+    "type": "it",
+    "source": "site",
+    "target": "it:mace_of_the_sentinels",
+    "date": "2026-12-08",
+    "reason": "網站目前的物品鍵名（和遊戲英文不同）",
+    "evidence": "name_check_result_v2.md"
+  }
+]
