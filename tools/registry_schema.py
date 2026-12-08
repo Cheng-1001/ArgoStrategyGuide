@@ -15,3 +15,12 @@ def validate(kind, data, root=ROOT):
         keys = [record[key] for record in data]
         if len(keys) != len(set(keys)):
             raise ValueError(f'duplicate {kind} {key}')
+
+    if kind == 'review_controls':
+        keys=[(r['kind'], r['source_key']) for r in data['entries']]
+        if len(keys)!=len(set(keys)):
+            raise ValueError('E4 duplicate effective review control')
+        # An entry cannot simultaneously be a placeholder and deferred.
+        eligibility=[r['source_key'] for r in data['entries'] if r['kind']!='catalog_absence']
+        if len(eligibility)!=len(set(eligibility)):
+            raise ValueError('E4 conflicting review controls')

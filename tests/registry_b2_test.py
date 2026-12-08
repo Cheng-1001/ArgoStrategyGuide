@@ -107,6 +107,7 @@ def probe(case):
         for kind,value in data.items(): (root/'registry'/f'{kind}.json').write_text(json.dumps(value),encoding='utf-8')
         inv.write_json(root/'build/registry_sources.json',rows)
         try:
+            (root/'registry/review_controls.json').write_text(json.dumps(dict(schema_version=1,entries=[])))
             with patch.object(module,'ROOT',root),patch.object(module.subprocess,'run') as regenerate:
                 if case=='tool_bad': regenerate.side_effect=subprocess.CalledProcessError(1,['fixture-loader'])
                 result=module.main()

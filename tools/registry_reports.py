@@ -18,7 +18,9 @@ def similar(a,b):
 def queues(rows,edges):
     by_key={r['source_key']:r for r in rows}
     by_type=defaultdict(list)
-    for r in rows: by_type[r.get('type','it')].append(r)
+    for r in rows:
+        if r.get('id_eligibility')=='excluded_placeholder': continue
+        by_type[r.get('type','it')].append(r)
     edge_index={tuple(sorted((e['a'],e['b']))):e for e in edges}
     w5=[]; w7=[]; w12=[]
     for kind,items in sorted(by_type.items()):
@@ -200,6 +202,8 @@ def augment(report,rows,ids,edges,references=(),coverage=None,duplicates=()):
         record.update(type=row.get('type','it'),record_class=row.get('record_class','entity_source'),
                       key_kind=row.get('key_kind','source_locator'),source_only=row['source_key'] not in touched)
         if 'eqx' in row: record['eqx']=row['eqx']
+        for field in ('id_eligibility','source_fingerprint','content_fingerprint','catalog_absence'):
+            if field in row:record[field]=row[field]
     report['eqx']=dict(count=sum(bool(r.get('eqx')) for r in rows),
                        by_collection=dict(Counter(r['collection'] for r in rows if r.get('eqx'))),
                        source_keys=[r['source_key'] for r in rows if r.get('eqx')],
