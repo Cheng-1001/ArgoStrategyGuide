@@ -1,1 +1,1283 @@
-[]
+[
+  {
+    "id": "it:allium_flower",
+    "name": "Allium Flower",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "1838",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:allium_seed",
+    "name": "Allium Seed",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:amulet_of_the_nepenthes",
+    "name": "Amulet of the Nepenthes",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:ancestral_root",
+    "name": "Ancestral Root",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2202",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:archers_scroll",
+    "name": "Archer's Scroll",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:artifact_of_the_fallens",
+    "name": "Artifact of the Fallens",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2210",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:bandits_dagger",
+    "name": "Bandit's Dagger",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "1770",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:birch_log",
+    "name": "Birch Log",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2125",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:boar_hide",
+    "name": "Boar Hide",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2174",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:boar_meat",
+    "name": "Boar Meat",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "1957",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:bone_dust",
+    "name": "Bone Dust",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2194",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:bracelet_of_the_nepenthes",
+    "name": "Bracelet of the Nepenthes",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:bracelet_of_the_shark",
+    "name": "Bracelet of the Shark",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:christmas_mittens_red",
+    "name": "Christmas Mittens (3)",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:christmas_mittens_yellow",
+    "name": "Christmas Mittens (2)",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:colossus_pavise",
+    "name": "Colossus Pavise",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:copper_ingot",
+    "name": "Copper Ingot",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2399",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:corrupted_crystal",
+    "name": "Corrupted Crystal",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2173",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:corrupted_spore",
+    "name": "Corrupted Spore",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2172",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:crossbow_of_the_bandits",
+    "name": "Crossbow of the Bandits",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "1730",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:cursed_cloth",
+    "name": "Cursed Cloth",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2166",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:dagger_of_albal",
+    "name": "Dagger of Albal",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:elite_amulet",
+    "name": "Elite Amulet",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:elite_bracelet",
+    "name": "Elite Bracelet",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:elite_carapace",
+    "name": "Elite Carapace",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:elite_gloves",
+    "name": "Elite Gloves",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:enchanted_metal_piece",
+    "name": "Enchanted Metal Piece",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2220",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:enchanted_twig",
+    "name": "Enchanted Twig",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2198",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:essence_of_gorbel",
+    "name": "Essence of Gorbel",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2181",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:fangs_of_albal",
+    "name": "Fangs of Albal",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2177",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:flower_of_a_nepenthes",
+    "name": "Flower of a Nepenthes",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:forgotten_shield",
+    "name": "Forgotten Shield",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2545",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:four_armed_halberd",
+    "name": "Four-Armed Halberd",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:fragment_of_the_bears_soul",
+    "name": "Fragment of the Bear's Soul",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2190",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:frost_dust",
+    "name": "Frost Dust",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2187",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:frozen_amulet",
+    "name": "Frozen Amulet",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:frozen_bracelet",
+    "name": "Frozen Bracelet",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:frozen_gloves",
+    "name": "Frozen Gloves",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:frozen_ring",
+    "name": "Frozen Ring",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:galiaths_axe",
+    "name": "Galiath's Axe",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:glacial_amulet",
+    "name": "Glacial Amulet",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:glacial_antenna",
+    "name": "Glacial Antenna",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:glacial_essence",
+    "name": "Glacial Essence",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:glacial_magic_shard",
+    "name": "Glacial Magic Shard",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2188",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:glacial_ring",
+    "name": "Glacial Ring",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:halberd_of_the_warden",
+    "name": "Halberd of the Warden",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2616",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:hammer_of_the_colossus",
+    "name": "Hammer of the Colossus",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2606",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:hard_glacial_hide",
+    "name": "Hard Glacial Hide",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2189",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:heart_of_nymbrea",
+    "name": "Heart of Nymbrea",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2186",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:hunters_quiver",
+    "name": "Hunter's Quiver",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:ika_carapace",
+    "name": "Ika Carapace",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2224",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:iron_ore",
+    "name": "Iron Ore",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2392",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:iron_quiver",
+    "name": "Iron Quiver",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:leaf_fragments",
+    "name": "Leaf Fragments",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2209",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:leg_of_a_spider",
+    "name": "Leg of a Spider",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:lostvayne",
+    "name": "Lostvayne",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:mace_of_the_sentinels",
+    "name": "Mace of the Sentinels",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2618",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:mages_scroll",
+    "name": "Mage's Scroll",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:magic_mycelium",
+    "name": "Magic Mycelium",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2196",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:magic_staff_of_the_revenants",
+    "name": "Magic Staff of the Revenants",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:magic_staff_of_the_ruins",
+    "name": "Magic Staff of the Ruins",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2572",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:magic_wood_shard",
+    "name": "Magic Wood Shard",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2191",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:metal_soul_piece",
+    "name": "Metal Soul Piece",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2218",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:mountain_stag_hide",
+    "name": "Mountain Stag Hide",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2182",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:nodachi_bow_stars_2",
+    "name": "Nodachi Bow ★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_bow_stars_3",
+    "name": "Nodachi Bow ★★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_bow_stars_4",
+    "name": "Nodachi Bow ★★★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_bow_stars_5",
+    "name": "Nodachi Bow ★★★★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_staff",
+    "name": "Nodachi Staff",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_stars_2",
+    "name": "Nodachi ★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_stars_3",
+    "name": "Nodachi ★★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_stars_4",
+    "name": "Nodachi ★★★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:nodachi_stars_5",
+    "name": "Nodachi ★★★★★",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:oak_log",
+    "name": "Oak Log",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2119",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:piece_of_spectral_mane",
+    "name": "Piece of Spectral Mane",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2206",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:putrefied_heart",
+    "name": "Putrefied Heart",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2170",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:reinforced_skeleton_bone",
+    "name": "Reinforced Skeleton Bone",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2195",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:rhitta",
+    "name": "Rhitta",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:ring_of_narax",
+    "name": "Ring of Narax",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "1449",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:ring_of_pumba",
+    "name": "Ring of Pumba",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2476",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:ring_of_the_fallen",
+    "name": "Ring of the Fallen",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2484",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:ring_of_the_nepenthes",
+    "name": "Ring of the Nepenthes",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:ring_of_the_shark",
+    "name": "Ring of the Shark",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:shard_of_the_cursed_hoof",
+    "name": "Shard of the Cursed Hoof",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2207",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:shark_amulet",
+    "name": "Shark Amulet",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:shark_carapace",
+    "name": "Shark Carapace",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2204",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:shark_fang",
+    "name": "Shark Fang",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:skeletal_sword",
+    "name": "Skeletal Sword",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2605",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:skeleton_bone",
+    "name": "Skeleton Bone",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2192",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:skull_of_a_wolf",
+    "name": "Skull of a Wolf",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:slime_core",
+    "name": "Slime Core",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2180",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:slime_jelly",
+    "name": "Slime Jelly",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2179",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:small_purse",
+    "name": "Small Purse",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2156",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:soul_of_the_herald",
+    "name": "Soul of the Herald",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2215",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:soul_of_the_reaper",
+    "name": "Soul of the Reaper",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2214",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:soul_of_the_ruins",
+    "name": "Soul of the Ruins",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2157",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:soul_of_the_warden",
+    "name": "Soul of the Warden",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2216",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:spectral_cloth",
+    "name": "Spectral Cloth",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2208",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:spider_cloak",
+    "name": "Spider Cloak",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:spider_cloth",
+    "name": "Spider Cloth",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2205",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:spider_gloves",
+    "name": "Spider Gloves",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:spider_ring",
+    "name": "Spider Ring",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:spider_thread",
+    "name": "Spider Thread",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2158",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:swordsmans_scroll",
+    "name": "Swordsman's Scroll",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:sylvan_bark",
+    "name": "Sylvan Bark",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2201",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:sylvan_bow",
+    "name": "Sylvan Bow",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "1569",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:sylvan_bowstring",
+    "name": "Sylvan Bowstring",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2200",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:sylvan_pavise",
+    "name": "Sylvan Pavise",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2540",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:sylvan_staff",
+    "name": "Sylvan Staff",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "equip",
+        "id": "2570",
+        "sid": "snapshot:equip.js"
+      }
+    ]
+  },
+  {
+    "id": "it:sylve_sprout",
+    "name": "Sylve Sprout",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2197",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:titan_bark",
+    "name": "Titan Bark",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2203",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:wheat",
+    "name": "Wheat",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "1834",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:wheat_seeds",
+    "name": "Wheat Seeds",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:wolf_fangs",
+    "name": "Wolf Fangs",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2176",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:wolf_fur",
+    "name": "Wolf Fur",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": []
+  },
+  {
+    "id": "it:wood_heart",
+    "name": "Wood Heart",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2199",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:worn_leather",
+    "name": "Worn Leather",
+    "created_at": "2026-12-08",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "props",
+        "id": "2183",
+        "sid": "snapshot:props.js"
+      }
+    ]
+  }
+]
