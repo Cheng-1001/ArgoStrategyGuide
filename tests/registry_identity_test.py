@@ -684,6 +684,39 @@ class RegistryB4Candidates(unittest.TestCase):
         b=self.bundle(rows,rep['relations'],rep['records'],ids);expected={r['source_key'] for r in rows if r['record_class']=='entity_source'}
         keys=[r['source_key'] for r in b['source_destinations']];self.assertEqual(len(keys),len(set(keys)));self.assertEqual(set(keys),expected)
         self.assertEqual(sum(b['summary']['by_source_status'].values()),len(expected))
+        # Independently decode every Markdown JSON section, not a renderer-derived subset.
+        import copy,re
+        complete=json.loads((ROOT/'build/registry_id_candidates.json').read_text())
+        markdown=(ROOT/'build/registry_id_candidates.md').read_text()
+        section_pattern=r'^## ([^\n]+)\n\n```json\n(.*?)\n```\n'
+        def assert_equivalent(text):
+            sections=re.findall(section_pattern,text,re.M|re.S)
+            self.assertEqual(len(sections),len({name for name,payload in sections}))
+            decoded={name:json.loads(payload) for name,payload in sections}
+            self.assertEqual(set(decoded),set(complete))
+            # Type-sensitive full comparison also distinguishes JSON true from 1.
+            self.assertTrue(json.dumps(decoded,ensure_ascii=False,sort_keys=True)==
+                            json.dumps(complete,ensure_ascii=False,sort_keys=True),
+                            'M2 complete recursive JSON/Markdown mismatch')
+        assert_equivalent(markdown)
+        held=next(g for g in complete['groups'] if set(g['group_key'])=={'ITEMS:Violet Broken Fragments','props:2211'})
+        self.assertEqual(held['status'],'held_deferred');self.assertTrue(held['decision_ids']);self.assertTrue(held['name_basis'])
+        self.assertEqual(len(held['members']),2)
+        for member in held['members']:self.assertTrue(member['decision_ids'])
+        groups_pattern=r'^## groups\n\n```json\n.*?\n```\n'
+        missing_groups=re.sub(groups_pattern,'',markdown,count=1,flags=re.M|re.S)
+        with self.assertRaises(AssertionError):assert_equivalent(missing_groups)
+        print('M2 omitted groups section caught')
+        # Every held-group field, and every member field, must survive rendering.
+        for location,fields in (('group',list(held)),('member',list(held['members'][0]))):
+            for field in fields:
+                groups=copy.deepcopy(complete['groups'])
+                target=next(g for g in groups if g['group_key']==held['group_key'])
+                del (target if location=='group' else target['members'][0])[field]
+                replacement='## groups\n\n```json\n'+json.dumps(groups,ensure_ascii=False,sort_keys=True,indent=2)+'\n```\n'
+                mutant=re.sub(groups_pattern,lambda match:replacement,markdown,count=1,flags=re.M|re.S)
+                with self.assertRaises(AssertionError):assert_equivalent(mutant)
+                print('M2 omitted',location,field,'caught')
 
 
 B4_CONTROLS9 = [('ITEMS:Unknown Logs', '3fbab7698420094d335ae2389d6aaeb290de9772574d0211b8dd9403edc4dd26'), ('ITEMS:Ika Armour Set', '69695a02c7a3d3c99ccd991fa73bb73229ec638705757fd42bfd6728b231da3a'), ('ITEMS:Pickaxe', 'e0ded125ea4254fef05a47039ba8e7acb2178ed8e524fc4157d8d6c0ce642721'), ('ITEMS:Cursed Skeleton Mage Staff', '4bc1cf64394685611a18eb8dd0d17bd4550fef5fa000d4c0bb2d621e5c5cf017'), ('ITEMS:Cursed Skeleton Shaman Staff', '77e00f10c22cb64c12d24e213c8294ca439485bef2ff4df570e4c607f05a3333'), ('ITEMS:Curved Bow', '8414959cd30ac28527ac01b4c14e464e7e812416fe723f6c7e1e807112745712'), ('ITEMS:Dague glacé', '6ee41c843c0580fa51dabdb0195c6cb0e2ff26de3ccaf308382297fb81656990'), ('ITEMS:Sylvan Shaman Staff', '2780b3d8eeaf01cf0907edc001463ac4d6ab5ea3d758289c235b05c91f1faac8'), ('ITEMS:Violet Broken Fragments', '9473927ec0d2bd1cafd4c28879f78d15b18bec767f39c4e8517ae055bf96f468')]
