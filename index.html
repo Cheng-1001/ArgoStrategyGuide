@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="5ec844daa8">
+<meta name="sao-build" content="2ada524665">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -4365,7 +4365,7 @@ let ROUTE=null;
 function clearRoute(){ROUTE=null;world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());$("routeBar").hidden=true}
 $("routeX").onclick=e=>{e.stopPropagation();clearRoute()};
 function drawRoute(){world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());if(!ROUTE||!MP())return;
-  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號if(!pts.length)return;
+  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);if(!pts.length)return;   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號
   const ns="http://www.w3.org/2000/svg";const sv=document.createElementNS(ns,"svg");sv.setAttribute("class","route");sv.setAttribute("viewBox","0 0 1000 1000");
   const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts.map(p=>toPxX(p[1]).toFixed(1)+","+toPxZ(p[2]).toFixed(1)).join(" "));
   pl.setAttribute("fill","none");pl.setAttribute("stroke","#e8a23a");pl.setAttribute("stroke-width","3");pl.setAttribute("stroke-dasharray","8 6");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("stroke-linejoin","round");
