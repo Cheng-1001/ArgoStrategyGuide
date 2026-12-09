@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="34f7959cdf">
+<meta name="sao-build" content="3d76e7c593">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -1154,7 +1154,7 @@ const spotVisible=sp=>catOn(spotCat(sp))||(sp.tp&&catOn("tp"))||(sp.kind==="mob"
 const townCat=t=>t.tp?"tp":"land";
 const npcHit=(n,s)=>!!s&&norm(n.n+" "+npcN(n.n)+" "+npcEn(n.n)+" "+(NPCCAT[n.c]?NPCCAT[n.c][0]:"")+" "+NGRP[npcGrp(n.c)][0]+" "+n.c.replace(/([A-Z])/g," $1")).includes(s);
 // 搜尋時，名字（或類別）符合的 NPC 就算篩選關著也顯示（使用者 2026-11-03）
-const npcVisible=n=>(catOn("npc")&&!FILT["npc:"+npcGrp(n.c)])||npcHit(n,Sq());
+const npcVisible=n=>(catOn("npc")&&(SRCH_ALL||!FILT["npc:"+npcGrp(n.c)]))||npcHit(n,Sq());   // 搜尋時 NPC 分組篩選也不套用（換搜尋詞時清單才不會漏掉關著的分組，W3）
 // subtitle under a place title: confirmed French in-game names (codex csrc, teleport tp, zone fr) that differ from the title, then Chinese (user 2026-11-04)
 // official Chinese names of monsters / places / NPCs (zhnames.js, user 2026-11-07「1也改」): shown as the title, the English name below; data still keyed by English
 const ZHO=window.SAO_ZHNAMES||{},ZMOB=ZHO.mobs||{},ZMOBN=ZHO.mobsByName||{},ZPL=ZHO.places||{},ZNPC=ZHO.npcs||{};
