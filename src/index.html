@@ -1236,7 +1236,6 @@ function openP(type,id,mode){if(type==="c")lastCls=id;else if(isDgP({type,id}))l
 let pending=null;
 // a place asked for from a panel / list: on the map tab move the big map; elsewhere open the floating map window
 // sel = index of the point the user clicked: drawn red and named in the title, the others stay numbered
-// phones never open the floating map: they switch to the map tab and centre the point there
 // 座標（站長 2026-12-09）：地圖分頁、同一層 → 移動大地圖（手機先關掉蓋住地圖的右側）；地圖分頁的別層座標和其他分頁 → 浮動地圖，不換樓層。電腦和手機一樣
 function showPoints(f,pts,title,onMap,sel){if(!FLOORS[f]||!FLOORS[f].map||(view==="map"&&f===FL)){goMapThen(f,onMap);return}
   const s=sel!=null&&sel>=0?sel:null,c=p=>`X ${p[0]} · Z ${p[1]}`;
@@ -1274,8 +1273,8 @@ function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.
   pBody.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{const [f,x,z]=b.dataset.rep.split("|").map(Number);
     // a quest step: the whole route in the floating window, zoomed to this step
     const rt=b.closest(".mqs")&&pBody.querySelector("[data-route]");
-    // 任務步驟（電腦和手機同一套）：不在地圖分頁、或步驟在別層 → 這個任務的浮動地圖，選取並移到被點的那一步；地圖分頁同層 → 下面的一般處理（移動大地圖）
-    if(rt){const Q=questById(rt.dataset.route);if(Q&&!(view==="map"&&Q.f===FL)){const li=b.closest("li"),k=[...li.parentNode.children].indexOf(li);
+    // 任務步驟（電腦和手機同一套）：不在地圖分頁、或步驟在別層（按鈕的樓層）→ 這個任務的浮動地圖（樓層和路線用任務自己的 Q.f／Q.steps），選取並移到被點的那一步；地圖分頁同層 → 下面的一般處理（移動大地圖）
+    if(rt){const Q=questById(rt.dataset.route);if(Q&&!(view==="map"&&f===FL)){const li=b.closest("li"),k=[...li.parentNode.children].indexOf(li);
       openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f);if(k>=0)RW.sel=k+1;rwFocus(x,z);return}}
     // outside the map tab, coordinates open in the floating map window (all coordinates listed next to this one, numbered)
     const par=b.parentElement,grp=par===pBody||!par?[]:[...par.querySelectorAll("[data-rep]")].map(e=>e.dataset.rep.split("|").map(Number)).filter(p=>p[0]===f);
@@ -1359,7 +1358,7 @@ function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id
   const gi=GI_SITE[id]||(offOf(id)&&GI_OID[offOf(id).e.oid]);
   return`${giHTML(gi)}  <h3 class="sec">取得方式</h3>
   ${srcRows?`<ul class="rows">${srcRows}</ul>`:""}${it.src?`<div class="note">${esc(it.src)}</div>`:""}${!srcRows&&!it.src?`<div class="note">目前沒有已知的取得方式。</div>`:""}
-  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">放大查看取得地點（另開視窗，可縮放）</button>`:""}
+  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
   <h3 class="sec">用途 <span class="c">${use.length?use.length+" 個任務，共 "+needTotal(id)+" 個":""}</span></h3>
   ${use.length?`<ul class="rows">${useRows}</ul>`:""}
   ${RECIPE_BY_MAT[id]?`<h3 class="sec">可以拿去製作 <span class="c">${RECIPE_BY_MAT[id].length}</span></h3>${recipeTable(RECIPE_BY_MAT[id])}`:""}
@@ -2071,7 +2070,7 @@ function questDetail(id){const Q=questById(id);if(!Q)return`<div class="note">�
   ${!Q.main&&qq.raw?`<div class="note">任務原文：${esc(qq.raw)}${qq.tnote?"<br>"+esc(qq.tnote):""}</div>`:""}
   <div class="note srcn">${Z.zh&&!Z.cont?"任務名稱"+(Z.d?"和說明":"")+"取自遊戲中文版的任務日誌（站長 2026-11-07 截圖）。":""}${Q.main?(FL>1&&qq.tip?"任務名稱、說明和獎勵取自遊戲中文版的任務日誌或任務追蹤（站長截圖），沒有截到的部分寫在上面的提示。"+(qq.wrev?"NPC 和英文任務名取自 wiki 主線表（2026-11-17 版）。":""):FL>1&&qq.wrev?"任務名稱、NPC、編號和獎勵取自 wiki 主線表（2026-11-17 版，寫的人依實際遊玩），說明是本站依 wiki 改寫；還沒有遊戲截圖。":FL>1?"說明、NPC、等級和獎勵取自 wiki 主線表（2026-11-10 新增，寫的人依實際遊玩），步驟和說明是本站改寫；還沒有遊戲截圖，任務追蹤的編號未知。":(Z.d?"":"說明取自 wiki 主線表，")+"步驟順序和座標取自參考互動地圖，文字是本站改寫。")+(qq.img?"步驟圖片是站長的遊戲截圖。":""):qq.src==="ref"?"任務、NPC、座標、數量和獎勵取自參考互動地圖，文字是本站改寫。":qq.src==="shot"?(qq.d?`任務名稱、說明、目標和獎勵取自站長的遊戲任務日誌截圖（${esc(qq.date||"")}，法文介面；名稱照遊戲顯示）。步驟是本站依目標改寫，標「任務說明」的是說明裡寫的做法。NPC 和位置還沒有截圖。`:`任務名稱和目標取自站長的任務追蹤截圖（${esc(qq.date||"")}；名稱照遊戲顯示），任務日誌還沒有截圖，說明和獎勵不知道。步驟是本站依目標改寫。NPC 和位置還沒有截圖。`):"任務需求和座標取自 wiki 支線表。物品產地是本站依怪物掉落和採集點推算的建議地點。"}</div>
   ${(qq.reps||[]).length?`<h3 class="sec">玩家回報 <span class="c">${qq.reps.length}</span></h3><ul class="rows">${qq.reps.map(r=>`<li><div class="lrow"><span class="th sm" style="--ring:var(--ok)" aria-hidden="true">📜</span><span class="t"><b>${r.qno?"#"+r.qno+" ":""}${esc(r.name)}</b><span>${r.step?"目前步驟："+esc(r.step):""}${r.x!=null?`・X ${r.x} · Z ${r.z}`:""}${r.reward?"・獎勵："+esc(r.reward):""}</span></span><span class="v">${repLink(r.id)}${r.by?`<br><span class="repby">${esc(r.by)}</span>`:""}</span></div></li>`).join("")}</ul>${qq.nRep?`<div class="muted" style="font-size:12px">任務編號 #${qq.n} 來自玩家回報 ${esc(qq.nRep)} 的任務追蹤截圖。</div>`:""}`:""}
-  ${FLOORS[f].map&&Q.steps.some(x=>x[1]!=null)?`<h3 class="sec">路線</h3>${routeMini(Q.steps,f)}<button class="btn" data-route="${esc(id)}">放大查看路線（另開視窗，可縮放）</button>`:""}`}
+  ${FLOORS[f].map&&Q.steps.some(x=>x[1]!=null)?`<h3 class="sec">路線</h3>${routeMini(Q.steps,f)}<button class="btn" data-route="${esc(id)}">查看路線</button>`:""}`}
 function mqCard(qq,i){const Z=qZ(qq)||{},meta=[qT(qq)!==qq.t&&qq.t,qq.npc&&("NPC "+qNpc(qq.npc)),qq.lv&&("等級 "+qq.lv)].filter(Boolean).map(esc).join("・");const id="mq"+FL+"_"+i;
   return`<button class="card qcard" data-key="q|${id}" data-go="q|${id}"><div class="mqh"><span class="mqn${qq.n?"":" nonum"}${qq.nEst?" est":""}" title="${qq.n?(qq.nEst?"遊戲任務編號（依順序推算）":"遊戲任務編號"):"遊戲編號未確認"}">${qq.n?qq.n:"·"}</span><div class="mqt"><b>${esc(qT(qq))}</b>${meta?`<span>${meta}</span>`:""}</div><div class="reward">${rewardText(qq)}</div></div>
   ${Z.d||qq.d?`<p class="qd">${esc(Z.d||qq.d)}</p>`:""}${qq.s.length?`<span class="muted" style="font-size:12px">${qq.s.length} 個步驟${qq.s.some(x=>x[1]!=null)?"・有路線圖":""}</span>`:""}</button>`}
@@ -4355,7 +4354,7 @@ let ROUTE=null;
 function clearRoute(){ROUTE=null;world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());$("routeBar").hidden=true}
 $("routeX").onclick=e=>{e.stopPropagation();clearRoute()};
 function drawRoute(){world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());if(!ROUTE||!MP())return;
-  const pts=ROUTE.q.s.map((x,k)=>[x[4]??(k+1),x[1],x[2],x[0]]).filter(p=>p[1]!=null);if(!pts.length)return;
+  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號if(!pts.length)return;
   const ns="http://www.w3.org/2000/svg";const sv=document.createElementNS(ns,"svg");sv.setAttribute("class","route");sv.setAttribute("viewBox","0 0 1000 1000");
   const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts.map(p=>toPxX(p[1]).toFixed(1)+","+toPxZ(p[2]).toFixed(1)).join(" "));
   pl.setAttribute("fill","none");pl.setAttribute("stroke","#e8a23a");pl.setAttribute("stroke-width","3");pl.setAttribute("stroke-dasharray","8 6");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("stroke-linejoin","round");
