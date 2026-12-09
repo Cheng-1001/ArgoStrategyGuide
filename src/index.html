@@ -4354,7 +4354,7 @@ let ROUTE=null;
 function clearRoute(){ROUTE=null;world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());$("routeBar").hidden=true}
 $("routeX").onclick=e=>{e.stopPropagation();clearRoute()};
 function drawRoute(){world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());if(!ROUTE||!MP())return;
-  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號if(!pts.length)return;
+  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);if(!pts.length)return;   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號
   const ns="http://www.w3.org/2000/svg";const sv=document.createElementNS(ns,"svg");sv.setAttribute("class","route");sv.setAttribute("viewBox","0 0 1000 1000");
   const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts.map(p=>toPxX(p[1]).toFixed(1)+","+toPxZ(p[2]).toFixed(1)).join(" "));
   pl.setAttribute("fill","none");pl.setAttribute("stroke","#e8a23a");pl.setAttribute("stroke-width","3");pl.setAttribute("stroke-dasharray","8 6");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("stroke-linejoin","round");
