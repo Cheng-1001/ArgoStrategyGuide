@@ -1534,7 +1534,7 @@ function gvRender(w){const [t,i]=w.hist[w.hist.length-1],el=w.el,B=el.querySelec
 function gvOpen(t,i){gvCloseAll();gvNew(t,i)}
 function gvClose(){const w=GVW.pop();if(w)w.el.remove();const top=GVW[GVW.length-1];if(top)top.el.querySelector(".gvx").focus()}
 function gvCloseAll(){while(GVW.length)gvClose()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length){e.stopImmediatePropagation();gvClose()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length&&!document.querySelector(".imgzoom")){e.stopImmediatePropagation();gvClose()}},true);   // 看圖視窗開著時先關它（W3 A-R5）
 window.__gv=()=>{const w=GVW[GVW.length-1];return{open:GVW.length>0,count:GVW.length,title:w?w.el.querySelector(".gvtitle").textContent:"",depth:w?w.hist.length:0}};
 // switch to another tab and open an entry there (查看圖鑑 / 查看配方); the card is scrolled into view
 let viewPending=null;
