@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="79d580fddf">
+<meta name="sao-build" content="f58e3dadb5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -4326,7 +4326,7 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   const sec=(title,n)=>{const h=document.createElement("div");h.className="zsec";h.dataset.k=title;h.innerHTML=`${title} <span class="mono">${n}</span><span class="zcv" aria-hidden="true"></span>`;
     h.onclick=()=>{if(ZOPEN.has(title))ZOPEN.delete(title);else ZOPEN.add(title);zfoldSync()};zl.appendChild(h)};
   const coord=(x,z)=>`<span class="mono muted" style="font-size:11px;margin-left:auto">X ${x} · Z ${z}</span>`;
-  const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
+  const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=pN(t)+" "+t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(pN(t))}</button><span class="zzh">${pN(t)!==t.n?esc(t.n)+"・":""}${t.tp?"傳送選單："+esc(t.tp):FL===1?"村鎮・無法傳送":"村鎮・傳送未知"}${t.zh&&pN(t)===t.n?"・"+esc(t.zh):""}</span>${coord(t.x,t.z)}</div>`;
     row.querySelector(".zn").onclick=()=>{centerOn(t.x,t.z,2.6);openP("t",t.id,"new")};zl.appendChild(row)};
   const spotRow=(x,noMons)=>{const st=STATUS[x.src];const row=document.createElement("div");row.className="zrow";row.dataset.s=x.id;
@@ -4340,11 +4340,11 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   if(catOn("land")&&lT.length+lS.length){sec(FL===1?"📍 地標（無法傳送）":"📍 地標（傳送選單還沒有資料）",lT.length+lS.length);lT.forEach(townRow);lS.forEach(x=>spotRow(x))}
   [["gather","⛏️ 採集點"],["wboss","🌋 世界王"],["dungeon","⚔️ 地下城"],["mob","🐾 怪物區"]].forEach(([k,title])=>{if(!catOn(k==="mob"?"area":k))return;const g=sp.filter(x=>x.kind===k);if(!g.length)return;sec(title,g.length);g.forEach(x=>spotRow(x))});
   const bossM=[...new Set(SPAWNS(FL).map(w=>w.m))];
-  [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=m.name+" "+(m.aka||[]).join(" ");
+  [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=mN(m)+" "+m.name+" "+(m.aka||[]).join(" ");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(mN(m))}</button><span class="zzh">${TYPE_ZH[m.type]}・${ws.length} 個重生點${ws.some(w=>w.u)?"・地下":""}</span></div><div class="spawnl">${ws.map(w=>`<button class="linkbtn mono" data-x="${w.x}" data-z="${w.z}">X ${w.x} · Z ${w.z}</button>`).join("")}</div>`;
     row.querySelector(".zn").onclick=()=>{centerOn(ws[0].x,ws[0].z,2.6);openP("m",m.id,"new")};row.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>repPin(+b.dataset.x,+b.dataset.z));zl.appendChild(row)})});
   const np=NPCM(FL).filter(npcVisible);
-  if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
+  if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=npcN(n.n)+" "+npcEn(n.n)+" "+n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
     row.innerHTML=`<div class="zhead"><button class="zn">${NGRP[c][1]} ${esc(npcN(n.n))}</button><span class="zzh">${npcN(n.n)!==npcEn(n.n)?esc(npcEn(n.n))+"・":""}${NGRP[c][0]}${n.u===2?"・地下室":n.u?"・地下":""}${n.src==="beta"?"・測試版資料":""}</span>${coord(n.x,n.z)}</div>`;
     row.querySelector(".zn").onclick=()=>{centerOn(n.x,n.z,2.8);openP("n",n.id,"new")};zl.appendChild(row)})})}
   const uz=unknownZones(FL).filter(z=>!userPos[FL][z]);
