@@ -209,6 +209,7 @@ def apply_review_controls(rows, controls, records=(), edges=()):
     for row in rows:
         row.pop('id_eligibility',None)
         row.pop('catalog_absence',None)
+        row.pop('placeholder_control',None)
     try:
         validate('review_controls', controls)
     except Exception as exc:
@@ -233,6 +234,12 @@ def apply_review_controls(rows, controls, records=(), edges=()):
             row['catalog_absence']=dict(e)
         else:
             row['id_eligibility']='excluded_placeholder' if e['kind']=='placeholder' else 'held_deferred'
+            if e['kind']=='placeholder':
+                # Provenance travels only after schema/key/fingerprint validation.
+                # W7's historical ledger needs this without reviving eligibility.
+                row['placeholder_control']={k:e[k] for k in (
+                    'kind','source_key','source_fingerprint','date','decided_by',
+                    'origin','evidence','reason')}
     return errors
 
 

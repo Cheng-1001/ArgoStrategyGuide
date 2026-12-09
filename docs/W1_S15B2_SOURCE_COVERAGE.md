@@ -96,3 +96,30 @@ D1 正式入口顯式讀取 registry/review_controls.json，缺檔或 schema／�
 控制來源指紋 canonical JSON 結構固定為 `{"source_key":原鍵,"raw_value":完整原始JSON值}`。原鍵與完整原始值都納入；null、缺欄位與陣列順序的差異保留，物件欄位順序不影響。27 個 b 與 9 個控制的完整 canonical UTF-8 內容及 SHA-256 隨 repo 外證據包交付；固定預期值寫入測試，測試不讀 repo 外輸入。
 
 catalog_absence schema 僅支援明確 equip／props collections 的 all_records 範圍，checked_source_keys 必須完整相等；catalog_snapshot_hash 對排序後的 `[{"source_key":鍵,"source_fingerprint":完整原值指紋},…]` 使用同一 canonical JSON 算法。來源、官網集合或內容變動即失效；有效 no_match_in_snapshot 與既有正向 candidate／confirmed 同時成立 E4。本批正式資料沒有任何 catalog_absence；僅隔離 fixture 測試，不將其作結案依據。
+
+### R0.5 補充決策：W7 定義與獨立帳務（2026-12-09 記錄）
+
+決策者 cheng，核准日期 2026-12-08；依 W1_S15B4_SPEC_v2 §6.2–6.4、§8。
+
+- D3-A：以未四捨五入 score≥0.82，或整組完全相等且至少兩項有效數值、至少一非零的 stats 成立。排除 null、布林、空／全零／單項，欄名及原始單位必須一致，不猜測跨語系欄名；只有 level＋rarity 不成立。
+- D3-B（由下列 2026-12-09 方案 B 補充）：現行合格低辨識力配對列於 W7_suppressed，原歷史配對另以 E 列帳，附原／新門檻、pair、score、matching_attributes、low_discrimination 原因、not_reviewed 結論、來源清冊及固定排序。它們不是 rejected，不寫入 decisions。
+- D3-C：只對新定義下有效 W7（目前兩組及未來新增者）逐 pair 要求 confirmed 或 rejected。兩組仍 pending，W7 未結案；suppressed 獨立未審，不得算作已結案。G2 維持 not_evaluated，不宣稱通過。
+- D3-D：catalog_absence 是受明確來源指紋、官網集合及完整內容快照約束的機制，失效重開 W7，正向關聯矛盾 E4；不由 note 啟用、不新增 rejected、不隱藏 W12。本批正式控制檔沒有此類資料，隔離測試不代表站長逐筆核准。
+
+測試使用相同來源／relations 單獨切換降噪，核對舊 W7 與新 W7／suppressed 的逐 pair 聯集、空交集、來源覆蓋和固定 SHA-256；不是只用減法推算。build 產物只供審查，本站資料與 resolver 不變。
+
+### W7 帳務方案 B（2026-12-09，cheng 核准）
+
+依《W1 S15-B4｜W7 帳務補充規格及續作指令 v1》，歷史與現行候選分兩層列帳，原停止 FAIL 不追認或覆寫。
+
+- V：現行有效 W7，2 組；仍為 pending，不宣告結案。
+- S：現行資格下只符合舊門檻的 W7_suppressed，1470 組、27 個來源，low_discrimination／not_reviewed。
+- E：新增 W7_excluded_placeholder，383 組、2 個有歷史配對的來源，excluded_placeholder／not_reviewed。Pickaxe 346、Ika Armour Set 37；Unknown Logs 控制仍在覆蓋表列出，歷史配對為 0。
+
+固定 BASE 的歷史 H=1855、L=1853；H=V∪S∪E，L=S∪E，三類兩兩無交集。同一來源／控制／關聯狀態下，只切換 D3 門檻：現行舊 W7 1472=V2+S1470；E 的完整集合及內容不受開關影響。H／L 舊固定雜湊保留，E 的固定雜湊由 BASE W7 與原已核准三筆控制名單獨立取得，測試不讀 repo 外檔案。
+
+E 僅為稽核分類，並非現行候選。共用 w7_pair_evidence 的相似度、matching_attributes、舊門檻與前置條件；有效排除來源符合舊門檻即直接進 E，不進新門檻分流。W5、W12、正式 relations 與 ID 候選維持排除；不建立任何佔位身份配對、ID 或 verdict，也不計 G2 已審或已結案。
+
+為傳遞 E 的有效控制出處，registry_inventory 在既有 schema／鍵／完整來源指紋驗證通過後，僅附加 placeholder_control 報告 metadata；每次驗證先清除舊 metadata。此為本次報告的直接資料相依，不變更 D1 控制或前三個 commit。普通來源及 deferred 不具有此資格；失效仍 E4／fail-closed。
+
+完整 V／S／E 逐 pair、控制來源鍵／日期／決策者／origin／evidence 與來源統計同時輸出於 registry_identity.json 及 registry_identity.md；registry_source_coverage.json／md 加列全部三筆 placeholder 的歷史配對數，包含零值。383 僅是本 BASE 驗收值，production 依實際來源、有效控制與共用舊條件重新計算，不讀歷史證據、不硬編383個 pair。

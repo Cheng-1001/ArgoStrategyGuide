@@ -5,7 +5,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from itertools import combinations
-from math import hypot
+from math import hypot, isfinite
 from registry_inventory import norm, TYPES, write_json
 
 
@@ -15,15 +15,60 @@ def similar(a,b):
                 for x in a.get('names',[a['name']]) for y in b.get('names',[b['name']])),default=0)
 
 
-def queues(rows,edges):
+def valid_stats(stats):
+    """Exact raw field/unit equality is checked separately; never translate units."""
+    if not isinstance(stats,(dict,list)) or len(stats)<2:return False
+    values=list(stats.values()) if isinstance(stats,dict) else stats
+    numbers=[]
+    for v in values:
+        if isinstance(v,bool) or v is None:return False
+        if isinstance(v,str):
+            m=re.fullmatch(r'([+-]?(?:\d+(?:\.\d+)?|\.\d+))(%|/s)?',v)
+            if not m:return False
+            v=float(m[1])
+        if not isinstance(v,(int,float)) or not isfinite(v):return False
+        numbers.append(v)
+    return any(v!=0 for v in numbers)
+
+
+OLD_W7_THRESHOLD='score>=0.82 OR two matching attributes OR multi-stat equality'
+NEW_W7_THRESHOLD='score>=0.82 OR exact valid multi-stat equality'
+
+
+def w7_pair_evidence(a,b):
+    """One legacy calculation shared by all three W7 ledger destinations."""
+    score=similar(a,b)
+    aa,bb=a.get('attributes',{}),b.get('attributes',{})
+    common=[k for k in ('level','rarity','stats')
+            if aa.get(k) not in (None,{},[]) and aa.get(k)==bb.get(k)]
+    stats=aa.get('stats')
+    distinct_stats='stats' in common and isinstance(stats,(dict,list)) and len(stats)>=2
+    return score,common,(score>=0.82 or len(common)>=2 or distinct_stats)
+
+
+def placeholder_provenance(row):
+    control=row.get('placeholder_control',{})
+    if (row.get('id_eligibility')=='excluded_placeholder'
+            and control.get('kind')=='placeholder'
+            and control.get('source_key')==row['source_key']
+            and control.get('source_fingerprint')==row.get('source_fingerprint')
+            and all(control.get(k) for k in ('origin','date','decided_by','evidence'))):
+        return control
+    return None
+
+
+def queues(rows,edges,w7_noise_filter=True):
     by_key={r['source_key']:r for r in rows}
     by_type=defaultdict(list)
+    w7_by_type=defaultdict(list)
     for r in rows:
+        w7_by_type[r.get('type','it')].append(r)
         if r.get('id_eligibility')=='excluded_placeholder': continue
         by_type[r.get('type','it')].append(r)
     edge_index={tuple(sorted((e['a'],e['b']))):e for e in edges}
-    w5=[]; w7=[]; w12=[]
-    for kind,items in sorted(by_type.items()):
+    w5=[]; w7=[]; w12=[]; suppressed=[]; excluded=[]
+    for kind,audit_items in sorted(w7_by_type.items()):
+        items=by_type.get(kind,[])
         site=[r for r in items if r.get('source_kind')!='catalog' and r.get('record_class','entity_source')=='entity_source']
         for a,b in combinations(site,2):
             distance=None
@@ -37,8 +82,10 @@ def queues(rows,edges):
                                npc_distance=distance,conclusion='pending'))
         official=[r for r in items if r.get('source_kind')=='catalog']
         official_keys={r['source_key'] for r in official}
-        for a in items:
+        for a in audit_items:
             if a.get('source_kind')=='catalog': continue
+            control=placeholder_provenance(a)
+            if a.get('id_eligibility')=='excluded_placeholder' and control is None:continue
             ak=a['source_key']
             # Existing non-rejected catalogue links are tracked by W12/confirmed.
             if any(e['status'] in ('candidate','confirmed') and
@@ -47,20 +94,47 @@ def queues(rows,edges):
             for b in official:
                 key=tuple(sorted((ak,b['source_key'])))
                 if key in edge_index: continue
-                score=similar(a,b)
-                aa,bb=a.get('attributes',{}),b.get('attributes',{})
-                common=[k for k in ('level','rarity','stats') if aa.get(k) not in (None,{},[]) and aa.get(k)==bb.get(k)]
-                stats=aa.get('stats')
-                distinct_stats='stats' in common and isinstance(stats,(dict,list)) and len(stats)>=2
-                if score>=0.82 or len(common)>=2 or distinct_stats:
+                absence=a.get('catalog_absence',{})
+                if b['source_key'] in absence.get('checked_source_keys',[]):continue
+                score,common,old_qualifies=w7_pair_evidence(a,b)
+                if control is not None:
+                    # Audit only: never enter the new-threshold branch or live queues.
+                    if old_qualifies:
+                        excluded.append(dict(type=kind,a=ak,b=b['source_key'],source_key=ak,
+                            score=score,name_similarity=round(score,6),matching_attributes=common,
+                            old_threshold=OLD_W7_THRESHOLD,exclusion_reason='excluded_placeholder',
+                            placeholder_control=dict(control),conclusion='not_reviewed'))
+                    continue
+                new_qualifies=score>=0.82 or ('stats' in common
+                    and valid_stats(a.get('attributes',{}).get('stats'))
+                    and valid_stats(b.get('attributes',{}).get('stats')))
+                if new_qualifies or (not w7_noise_filter and old_qualifies):
                     w7.append(dict(type=kind,a=ak,b=b['source_key'],name_similarity=round(score,6),matching_attributes=common,conclusion='pending'))
+                elif old_qualifies:
+                    suppressed.append(dict(type=kind,a=ak,b=b['source_key'],score=score,name_similarity=round(score,6),matching_attributes=common,
+                        old_threshold=OLD_W7_THRESHOLD,new_threshold=NEW_W7_THRESHOLD,
+                        suppression_reason='low_discrimination',conclusion='not_reviewed'))
     for e in edges:
         if e['status']!='candidate': continue
         score=90 if any(r.startswith('legacy_') for r in e['reasons']) else 60 if 'name_match' in e['reasons'] else 30
         w12.append(dict(e,type=by_key[e['a']].get('type','it'),confidence=score,
                         confidence_basis='legacy cross-reference' if score==90 else 'name only' if score==60 else 'other candidate evidence'))
     w12.sort(key=lambda r:(-r['confidence'],r['a'],r['b']))
-    return dict(W5=w5,W7=w7,W12=w12)
+    excluded.sort(key=lambda r:(r['a'],r['b']))
+    placeholder_coverage=[dict(source_key=r['source_key'],historical_pair_count=sum(
+        e['source_key']==r['source_key'] for e in excluded),placeholder_control=placeholder_provenance(r))
+        for r in sorted(rows,key=lambda r:r['source_key']) if placeholder_provenance(r)]
+    def source_counts(seq):
+        return dict(sorted(Counter(e['a'] for e in seq).items()))
+    accounting={name:dict(pairs=len(seq),source_count=len(source_counts(seq)),by_source=source_counts(seq))
+                for name,seq in [('V',w7),('S',suppressed),('E',excluded)]}
+    return dict(W5=w5,W7=w7,W12=w12,
+                W7_suppressed=sorted(suppressed,key=lambda r:(r['a'],r['b'])),
+                W7_suppressed_sources=sorted({r['a'] for r in suppressed}),
+                W7_excluded_placeholder=excluded,
+                W7_placeholder_coverage=placeholder_coverage,W7_accounting=accounting,
+                W7_closed=not bool(w7))
+
 
 
 def slug(name):
@@ -242,11 +316,12 @@ def identity_md(report):
                 [[k,v['source_records'],v['source_only'],*[v['relations'][s] for s in ('candidate','confirmed','rejected')]] for k,v in report['summary']['by_type'].items()])
     text+='\nsource_only 的單位是來源紀錄，關聯的單位是無向配對，不能相加當身份總數。\n\n'
     text+='EQX 衍生裝備：'+str(report['eqx']['count'])+' 筆（'+', '.join(k+'='+str(v) for k,v in sorted(report['eqx']['by_collection'].items()))+'），已包含於 ITEMS:／SAO23_ITEMS: 來源，不重複計數。\n\n'
-    for code in ('W5','W7','W12'):
+    for code in ('W5','W7','W7_suppressed','W7_excluded_placeholder','W12'):
         text+='## '+code+'（'+str(len(report[code]))+' 筆）\n\n'
         text+=table(['種類','來源 A','來源 B','證據／排名','結論'],[[r['type'],r['a'],r['b'],
             json.dumps({k:v for k,v in r.items() if k not in ('a','b','type','conclusion')},ensure_ascii=False,sort_keys=True),
             r.get('conclusion','candidate；待人工確認')] for r in report[code]])+'\n'
+    text+='## W7 三類帳務與佔位覆蓋（含零配對）\n\n```json\n'+json.dumps(dict(accounting=report['W7_accounting'],placeholder_coverage=report['W7_placeholder_coverage']),ensure_ascii=False,sort_keys=True,indent=2)+'\n```\n\n'
     text+='## 有效人工配對證據\n\n```json\n'+json.dumps(report.get('manual_pair_evidence',[]),ensure_ascii=False,sort_keys=True,indent=2)+'\n```\n\n'
     text+='## name_provisional（'+str(len(report['name_provisional']))+' 筆）\n\n'
     text+=table(['種類','來源紀錄鍵','原始名稱'],[[r['type'],r['source_key'],r['name']] for r in report['name_provisional']])+'\n'
@@ -281,11 +356,16 @@ def write_reports(root,report,rows,ids,coverage=None):
     candidates=id_candidates(rows,ids,report['relations'],report['records'],report['errors'])
     write_json(out/'registry_id_candidates.json',candidates)
     candidate_md='# 新編號候選\n\n主清單僅尚無 ID 的候選組；完整 JSON 與下列內容相同，僅供人工審查。\n\n'
-    for section in ('summary','candidates','existing','held_excluded','group_review_required','existing_id_review','source_destinations'):
+    sections=['summary','candidates']+[key for key in candidates if key not in ('summary','candidates')]
+    for section in sections:
         candidate_md+='## '+section+'\n\n```json\n'+json.dumps(candidates[section],ensure_ascii=False,sort_keys=True,indent=2)+'\n```\n\n'
     (out/'registry_id_candidates.md').write_text(candidate_md,encoding='utf-8',newline='\n')
     if coverage is not None:
-        (out/'registry_source_coverage.md').write_text(coverage_md(coverage),encoding='utf-8',newline='\n')
+        coverage=dict(coverage,W7_placeholder_coverage=report['W7_placeholder_coverage'])
+        write_json(out/'registry_source_coverage.json',coverage)
+        text=coverage_md(coverage)+'\n## W7 佔位歷史配對覆蓋\n\n'+table(
+            ['來源鍵','歷史配對數','有效排除控制'],[[r['source_key'],r['historical_pair_count'],r['placeholder_control']] for r in report['W7_placeholder_coverage']])
+        (out/'registry_source_coverage.md').write_text(text,encoding='utf-8',newline='\n')
 
 
 def audit_fixture(records,references,expected):
