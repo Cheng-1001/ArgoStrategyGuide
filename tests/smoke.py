@@ -973,12 +973,14 @@ with sync_playwright() as p:
            "煉金術士": {"rows": ["淨化煉金術士", "煉金術士"], "npcs": ["n1_0", "n1_38"], "towns": []}}
     got = {}
     for term in EXP:
-        q = wp(1280, 900, "#f1-map"); q.fill("#q", term); q.wait_for_timeout(900); got[term] = zl(q)
+        q = wp(1280, 900, "#f1-map"); q.wait_for_timeout(1000)   # let the map finish loading first: the sequential-search bug (f949059a) only shows on a fully loaded map
+        q.fill("#q", term); q.wait_for_timeout(900); got[term] = zl(q)
         if term == "起始之鎮":
-            q.fill("#q", "煉金術士"); q.wait_for_timeout(900); q.fill("#q", "起始之鎮"); q.wait_for_timeout(900); got["seq"] = zl(q)
             q.fill("#q", "阿爾巴爾"); q.wait_for_timeout(900); got["boss"] = q.evaluate("()=>[...document.querySelectorAll('#zlist .zrow')].filter(r=>!r.hidden&&r.offsetParent).map(r=>r.textContent.trim().slice(0,6))")
             q.fill("#q", "Alchemist"); q.wait_for_timeout(900); got["en"] = zl(q)
         done(q)
+    # sequential search on a fresh, fully loaded map: 煉金術士 first (it does not draw 起始之鎮-工具), then 起始之鎮 (f949059a; before it the list and the map lost n1_30)
+    q = wp(1280, 900, "#f1-map"); q.wait_for_timeout(1000); q.fill("#q", "煉金術士"); q.wait_for_timeout(900); q.fill("#q", "起始之鎮"); q.wait_for_timeout(900); got["seq"] = zl(q); done(q)
     check(got["起始之鎮"] == EXP["起始之鎮"] and got["seq"] == EXP["起始之鎮"] and got["煉金術士"] == EXP["煉金術士"]
           and got["boss"] == ["阿爾巴爾首領"] and got["en"] == EN_BASE,
           f"W3 C-R1: map list rows found by official Chinese names, the same as the map markers (起始之鎮: town + 2 NPCs, also after another search; 煉金術士 2 + markers n1_0 n1_38; boss 阿爾巴爾; English same as the base) ({got})")
