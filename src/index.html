@@ -4443,7 +4443,7 @@ function setFloor(f){if(f===FL&&flTrig.dataset.ready)return;FL=f;flTrig.dataset.
 // phones: fold bar for every browse tab's filters (hidden on wider screens by CSS)
 function fbarSync(){document.querySelectorAll(".browse .filters").forEach(F=>{const b=F.querySelector(':scope>.fbar [data-t="fopen"]');if(!b)return;
   const gs=[...F.querySelectorAll(":scope>.fbar~.fgroup")].filter(g=>!g.hidden);b.hidden=!gs.length;
-  let n=0;gs.forEach(g=>{g.querySelectorAll(".chips").forEach(c=>{const a=c.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")n++});
+  let n=0;gs.forEach(g=>{g.querySelectorAll(".chips").forEach(c=>{const d=c.dataset.def;if(d){const on=c.querySelector('.chip[aria-pressed="true"]');if(on&&on.dataset.v!==d)n++;return}const a=c.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")n++});   // 有 data-def 的看預設值（W3 A-R6）
     g.querySelectorAll("select").forEach(x=>{if(x.selectedIndex>0)n++});g.querySelectorAll("input[type=checkbox]").forEach(x=>{if(x.checked)n++});g.querySelectorAll("input[type=number]").forEach(x=>{if(x.value)n++})});
   const op=F.classList.contains("fopen");b.textContent=`更多篩選${n?`（已調整 ${n} 項）`:""} ${op?"▴":"▾"}`;b.classList.toggle("act",!!n);b.setAttribute("aria-expanded",op)})}
 document.querySelectorAll(".browse .filters").forEach(F=>{const gs=F.querySelectorAll(":scope>.fgroup"),ns=F.querySelectorAll(":scope>.note");if(gs.length<2&&!ns.length)return;
