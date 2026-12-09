@@ -1268,7 +1268,7 @@ function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.
   // centre pop-up and the page stays; a link to another class / dungeon switches the page itself
   pBody.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const [t,i]=b.dataset.go.split("|");
     if(document.body.classList.contains("cls-inline")){const n=gvNorm(t,i),c=INL[view];if(c&&c.ok({type:n[0],id:n[1]}))openP(n[0],n[1],"new");else gvOpen(t,i);return}
-    openP(t,i,"push")}));
+    gvOpen(t,i)}));   // 站長 2026-12-09：右側資料裡連到其他資料一律開彈出視窗，右側不換
   pBody.querySelectorAll("[data-goview]").forEach(b=>b.addEventListener("click",()=>{const [v,t,i]=b.dataset.goview.split("|");gvOpen(t,i)}));
   pBody.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{const [f,x,z]=b.dataset.rep.split("|").map(Number);
     // a quest step: the whole route in the floating window, zoomed to this step
