@@ -1489,5 +1489,236 @@
     ],
     "limitations": "只涵蓋這次審查列出的第 1 層物品關聯；不自動擴大到其他物品，不做遞移推論。",
     "history": []
+  },
+  {
+    "id": "owner-2026-12-08-f1-held-provisional-review",
+    "date": "2026-12-08",
+    "decided_by": "cheng",
+    "scope": "第 1 層物品身份審查：held_provisional 27 組（含 R083 Dague glacé）",
+    "relations": [
+      {
+        "a": "ITEMS:Amulet of the Nepenthes",
+        "b": "gameinfo:name:Amulet of the Nepenthes",
+        "relation": "same",
+        "fingerprints": {
+          "b": "5d0f64f54395906b6989053ddd3fc9ef4df70095e8a4bea559db86f2d74de365"
+        }
+      },
+      {
+        "a": "ITEMS:Bracelet of the Nepenthes",
+        "b": "gameinfo:name:Bracelet of the Nepenthes",
+        "relation": "same",
+        "fingerprints": {
+          "b": "0c7e441c5e468881eb6fb5c936524e407d0aaa3c639f4b0062c94a881142ae39"
+        }
+      },
+      {
+        "a": "ITEMS:Bracelet of the Shark",
+        "b": "gameinfo:name:Bracelet of the Shark",
+        "relation": "same",
+        "fingerprints": {
+          "b": "77b94858926d1e3e811744a18e80b5d4ed0043c820b1e0e4c66dfe277d0022c1"
+        }
+      },
+      {
+        "a": "ITEMS:Colossus Pavise",
+        "b": "gameinfo:name:Colossus Pavise",
+        "relation": "same",
+        "fingerprints": {
+          "b": "4f4ad79a783bf0fd040f33aa2c03da6979a6b0209c1e55c8ca1719a1e6f2bc62"
+        }
+      },
+      {
+        "a": "ITEMS:Dagger of Albal",
+        "b": "gameinfo:name:Dagger of Albal",
+        "relation": "same",
+        "fingerprints": {
+          "b": "00eb7b57834f313e431fcc3b5fdcf22d3609a724778e7756820dfe0eff231b28"
+        }
+      },
+      {
+        "a": "ITEMS:Dague glacé",
+        "b": "gameinfo:name:Dague glacé",
+        "relation": "same",
+        "fingerprints": {
+          "b": "29c19787f3b1dc8f6a429fa5d91292447ef5af3a3ced1e5d986c4df474f381eb"
+        }
+      },
+      {
+        "a": "ITEMS:Elite Bracelet",
+        "b": "gameinfo:name:Elite Bracelet",
+        "relation": "same",
+        "fingerprints": {
+          "b": "48b7e9ba89e9fabb1324a041cb1f7720237ef598d472705088e3e34992912a0f"
+        }
+      },
+      {
+        "a": "ITEMS:Elite Carapace",
+        "b": "gameinfo:name:Elite Carapace",
+        "relation": "same",
+        "fingerprints": {
+          "b": "5933b91c7daf1e78c8d45626d30083a578c68e6cf86f0d1eed8e9aa388f8e877"
+        }
+      },
+      {
+        "a": "ITEMS:Elite Gloves",
+        "b": "gameinfo:name:Elite Gloves",
+        "relation": "same",
+        "fingerprints": {
+          "b": "db104b0985c31d4687b946c0d251b2dcbb179a26cd7ff4df5284cecd77d53133"
+        }
+      },
+      {
+        "a": "ITEMS:Four-Armed Halberd",
+        "b": "gameinfo:name:Four-Armed Halberd",
+        "relation": "same",
+        "fingerprints": {
+          "b": "c4b005b96b920cb393f4c8e39f0c2e9a2c9386137c55873f5d6f85a00bbfbc08"
+        }
+      },
+      {
+        "a": "ITEMS:Frozen Amulet",
+        "b": "gameinfo:name:Frozen Amulet",
+        "relation": "same",
+        "fingerprints": {
+          "b": "17a93e741d939a0ac118671f0445ca2347feaa7dbb7340984082cbeb557466e3"
+        }
+      },
+      {
+        "a": "ITEMS:Frozen Bracelet",
+        "b": "gameinfo:name:Frozen Bracelet",
+        "relation": "same",
+        "fingerprints": {
+          "b": "851e4af182dc97e30ad5b60f40bdd3f1bf1035ccb440058ba740168d9049aeaf"
+        }
+      },
+      {
+        "a": "ITEMS:Frozen Gloves",
+        "b": "gameinfo:name:Frozen Gloves",
+        "relation": "same",
+        "fingerprints": {
+          "b": "e170e7d24b8a5aaace014b096705239b768275318a6c0db3bcea90551402a8ae"
+        }
+      },
+      {
+        "a": "ITEMS:Frozen Ring",
+        "b": "gameinfo:name:Frozen Ring",
+        "relation": "same",
+        "fingerprints": {
+          "b": "b2e643a419c4aebdb1cf6b110da03bbd34133484f6ea92989217707ec1d78084"
+        }
+      },
+      {
+        "a": "ITEMS:Galiath's Axe",
+        "b": "gameinfo:name:Galiath's Axe",
+        "relation": "same",
+        "fingerprints": {
+          "b": "df0c3546a833a3cca3f1c3f7616abb3c17b1b124866333d945df28b5385f42b1"
+        }
+      },
+      {
+        "a": "ITEMS:Glacial Amulet",
+        "b": "gameinfo:name:Glacial Amulet",
+        "relation": "same",
+        "fingerprints": {
+          "b": "803878ceb4cd62ba66f6165b6267eebdcdd2d7a30c614ac96986b3f28b157594"
+        }
+      },
+      {
+        "a": "ITEMS:Glacial Antenna",
+        "b": "gameinfo:name:Glacial Antenna",
+        "relation": "same",
+        "fingerprints": {
+          "b": "290b0f097358f6415edb49ae0a5c56c52002446165106b26e67225c19574841a"
+        }
+      },
+      {
+        "a": "ITEMS:Glacial Essence",
+        "b": "gameinfo:name:Glacial Essence",
+        "relation": "same",
+        "fingerprints": {
+          "b": "290e8bf5344ef68ecafb66ede4d1398df00196c201eb8c616765a5a890457657"
+        }
+      },
+      {
+        "a": "ITEMS:Glacial Ring",
+        "b": "gameinfo:name:Glacial Ring",
+        "relation": "same",
+        "fingerprints": {
+          "b": "9164b2166a111bd49050bbcf53580283de0b58087cf8397ac9e1fe63197a509a"
+        }
+      },
+      {
+        "a": "ITEMS:Hunter's Quiver",
+        "b": "gameinfo:name:Hunter's Quiver",
+        "relation": "same",
+        "fingerprints": {
+          "b": "4c1ed6bf566c238904cdc8e27ce16c5bad003781834549e156e0386781842a6b"
+        }
+      },
+      {
+        "a": "ITEMS:Iron Quiver",
+        "b": "gameinfo:name:Iron Quiver",
+        "relation": "same",
+        "fingerprints": {
+          "b": "0cfb97f2b0066068ccf90ccd1ca58797050f40bfb2fa9414f310124c2edb8f56"
+        }
+      },
+      {
+        "a": "ITEMS:Lostvayne",
+        "b": "gameinfo:name:Lostvayne",
+        "relation": "same",
+        "fingerprints": {
+          "b": "7d571ee31aa7c9cc4461ca08a15f2166e09cb9cf55a5761d5e03b8294fa431d5"
+        }
+      },
+      {
+        "a": "ITEMS:Nodachi Staff",
+        "b": "gameinfo:name:Nodachi Staff",
+        "relation": "same",
+        "fingerprints": {
+          "b": "50cc3e5c3429af8bc0fc3fb0a60185c008fd1179e857de2bc282afc356ee2516"
+        }
+      },
+      {
+        "a": "ITEMS:Rhitta",
+        "b": "gameinfo:name:Rhitta",
+        "relation": "same",
+        "fingerprints": {
+          "b": "4bc385554fb80a17357c3cb05e2fbe6507b160c5b6df47b8b6f8feeeeb9026b5"
+        }
+      },
+      {
+        "a": "ITEMS:Ring of the Shark",
+        "b": "gameinfo:name:Ring of the Shark",
+        "relation": "same",
+        "fingerprints": {
+          "b": "6a68e3736e61461ca9270968b1156fbad8fd0ca771c779a4152911ea46fffb30"
+        }
+      },
+      {
+        "a": "ITEMS:Shark Amulet",
+        "b": "gameinfo:name:Shark Amulet",
+        "relation": "same",
+        "fingerprints": {
+          "b": "b524e2e1757017a530f003a872a8df14ba4543945b667395ab023632de3de6f3"
+        }
+      },
+      {
+        "a": "ITEMS:Shark Fang",
+        "b": "gameinfo:name:Shark Fang",
+        "relation": "same",
+        "fingerprints": {
+          "b": "2757005625177b779bac3b7e936492bf38d4cf11018214afd8b9036d3282da62"
+        }
+      }
+    ],
+    "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；審核網頁 decisions 快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；站長審查期間 2026-12-07～12-08；轉錄日期 2026-12-09",
+    "evidence": [
+      "站長逐筆確認（2026-12-07～12-08，審核網頁）",
+      "站長決策 D4-C／D4b（2026-12-08，cheng）：只對原 held 27 組加內容指紋受限例外"
+    ],
+    "limitations": "只涵蓋這 27 組；指紋失效就不再成立，須新增決定重新確認。不擴大到其他 gameinfo／zhnames provisional，不做遞移推論。R083 確認同一件，不建立正式 ID（N025 暫緩）。",
+    "history": []
   }
 ]

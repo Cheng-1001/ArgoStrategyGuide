@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "kind": "placeholder",
+      "source_key": "ITEMS:Unknown Logs",
+      "source_fingerprint": "3fbab7698420094d335ae2389d6aaeb290de9772574d0211b8dd9403edc4dd26",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Unknown Logs；B3 核准來源"
+      ],
+      "reason": "任務佔位（20 bûches de ???）"
+    },
+    {
+      "kind": "placeholder",
+      "source_key": "ITEMS:Ika Armour Set",
+      "source_fingerprint": "69695a02c7a3d3c99ccd991fa73bb73229ec638705757fd42bfd6728b231da3a",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Ika Armour Set；B3 核准來源"
+      ],
+      "reason": "任務佔位（3 件 Ika 防具合併）"
+    },
+    {
+      "kind": "placeholder",
+      "source_key": "ITEMS:Pickaxe",
+      "source_fingerprint": "e0ded125ea4254fef05a47039ba8e7acb2178ed8e524fc4157d8d6c0ce642721",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Pickaxe；B3 核准來源"
+      ],
+      "reason": "任務佔位（3 pioches，未指定種類）"
+    },
+    {
+      "kind": "deferred",
+      "source_key": "ITEMS:Cursed Skeleton Mage Staff",
+      "source_fingerprint": "4bc1cf64394685611a18eb8dd0d17bd4550fef5fa000d4c0bb2d621e5c5cf017",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Cursed Skeleton Mage Staff；B3 核准來源",
+        "原始審核快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；N021；UTC 2026-12-08T12:57:16.856Z（來源：Claude 回覆 v1；未獨立取得 raw 快照，不宣稱核對其原始 bytes）"
+      ],
+      "reason": "站長於第 1 層物品身份審查（審核網頁）選擇暫緩建立正式 ID；未記錄個別理由"
+    },
+    {
+      "kind": "deferred",
+      "source_key": "ITEMS:Cursed Skeleton Shaman Staff",
+      "source_fingerprint": "77e00f10c22cb64c12d24e213c8294ca439485bef2ff4df570e4c607f05a3333",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Cursed Skeleton Shaman Staff；B3 核准來源",
+        "原始審核快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；N022；UTC 2026-12-08T09:16:22.413Z（來源：Claude 回覆 v1；未獨立取得 raw 快照，不宣稱核對其原始 bytes）"
+      ],
+      "reason": "站長於第 1 層物品身份審查（審核網頁）選擇暫緩建立正式 ID；未記錄個別理由"
+    },
+    {
+      "kind": "deferred",
+      "source_key": "ITEMS:Curved Bow",
+      "source_fingerprint": "8414959cd30ac28527ac01b4c14e464e7e812416fe723f6c7e1e807112745712",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Curved Bow；B3 核准來源",
+        "原始審核快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；N023；UTC 2026-12-07T20:37:42.608Z（來源：Claude 回覆 v1；未獨立取得 raw 快照，不宣稱核對其原始 bytes）"
+      ],
+      "reason": "站長於第 1 層物品身份審查（審核網頁）選擇暫緩建立正式 ID；未記錄個別理由"
+    },
+    {
+      "kind": "deferred",
+      "source_key": "ITEMS:Dague glacé",
+      "source_fingerprint": "6ee41c843c0580fa51dabdb0195c6cb0e2ff26de3ccaf308382297fb81656990",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Dague glacé；B3 核准來源",
+        "原始審核快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；N025；UTC 2026-12-08T12:57:31.512Z（來源：Claude 回覆 v1；未獨立取得 raw 快照，不宣稱核對其原始 bytes）"
+      ],
+      "reason": "站長於第 1 層物品身份審查（審核網頁）選擇暫緩建立正式 ID；未記錄個別理由"
+    },
+    {
+      "kind": "deferred",
+      "source_key": "ITEMS:Sylvan Shaman Staff",
+      "source_fingerprint": "2780b3d8eeaf01cf0907edc001463ac4d6ab5ea3d758289c235b05c91f1faac8",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Sylvan Shaman Staff；B3 核准來源",
+        "原始審核快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；N114；UTC 2026-12-08T09:17:08.725Z（來源：Claude 回覆 v1；未獨立取得 raw 快照，不宣稱核對其原始 bytes）"
+      ],
+      "reason": "站長於第 1 層物品身份審查（審核網頁）選擇暫緩建立正式 ID；未記錄個別理由"
+    },
+    {
+      "kind": "deferred",
+      "source_key": "ITEMS:Violet Broken Fragments",
+      "source_fingerprint": "9473927ec0d2bd1cafd4c28879f78d15b18bec767f39c4e8517ae055bf96f468",
+      "date": "2026-12-08",
+      "decided_by": "cheng",
+      "origin": "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；B3 審查時決定",
+      "evidence": [
+        "f1_identity_input_v1.json SHA-256 968183f6c3a19ee7b64d45cdde445b6e9f54f4ca1be4068423a271b4e2f36dab；source_key=ITEMS:Violet Broken Fragments；B3 核准來源",
+        "原始審核快照 SHA-256 13a09c93fd4d643b0d8680fa51215f855448367e56031dd4a93018b7c09e6c43；N119；UTC 2026-12-08T09:16:53.215Z（來源：Claude 回覆 v1；未獨立取得 raw 快照，不宣稱核對其原始 bytes）"
+      ],
+      "reason": "站長於第 1 層物品身份審查（審核網頁）選擇暫緩建立正式 ID；未記錄個別理由"
+    }
+  ]
+}

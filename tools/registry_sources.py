@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 import sys
 sys.path.insert(0, str(ROOT / 'tools'))
-from registry_inventory import inventory, norm, coverage_bundle, write_json
+from registry_inventory import inventory, norm, coverage_bundle, write_json, apply_review_controls
+from registry_schema import validate
 
 
 def main():
@@ -24,6 +25,21 @@ def main():
     pins = json.loads((ROOT / 'registry/pins.json').read_text(encoding='utf-8'))
     bundle = coverage_bundle(loaded, pins, ROOT)
     rows = bundle['records']
+    try:
+        controls=json.loads((ROOT/'registry/review_controls.json').read_text(encoding='utf-8'))
+        validate('review_controls',controls)
+    except Exception as exc:
+        raise ValueError('E4 required review_controls unavailable or invalid: '+str(exc)) from exc
+    control_errors=apply_review_controls(rows,controls)
+    if control_errors:raise ValueError('E4 '+json.dumps(control_errors,ensure_ascii=False))
+    bundle['coverage']['identity_controls']=controls
+    excluded={r['source_key'] for r in rows if r.get('id_eligibility')=='excluded_placeholder'}
+    for ref in bundle['references']:
+        exact=['ITEMS:'+v[2:] for v in ref.get('legacy_targets',[]) if v.startswith('I:')]
+        matches=sorted(excluded.intersection(exact))
+        if matches:ref['identity_destination']=dict(status='excluded_placeholder',source_keys=matches)
+
+
     for filename, content in [('registry_source_coverage.json', bundle['coverage']),
                               ('registry_source_key_migrations.json', bundle['key_migrations']),
                               ('registry_references.json', bundle['references']),
