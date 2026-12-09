@@ -251,13 +251,17 @@ with sync_playwright() as p:
           "clicking one potion recipe selects only that card and opens its recipe panel")
     check(pg.locator('#lRc .rcard', has_text="Quality Health Potion I").first.locator('img[src="icons/recipes/quality_health_potion_i.png"]').count() == 1,
           "Quality Health Potion I uses the game icon from recicons.js (game icons win over the official catalogue)")
+    # W3 (owner 2026-12-09): a link in the side panel opens the other entry in the centre pop-up; the panel stays
     pg.locator("#pBody .lrow", has_text="Allium").first.click(); pg.wait_for_timeout(300)
-    check(pg.locator("#pBody .qmap svg").count() == 1 and pg.locator("#pBody .rnum").count() >= 1 and pg.locator("#pBody [data-imap]").count() == 1,
-          "material panel (Allium) shows a numbered map of where to get it")
-    icons = pg.eval_on_selector_all("#pBody .recipes .lrow .eslot.empty", "e=>e.map(x=>x.textContent.trim())")
+    GVB = "#gvLayer .gvback:last-child .gvbody"
+    check(pg.locator("#gvLayer .gvbox").count() == 1 and "Quality Health Potion I" in pg.inner_text("#pBody")
+          and pg.locator(GVB + " .qmap svg").count() == 1 and pg.locator(GVB + " .rnum").count() >= 1 and pg.locator(GVB + " [data-imap]").count() == 1,
+          "material (Allium) opens in a pop-up over the recipe panel and shows a numbered map of where to get it")
+    icons = pg.eval_on_selector_all(GVB + " .recipes .lrow .eslot.empty", "e=>e.map(x=>x.textContent.trim())")
     check(icons and "💍" not in icons, f"potion recipes under 可以拿去製作 use the potion icon ({set(icons)})")
-    pg.click("#pBody [data-imap]"); pg.wait_for_timeout(400)
-    check(pg.is_visible("#rwin") and pg.locator("#rwSvg polyline").count() == 0, "enlarged item map opens without a route line")
+    pg.click(GVB + " [data-imap]"); pg.wait_for_timeout(400)
+    check(pg.is_visible("#rwin") and pg.locator("#rwSvg polyline").count() == 0 and pg.locator("#gvLayer .gvbox").count() == 0,
+          "enlarged item map opens without a route line (the pop-up closes)")
     pg.click("#rwX") if pg.locator("#rwX").count() else None; pg.wait_for_timeout(150)
     pg.click("#pClose"); pg.wait_for_timeout(150)
     pg.goto(base + "#items"); pg.wait_for_timeout(300); pg.fill("#q", "Magic Mycelium"); pg.wait_for_timeout(300)
@@ -297,9 +301,9 @@ with sync_playwright() as p:
     pg.goto(base + "#recipes"); pg.wait_for_timeout(400)
     pg.locator("#lRc .rcard", has_text="Quality Health Potion II").first.click(); pg.wait_for_timeout(300)
     pg.locator("#pBody [data-go^='n|']").first.click(); pg.wait_for_timeout(300)
-    pg.locator("#pBody [data-rep]").first.click(); pg.wait_for_timeout(500)
+    pg.locator("#gvLayer .gvback:last-child .gvbody [data-rep]").first.click(); pg.wait_for_timeout(500)
     check(pg.is_visible("#rwin") and "#recipes" in pg.url and pg.locator("#rwSvg g:not(.refm)").count() == 1 and any(k in pg.inner_text("#rwTitle") for k in ("Alchemist", "煉金")),
-          "recipe -> Alchemist -> 在地圖上查看 opens the floating map window with one point, the recipes tab stays")
+          "recipe -> Alchemist (pop-up, W3) -> 在地圖上查看 opens the floating map window with one point, the recipes tab stays")
     pg.click("#rwX"); pg.click("#pClose"); pg.wait_for_timeout(150)
     pg.goto(base + "#classes"); pg.wait_for_timeout(400)
     check(pg.locator("#lCls .card").count() == 6 and pg.is_hidden("#codexTabs"), "classes tab lists the 6 classes")
@@ -410,9 +414,11 @@ with sync_playwright() as p:
     pg.goto(base + "#monsters"); pg.wait_for_timeout(400)
     pg.evaluate("[...document.querySelectorAll('#lMon .card')].find(c=>c.querySelector('b').textContent==='菁英樹人').click()"); pg.wait_for_timeout(300)
     pg.evaluate("[...document.querySelectorAll('#pBody [data-go=\"i|Sylvan Bow\"]')][0].click()"); pg.wait_for_timeout(300)
-    pb = pg.inner_text("#pBody")
-    check(pg.inner_text("#pBody h2") == "森林之弓" and "Sylvan Bow・Arc Sylvestre" in pg.inner_text("#pBody .phead .sub") and "取得方式" in pb and "菁英樹人" in pb, "a dropped weapon opens its equipment panel (official Chinese name, English and French below) with drop rate and map")
+    GVB = "#gvLayer .gvback:last-child .gvbody"   # W3: the dropped weapon opens in the pop-up; the monster panel stays
+    pb = pg.inner_text(GVB)
+    check(pg.inner_text(GVB + " h2") == "森林之弓" and "Sylvan Bow・Arc Sylvestre" in pg.inner_text(GVB + " .phead .sub") and "取得方式" in pb and "菁英樹人" in pb, "a dropped weapon opens its equipment panel (official Chinese name, English and French below) with drop rate and map")
     check("遊戲寫的取得方式" in pb and "怪物掉落：菁英樹人（0.5%）" in pb, "equipment panel shows the in-game Obtainable lines with a Chinese gloss")
+    pg.evaluate("document.querySelectorAll('.gvx').forEach(x=>x.click())"); pg.wait_for_timeout(150)
     pg.fill("#q", "Narax's Ring"); pg.wait_for_timeout(400)
     check(pg.locator("#lMon .card, #lEq .card, #lIt .card").count() >= 1 or "Ring of Narax" in pg.inner_text("body"), "old wiki item names still find the renamed item")
     pg.fill("#q", ""); pg.wait_for_timeout(200)
@@ -727,6 +733,223 @@ with sync_playwright() as p:
       document.getElementById('jmFix').offsetParent===null,[...document.querySelectorAll('#jfWrap .mbonly')].filter(e=>e.offsetParent).map(e=>e.textContent)]""")
     check(mb[:3] == [True, True, True] and len(mb[3]) == 1 and "電腦" in mb[3][0], f"phone: no header button; #jmfix only says to use a computer ({mb})")
     ph.close()
+
+    # ===== W3 small fixes (spec v10, owner 2026-12-09/10): side-panel rules and the UI-INV fixes =====
+    def wp(w, h, hsh):
+        q = b.new_page(viewport={"width": w, "height": h})
+        q.route("https://fonts.googleapis.com/**", lambda r: r.abort()); q.route("https://fonts.gstatic.com/**", lambda r: r.abort())
+        q.on("pageerror", lambda e: errs.append(str(e)))
+        q.goto(base + hsh); q.wait_for_timeout(500); return q
+    def raf(q): q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"); q.wait_for_timeout(50)
+    ST = """()=>({open:!document.getElementById('panel').hidden,title:(document.querySelector('#pBody h2')||{}).textContent||'',
+      body:(document.getElementById('pBody')||{}).textContent||'',floor:document.getElementById('flNo').textContent,hash:location.hash,
+      gv:document.querySelectorAll('#gvLayer .gvbox').length,gvTitle:[...document.querySelectorAll('.gvtitle')].map(x=>x.textContent).pop()||'',
+      rwin:!document.getElementById('rwin').hidden,rwTitle:document.getElementById('rwTitle').textContent,back:!document.getElementById('pBack').hidden,
+      world:document.querySelector('.world').style.transform,inline:document.body.classList.contains('cls-inline'),view:document.body.dataset.view,
+      img:(document.querySelector('#rwSvg image')||{getAttribute:()=>''}).getAttribute('href')||'',pin:document.querySelectorAll('.world .rpin').length})"""
+    def st(q): return q.evaluate(ST)
+    def card(q, key): q.evaluate("k=>{const c=document.querySelector(`.card[data-key=\"${k}\"]`);c.scrollIntoView();c.click()}", key); q.wait_for_timeout(300)
+    SEL = """()=>{const g=document.querySelector('#rwSvg g.rwsel rect');if(!g)return null;const x=+g.getAttribute('x')+(+g.getAttribute('width'))/2,y=+g.getAttribute('y')+(+g.getAttribute('height'))/2;
+      const r=document.getElementById('rwSvg').getBoundingClientRect(),c=g.getBoundingClientRect();return {x,y,dx:Math.abs((c.left+c.width/2)-(r.left+r.width/2))/r.width,dy:Math.abs((c.top+c.height/2)-(r.top+r.height/2))/r.height}}"""
+    # rule 1: changing floor closes the side panel, whatever it shows (desktop and phone)
+    for w, h in [(1280, 900), (390, 844)]:
+        q = wp(w, h, "#f1-equip"); card(q, "e|2475"); a = st(q)
+        q.evaluate("location.hash='#f2-equip'"); q.wait_for_timeout(500); b1 = st(q)
+        q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|2475")
+        q.evaluate("document.querySelector('.flcell[data-f=\"3\"]').click()"); q.wait_for_timeout(500); b2 = st(q)   # the floor picker (on a phone it sits under the full-screen panel, so click it from script)
+        q.goto(base + "#f1-monsters"); q.wait_for_timeout(500); q.locator("#lMon .card").first.click(); q.wait_for_timeout(300); m0 = st(q)
+        q.evaluate("location.hash='#f2-monsters'"); q.wait_for_timeout(500); m1 = st(q)
+        q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|2475"); q.evaluate("location.hash='#f1-monsters'"); q.wait_for_timeout(500); s1 = st(q)
+        check(a["open"] and not b1["open"] and b1["floor"] == "2F" and not b2["open"] and b2["floor"] == "3F" and m0["open"] and not m1["open"]
+              and s1["open"] == (w > 820), f"W3 rule 1 ({w}px): changing floor (address or floor picker) closes the side panel, equipment or monster; same-floor tab switch keeps it on desktop ({a['open']},{b1['open']},{b2['open']},{m1['open']},{s1['open']})")
+        # rule 2: a link to other data opens the pop-up; the panel stays and has no back button
+        q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|2475"); t0 = st(q)
+        q.locator("#pBody [data-go^='n|']").first.click(); q.wait_for_timeout(400); t1 = st(q)
+        check(t1["gv"] == 1 and t1["title"] == t0["title"] and not t1["back"] and t1["gvTitle"] and t1["gvTitle"] != t0["title"],
+              f"W3 rule 2 ({w}px): a link in the side panel opens a pop-up; the panel stays, no back button ({t1['gvTitle']} over {t1['title']})")
+        q.evaluate("document.querySelectorAll('.gvx').forEach(x=>x.click())")
+        # a coordinate outside the map tab: floating map, the tab and the panel stay (phones too)
+        q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|1760")
+        q.locator("#pBody [data-rep^='1|']").first.click(); q.wait_for_timeout(500); c1 = st(q)
+        check(c1["rwin"] and c1["open"] and c1["hash"] == "#f1-equip", f"W3 rule 2 ({w}px): a coordinate on the equipment tab opens the floating map; the panel and the tab stay ({c1['hash']}, rwin {c1['rwin']})")
+        # quest step outside the map tab: the quest's floating map, the clicked step selected and centred
+        q.goto(base + "#f1-quests"); q.wait_for_timeout(500); card(q, "q|mq1_2")
+        q.locator("#pBody .mqs [data-rep]").first.click(); q.wait_for_timeout(700); qs = st(q); sel = q.evaluate(SEL)
+        check(qs["rwin"] and qs["open"] and qs["view"] == "quests" and sel and sel["dx"] < 0.2 and sel["dy"] < 0.2,
+              f"W3 rule 2 ({w}px): a quest step opens the quest's floating map with that step selected in the middle; the quest panel stays ({sel})")
+        q.close()
+    # desktop map tab: same floor moves the big map, another floor opens the floating map (nothing else moves)
+    q = wp(1280, 900, "#f1-equip"); card(q, "e|1760"); q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(800)
+    q.locator("#pBody [data-rep^='1|']").first.click(); q.wait_for_timeout(600); sm = st(q)
+    check(sm["open"] and not sm["rwin"] and sm["pin"] == 1 and sm["floor"] == "1F", f"W3 rule 2: on the map tab a same-floor coordinate moves the big map, no floating map ({sm['pin']}, {sm['rwin']})")
+    q.wait_for_timeout(600); m0 = st(q)
+    q.locator("#pBody [data-rep='2|94|-425']").first.click(); q.wait_for_timeout(700); m1 = st(q)
+    mk = q.evaluate("""()=>{const g=[...document.querySelectorAll('#rwSvg g:not(.refm) rect')][0];if(!g)return null;return [+g.getAttribute('x')+(+g.getAttribute('width'))/2,+g.getAttribute('y')+(+g.getAttribute('height'))/2]}""")
+    check(m1["rwin"] and m1["floor"] == "1F" and m1["hash"] == "#f1-map" and m1["title"] == m0["title"] and m1["body"] == m0["body"] and m1["world"] == m0["world"]
+          and "X 94 · Z -425" in m1["rwTitle"] and "2" in m1["img"].split("/")[-1] and mk and abs(mk[0] - 544.3) < 1 and abs(mk[1] - 299.9) < 1,
+          f"W3 rule 2: on the map tab another floor's coordinate opens floor 2's floating map at X 94 Z -425; floor, address, panel and big map unchanged ({m1['img']}, {mk})")
+    q.close()
+    # quest steps on the map tab: same floor moves the big map; another floor (controlled: a floor-2 quest opened on floor 1) opens that floor's map
+    q = wp(1280, 900, "#f1-quests"); card(q, "q|mq1_2"); q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(800)
+    q.locator("#pBody .mqs [data-rep]").first.click(); q.wait_for_timeout(600); qm = st(q)
+    check(not qm["rwin"] and qm["pin"] == 1 and qm["floor"] == "1F", f"W3 rule 2: on the map tab a same-floor quest step moves the big map ({qm['pin']})")
+    q.goto(base + "#f1-quests"); q.wait_for_timeout(500)
+    q.evaluate("()=>{const c=document.querySelector('#lQ .card[data-go^=\"q|\"]');c.dataset.go='q|mq2_19';c.click()}"); q.wait_for_timeout(300)   # controlled set-up (not a player path)
+    q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(900); k0 = st(q)
+    q.locator("#pBody .mqs [data-rep='2|-6|181']").first.click(); q.wait_for_timeout(800); k1 = st(q); sel = q.evaluate(SEL)
+    check(k0["open"] and k1["rwin"] and k1["floor"] == "1F" and k1["hash"] == "#f1-map" and k1["title"] == k0["title"] and k1["body"] == k0["body"] and k1["world"] == k0["world"]
+          and "2" in k1["img"].split("/")[-1] and sel and abs(sel["x"] - 497.2) < 1 and abs(sel["y"] - 585.2) < 1,
+          f"W3 rule 2 (controlled set-up): a floor-2 quest step on the floor-1 map opens floor 2's quest map with the step selected; nothing else moves ({k1['img']}, {sel})")
+    q.close()
+    # route and drop locations on the map tab are drawn on the big map; numbers match the floating map; cleared on floor change
+    q = wp(1280, 900, "#f1-quests"); card(q, "q|mq1_2")
+    q.click("#pBody [data-route]"); q.wait_for_timeout(500); lab_win = st(q)["rwTitle"].split("・")[0]; q.click("#rwX")
+    q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(800); q.click("#pBody [data-route]"); q.wait_for_timeout(600)
+    rt = q.evaluate("()=>({route:document.querySelectorAll('.world .route').length,line:document.querySelectorAll('.world .route polyline').length,bar:!document.getElementById('routeBar').hidden,name:document.getElementById('routeName').textContent,rwin:!document.getElementById('rwin').hidden})")
+    q.click("#routeX"); q.wait_for_timeout(200)
+    rx = q.evaluate("()=>({route:document.querySelectorAll('.world .route,.world .rstep').length,bar:!document.getElementById('routeBar').hidden})")
+    check(rt["route"] == 1 and rt["bar"] and not rt["rwin"] and rt["name"].split("・")[0] == lab_win and lab_win.startswith("主線 #") and rx["route"] == 0 and not rx["bar"],
+          f"W3 rule 2: on the map tab the quest route is drawn on the big map with the same label as its floating map ({rt['name']} / {lab_win}); ✕ clears it")
+    q.close()
+    q = wp(1280, 900, "#f1-items"); card(q, "i|Wolf Fur"); q.click("#pBody [data-imap]"); q.wait_for_timeout(600)
+    win = q.evaluate("()=>[...document.querySelectorAll('#rwSvg g:not(.refm)')].filter(g=>g.querySelector('title')).map(g=>[g.querySelector('text').textContent,g.querySelector('title').textContent])")
+    q.click("#rwX"); q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(800); q.click("#pBody [data-imap]"); q.wait_for_timeout(600)
+    big = q.evaluate("()=>({pts:[...document.querySelectorAll('.world .rstep')].map(d=>[d.textContent,d.title]),line:document.querySelectorAll('.world .route polyline').length,name:document.getElementById('routeName').textContent,rwin:!document.getElementById('rwin').hidden})")
+    check(sorted(x[0] for x in big["pts"]) == sorted(x[0] for x in win) == ["1", "1", "1", "2・3"] and sorted(x[1] for x in big["pts"]) == sorted(x[1] for x in win)
+          and big["line"] == 0 and not big["rwin"] and big["name"] == "狼皮・取得地點",
+          f"W3 rule 2: drop locations on the map tab use the source numbers (Albal 1,1,1; wolves 2・3) like the floating map, without a line ({big['pts']} / {win})")
+    q.evaluate("location.hash='#f2-map'"); q.wait_for_timeout(600)
+    gone = q.evaluate("()=>document.querySelectorAll('.world .route,.world .rstep').length+(document.getElementById('routeBar').hidden?0:1)")
+    check(gone == 0, f"W3: changing floor clears the route / drop locations drawn on the big map ({gone})")
+    q.goto(base + "#f2-items"); q.wait_for_timeout(500); card(q, "i|Fangs of Albal"); q.evaluate("location.hash='#f2-map'"); q.wait_for_timeout(800)
+    q.click("#pBody [data-imap]"); q.wait_for_timeout(600); fa = st(q)
+    check(fa["rwin"] and fa["floor"] == "2F" and fa["open"], f"W3 (lock-in): drop locations on another floor open the floating map, the floor stays ({fa['floor']}, {fa['rwin']})")
+    q.close()
+    # class / dungeon pages: desktop keeps its inline page; phone closes on floor change and opens links in a pop-up
+    q = wp(1280, 900, "#f1-dungeons"); d1 = st(q); q.evaluate("location.hash='#f2-dungeons'"); q.wait_for_timeout(700); d2 = st(q)
+    check(d1["inline"] and d2["inline"] and d2["open"] and d1["title"] != d2["title"], f"W3: desktop dungeon page switches to the new floor's dungeon ({d1['title']} -> {d2['title']})")
+    q.close()
+    q = wp(390, 844, "#f1-dungeons"); card(q, "s|kobold"); e1 = st(q)
+    q.locator("#pBody [data-go^='m|']").first.click(); q.wait_for_timeout(400); e2 = st(q)
+    q.evaluate("document.querySelectorAll('.gvx').forEach(x=>x.click())"); q.evaluate("location.hash='#f2-dungeons'"); q.wait_for_timeout(600); e3 = st(q)
+    check(e1["open"] and not e1["inline"] and e2["gv"] == 1 and e2["title"] == e1["title"] and not e2["back"] and not e3["open"],
+          f"W3 phone: a dungeon's monster opens in a pop-up, the dungeon stays; changing floor closes it ({e2['gvTitle']}, {e3['open']})")
+    q.close()
+    # phone, map tab: from a town marker, same floor moves the map (panel closes); another floor (controlled) opens floor 2's floating map
+    q = wp(390, 844, "#f1-map"); q.evaluate("document.querySelector('.world .town[data-t=\"tob\"]').click()"); q.wait_for_timeout(400); p0 = st(q)
+    q.click("#pBody [data-town]"); q.wait_for_timeout(700); p1 = st(q)
+    check(p0["open"] and not p1["open"] and not p1["rwin"] and p1["floor"] == "1F", f"W3 phone: on the map tab 在地圖上查看 (same floor) closes the panel and moves the map, no floating map ({p1['open']}, {p1['rwin']})")
+    q.evaluate("document.querySelector('.world .town[data-t=\"tob\"]').click()"); q.wait_for_timeout(400)
+    q.evaluate("()=>{const b=document.querySelector('#pBody [data-town]');b.dataset.town='urbus';b.click()}"); q.wait_for_timeout(700); p2 = st(q)   # controlled set-up
+    check(p2["rwin"] and p2["floor"] == "1F" and p2["open"] and "2" in p2["img"].split("/")[-1], f"W3 phone (controlled set-up): another floor's town opens floor 2's floating map; floor and panel stay ({p2['img']})")
+    q.close()
+    # pop-up and 已收錄 coordinates follow the same rule (owner 2026-12-10, §10-8): phone opens the floating map, nothing switches
+    q = wp(390, 844, "#f1-equip"); card(q, "e|1288"); q.click('#pBody [data-goview$="|r|139"]'); q.wait_for_timeout(400)
+    q.locator("#gvLayer .gvback:last-child .gvbody [data-rep]").first.click(); q.wait_for_timeout(600); g1 = st(q)
+    check(g1["rwin"] and g1["hash"] == "#f1-equip" and g1["gv"] == 0, f"W3 phone: a coordinate in a pop-up opens the floating map, the equipment tab stays ({g1['hash']})")
+    q.goto(base + "#report"); q.wait_for_timeout(1200); f0 = st(q)
+    has = q.evaluate("()=>{const a=document.querySelector('#doneL [data-rep]');if(!a)return null;a.click();return a.dataset.rep}"); q.wait_for_timeout(600); g2 = st(q)
+    check(has and g2["rwin"] and g2["hash"] == f0["hash"] and g2["floor"] == f0["floor"], f"W3 phone: a coordinate in 已收錄 opens the floating map, the page and floor stay ({has}, {g2['hash']})")
+    # class equipment window on a phone: the coordinate opens the floating map, the class tab and the window stay
+    q.goto(base + "#f1-classes"); q.wait_for_timeout(500); card(q, "c|guerrier"); q.click("#pBody [data-eqcls]"); q.wait_for_timeout(400)
+    q.evaluate("document.querySelector('#cwBody [data-cwe=\"2475\"]').click()"); q.wait_for_timeout(300)
+    q.evaluate("document.querySelector('#cwBody [data-rep]').click()"); q.wait_for_timeout(600); cw = st(q)
+    check(cw["rwin"] and cw["view"] == "classes" and q.evaluate("!document.getElementById('cwin').hidden") and "X 1778 · Z 3530" in cw["rwTitle"],
+          f"W3 4b phone: a coordinate in the class equipment window opens the floating map; the class tab and the window stay ({cw['rwTitle']})")
+    q.close()
+    # 4a-4d desktop
+    def town3(q):   # 森靈護符 → 查看配方 → 魔法木碎片 → 起始之鎮: three pop-ups (a player path)
+        q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|1288"); q.click('#pBody [data-goview$="|r|139"]'); q.wait_for_timeout(400)
+        q.evaluate("()=>{const ws=document.querySelectorAll('#gvLayer .gvback');[...ws[ws.length-1].querySelectorAll('[data-go]')].find(a=>a.dataset.go==='i|Magic Wood Shard').click()}"); q.wait_for_timeout(400)
+        q.evaluate("()=>{const ws=document.querySelectorAll('#gvLayer .gvback');ws[ws.length-1].querySelector('[data-go=\"t|tob\"]').click()}"); q.wait_for_timeout(400)
+        return st(q)["gv"]
+    q = wp(1280, 900, "#f1-equip"); three = town3(q)
+    q.evaluate("()=>{const ws=document.querySelectorAll('#gvLayer .gvback');ws[ws.length-1].querySelector('[data-town]').click()}"); q.wait_for_timeout(600); tw = st(q)
+    check(three == 3 and tw["rwin"] and tw["gv"] == 0 and "X 1800 · Z 4297" in tw["rwTitle"], f"W3 4a: 在地圖上查看 in a town pop-up opens the floating map at the town ({tw['rwTitle']})")
+    q.click("#rwX"); three = town3(q)
+    # A-R5: the picture viewer over pop-ups closes first; the next Esc closes one pop-up
+    q.evaluate("()=>{const ws=document.querySelectorAll('#gvLayer .gvback');ws[ws.length-1].querySelector('[data-under]').click()}"); q.wait_for_timeout(2500)
+    q.evaluate("document.querySelector('#gvLayer .underfig a[data-imgzoom]').click()"); q.wait_for_timeout(400)
+    z0 = q.evaluate("!!document.querySelector('.imgzoom')"); pt = st(q)["title"]
+    q.keyboard.press("Escape"); q.wait_for_timeout(200); z1 = [q.evaluate("!!document.querySelector('.imgzoom')"), st(q)["gv"], st(q)["title"]]
+    q.keyboard.press("Escape"); q.wait_for_timeout(200); z2 = [st(q)["gv"], st(q)["title"]]
+    check(three == 3 and z0 and z1 == [False, 3, pt] and z2 == [2, pt], f"W3 Esc: the picture over 3 pop-ups closes first, the next Esc closes one pop-up; the panel stays ({three}, {z1}, {z2})")
+    q.evaluate("document.querySelectorAll('.gvx').forEach(x=>x.click())")
+    q.goto(base + "#f1-classes"); q.wait_for_timeout(600); c0 = st(q); q.click("#pBody [data-eqcls]"); q.wait_for_timeout(400)
+    q.evaluate("document.querySelector('#cwBody [data-cwe=\"2475\"]').click()"); q.wait_for_timeout(300)
+    q.evaluate("document.querySelector('#cwBody [data-rep]').click()"); q.wait_for_timeout(500); c4b = st(q)
+    q.click("#rwX"); q.evaluate("document.querySelector('#cwBody [data-go^=\"n|\"]').click()"); q.wait_for_timeout(400); c4c = st(q)
+    q.evaluate("document.querySelectorAll('.gvx').forEach(x=>x.click())"); q.click("#cwBack"); q.wait_for_timeout(200)
+    q.evaluate("document.querySelector('#cwBody [data-cwe=\"2476\"]').click()"); q.wait_for_timeout(300)
+    q.evaluate("document.querySelector('#cwBody [data-imap]').click()"); q.wait_for_timeout(500); c4d = st(q)
+    check(c4b["rwin"] and "X 1778 · Z 3530" in c4b["rwTitle"] and c4b["rwTitle"].split("・")[0] not in ("", "Guerrier（戰士）可用的裝備"), f"W3 4b: coordinate in the class equipment window opens the floating map, titled with the item ({c4b['rwTitle']})")
+    check(c4c["gv"] == 1 and c4c["inline"] and c4c["title"] == c0["title"], f"W3 4c: a link in the class equipment window opens a pop-up; the class page stays ({c4c['gvTitle']} / {c4c['title']})")
+    check(c4d["rwin"] and "取得地點" in c4d["rwTitle"], f"W3 4d: 放大查看取得地點 in the class equipment window opens the floating map ({c4d['rwTitle']})")
+    q.close()
+    # B-R2: recipe links and buttons pick the recipe of their own floor; same-name buttons show the floor
+    q = wp(1280, 900, "#f3-npcs")
+    rr = q.evaluate("""()=>{const d=document.createElement('div');d.innerHTML=window.__detail('n','n3_0');const rs=[...d.querySelectorAll('[data-go^="r|"],[data-goview*="|r|"]')].map(a=>(a.dataset.go||a.dataset.goview).split('|').pop());
+      return rs.map(r=>{const x=document.createElement('div');x.innerHTML=window.__detail('r',r);return x.textContent.replace(/\\s+/g,' ').slice(0,4)})}""")
+    check(rr and all(x.startswith("F3") for x in rr), f"W3 B-R2: every recipe link of the floor-3 Alchemist opens a floor-3 recipe ({rr})")
+    q.goto(base + "#f3-props"); q.wait_for_timeout(500); card(q, "p|2464")
+    bt = q.evaluate("""()=>[...document.querySelectorAll('#pBody [data-goview^="recipes|r|"]')].map(b=>{const x=document.createElement('div');x.innerHTML=window.__detail('r',b.dataset.goview.split('|')[2]);return [b.textContent,x.textContent.replace(/\\s+/g,' ').slice(0,2)]})""")
+    al = [x for x in bt if "煉金術士" in x[0]]
+    check(len(al) == 2 and sorted(x[1] for x in al) == ["F1", "F3"] and all(("第 1 層" in x[0]) == (x[1] == "F1") and ("第 3 層" in x[0]) == (x[1] == "F3") for x in al)
+          and any(x[1] == "F2" for x in bt), f"W3 B-R2: the two 煉金術士 buttons open the floor-1 and floor-3 recipes and say which floor ({bt})")
+    q.close()
+    # C-R1: official Chinese names find the right-hand list rows on the map
+    q = wp(1280, 900, "#f1-map")
+    def rows(term):
+        q.fill("#q", term); q.wait_for_timeout(600)
+        return q.evaluate("()=>[...document.querySelectorAll('#zlist .zrow')].filter(r=>!r.hidden&&r.offsetParent).map(r=>r.textContent.trim().slice(0,30))")
+    ra, rb, rc = rows("煉金術士"), rows("起始之鎮"), rows("Alchemist")
+    rd = rows("阿爾巴爾")
+    q.fill("#q", ""); q.wait_for_timeout(300)
+    check(len(ra) == 2 and all("煉金" in x for x in ra) and any(x.startswith("起始之鎮Starting Town") for x in rb) and len(rc) == 2
+          and any(x.startswith("阿爾巴爾首領") for x in rd), f"W3 C-R1: map list rows found by official Chinese names: NPC, town, boss ({ra}; {rb}; {rd})")
+    q.close()
+    # A-R1: no duplicate ids; the desktop codex tabs show the same names, numbers and links as #codexTabs
+    for w, h in [(1280, 900), (390, 844)]:
+        q = wp(w, h, "#f1-equip"); raf(q)
+        dup = q.evaluate("()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)}")
+        vt = []
+        for hh in ("#f1-equip", "#f2-equip", "#f2-monsters", "#f3-npcs"):
+            q.evaluate(f"location.hash='{hh}'"); q.wait_for_timeout(400); raf(q)
+            vt.append(q.evaluate("""()=>{const src=[...document.querySelectorAll('#codexTabs a')].map(a=>[a.textContent,a.getAttribute('href'),a.dataset.v]);
+              const v=document.querySelector('.view:not([hidden]) .vtabs');if(!v)return 'no-vtabs';const cp=[...v.querySelectorAll('a')].map(a=>[a.textContent,a.getAttribute('href'),a.dataset.v]);
+              const cur=v.querySelector('a[aria-current="page"]');return JSON.stringify(src)===JSON.stringify(cp)&&cur&&cur.dataset.v===document.body.dataset.view}"""))
+        check(not dup and (w < 821 or all(x is True for x in vt)), f"W3 A-R1 ({w}px): no duplicate ids; the desktop codex tabs copy names, numbers and links ({dup}, {vt})")
+        q.close()
+    # A-R6: phone 更多篩選 counts against each filter's default
+    q = wp(390, 844, "#f1-equip"); raf(q)
+    fb = lambda: q.evaluate("document.querySelector('.view:not([hidden]) .fbar [data-t=\"fopen\"]').textContent")
+    e0 = fb(); q.click('.view:not([hidden]) .fbar [data-t="fopen"]'); q.wait_for_timeout(200)
+    q.click('#fEqFl .chip[data-v="all"]'); raf(q); e1 = fb(); q.click('#fEqFl .chip[data-v="here"]'); raf(q); e2 = fb()
+    q.click('#fEqFl .chip[data-v="all"]'); raf(q); q.evaluate("location.hash='#f2-equip'"); q.wait_for_timeout(500); raf(q)
+    e3 = [fb(), q.evaluate("document.querySelector('#fEqFl .chip[aria-pressed=\"true\"]').dataset.v")]
+    q.goto(base + "#f1-props"); q.wait_for_timeout(500); raf(q); e4 = fb()
+    q.goto(base + "#f1-quests"); q.wait_for_timeout(500); raf(q); q.evaluate("document.querySelector('#fQKind .chip[data-v=\"side\"]').click()"); raf(q); e5 = fb()
+    check("已調整" not in e0 and "已調整 1 項" in e1 and "已調整" not in e2 and ("已調整 1 項" in e3[0]) == (e3[1] != "here") and "已調整" not in e4 and "已調整" not in e5,
+          f"W3 A-R6 phone: 更多篩選 counts against each filter's default (here→all→here = 0→1→0; floor 2 {e3}; props; quest kind) ({e0}|{e1}|{e2}|{e4}|{e5})")
+    q.close()
+    # D-R5: 關於本站's 協作區 link keeps the floor; the form is filled with floor 2
+    q = wp(1280, 900, "#f2-about")
+    q.evaluate("[...document.querySelectorAll('#view-about a')].find(x=>x.textContent==='協作區').click()"); q.wait_for_timeout(600); ab = st(q)
+    fh = q.evaluate("decodeURIComponent((document.getElementById('formGo')||{}).href||'')")
+    import re as _re
+    ent = _re.findall(r"entry\.\d+=(\d+)", fh)
+    check(ab["hash"] == "#f2-report" and ab["floor"] == "2F" and len(ent) == 4 and set(ent) == {"2"}, f"W3 D-R5: 關於本站 → 協作區 stays on floor 2 and the form is filled with floor 2 ({ab['hash']}, {ent})")
+    q.close()
+    # W3 §9: every tab loads without errors on both widths (npcs, dungeons, about, changelog, feedback were not in the first loop)
+    for w, h in [(1280, 900), (390, 844)]:
+        q = wp(w, h, "#map")
+        for f in (1, 2, 3):
+            for v in ("npcs", "dungeons", "about", "changelog", "feedback"):
+                q.goto(f"{base}#f{f}-{v}"); q.wait_for_timeout(200)
+                if w < 500 and q.evaluate("document.documentElement.scrollWidth>innerWidth"):
+                    check(False, f"no horizontal scroll at {w}px: f{f}-{v}")
+        q.close()
+    check(not errs, "W3: no page errors in the W3 checks" + ("" if not errs else ": " + errs[0]))
 
     pg.goto(base + "#f2-report"); pg.wait_for_timeout(400)
     # pause lifted 2026-11-11 (official permission): form and folder buttons usable again, no pause notice
