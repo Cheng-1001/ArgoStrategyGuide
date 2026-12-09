@@ -1,5 +1,10 @@
 """S15-B2 fixtures; --probe CASE runs an isolated gate or identity mutant."""
 import copy
+import atexit
+import hashlib
+import os
+import shutil
+from types import MappingProxyType
 import json
 import re
 import subprocess
@@ -19,6 +24,97 @@ sys.path.insert(0,str(ROOT/'tools'))
 import build_registry as module
 import registry_inventory as inv
 from registry_reports import audit_fixture,id_candidates
+
+
+_REGISTRY_FIXTURE = None
+_REGISTRY_FIXTURE_TEMP = None
+_REGISTRY_FIXTURE_FAILURE = None
+
+
+def _fixture_event(stage, **details):
+    print('M3_FIXTURE '+json.dumps(dict(stage=stage,**details),ensure_ascii=False),flush=True)
+
+
+def _cleanup_fixture_temp(temporary):
+    path=Path(temporary.name)
+    # The successful fixture is read-only; restore permissions only in our temp tree.
+    if path.exists():
+        for directory,dirs,files in os.walk(path):
+            os.chmod(directory,0o700)
+            for name in files:
+                file=Path(directory)/name
+                if not file.is_symlink():os.chmod(file,0o600)
+    temporary.cleanup()
+    _fixture_event('cleanup',path=str(path),exists=path.exists())
+
+
+def _cleanup_registry_fixture():
+    global _REGISTRY_FIXTURE,_REGISTRY_FIXTURE_TEMP
+    temporary=_REGISTRY_FIXTURE_TEMP
+    _REGISTRY_FIXTURE=None;_REGISTRY_FIXTURE_TEMP=None
+    if temporary is not None:_cleanup_fixture_temp(temporary)
+
+
+atexit.register(_cleanup_registry_fixture)
+
+
+def copy_registry_inputs(snapshot):
+    """Copy only tracked inputs, preserving committed build files."""
+    # Copy tracked inputs, including committed build files, but no ignored or
+    # untracked artifacts (including deliberately poisoned checkout/build JSON).
+    listing=subprocess.run(['git','ls-files','-z'],cwd=ROOT,capture_output=True,text=True)
+    _fixture_event('inputs',command=listing.args,cwd=str(ROOT),stdout=listing.stdout,
+                   stderr=listing.stderr,exit=listing.returncode)
+    if listing.returncode:
+        raise RuntimeError(f'fixture input listing failed exit={listing.returncode}\nstdout:\n{listing.stdout}\nstderr:\n{listing.stderr}')
+    for name in listing.stdout.split('\0'):
+        if not name:continue
+        relative=Path(name)
+        if relative.is_absolute() or '..' in relative.parts:
+            raise RuntimeError('unsafe tracked fixture path: '+name)
+        target=snapshot/relative;target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(ROOT/relative,target,follow_symlinks=False)
+
+
+def registry_build_fixture():
+    """One process-owned, fresh production build; never read checkout build outputs."""
+    global _REGISTRY_FIXTURE,_REGISTRY_FIXTURE_TEMP,_REGISTRY_FIXTURE_FAILURE
+    if _REGISTRY_FIXTURE_FAILURE is not None:
+        raise RuntimeError(_REGISTRY_FIXTURE_FAILURE)
+    if _REGISTRY_FIXTURE is not None:return _REGISTRY_FIXTURE
+    temporary=tempfile.TemporaryDirectory(prefix='registry-test-fixture-')
+    snapshot=Path(temporary.name)/'repo'
+    _fixture_event('create',path=temporary.name,source=str(ROOT))
+    try:
+        copy_registry_inputs(snapshot)
+        command=[sys.executable,'-I',str(snapshot/'tools/build_registry.py')]
+        completed=subprocess.run(command,cwd=snapshot,capture_output=True,text=True,encoding='utf-8')
+        _fixture_event('build',command=command,cwd=str(snapshot),stdout=completed.stdout,
+                       stderr=completed.stderr,exit=completed.returncode)
+        if completed.returncode:
+            raise RuntimeError(f'fixture production build failed exit={completed.returncode}\ncommand: {command!r}\nstdout:\n{completed.stdout}\nstderr:\n{completed.stderr}')
+        # Cached files are immutable. Callers deserialize fresh objects for mutation tests.
+        for directory,dirs,files in os.walk(snapshot,topdown=False):
+            for name in files:
+                file=Path(directory)/name
+                if not file.is_symlink():os.chmod(file,0o444)
+            os.chmod(directory,0o555)
+        artifacts={p.name:dict(mode=oct(p.stat().st_mode & 0o777),
+                   sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+                   for p in sorted((snapshot/'build').iterdir()) if p.is_file()}
+        assert all(p['mode']=='0o444' for p in artifacts.values())
+        _fixture_event('ready',path=str(snapshot),artifacts=artifacts)
+        _REGISTRY_FIXTURE_TEMP=temporary
+        _REGISTRY_FIXTURE=MappingProxyType(dict(root=snapshot,result=completed))
+        return _REGISTRY_FIXTURE
+    except BaseException as exc:
+        _REGISTRY_FIXTURE_FAILURE=str(exc)
+        _cleanup_fixture_temp(temporary)
+        raise
+
+
+def registry_fixture_file(name):
+    return registry_build_fixture()['root']/'build'/name
 
 
 def source(key,name='Shared',kind='it',**kw):
@@ -107,18 +203,90 @@ def probe(case):
         for kind,value in data.items(): (root/'registry'/f'{kind}.json').write_text(json.dumps(value),encoding='utf-8')
         inv.write_json(root/'build/registry_sources.json',rows)
         try:
+            (root/'registry/review_controls.json').write_text(json.dumps(dict(schema_version=1,entries=[])))
             with patch.object(module,'ROOT',root),patch.object(module.subprocess,'run') as regenerate:
                 if case=='tool_bad': regenerate.side_effect=subprocess.CalledProcessError(1,['fixture-loader'])
                 result=module.main()
             report=json.loads((root/'build/registry_identity.json').read_text(encoding='utf-8'))
             if case=='question14':
-                proposals=json.loads((root/'build/registry_id_candidates.json').read_text(encoding='utf-8'))
-                assert next(r for r in proposals if r['source_key']=='equip:42')['reason']=='待第 14 題'
+                proposals=json.loads((root/'build/registry_id_candidates.json').read_text(encoding='utf-8'))['candidates']
+                assert next(r for r in proposals if r['representative']=='equip:42')['reason']=='待第 14 題'
             assert report['unapproved_fields']
             print(json.dumps(dict(errors=report['errors'],summary=report['summary'],queues={k:len(report[k]) for k in ('W5','W7','W12')}),sort_keys=True))
             return result
         except Exception as e:
             print(type(e).__name__+': '+str(e)); return 1
+
+
+OLD_W7_PAIR_HASH = 'caf52708ad845c0c07e1a782bd1cb6a86f8b73f16807407be5c190b805da6aa0'
+SUPPRESSED_PAIR_HASH = 'fb0d2d8c363ae450a1e13a049a9313a2d5aa40164ce6861652885be83f910301'
+
+# BASE historical W7 filtered by the approved placeholder keys, independently
+# transcribed from the immutable BASE ledger. Never derive this from new E.
+EXCLUDED_PLACEHOLDER_PAIR_HASH = '9b1ff31439b0b10f6e2087011d62949a178dac4f0493f5a7a91bda954a67004e'
+PLACEHOLDER_PAIR_COUNTS = {'ITEMS:Pickaxe':346,'ITEMS:Ika Armour Set':37,'ITEMS:Unknown Logs':0}
+
+
+def w7_pairs(seq):
+    return {tuple(sorted((r['a'],r['b']))) for r in seq}
+
+
+def w7_pair_digest(seq):
+    import hashlib
+    return hashlib.sha256(json.dumps(sorted(sorted((r['a'],r['b'])) for r in seq),
+                                    ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+
+
+def assert_w7_placeholder_records(test,seq):
+    for r in seq:
+        test.assertIn(r['source_key'],PLACEHOLDER_PAIR_COUNTS)
+        test.assertEqual(r['a'],r['source_key'])
+        test.assertEqual(r['placeholder_control']['kind'],'placeholder')
+        test.assertEqual(r['placeholder_control']['source_key'],r['source_key'])
+        test.assertTrue(r['placeholder_control']['origin'])
+        test.assertEqual(r['exclusion_reason'],'excluded_placeholder')
+        test.assertIn('score',r);test.assertIn('matching_attributes',r);test.assertIn('old_threshold',r)
+
+
+def assert_w7_not_verdict(test,report):
+    for section,reason in [('W7_suppressed','suppression_reason'),('W7_excluded_placeholder','exclusion_reason')]:
+        expected='low_discrimination' if section=='W7_suppressed' else 'excluded_placeholder'
+        for r in report[section]:
+            test.assertEqual(r['conclusion'],'not_reviewed');test.assertEqual(r[reason],expected)
+            test.assertNotIn(r.get('status'),('confirmed','rejected','reviewed','closed'))
+            test.assertFalse(r.get('relation'));test.assertFalse(r.get('reviewed',False))
+
+
+def assert_placeholder_isolation(test,report,candidates):
+    placeholders=set(PLACEHOLDER_PAIR_COUNTS)
+    for section in ('W5','W7','W12'):
+        test.assertFalse(any(placeholders.intersection((r['a'],r['b'])) for r in report[section]))
+    for group in candidates['groups']:
+        test.assertFalse(placeholders.intersection(m['source_key'] for m in group['members']))
+    for row in candidates['source_destinations']:
+        if row['source_key'] in placeholders:
+            test.assertEqual(row['status'],'excluded_placeholder');test.assertIsNone(row['suggested_id'])
+
+
+def assert_w7_accounting(test,old,new):
+    V,S,E=(new[k] for k in ('W7','W7_suppressed','W7_excluded_placeholder'))
+    v,s,e=map(w7_pairs,(V,S,E));h=v|s|e;l=s|e
+    test.assertFalse(v&s);test.assertFalse(v&e);test.assertFalse(s&e)
+    test.assertEqual((len(h),len(l),len(e),len(s),len(v)),(1855,1853,383,1470,2))
+    test.assertEqual((len(V),len(S),len(E)),(len(v),len(s),len(e)))
+    test.assertEqual(w7_pair_digest(V+S+E),OLD_W7_PAIR_HASH)
+    test.assertEqual(w7_pair_digest(S+E),SUPPRESSED_PAIR_HASH)
+    test.assertEqual(w7_pair_digest(E),EXCLUDED_PLACEHOLDER_PAIR_HASH)
+    test.assertEqual(len(old['W7']),1472);test.assertEqual(w7_pairs(old['W7']),v|s)
+    test.assertEqual(w7_pairs(old['W7_excluded_placeholder']),e)
+    test.assertEqual(old['W7_excluded_placeholder'],E)
+    test.assertEqual(len({r['a'] for r in S+E}),29)
+    test.assertEqual(len({r['a'] for r in S}),27);test.assertEqual(len({r['a'] for r in E}),2)
+    counts=Counter(r['source_key'] for r in E)
+    test.assertEqual({k:counts[k] for k in PLACEHOLDER_PAIR_COUNTS},PLACEHOLDER_PAIR_COUNTS)
+    test.assertEqual({r['source_key']:r['historical_pair_count'] for r in new['W7_placeholder_coverage']},PLACEHOLDER_PAIR_COUNTS)
+    assert_w7_placeholder_records(test,E)
+    test.assertEqual({(r['a'],r['b'],r['name_similarity']) for r in V},{("SAO23_ITEMS:Adoryll's Talons",'props:2351',0.969697),('potions:Potion of Albal','props:1968',0.827586)})
 
 
 class RegistryB2(unittest.TestCase):
@@ -127,6 +295,112 @@ class RegistryB2(unittest.TestCase):
         cls.loaded=json.loads(subprocess.run(['node',str(ROOT/'tools/check_refs_load.js'),str(ROOT)],check=True,capture_output=True).stdout)
         cls.data=cls.loaded['data']
         cls.pins=json.loads((ROOT/'registry/pins.json').read_text(encoding='utf-8'))
+
+    def test_B4_W01_counts(self):
+        """B4-W01-counts: historical H/L and current V/S/E, approved scheme B."""
+        from registry_reports import queues
+        rows=json.loads(registry_fixture_file('registry_sources.json').read_text())
+        edges=json.loads(registry_fixture_file('registry_identity.json').read_text())['relations']
+        old=queues(rows,edges,w7_noise_filter=False);new=queues(rows,edges,w7_noise_filter=True)
+        assert_w7_accounting(self,old,new)
+        candidates=json.loads(registry_fixture_file('registry_id_candidates.json').read_text())
+        assert_placeholder_isolation(self,new,candidates)
+        for mutation in ('missing_E','E_also_S','E_also_V'):
+            mutant=copy.deepcopy(new)
+            if mutation=='missing_E':mutant['W7_excluded_placeholder'].pop()
+            elif mutation=='E_also_S':mutant['W7_suppressed'].append(copy.deepcopy(mutant['W7_excluded_placeholder'][0]))
+            else:mutant['W7'].append(copy.deepcopy(mutant['W7_excluded_placeholder'][0]))
+            with self.assertRaises(AssertionError) as caught:assert_w7_accounting(self,old,mutant)
+            print('B4-W01 mutant',mutation,'caught:',str(caught.exception).splitlines()[0])
+        mutant=copy.deepcopy(new);r=mutant['W7_excluded_placeholder'][0]
+        r['a']=r['source_key']='ITEMS:Allium Flower'
+        with self.assertRaises(AssertionError) as caught:assert_w7_placeholder_records(self,mutant['W7_excluded_placeholder'])
+        print('B4-W01 mutant normal_source_in_E caught:',str(caught.exception).splitlines()[0])
+        for section in ('W5','W7','W12','ID_candidates'):
+            mutant=copy.deepcopy(new);proposals=copy.deepcopy(candidates)
+            if section=='ID_candidates':
+                proposals['groups'].append(dict(members=[dict(source_key='ITEMS:Pickaxe')],suggested_id='it:forbidden'))
+            else:mutant[section].append(dict(a='ITEMS:Pickaxe',b='props:1'))
+            with self.assertRaises(AssertionError):assert_placeholder_isolation(self,mutant,proposals)
+            print('B4-W01 mutant placeholder_in_'+section,'caught')
+        print('B4-W01 PASS: H1855=V2+S1470+E383; L1853=S1470+E383; all intersections empty; fixed hashes and unchanged E under threshold switch')
+
+    def test_B4_W02_threshold(self):
+        """B4-W02-threshold"""
+        from registry_reports import queues
+        rows=[source('site:a','Alpha',source_kind='site',attributes=dict(level=1,rarity='s')),source('equip:1','Omega',source_kind='catalog',attributes=dict(level=1,rarity='s'))]
+        for score,n in ((0.81999996,0),(0.82,1),(0.82000001,1)):
+            with patch('registry_reports.similar',return_value=score):self.assertEqual(len(queues(rows,[])['W7']),n)
+            print('B4-W02 raw score',score,'retained',n)
+        for stats,n in (({},0),([],0),({'a':0,'b':0},0),({'a':1,'b':None},0),({'a':True,'b':2},0),({'a':1},0),({'a':1,'b':2},1),({'a':'+1%','b':'+2/s'},1)):
+            for r in rows:r['attributes']['stats']=stats
+            with patch('registry_reports.similar',return_value=.1):self.assertEqual(len(queues(rows,[])['W7']),n,stats)
+            print('B4-W02 stats',stats,'retained',n)
+        rows[1]['attributes']['stats']={'a':1,'other':2}
+        with patch('registry_reports.similar',return_value=.1):self.assertEqual(queues(rows,[])['W7'],[])
+        # Python equality alone treats bool as int; both endpoints must be valid.
+        for container in ('dict','list'):
+            for boolean,number in ((True,1),(False,0)):
+                numeric={'a':number,'b':2} if container=='dict' else [number,2]
+                invalid={'a':boolean,'b':2} if container=='dict' else [boolean,2]
+                self.assertEqual(numeric,invalid)  # Explicitly demonstrate the equality trap.
+                for direction,left,right in (('numeric/bool',numeric,invalid),('bool/numeric',invalid,numeric)):
+                    with self.subTest(M1=(container,boolean,direction)):
+                        rows[0]['attributes']['stats']=left;rows[1]['attributes']['stats']=right
+                        with patch('registry_reports.similar',return_value=.1):count=len(queues(rows,[])['W7'])
+                        print('M1 low-score',container,repr(boolean),direction,'retained',count,'expected 0')
+                        self.assertEqual(count,0)
+                for row in rows:row['attributes']['stats']=copy.deepcopy(numeric)
+                with patch('registry_reports.similar',return_value=.1):count=len(queues(rows,[])['W7'])
+                print('M1 valid-both',container,numeric,'retained',count,'expected 1')
+                self.assertEqual(count,1)
+
+    def test_B4_W03_negative_exclusivity(self):
+        """B4-W03-negative-exclusivity"""
+        from registry_reports import queues
+        rows=[source('site:a','Same',source_kind='site'),source('equip:1','Same',source_kind='catalog'),source('equip:2','Same',source_kind='catalog')]
+        for status in ('candidate','confirmed'):
+            e=[dict(a='site:a',b='equip:1',status=status,reasons=['name_match'],decision_ids=[])]
+            q=queues(rows,e);self.assertEqual(q['W7'],[]);self.assertEqual(len(q['W12']),int(status=='candidate'))
+        e=[dict(a='site:a',b='equip:1',status='rejected',reasons=['decision'],decision_ids=['negative'])]
+        before=json.dumps(e,sort_keys=True);q=queues(rows,e);self.assertNotIn(('site:a','equip:1'),{(x['a'],x['b']) for x in q['W7']});self.assertEqual(json.dumps(e,sort_keys=True),before)
+        pairset=lambda seq:{tuple(sorted((x['a'],x['b']))) for x in seq}
+        self.assertFalse(pairset(q['W7'])&pairset(q['W12']))
+
+    def test_B4_W04_suppression_not_verdict(self):
+        """B4-W04-suppression-not-verdict: S and E are separate unreviewed ledgers."""
+        report=json.loads(registry_fixture_file('registry_identity.json').read_text())
+        self.assertEqual(report['G2'],'not_evaluated');self.assertFalse(report['W7_closed'])
+        self.assertEqual(len(report['W7']),2);self.assertTrue(all(x['conclusion']=='pending' for x in report['W7']))
+        assert_w7_not_verdict(self,report)
+        edges=w7_pairs(report['relations']);E=w7_pairs(report['W7_excluded_placeholder'])
+        self.assertFalse(edges&E)
+        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2332,'confirmed':295,'rejected':18})
+        for verdict in ('rejected','reviewed','confirmed','closed'):
+            mutant=copy.deepcopy(report);mutant['W7_excluded_placeholder'][0]['conclusion']=verdict
+            with self.assertRaises(AssertionError):assert_w7_not_verdict(self,mutant)
+            print('B4-W04 mutant E_'+verdict,'caught; E never counts as reviewed or a verdict')
+
+    def test_B4_W05_absence_expiry(self):
+        """B4-W05-absence-expiry; mechanism only, no production entries."""
+        from registry_reports import queues
+        self.assertFalse(any(e['kind']=='catalog_absence' for e in json.loads((ROOT/'registry/review_controls.json').read_text())['entries']))
+        rows=[source('site:a','Same',source_kind='site',source_fingerprint='a'*64),source('equip:1','Same',source_kind='catalog',source_fingerprint='b'*64)]
+        digest=inv.fingerprint([dict(source_key='equip:1',source_fingerprint='b'*64)])
+        control=dict(kind='catalog_absence',source_key='site:a',source_fingerprint='a'*64,date='2026-12-08',decided_by='fixture',origin='isolated fixture',evidence=['fixture evidence'],reason='fixture only',catalog_scope=dict(collections=['equip'],scope='all_records'),catalog_snapshot_hash=digest,checked_source_keys=['equip:1'],conclusion='no_match_in_snapshot')
+        for change in ('valid','add','delete','catalog_value','source_value','illegal_scope','positive'):
+            current=copy.deepcopy(rows);entry=copy.deepcopy(control);edges=[]
+            if change=='add':current.append(source('equip:2','Another',source_kind='catalog',source_fingerprint='c'*64))
+            elif change=='delete':current.pop()
+            elif change=='catalog_value':current[1]['source_fingerprint']='c'*64
+            elif change=='source_value':current[0]['source_fingerprint']='c'*64
+            elif change=='illegal_scope':entry['catalog_scope']['collections']=['all']
+            elif change=='positive':edges=[dict(a='site:a',b='equip:1',status='candidate',reasons=[],decision_ids=[])]
+            errors=inv.apply_review_controls(current,dict(schema_version=1,entries=[entry]),edges=edges)
+            if change=='valid':self.assertEqual(errors,[]);self.assertEqual(queues(current,[])['W7'],[])
+            else:self.assertTrue(any(e['code']=='E4' for e in errors),change);self.assertNotIn('catalog_absence',current[0])
+            if change in ('catalog_value','source_value','illegal_scope'):self.assertEqual(len(queues(current,[])['W7']),1)
+            print('B4-W05 mutant',change,'errors',[e['code'] for e in errors])
 
     def test_B2_zhnames_eight_groups_preserved_and_stable(self):
         original=self.data['SAO_ZHNAMES']['items']; groups=defaultdict(list)
@@ -216,6 +490,9 @@ class RegistryB2(unittest.TestCase):
         rows=[source('site:a','Unrelated name',source_kind='site',attributes=dict(level=10,rarity='s')),
               source('equip:1','Another object',source_kind='catalog',attributes=dict(level=10,rarity='s'))]
         report=module.build_report(rows,[],[],[])
+        from registry_reports import queues
+        self.assertEqual(report['W7'],[])  # D3-A: the new policy excludes level+rarity alone.
+        report=dict(report,**queues(rows,report['relations'],w7_noise_filter=False))  # Preserve the old assertion against the old policy.
         self.assertEqual(report['W7'][0]['matching_attributes'],['level','rarity'])
         self.assertEqual(report['W7'][0]['conclusion'],'pending')
         self.assertEqual(report['relations'],[])

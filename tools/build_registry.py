@@ -14,11 +14,47 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from registry_sources import norm
 from registry_schema import validate
+import re
+from registry_inventory import fingerprint, apply_review_controls
 from registry_reports import augment, write_reports
 
 
 def pair(a, b):
     return tuple(sorted((a, b)))
+
+
+HELD_PAIRS = (('ITEMS:Amulet of the Nepenthes', 'gameinfo:name:Amulet of the Nepenthes'), ('ITEMS:Bracelet of the Nepenthes', 'gameinfo:name:Bracelet of the Nepenthes'), ('ITEMS:Bracelet of the Shark', 'gameinfo:name:Bracelet of the Shark'), ('ITEMS:Colossus Pavise', 'gameinfo:name:Colossus Pavise'), ('ITEMS:Dagger of Albal', 'gameinfo:name:Dagger of Albal'), ('ITEMS:Dague glacé', 'gameinfo:name:Dague glacé'), ('ITEMS:Elite Bracelet', 'gameinfo:name:Elite Bracelet'), ('ITEMS:Elite Carapace', 'gameinfo:name:Elite Carapace'), ('ITEMS:Elite Gloves', 'gameinfo:name:Elite Gloves'), ('ITEMS:Four-Armed Halberd', 'gameinfo:name:Four-Armed Halberd'), ('ITEMS:Frozen Amulet', 'gameinfo:name:Frozen Amulet'), ('ITEMS:Frozen Bracelet', 'gameinfo:name:Frozen Bracelet'), ('ITEMS:Frozen Gloves', 'gameinfo:name:Frozen Gloves'), ('ITEMS:Frozen Ring', 'gameinfo:name:Frozen Ring'), ("ITEMS:Galiath's Axe", "gameinfo:name:Galiath's Axe"), ('ITEMS:Glacial Amulet', 'gameinfo:name:Glacial Amulet'), ('ITEMS:Glacial Antenna', 'gameinfo:name:Glacial Antenna'), ('ITEMS:Glacial Essence', 'gameinfo:name:Glacial Essence'), ('ITEMS:Glacial Ring', 'gameinfo:name:Glacial Ring'), ("ITEMS:Hunter's Quiver", "gameinfo:name:Hunter's Quiver"), ('ITEMS:Iron Quiver', 'gameinfo:name:Iron Quiver'), ('ITEMS:Lostvayne', 'gameinfo:name:Lostvayne'), ('ITEMS:Nodachi Staff', 'gameinfo:name:Nodachi Staff'), ('ITEMS:Rhitta', 'gameinfo:name:Rhitta'), ('ITEMS:Ring of the Shark', 'gameinfo:name:Ring of the Shark'), ('ITEMS:Shark Amulet', 'gameinfo:name:Shark Amulet'), ('ITEMS:Shark Fang', 'gameinfo:name:Shark Fang'))
+
+
+def decision_invalid(rows, decision, relation):
+    """One fail-closed predicate shared by E4 and edge formation."""
+    index = {r['source_key']: r for r in rows}
+    counts = Counter(r['source_key'] for r in rows)
+    a, b = relation['a'], relation['b']
+    invalid = []
+    for label, key in (('a', a), ('b', b)):
+        row = index.get(key, {})
+        expected = relation.get('fingerprints', {}).get(label)
+        actual = row.get('content_fingerprint')
+        reason = None
+        if counts[key] != 1:
+            reason = 'missing_or_duplicate_source'
+        elif expected is not None and (not re.fullmatch('[0-9a-f]{64}', str(expected)) or expected != actual):
+            reason = 'fingerprint_mismatch'
+        elif row.get('key_kind') == 'name_provisional':
+            if ((a, b) not in HELD_PAIRS or label != 'b' or not key.startswith('gameinfo:name:')
+                    or not all(isinstance(decision.get(k), str) and decision[k].strip()
+                               for k in ('date', 'decided_by', 'origin'))
+                    or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', decision.get('date', ''))
+                    or not any(str(v).strip() for v in decision.get('evidence', []))):
+                reason = 'provisional_decision_source'
+            elif not expected or expected != actual:
+                reason = 'missing_or_invalid_fingerprint'
+        if reason:
+            invalid.append((reason, key, str(expected), str(actual)))
+    if a == b or (a in index and b in index and index[a].get('type', 'it') != index[b].get('type', 'it')):
+        invalid.append(('cross_type_or_self_decision', a, b, ''))
+    return invalid
 
 
 def build_edges(rows, decisions):
@@ -30,16 +66,17 @@ def build_edges(rows, decisions):
         a = row['source_key']
         for candidate in row['candidates']:
             b = candidate['source_key']
+            if (row.get('id_eligibility')=='excluded_placeholder' or index.get(b,{}).get('id_eligibility')=='excluded_placeholder'): continue
             if b in keys and a != b and row.get('type', 'it') == index[b].get('type', 'it'):
                 reasons[pair(a, b)].update(candidate['reasons'])
     for decision in decisions:
         for relation in decision['relations']:
             a, b = relation['a'], relation['b']
+            if index.get(a,{}).get('id_eligibility')=='excluded_placeholder' or index.get(b,{}).get('id_eligibility')=='excluded_placeholder': continue
             if a not in keys or b not in keys or a == b:
                 # Invalid endpoints are reported by check_errors.
                 continue
-            if (index[a].get('key_kind') == 'name_provisional' or index[b].get('key_kind') == 'name_provisional'
-                    or index[a].get('type', 'it') != index[b].get('type', 'it')):
+            if decision_invalid(rows, decision, relation):
                 continue
             key = pair(a, b)
             reasons[key].add('decision')
@@ -181,9 +218,8 @@ def check_errors(rows, ids, aliases, decisions, sources):
     for decision in decisions:
         for relation in decision['relations']:
             a, b = relation['a'], relation['b']
-            for key in (a, b):
-                if row_index.get(key, {}).get('key_kind') == 'name_provisional':
-                    error('E4', 'provisional_decision_source', decision['id'], key)
+            for reason, key, expected, actual in decision_invalid(rows, decision, relation):
+                error('E4', reason, decision['id'], key, 'expected='+expected, 'actual='+actual)
             if a in row_index and b in row_index and row_index[a].get('type', 'it') != row_index[b].get('type', 'it'):
                 error('E4', 'cross_type_decision', decision['id'], a, b)
             for key in sorted({a, b} - keys):
@@ -197,7 +233,8 @@ def check_errors(rows, ids, aliases, decisions, sources):
             for code, reason, refs in sorted(errors)]
 
 
-def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
+def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_controls=None):
+    rows=[dict(r) for r in rows]
     source_kinds = defaultdict(set)
     for source in sources:
         source_kinds[source['ref']].add(source['kind'])
@@ -220,12 +257,19 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None):
         scoped_row = dict(row, source_kind=row.get('source_kind', next(iter(kinds)) if len(kinds) == 1 else None))
         records.append(dict(source_key=key, source_file=row['source_file'],
                             name=row['name'], **resolve(scoped_row, ids, aliases, same_name)))
+    if review_controls is not None:
+        errors.extend(apply_review_controls(rows,review_controls,records,edges))
+        edges=build_edges(rows,decisions)
     rc = Counter(r['status'] for r in records)
     ec = Counter(e['status'] for e in edges)
     report = dict(summary=dict(resolution={k: rc[k] for k in ('resolved', 'ambiguous', 'unresolved')},
                              relations={k: ec[k] for k in ('candidate', 'confirmed', 'rejected')}),
                 records=records, relations=edges, errors=errors,
                 unapproved_fields=unapproved, adopted_values={})
+    report['manual_pair_evidence'] = [dict(decision_id=d['id'], a=r['a'], b=r['b'],
+        fingerprints=r.get('fingerprints', {}), evidence=d['evidence'])
+        for d in decisions for r in d['relations']
+        if not decision_invalid(rows, d, r) and r['relation']=='same' and d.get('evidence')]
     return augment(report, rows, ids, edges)
 
 
@@ -238,6 +282,7 @@ def main():
     for kind in ('ids', 'aliases', 'decisions', 'sources', 'policy'):
         data[kind] = json.loads((ROOT / 'registry' / (kind + '.json')).read_text(encoding='utf-8'))
         validate(kind, data[kind])
+    data['review_controls']=json.loads((ROOT/'registry/review_controls.json').read_text(encoding='utf-8'))
     report = build_report(rows, **data)
     def optional(name, default):
         p = ROOT / 'build' / name
