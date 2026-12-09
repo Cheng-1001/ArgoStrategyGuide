@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="fc1b223dc4">
+<meta name="sao-build" content="6bd60e729d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -1545,7 +1545,7 @@ function gvRender(w){const [t,i]=w.hist[w.hist.length-1],el=w.el,B=el.querySelec
 function gvOpen(t,i){gvCloseAll();gvNew(t,i)}
 function gvClose(){const w=GVW.pop();if(w)w.el.remove();const top=GVW[GVW.length-1];if(top)top.el.querySelector(".gvx").focus()}
 function gvCloseAll(){while(GVW.length)gvClose()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length){e.stopImmediatePropagation();gvClose()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length&&!document.querySelector(".imgzoom")){e.stopImmediatePropagation();gvClose()}},true);   // 看圖視窗開著時先關它（W3 A-R5）
 window.__gv=()=>{const w=GVW[GVW.length-1];return{open:GVW.length>0,count:GVW.length,title:w?w.el.querySelector(".gvtitle").textContent:"",depth:w?w.hist.length:0}};
 // switch to another tab and open an entry there (查看圖鑑 / 查看配方); the card is scrolled into view
 let viewPending=null;
