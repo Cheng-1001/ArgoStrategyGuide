@@ -1,5 +1,10 @@
 """S15-B2 fixtures; --probe CASE runs an isolated gate or identity mutant."""
 import copy
+import atexit
+import hashlib
+import os
+import shutil
+from types import MappingProxyType
 import json
 import re
 import subprocess
@@ -19,6 +24,97 @@ sys.path.insert(0,str(ROOT/'tools'))
 import build_registry as module
 import registry_inventory as inv
 from registry_reports import audit_fixture,id_candidates
+
+
+_REGISTRY_FIXTURE = None
+_REGISTRY_FIXTURE_TEMP = None
+_REGISTRY_FIXTURE_FAILURE = None
+
+
+def _fixture_event(stage, **details):
+    print('M3_FIXTURE '+json.dumps(dict(stage=stage,**details),ensure_ascii=False),flush=True)
+
+
+def _cleanup_fixture_temp(temporary):
+    path=Path(temporary.name)
+    # The successful fixture is read-only; restore permissions only in our temp tree.
+    if path.exists():
+        for directory,dirs,files in os.walk(path):
+            os.chmod(directory,0o700)
+            for name in files:
+                file=Path(directory)/name
+                if not file.is_symlink():os.chmod(file,0o600)
+    temporary.cleanup()
+    _fixture_event('cleanup',path=str(path),exists=path.exists())
+
+
+def _cleanup_registry_fixture():
+    global _REGISTRY_FIXTURE,_REGISTRY_FIXTURE_TEMP
+    temporary=_REGISTRY_FIXTURE_TEMP
+    _REGISTRY_FIXTURE=None;_REGISTRY_FIXTURE_TEMP=None
+    if temporary is not None:_cleanup_fixture_temp(temporary)
+
+
+atexit.register(_cleanup_registry_fixture)
+
+
+def copy_registry_inputs(snapshot):
+    """Copy only tracked inputs, preserving committed build files."""
+    # Copy tracked inputs, including committed build files, but no ignored or
+    # untracked artifacts (including deliberately poisoned checkout/build JSON).
+    listing=subprocess.run(['git','ls-files','-z'],cwd=ROOT,capture_output=True,text=True)
+    _fixture_event('inputs',command=listing.args,cwd=str(ROOT),stdout=listing.stdout,
+                   stderr=listing.stderr,exit=listing.returncode)
+    if listing.returncode:
+        raise RuntimeError(f'fixture input listing failed exit={listing.returncode}\nstdout:\n{listing.stdout}\nstderr:\n{listing.stderr}')
+    for name in listing.stdout.split('\0'):
+        if not name:continue
+        relative=Path(name)
+        if relative.is_absolute() or '..' in relative.parts:
+            raise RuntimeError('unsafe tracked fixture path: '+name)
+        target=snapshot/relative;target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(ROOT/relative,target,follow_symlinks=False)
+
+
+def registry_build_fixture():
+    """One process-owned, fresh production build; never read checkout build outputs."""
+    global _REGISTRY_FIXTURE,_REGISTRY_FIXTURE_TEMP,_REGISTRY_FIXTURE_FAILURE
+    if _REGISTRY_FIXTURE_FAILURE is not None:
+        raise RuntimeError(_REGISTRY_FIXTURE_FAILURE)
+    if _REGISTRY_FIXTURE is not None:return _REGISTRY_FIXTURE
+    temporary=tempfile.TemporaryDirectory(prefix='registry-test-fixture-')
+    snapshot=Path(temporary.name)/'repo'
+    _fixture_event('create',path=temporary.name,source=str(ROOT))
+    try:
+        copy_registry_inputs(snapshot)
+        command=[sys.executable,'-I',str(snapshot/'tools/build_registry.py')]
+        completed=subprocess.run(command,cwd=snapshot,capture_output=True,text=True,encoding='utf-8')
+        _fixture_event('build',command=command,cwd=str(snapshot),stdout=completed.stdout,
+                       stderr=completed.stderr,exit=completed.returncode)
+        if completed.returncode:
+            raise RuntimeError(f'fixture production build failed exit={completed.returncode}\ncommand: {command!r}\nstdout:\n{completed.stdout}\nstderr:\n{completed.stderr}')
+        # Cached files are immutable. Callers deserialize fresh objects for mutation tests.
+        for directory,dirs,files in os.walk(snapshot,topdown=False):
+            for name in files:
+                file=Path(directory)/name
+                if not file.is_symlink():os.chmod(file,0o444)
+            os.chmod(directory,0o555)
+        artifacts={p.name:dict(mode=oct(p.stat().st_mode & 0o777),
+                   sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+                   for p in sorted((snapshot/'build').iterdir()) if p.is_file()}
+        assert all(p['mode']=='0o444' for p in artifacts.values())
+        _fixture_event('ready',path=str(snapshot),artifacts=artifacts)
+        _REGISTRY_FIXTURE_TEMP=temporary
+        _REGISTRY_FIXTURE=MappingProxyType(dict(root=snapshot,result=completed))
+        return _REGISTRY_FIXTURE
+    except BaseException as exc:
+        _REGISTRY_FIXTURE_FAILURE=str(exc)
+        _cleanup_fixture_temp(temporary)
+        raise
+
+
+def registry_fixture_file(name):
+    return registry_build_fixture()['root']/'build'/name
 
 
 def source(key,name='Shared',kind='it',**kw):
@@ -203,11 +299,11 @@ class RegistryB2(unittest.TestCase):
     def test_B4_W01_counts(self):
         """B4-W01-counts: historical H/L and current V/S/E, approved scheme B."""
         from registry_reports import queues
-        rows=json.loads((ROOT/'build/registry_sources.json').read_text())
-        edges=json.loads((ROOT/'build/registry_identity.json').read_text())['relations']
+        rows=json.loads(registry_fixture_file('registry_sources.json').read_text())
+        edges=json.loads(registry_fixture_file('registry_identity.json').read_text())['relations']
         old=queues(rows,edges,w7_noise_filter=False);new=queues(rows,edges,w7_noise_filter=True)
         assert_w7_accounting(self,old,new)
-        candidates=json.loads((ROOT/'build/registry_id_candidates.json').read_text())
+        candidates=json.loads(registry_fixture_file('registry_id_candidates.json').read_text())
         assert_placeholder_isolation(self,new,candidates)
         for mutation in ('missing_E','E_also_S','E_also_V'):
             mutant=copy.deepcopy(new)
@@ -273,7 +369,7 @@ class RegistryB2(unittest.TestCase):
 
     def test_B4_W04_suppression_not_verdict(self):
         """B4-W04-suppression-not-verdict: S and E are separate unreviewed ledgers."""
-        report=json.loads((ROOT/'build/registry_identity.json').read_text())
+        report=json.loads(registry_fixture_file('registry_identity.json').read_text())
         self.assertEqual(report['G2'],'not_evaluated');self.assertFalse(report['W7_closed'])
         self.assertEqual(len(report['W7']),2);self.assertTrue(all(x['conclusion']=='pending' for x in report['W7']))
         assert_w7_not_verdict(self,report)

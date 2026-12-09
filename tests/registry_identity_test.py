@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tests'))
+from registry_b2_test import registry_build_fixture, registry_fixture_file, copy_registry_inputs
 from registry_schema import validate
 from registry_sources import inventory
 from build_registry import build_report, build_edges, pair
@@ -212,14 +214,13 @@ class RegistryIdentity(unittest.TestCase):
 
 
     def test_B3_f1_approved_183_mappings(self):
-        # Run the production CLI; do not validate a cached report or create
-        # expected mappings from the registry that is being checked.
-        completed = subprocess.run([sys.executable, '-B', str(ROOT / 'tools/build_registry.py')],
-                                   cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+        # Share this process's fresh production CLI build in an isolated copy.
+        # Fixed expectations remain independent of the registry under test.
+        completed = registry_build_fixture()['result']
         print('B3 production build stdout:\n' + completed.stdout)
         print('B3 production build stderr:\n' + completed.stderr)
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
-        report = json.loads((ROOT / 'build/registry_identity.json').read_text(encoding='utf-8'))
+        report = json.loads(registry_fixture_file('registry_identity.json').read_text(encoding='utf-8'))
         records = {r['source_key']: r for r in report['records']}
         self.assertEqual(len(F1_DIRECT_EXPECTED), 117)
         self.assertEqual(len(F1_EXTERNAL_EXPECTED), 66)
@@ -636,7 +637,7 @@ class RegistryB4Candidates(unittest.TestCase):
 
     def test_B4_I01_existing_active(self):
         """B4-I01-existing-active"""
-        rows=json.loads((ROOT/'build/registry_sources.json').read_text());rep=json.loads((ROOT/'build/registry_identity.json').read_text());ids=json.loads((ROOT/'registry/ids.json').read_text())
+        rows=json.loads(registry_fixture_file('registry_sources.json').read_text());rep=json.loads(registry_fixture_file('registry_identity.json').read_text());ids=json.loads((ROOT/'registry/ids.json').read_text())
         b=self.bundle(rows,rep['relations'],rep['records'],ids)
         actual=[{k:x[k] for k in ('source_key','target','method')} for x in b['source_destinations'] if x['status']=='existing']
         self.assertEqual(actual,B4_EXISTING184)
@@ -680,14 +681,14 @@ class RegistryB4Candidates(unittest.TestCase):
 
     def test_B4_I06_conservation(self):
         """B4-I06-conservation"""
-        rows=json.loads((ROOT/'build/registry_sources.json').read_text());rep=json.loads((ROOT/'build/registry_identity.json').read_text());ids=json.loads((ROOT/'registry/ids.json').read_text())
+        rows=json.loads(registry_fixture_file('registry_sources.json').read_text());rep=json.loads(registry_fixture_file('registry_identity.json').read_text());ids=json.loads((ROOT/'registry/ids.json').read_text())
         b=self.bundle(rows,rep['relations'],rep['records'],ids);expected={r['source_key'] for r in rows if r['record_class']=='entity_source'}
         keys=[r['source_key'] for r in b['source_destinations']];self.assertEqual(len(keys),len(set(keys)));self.assertEqual(set(keys),expected)
         self.assertEqual(sum(b['summary']['by_source_status'].values()),len(expected))
         # Independently decode every Markdown JSON section, not a renderer-derived subset.
         import copy,re
-        complete=json.loads((ROOT/'build/registry_id_candidates.json').read_text())
-        markdown=(ROOT/'build/registry_id_candidates.md').read_text()
+        complete=json.loads(registry_fixture_file('registry_id_candidates.json').read_text())
+        markdown=registry_fixture_file('registry_id_candidates.md').read_text()
         section_pattern=r'^## ([^\n]+)\n\n```json\n(.*?)\n```\n'
         def assert_equivalent(text):
             sections=re.findall(section_pattern,text,re.M|re.S)
@@ -774,7 +775,7 @@ class RegistryB4Controls(unittest.TestCase):
         import tempfile,shutil
         # Both references and original task text remain byte-identical; isolated deletion must fail.
         with tempfile.TemporaryDirectory() as tmp:
-            tmp=Path(tmp);copy=tmp/'repo';shutil.copytree(ROOT,copy,ignore=shutil.ignore_patterns('.git','__pycache__'))
+            tmp=Path(tmp);copy=tmp/'repo';copy_registry_inputs(copy)
             cmd=[sys.executable,str(copy/'tools/check_refs.py'),'--root',str(copy),'--out',str(tmp/'base')]
             good=subprocess.run(cmd,capture_output=True,text=True);self.assertEqual(good.returncode,0,good.stderr)
             with (copy/'data.js').open('a') as f:f.write("\n;delete window.SAO.ITEMS['Unknown Logs'];\n")
