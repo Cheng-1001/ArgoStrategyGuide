@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="0dcbe64b7e">
+<meta name="sao-build" content="0cfc7a4858">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -965,7 +965,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=c6048b58"></script>
+<script src="changelog.js?v=94fc1ba1"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=63cbb418"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -1772,7 +1772,7 @@ const matText=mats=>mats.map(([m,q])=>{const r=matRef(m);return`<span class="mat
 const costText=c=>c==="Free"||c==="0"?"免費":c==null?"費用未知":esc(c)+" 珂爾";
 // 查看配方 buttons under 製作方式 in the codex panels (one per NPC when several can make it)
 const recGoBtns=rows=>{const b=rows.map(x=>[x,ALLREC.findIndex(y=>y.npc===x.npc&&y.en===x.en&&+(y.f||1)===+(x.f||1))]).filter(([,ri])=>ri>=0);   // 同名 NPC 在不同樓層：比樓層（W3 B-R2）
-  const dup=x=>b.filter(([y])=>y.npc===x.npc).length>1;   // 同名的按鈕加樓層（站長 2026-12-10）
+  const dup=x=>b.some(([y])=>y.npc===x.npc&&+(y.f||1)!==+(x.f||1));   // 同名 NPC 在不同樓層時，按鈕加樓層（站長 2026-12-10）
   return b.length?`<div class="gobtns">${b.map(([x,ri])=>`<button class="btn" data-goview="recipes|r|${ri}">查看配方${b.length>1?"："+esc(x.npc)+(dup(x)?`（第 ${x.f||1} 層）`:""):""}</button>`).join("")}</div>`:""};
 function recipeTable(rows,showNpc){return`<ul class="rows recipes">${rows.map(r=>{const e=eqById[String(r.oid)];const n=npcByName(r.f,r.npc);
   const ri=r.i!=null?r.i:ALLREC.findIndex(x=>x.npc===r.npc&&x.en===r.en&&+(x.f||1)===+(r.f||1));

@@ -1761,7 +1761,7 @@ const matText=mats=>mats.map(([m,q])=>{const r=matRef(m);return`<span class="mat
 const costText=c=>c==="Free"||c==="0"?"免費":c==null?"費用未知":esc(c)+" 珂爾";
 // 查看配方 buttons under 製作方式 in the codex panels (one per NPC when several can make it)
 const recGoBtns=rows=>{const b=rows.map(x=>[x,ALLREC.findIndex(y=>y.npc===x.npc&&y.en===x.en&&+(y.f||1)===+(x.f||1))]).filter(([,ri])=>ri>=0);   // 同名 NPC 在不同樓層：比樓層（W3 B-R2）
-  const dup=x=>b.filter(([y])=>y.npc===x.npc).length>1;   // 同名的按鈕加樓層（站長 2026-12-10）
+  const dup=x=>b.some(([y])=>y.npc===x.npc&&+(y.f||1)!==+(x.f||1));   // 同名 NPC 在不同樓層時，按鈕加樓層（站長 2026-12-10）
   return b.length?`<div class="gobtns">${b.map(([x,ri])=>`<button class="btn" data-goview="recipes|r|${ri}">查看配方${b.length>1?"："+esc(x.npc)+(dup(x)?`（第 ${x.f||1} 層）`:""):""}</button>`).join("")}</div>`:""};
 function recipeTable(rows,showNpc){return`<ul class="rows recipes">${rows.map(r=>{const e=eqById[String(r.oid)];const n=npcByName(r.f,r.npc);
   const ri=r.i!=null?r.i:ALLREC.findIndex(x=>x.npc===r.npc&&x.en===r.en&&+(x.f||1)===+(r.f||1));
