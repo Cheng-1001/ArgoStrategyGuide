@@ -5,6 +5,7 @@ connected components. No transitive inference or merge is performed.
 R0.5 confirmed 第 3 種依據（獨立證據）本批未實作；T09、T10 只驗證不會自動升級。
 """
 import json
+import hashlib
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -23,15 +24,39 @@ def pair(a, b):
     return tuple(sorted((a, b)))
 
 
-HELD_PAIRS = (('ITEMS:Amulet of the Nepenthes', 'gameinfo:name:Amulet of the Nepenthes'), ('ITEMS:Bracelet of the Nepenthes', 'gameinfo:name:Bracelet of the Nepenthes'), ('ITEMS:Bracelet of the Shark', 'gameinfo:name:Bracelet of the Shark'), ('ITEMS:Colossus Pavise', 'gameinfo:name:Colossus Pavise'), ('ITEMS:Dagger of Albal', 'gameinfo:name:Dagger of Albal'), ('ITEMS:Dague glacé', 'gameinfo:name:Dague glacé'), ('ITEMS:Elite Bracelet', 'gameinfo:name:Elite Bracelet'), ('ITEMS:Elite Carapace', 'gameinfo:name:Elite Carapace'), ('ITEMS:Elite Gloves', 'gameinfo:name:Elite Gloves'), ('ITEMS:Four-Armed Halberd', 'gameinfo:name:Four-Armed Halberd'), ('ITEMS:Frozen Amulet', 'gameinfo:name:Frozen Amulet'), ('ITEMS:Frozen Bracelet', 'gameinfo:name:Frozen Bracelet'), ('ITEMS:Frozen Gloves', 'gameinfo:name:Frozen Gloves'), ('ITEMS:Frozen Ring', 'gameinfo:name:Frozen Ring'), ("ITEMS:Galiath's Axe", "gameinfo:name:Galiath's Axe"), ('ITEMS:Glacial Amulet', 'gameinfo:name:Glacial Amulet'), ('ITEMS:Glacial Antenna', 'gameinfo:name:Glacial Antenna'), ('ITEMS:Glacial Essence', 'gameinfo:name:Glacial Essence'), ('ITEMS:Glacial Ring', 'gameinfo:name:Glacial Ring'), ("ITEMS:Hunter's Quiver", "gameinfo:name:Hunter's Quiver"), ('ITEMS:Iron Quiver', 'gameinfo:name:Iron Quiver'), ('ITEMS:Lostvayne', 'gameinfo:name:Lostvayne'), ('ITEMS:Nodachi Staff', 'gameinfo:name:Nodachi Staff'), ('ITEMS:Rhitta', 'gameinfo:name:Rhitta'), ('ITEMS:Ring of the Shark', 'gameinfo:name:Ring of the Shark'), ('ITEMS:Shark Amulet', 'gameinfo:name:Shark Amulet'), ('ITEMS:Shark Fang', 'gameinfo:name:Shark Fang'))
+HELD_SCOPE = {
+    'owner-2026-12-08-f1-held-provisional-review':
+    'ed19fb876efc7c735e838fa33f21b71e65aabbc58c9311036170593e5db2de46'
+}
 
 
-def decision_invalid(rows, decision, relation, placeholder_keys=()):
+def held_scope_hashes(decisions):
+    """Return (object count, aggregate hash), retaining duplicate triples."""
+    groups = defaultdict(list)
+    counts = Counter()
+    for decision in decisions:
+        if decision['id'] in HELD_SCOPE:
+            counts[decision['id']] += 1
+            groups[decision['id']].extend(
+                [r['a'], r['b'], r['relation']] for r in decision['relations'])
+    return {key: (counts[key], hashlib.sha256(json.dumps(sorted(triples), ensure_ascii=False,
+                sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest())
+            for key, triples in groups.items()}
+
+
+def decision_invalid(rows, decision, relation, placeholder_keys=(), scope_hashes=None):
     """One fail-closed predicate shared by E4 and edge formation."""
     index = {r['source_key']: r for r in rows}
     counts = Counter(r['source_key'] for r in rows)
     a, b = relation['a'], relation['b']
     invalid = []
+    decision_id = decision['id']
+    if decision_id in HELD_SCOPE:
+        object_count, actual_scope = (scope_hashes or {}).get(decision_id, (0, None))
+        if object_count != 1 or actual_scope != HELD_SCOPE[decision_id]:
+            # A missing aggregate context cannot grant held authorization.
+            invalid.append(('held_scope_mismatch', decision_id,
+                            HELD_SCOPE[decision_id], str(actual_scope)))
     for label, key in (('a', a), ('b', b)):
         row = index.get(key, {})
         expected = relation.get('fingerprints', {}).get(label)
@@ -44,7 +69,7 @@ def decision_invalid(rows, decision, relation, placeholder_keys=()):
         elif expected is not None and (not re.fullmatch('[0-9a-f]{64}', str(expected)) or expected != actual):
             reason = 'fingerprint_mismatch'
         elif row.get('key_kind') == 'name_provisional':
-            if ((a, b) not in HELD_PAIRS or label != 'b' or not key.startswith('gameinfo:name:')
+            if (decision_id not in HELD_SCOPE or label != 'b' or not key.startswith('gameinfo:name:')
                     or not all(isinstance(decision.get(k), str) and decision[k].strip()
                                for k in ('date', 'decided_by', 'origin'))
                     or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', decision.get('date', ''))
@@ -59,7 +84,9 @@ def decision_invalid(rows, decision, relation, placeholder_keys=()):
     return invalid
 
 
-def build_edges(rows, decisions, placeholder_keys=()):
+def build_edges(rows, decisions, placeholder_keys=(), scope_hashes=None):
+    if scope_hashes is None:
+        scope_hashes = held_scope_hashes(decisions)
     keys = {r['source_key'] for r in rows}
     index = {r['source_key']: r for r in rows}
     reasons = defaultdict(set)
@@ -78,7 +105,7 @@ def build_edges(rows, decisions, placeholder_keys=()):
             if a not in keys or b not in keys or a == b:
                 # Invalid endpoints are reported by check_errors.
                 continue
-            if decision_invalid(rows, decision, relation, placeholder_keys):
+            if decision_invalid(rows, decision, relation, placeholder_keys, scope_hashes):
                 continue
             key = pair(a, b)
             reasons[key].add('decision')
@@ -158,8 +185,10 @@ def resolve(row, ids, aliases, name_peers):
     return result(by_name, 'name')
 
 
-def check_errors(rows, ids, aliases, decisions, sources):
+def check_errors(rows, ids, aliases, decisions, sources, scope_hashes=None):
     """Check identity references and decision consistency without changing inputs."""
+    if scope_hashes is None:
+        scope_hashes = held_scope_hashes(decisions)
     errors = set()
 
     def error(code, reason, *refs):
@@ -220,8 +249,11 @@ def check_errors(rows, ids, aliases, decisions, sources):
     for decision in decisions:
         for relation in decision['relations']:
             a, b = relation['a'], relation['b']
-            for reason, key, expected, actual in decision_invalid(rows, decision, relation):
-                error('E4', reason, decision['id'], key, 'expected='+expected, 'actual='+actual)
+            for reason, key, expected, actual in decision_invalid(rows, decision, relation, scope_hashes=scope_hashes):
+                if reason == 'held_scope_mismatch':
+                    error('E4', reason, decision['id'], 'expected='+expected, 'actual='+actual)
+                else:
+                    error('E4', reason, decision['id'], key, 'expected='+expected, 'actual='+actual)
             if a in row_index and b in row_index and row_index[a].get('type', 'it') != row_index[b].get('type', 'it'):
                 error('E4', 'cross_type_decision', decision['id'], a, b)
             for key in sorted({a, b} - keys):
@@ -240,9 +272,10 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_
     source_kinds = defaultdict(set)
     for source in sources:
         source_kinds[source['ref']].add(source['kind'])
-    errors = check_errors(rows, ids, aliases, decisions, sources)
+    scope_hashes = held_scope_hashes(decisions)
+    errors = check_errors(rows, ids, aliases, decisions, sources, scope_hashes)
     unapproved = sorted(k for k, v in (policy or {}).items() if v['status'] == 'unapproved')
-    edges = build_edges(rows, decisions)
+    edges = build_edges(rows, decisions, scope_hashes=scope_hashes)
     name_index = defaultdict(set)
     peers = defaultdict(set)
     for row in rows:
@@ -266,11 +299,11 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_
                             if r.get('id_eligibility') == 'excluded_placeholder'}
         for decision in decisions:
             for relation in decision['relations']:
-                for reason, key, _, _ in decision_invalid(rows, decision, relation, placeholder_keys):
+                for reason, key, _, _ in decision_invalid(rows, decision, relation, placeholder_keys, scope_hashes):
                     if reason == 'placeholder_decision_conflict':
                         errors.append(dict(code='E4', reason=reason,
                             refs=[decision['id'], relation['a'], relation['b'], key]))
-        edges=build_edges(rows,decisions,placeholder_keys)
+        edges=build_edges(rows,decisions,placeholder_keys,scope_hashes)
 
     rc = Counter(r['status'] for r in records)
     ec = Counter(e['status'] for e in edges)
@@ -283,7 +316,7 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_
     report['manual_pair_evidence'] = [dict(decision_id=d['id'], a=r['a'], b=r['b'],
         fingerprints=r.get('fingerprints', {}), evidence=d['evidence'])
         for d in decisions for r in d['relations']
-        if not decision_invalid(rows, d, r, placeholder_keys) and r['relation']=='same' and d.get('evidence')
+        if not decision_invalid(rows, d, r, placeholder_keys, scope_hashes) and r['relation']=='same' and d.get('evidence')
         and d['id'] in confirmed.get(pair(r['a'], r['b']), set())]
     return augment(report, rows, ids, edges)
 
