@@ -796,6 +796,157 @@ class RegistryB4Controls(unittest.TestCase):
         for k in ('ITEMS:Dague glacé','gameinfo:name:Dague glacé'):self.assertEqual((rec[k]['status'],rec[k]['target']),('unresolved',None))
         self.assertNotEqual(dest['ITEMS:Allium Flower']['status'],'held_deferred')
 
+
+
+class RegistryB5(unittest.TestCase):
+    """S15-B5 uses fresh production inputs; mutations never touch the cache."""
+    @classmethod
+    def setUpClass(cls):
+        fixture = registry_build_fixture()
+        cls.fixture_root = fixture['root']
+        cls.rows = json.loads((cls.fixture_root/'build/registry_sources.json').read_text())
+        cls.baseline = json.loads((cls.fixture_root/'build/registry_identity.json').read_text())
+        cls.data = {name: json.loads((cls.fixture_root/'registry'/f'{name}.json').read_text())
+                    for name in ('ids','aliases','decisions','sources','policy','review_controls')}
+
+    def _case(self, test_id, **params):
+        print('B5_SUBTEST '+json.dumps(dict(test_id=test_id, params=params), ensure_ascii=False))
+        return self.subTest(test_id=test_id, **params)
+
+    def _report(self, decisions=None, controls=None):
+        import copy
+        data = copy.deepcopy(self.data)
+        if decisions is not None: data['decisions'] = copy.deepcopy(decisions)
+        if controls is not None: data['review_controls'] = copy.deepcopy(controls)
+        validate('decisions', data['decisions'])
+        return build_report(copy.deepcopy(self.rows), **data)
+
+    def _decision(self, a, b, relation='same'):
+        import copy
+        d = copy.deepcopy(self.data['decisions'][0])
+        d['id'] = 'b5-placeholder-conflict'
+        d['relations'] = [dict(a=a, b=b, relation=relation)]
+        validate('decisions', [d])
+        return d
+
+    def _evidence_consistent(self, report):
+        edges = {pair(e['a'],e['b']): e for e in report['relations']}
+        for ev in report['manual_pair_evidence']:
+            edge = edges[pair(ev['a'],ev['b'])]
+            self.assertEqual(edge['status'], 'confirmed')
+            self.assertIn(ev['decision_id'], edge['decision_ids'])
+
+    def _no_decision_evidence(self, report, decision_id):
+        self.assertFalse(any(decision_id in e['decision_ids'] for e in report['relations']))
+        self.assertFalse(any(ev['decision_id']==decision_id for ev in report['manual_pair_evidence']))
+        self._evidence_consistent(report)
+
+    def _conflict(self, report, decision, keys):
+        errors = [e for e in report['errors'] if e['reason']=='placeholder_decision_conflict']
+        expected = [dict(code='E4', reason='placeholder_decision_conflict',
+                        refs=[decision['id'], decision['relations'][0]['a'],
+                              decision['relations'][0]['b'], key]) for key in keys]
+        self.assertEqual(sorted(errors,key=lambda e:e['refs']), sorted(expected,key=lambda e:e['refs']))
+        self._no_decision_evidence(report, decision['id'])
+
+    def _cli(self, decisions):
+        import tempfile, shutil, os, hashlib
+        validate('decisions', decisions)
+        with tempfile.TemporaryDirectory(prefix='registry-b5-cli-') as tmp:
+            root = Path(tmp)/'repo'
+            # Copy the existing fixture's immutable snapshot, excluding generated outputs.
+            shutil.copytree(self.fixture_root, root, copy_function=shutil.copyfile,
+                            ignore=shutil.ignore_patterns('build','__pycache__'))
+            for directory, dirs, files in os.walk(root): os.chmod(directory,0o755)
+            self.assertFalse((root/'build').exists())
+            (root/'registry/decisions.json').write_text(json.dumps(decisions,ensure_ascii=False),encoding='utf-8')
+            cmd = [sys.executable,'-I',str(root/'tools/build_registry.py')]
+            completed = subprocess.run(cmd,cwd=root,capture_output=True,text=True,encoding='utf-8')
+            artifact = root/'build/registry_identity.json'
+            self.assertTrue(artifact.is_file(),completed.stdout+completed.stderr)
+            report = json.loads(artifact.read_text())
+            print('B5_CLI '+json.dumps(dict(command=cmd,cwd=str(root),stdout=completed.stdout,
+                  stderr=completed.stderr,exit=completed.returncode,errors=report['errors'],
+                  summary=report['summary'],artifact_sha256=hashlib.sha256(artifact.read_bytes()).hexdigest()),ensure_ascii=False))
+            self.assertEqual(completed.returncode,1,completed.stdout+completed.stderr)
+            return report
+
+    def test_TD_A_01_placeholder_a_cli(self):
+        """TD-A-01: real production CLI, exact conflict refs and exit1."""
+        d = self._decision('ITEMS:Pickaxe','ITEMS:Allium Flower')
+        report = self._cli([*self.data['decisions'],d])
+        self._conflict(report,d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_02_placeholder_b(self):
+        """TD-A-02"""
+        d = self._decision('ITEMS:Allium Flower','ITEMS:Pickaxe')
+        self._conflict(self._report([*self.data['decisions'],d]),d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_03_both_placeholders(self):
+        """TD-A-03"""
+        d = self._decision('ITEMS:Pickaxe','ITEMS:Ika Armour Set')
+        self._conflict(self._report([*self.data['decisions'],d]),d,
+                       ['ITEMS:Pickaxe','ITEMS:Ika Armour Set'])
+
+    def test_TD_A_04_swapped_endpoints(self):
+        """TD-A-04"""
+        for a,b in [('ITEMS:Pickaxe','ITEMS:Allium Flower'),('ITEMS:Allium Flower','ITEMS:Pickaxe')]:
+            with self._case('TD-A-04',a=a,b=b):
+                d = self._decision(a,b)
+                self._conflict(self._report([*self.data['decisions'],d]),d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_05_three_relations(self):
+        """TD-A-05: one method, exactly three relation subTests."""
+        for relation in ('same','different','unconfirmed'):
+            with self._case('TD-A-05',relation=relation):
+                d = self._decision('ITEMS:Pickaxe','ITEMS:Allium Flower',relation)
+                self._conflict(self._report([*self.data['decisions'],d]),d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_06_invalid_controls(self):
+        """TD-A-06"""
+        import copy
+        d = self._decision('ITEMS:Pickaxe','ITEMS:Allium Flower')
+        for mutation,reason in [('stale','stale_source_fingerprint'),('schema','review_controls_schema')]:
+            with self._case('TD-A-06',mutation=mutation):
+                controls = copy.deepcopy(self.data['review_controls'])
+                e = next(x for x in controls['entries'] if x['source_key']=='ITEMS:Pickaxe')
+                if mutation=='stale': e['source_fingerprint']='0'*64
+                else: e['kind']='invalid-kind'
+                report = self._report([*self.data['decisions'],d],controls)
+                self.assertTrue(any(e['code']=='E4' and e['reason']==reason for e in report['errors']))
+                self.assertFalse(any(e['reason']=='placeholder_decision_conflict' for e in report['errors']))
+                print('B5_CONTROL_FAILURE '+json.dumps(dict(mutation=mutation,errors=report['errors']),ensure_ascii=False))
+
+    def test_TD_A_07_ordinary_and_deferred(self):
+        """TD-A-07"""
+        report = self._report()
+        self.assertEqual(report['errors'],[])
+        edges = {pair(e['a'],e['b']):e for e in report['relations']}
+        expected = [('ITEMS:Cursed Skeleton Mage Staff','ITEMS:Cursed Skeleton Shaman Staff','rejected'),
+                    ('ITEMS:Cursed Skeleton Mage Staff','equip:2579','candidate'),
+                    ('ITEMS:Cursed Skeleton Shaman Staff','equip:2592','candidate'),
+                    ('ITEMS:Cursed Skeleton Shaman Staff','equip:2717','candidate'),
+                    ('ITEMS:Violet Broken Fragments','props:2211','confirmed')]
+        for a,b,status in expected: self.assertEqual(edges[pair(a,b)]['status'],status)
+        self.assertEqual(edges[pair('ITEMS:Dague glacé','gameinfo:name:Dague glacé')]['status'],'confirmed')
+        records = {r['source_key']:r for r in report['records']}
+        for key in ('ITEMS:Dague glacé','gameinfo:name:Dague glacé'):
+            self.assertEqual((records[key]['status'],records[key]['target']),('unresolved',None))
+        self._evidence_consistent(report)
+
+    def test_TD_A_08_formal_isolation_and_evidence(self):
+        """TD-A-08"""
+        report = self._report()
+        self.assertEqual(report['errors'],[])
+        self.assertEqual(report['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3680))
+        self.assertEqual(report['summary']['relations'],dict(candidate=2332,confirmed=295,rejected=18))
+        self.assertEqual(len(report['W7_excluded_placeholder']),383)
+        placeholders = {'ITEMS:Pickaxe','ITEMS:Ika Armour Set','ITEMS:Unknown Logs'}
+        for edge in report['relations']: self.assertFalse(placeholders.intersection((edge['a'],edge['b'])))
+        for ev in report['manual_pair_evidence']: self.assertFalse(placeholders.intersection((ev['a'],ev['b'])))
+        self._evidence_consistent(report)
+
+
 if __name__ == '__main__':
     sys.path.insert(0, str(ROOT / 'tests'))
     from registry_b2_test import RegistryB2

@@ -26,7 +26,7 @@ def pair(a, b):
 HELD_PAIRS = (('ITEMS:Amulet of the Nepenthes', 'gameinfo:name:Amulet of the Nepenthes'), ('ITEMS:Bracelet of the Nepenthes', 'gameinfo:name:Bracelet of the Nepenthes'), ('ITEMS:Bracelet of the Shark', 'gameinfo:name:Bracelet of the Shark'), ('ITEMS:Colossus Pavise', 'gameinfo:name:Colossus Pavise'), ('ITEMS:Dagger of Albal', 'gameinfo:name:Dagger of Albal'), ('ITEMS:Dague glacé', 'gameinfo:name:Dague glacé'), ('ITEMS:Elite Bracelet', 'gameinfo:name:Elite Bracelet'), ('ITEMS:Elite Carapace', 'gameinfo:name:Elite Carapace'), ('ITEMS:Elite Gloves', 'gameinfo:name:Elite Gloves'), ('ITEMS:Four-Armed Halberd', 'gameinfo:name:Four-Armed Halberd'), ('ITEMS:Frozen Amulet', 'gameinfo:name:Frozen Amulet'), ('ITEMS:Frozen Bracelet', 'gameinfo:name:Frozen Bracelet'), ('ITEMS:Frozen Gloves', 'gameinfo:name:Frozen Gloves'), ('ITEMS:Frozen Ring', 'gameinfo:name:Frozen Ring'), ("ITEMS:Galiath's Axe", "gameinfo:name:Galiath's Axe"), ('ITEMS:Glacial Amulet', 'gameinfo:name:Glacial Amulet'), ('ITEMS:Glacial Antenna', 'gameinfo:name:Glacial Antenna'), ('ITEMS:Glacial Essence', 'gameinfo:name:Glacial Essence'), ('ITEMS:Glacial Ring', 'gameinfo:name:Glacial Ring'), ("ITEMS:Hunter's Quiver", "gameinfo:name:Hunter's Quiver"), ('ITEMS:Iron Quiver', 'gameinfo:name:Iron Quiver'), ('ITEMS:Lostvayne', 'gameinfo:name:Lostvayne'), ('ITEMS:Nodachi Staff', 'gameinfo:name:Nodachi Staff'), ('ITEMS:Rhitta', 'gameinfo:name:Rhitta'), ('ITEMS:Ring of the Shark', 'gameinfo:name:Ring of the Shark'), ('ITEMS:Shark Amulet', 'gameinfo:name:Shark Amulet'), ('ITEMS:Shark Fang', 'gameinfo:name:Shark Fang'))
 
 
-def decision_invalid(rows, decision, relation):
+def decision_invalid(rows, decision, relation, placeholder_keys=()):
     """One fail-closed predicate shared by E4 and edge formation."""
     index = {r['source_key']: r for r in rows}
     counts = Counter(r['source_key'] for r in rows)
@@ -36,6 +36,8 @@ def decision_invalid(rows, decision, relation):
         row = index.get(key, {})
         expected = relation.get('fingerprints', {}).get(label)
         actual = row.get('content_fingerprint')
+        if key in placeholder_keys:
+            invalid.append(('placeholder_decision_conflict', key, '', ''))
         reason = None
         if counts[key] != 1:
             reason = 'missing_or_duplicate_source'
@@ -57,7 +59,7 @@ def decision_invalid(rows, decision, relation):
     return invalid
 
 
-def build_edges(rows, decisions):
+def build_edges(rows, decisions, placeholder_keys=()):
     keys = {r['source_key'] for r in rows}
     index = {r['source_key']: r for r in rows}
     reasons = defaultdict(set)
@@ -76,7 +78,7 @@ def build_edges(rows, decisions):
             if a not in keys or b not in keys or a == b:
                 # Invalid endpoints are reported by check_errors.
                 continue
-            if decision_invalid(rows, decision, relation):
+            if decision_invalid(rows, decision, relation, placeholder_keys):
                 continue
             key = pair(a, b)
             reasons[key].add('decision')
@@ -257,19 +259,32 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_
         scoped_row = dict(row, source_kind=row.get('source_kind', next(iter(kinds)) if len(kinds) == 1 else None))
         records.append(dict(source_key=key, source_file=row['source_file'],
                             name=row['name'], **resolve(scoped_row, ids, aliases, same_name)))
+    placeholder_keys = set()
     if review_controls is not None:
         errors.extend(apply_review_controls(rows,review_controls,records,edges))
-        edges=build_edges(rows,decisions)
+        placeholder_keys = {r['source_key'] for r in rows
+                            if r.get('id_eligibility') == 'excluded_placeholder'}
+        for decision in decisions:
+            for relation in decision['relations']:
+                for reason, key, _, _ in decision_invalid(rows, decision, relation, placeholder_keys):
+                    if reason == 'placeholder_decision_conflict':
+                        errors.append(dict(code='E4', reason=reason,
+                            refs=[decision['id'], relation['a'], relation['b'], key]))
+        edges=build_edges(rows,decisions,placeholder_keys)
+
     rc = Counter(r['status'] for r in records)
     ec = Counter(e['status'] for e in edges)
     report = dict(summary=dict(resolution={k: rc[k] for k in ('resolved', 'ambiguous', 'unresolved')},
                              relations={k: ec[k] for k in ('candidate', 'confirmed', 'rejected')}),
                 records=records, relations=edges, errors=errors,
                 unapproved_fields=unapproved, adopted_values={})
+    confirmed = {pair(e['a'], e['b']): set(e['decision_ids'])
+                 for e in edges if e['status'] == 'confirmed'}
     report['manual_pair_evidence'] = [dict(decision_id=d['id'], a=r['a'], b=r['b'],
         fingerprints=r.get('fingerprints', {}), evidence=d['evidence'])
         for d in decisions for r in d['relations']
-        if not decision_invalid(rows, d, r) and r['relation']=='same' and d.get('evidence')]
+        if not decision_invalid(rows, d, r, placeholder_keys) and r['relation']=='same' and d.get('evidence')
+        and d['id'] in confirmed.get(pair(r['a'], r['b']), set())]
     return augment(report, rows, ids, edges)
 
 
