@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="f886761917">
+<meta name="sao-build" content="af9dff1e2a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -965,7 +965,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=5c1c843f"></script>
+<script src="changelog.js?v=93d97c3d"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=63cbb418"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -1154,7 +1154,7 @@ const spotVisible=sp=>catOn(spotCat(sp))||(sp.tp&&catOn("tp"))||(sp.kind==="mob"
 const townCat=t=>t.tp?"tp":"land";
 const npcHit=(n,s)=>!!s&&norm(n.n+" "+npcN(n.n)+" "+npcEn(n.n)+" "+(NPCCAT[n.c]?NPCCAT[n.c][0]:"")+" "+NGRP[npcGrp(n.c)][0]+" "+n.c.replace(/([A-Z])/g," $1")).includes(s);
 // 搜尋時，名字（或類別）符合的 NPC 就算篩選關著也顯示（使用者 2026-11-03）
-const npcVisible=n=>(catOn("npc")&&!FILT["npc:"+npcGrp(n.c)])||npcHit(n,Sq());
+const npcVisible=n=>(catOn("npc")&&(SRCH_ALL||!FILT["npc:"+npcGrp(n.c)]))||npcHit(n,Sq());   // 搜尋時 NPC 分組篩選也不套用（換搜尋詞時清單才不會漏掉關著的分組，W3）
 // subtitle under a place title: confirmed French in-game names (codex csrc, teleport tp, zone fr) that differ from the title, then Chinese (user 2026-11-04)
 // official Chinese names of monsters / places / NPCs (zhnames.js, user 2026-11-07「1也改」): shown as the title, the English name below; data still keyed by English
 const ZHO=window.SAO_ZHNAMES||{},ZMOB=ZHO.mobs||{},ZMOBN=ZHO.mobsByName||{},ZPL=ZHO.places||{},ZNPC=ZHO.npcs||{};
@@ -1247,8 +1247,8 @@ function openP(type,id,mode){if(type==="c")lastCls=id;else if(isDgP({type,id}))l
 let pending=null;
 // a place asked for from a panel / list: on the map tab move the big map; elsewhere open the floating map window
 // sel = index of the point the user clicked: drawn red and named in the title, the others stay numbered
-// phones never open the floating map: they switch to the map tab and centre the point there
-function showPoints(f,pts,title,onMap,sel){if(view==="map"||!FLOORS[f]||!FLOORS[f].map||matchMedia("(max-width:820px)").matches){goMapThen(f,onMap);return}
+// 座標（站長 2026-12-09）：地圖分頁、同一層 → 移動大地圖（手機先關掉蓋住地圖的右側）；地圖分頁的別層座標和其他分頁 → 浮動地圖，不換樓層。電腦和手機一樣
+function showPoints(f,pts,title,onMap,sel){if(!FLOORS[f]||!FLOORS[f].map||(view==="map"&&f===FL)){goMapThen(f,onMap);return}
   const s=sel!=null&&sel>=0?sel:null,c=p=>`X ${p[0]} · Z ${p[1]}`;
   openRouteWin(pts.length>1&&s!=null?`${title}・第 ${s+1} 點（共 ${pts.length} 點）${c(pts[s])}`:`${title}・${pts.map(c).join("、")}`,
     pts.map((p,i)=>[pts.length>1?`${i+1}. ${c(p)}`:c(p),p[0],p[1]]),f,true);if(s!=null&&pts.length>1)RW.sel=s+1}
@@ -1279,22 +1279,25 @@ function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.
   // centre pop-up and the page stays; a link to another class / dungeon switches the page itself
   pBody.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const [t,i]=b.dataset.go.split("|");
     if(document.body.classList.contains("cls-inline")){const n=gvNorm(t,i),c=INL[view];if(c&&c.ok({type:n[0],id:n[1]}))openP(n[0],n[1],"new");else gvOpen(t,i);return}
-    openP(t,i,"push")}));
+    gvOpen(t,i)}));   // 站長 2026-12-09：右側資料裡連到其他資料一律開彈出視窗，右側不換
   pBody.querySelectorAll("[data-goview]").forEach(b=>b.addEventListener("click",()=>{const [v,t,i]=b.dataset.goview.split("|");gvOpen(t,i)}));
   pBody.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{const [f,x,z]=b.dataset.rep.split("|").map(Number);
     // a quest step: the whole route in the floating window, zoomed to this step
     const rt=b.closest(".mqs")&&pBody.querySelector("[data-route]");
-    // phones: no floating window, the step is marked on the route minimap in the panel
-    if(rt&&matchMedia("(max-width:820px)").matches){const g=pBody.querySelector(`.qmap g[data-xz~="${x},${z}"]`);if(g){pBody.querySelectorAll(".qmap g.hl").forEach(e=>e.classList.remove("hl"));g.classList.add("hl");g.parentNode.appendChild(g);
-      pBody.querySelectorAll(".mqs .linkbtn.on").forEach(e=>e.classList.remove("on"));b.classList.add("on");g.closest(".qmap").scrollIntoView({block:"center",behavior:"smooth"});return}}
-    if(rt&&view!=="map"){const Q=questById(rt.dataset.route);if(Q){openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f);rwFocus(x,z);return}}
+    // 任務步驟（電腦和手機同一套）：不在地圖分頁、或步驟在別層（按鈕的樓層）→ 這個任務的浮動地圖（樓層和路線用任務自己的 Q.f／Q.steps），選取並移到被點的那一步；地圖分頁同層 → 下面的一般處理（移動大地圖）
+    if(rt){const Q=questById(rt.dataset.route);if(Q&&!(view==="map"&&f===FL)){const li=b.closest("li"),k=[...li.parentNode.children].indexOf(li);
+      openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f);if(k>=0)RW.sel=k+1;rwFocus(x,z);return}}
     // outside the map tab, coordinates open in the floating map window (all coordinates listed next to this one, numbered)
     const par=b.parentElement,grp=par===pBody||!par?[]:[...par.querySelectorAll("[data-rep]")].map(e=>e.dataset.rep.split("|").map(Number)).filter(p=>p[0]===f);
     const pts=grp.length>1?grp.map(p=>[p[1],p[2]]):[[x,z]];
     showPoints(f,pts,($("pCrumb").textContent.split(" › ").pop()||"位置"),()=>repPin(x,z),pts.findIndex(p=>p[0]===x&&p[1]===z))}));
   pBody.querySelectorAll("[data-eqcls]").forEach(b=>b.addEventListener("click",()=>openClassEquip(b.dataset.eqcls)));
-  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=itemMap(b.dataset.imap);openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)}));
-  pBody.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{const Q=questById(b.dataset.route);if(Q)openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)}));
+  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=itemMap(b.dataset.imap);
+    if(view==="map"&&im.f===FL){showRoute({t:"取得地點",s:im.steps},zhI(b.dataset.imap)||b.dataset.imap,true);return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
+    openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)}));
+  pBody.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{const Q=questById(b.dataset.route);if(!Q)return;
+    if(view==="map"&&Q.f===FL){showRoute({t:Q.title,s:Q.steps},Q.main?mqLabel(Q.q):"支線");return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
+    openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)}));
   pBody.querySelectorAll("[data-spot]").forEach(b=>b.addEventListener("click",()=>{const sp=spotById(b.dataset.spot);showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))}));
   pBody.querySelectorAll("[data-town]").forEach(b=>b.addEventListener("click",()=>{const t=townById[b.dataset.town];showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))}));
 }
@@ -1366,7 +1369,7 @@ function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id
   const gi=GI_SITE[id]||(offOf(id)&&GI_OID[offOf(id).e.oid]);
   return`${giHTML(gi)}  <h3 class="sec">取得方式</h3>
   ${srcRows?`<ul class="rows">${srcRows}</ul>`:""}${it.src?`<div class="note">${esc(it.src)}</div>`:""}${!srcRows&&!it.src?`<div class="note">目前沒有已知的取得方式。</div>`:""}
-  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">放大查看取得地點（另開視窗，可縮放）</button>`:""}
+  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
   <h3 class="sec">用途 <span class="c">${use.length?use.length+" 個任務，共 "+needTotal(id)+" 個":""}</span></h3>
   ${use.length?`<ul class="rows">${useRows}</ul>`:""}
   ${RECIPE_BY_MAT[id]?`<h3 class="sec">可以拿去製作 <span class="c">${RECIPE_BY_MAT[id].length}</span></h3>${recipeTable(RECIPE_BY_MAT[id])}`:""}
@@ -1536,11 +1539,12 @@ function gvRender(w){const [t,i]=w.hist[w.hist.length-1],el=w.el,B=el.querySelec
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);gvCloseAll();showPoints(f,[[x,z]],ttl,()=>repPin(x,z),0)});
   B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);gvCloseAll();openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
   B.querySelectorAll("[data-spot]").forEach(b=>b.onclick=e=>{e.stopPropagation();const sp=spotById(b.dataset.spot);gvCloseAll();showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))});
+  B.querySelectorAll("[data-town]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=townById[b.dataset.town];gvCloseAll();showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))});   // W3 A-R3
   B.scrollTop=0}
 function gvOpen(t,i){gvCloseAll();gvNew(t,i)}
 function gvClose(){const w=GVW.pop();if(w)w.el.remove();const top=GVW[GVW.length-1];if(top)top.el.querySelector(".gvx").focus()}
 function gvCloseAll(){while(GVW.length)gvClose()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length){e.stopImmediatePropagation();gvClose()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length&&!document.querySelector(".imgzoom")){e.stopImmediatePropagation();gvClose()}},true);   // 看圖視窗開著時先關它（W3 A-R5）
 window.__gv=()=>{const w=GVW[GVW.length-1];return{open:GVW.length>0,count:GVW.length,title:w?w.el.querySelector(".gvtitle").textContent:"",depth:w?w.hist.length:0}};
 // switch to another tab and open an entry there (查看圖鑑 / 查看配方); the card is scrolled into view
 let viewPending=null;
@@ -1766,10 +1770,11 @@ const matRef=m=>{const k=ikey(m);if(ITEMS[k])return{go:"i|"+k,ic:s=>slot(k,s),nm
 const matText=mats=>mats.map(([m,q])=>{const r=matRef(m);return`<span class="mat">${r.ic(22)}<span>${esc(r.nm)} ×${q}</span></span>`}).join("<span class=\"msep\">・</span>");   // icon + name never split across lines (user 2026-11-13)
 const costText=c=>c==="Free"||c==="0"?"免費":c==null?"費用未知":esc(c)+" 珂爾";
 // 查看配方 buttons under 製作方式 in the codex panels (one per NPC when several can make it)
-const recGoBtns=rows=>{const b=rows.map(x=>[x,ALLREC.findIndex(y=>y.npc===x.npc&&y.en===x.en)]).filter(([,ri])=>ri>=0);
-  return b.length?`<div class="gobtns">${b.map(([x,ri])=>`<button class="btn" data-goview="recipes|r|${ri}">查看配方${b.length>1?"："+esc(x.npc):""}</button>`).join("")}</div>`:""};
+const recGoBtns=rows=>{const b=rows.map(x=>[x,ALLREC.findIndex(y=>y.npc===x.npc&&y.en===x.en&&+(y.f||1)===+(x.f||1))]).filter(([,ri])=>ri>=0);   // 同名 NPC 在不同樓層：比樓層（W3 B-R2）
+  const dup=x=>b.some(([y])=>y.npc===x.npc&&+(y.f||1)!==+(x.f||1));   // 同名 NPC 在不同樓層時，按鈕加樓層（站長 2026-12-10）
+  return b.length?`<div class="gobtns">${b.map(([x,ri])=>`<button class="btn" data-goview="recipes|r|${ri}">查看配方${b.length>1?"："+esc(x.npc)+(dup(x)?`（第 ${x.f||1} 層）`:""):""}</button>`).join("")}</div>`:""};
 function recipeTable(rows,showNpc){return`<ul class="rows recipes">${rows.map(r=>{const e=eqById[String(r.oid)];const n=npcByName(r.f,r.npc);
-  const ri=r.i!=null?r.i:ALLREC.findIndex(x=>x.npc===r.npc&&x.en===r.en);
+  const ri=r.i!=null?r.i:ALLREC.findIndex(x=>x.npc===r.npc&&x.en===r.en&&+(x.f||1)===+(r.f||1));
   const go=showNpc?(n?"n|"+n.id:""):(e?"e|"+r.oid:prById[String(r.oid)]?"p|"+r.oid:ri>=0?"r|"+ri:"");const rar=e?e.r:r.r;const tag=go?"button":"div";
   return`<li><${tag} class="lrow"${go?` data-go="${go}"`:""}>${showNpc?`<span class="th sm" style="--ring:var(--ref)" aria-hidden="true">${NGRP[npcGrp(n?n.c:"accessoriesBlacksmith")][1]}</span>`:recIcon(r,34)}
     <span class="t"><b>${showNpc?esc(npcN(r.npc)):esc(recZh(r,e||prById[String(r.oid)])||recEnD(r))}</b><span>${(showNpc?[npcN(r.npc)!==npcEn(r.npc)?esc(npcEn(r.npc)):""]:recZh(r,e||prById[String(r.oid)])?[esc(recEnD(r))]:[e?esc(dn(e)):"",RAR[rar]?RAR[rar][0]:""]).filter(Boolean).join("・")}${(r.mats||[]).length?`<span class="mats mblk">${matText(r.mats)}</span>`:""}</span></span><span class="v">${isShop(r)?`<span class="shopt">販售</span><br>`:r.sec?r.sec+" 秒<br>":""}<span class="muted">${costText(r.cost)}</span></span></${tag}>${showNpc&&n?`<div class="npcw-row">${npcWhere(n)}</div>`:""}</li>`}).join("")}</ul>`}
@@ -1962,7 +1967,12 @@ function openClassEquip(cid,part){const c=CLS.find(x=>x.id===cid);if(!c)return;C
   $("cwin").hidden=false;$("cwBody").scrollTop=CW.scroll||0}
 // item detail inside the floating window: the right panel (the class) stays as it is
 function showCWItem(oid){CW.scroll=$("cwBody").scrollTop;$("cwBody").innerHTML=`<button class="linkbtn" id="cwBack">← 回到裝備清單</button>${equipDetail(oid)}`;
-  $("cwBack").onclick=()=>openClassEquip(CW.cid,CW.part);bindGo($("cwBody"));$("cwBody").scrollTop=0}
+  $("cwBack").onclick=()=>openClassEquip(CW.cid,CW.part);bindGo($("cwBody"));const B=$("cwBody");
+  // W3 A-R3：其他資料開彈出視窗（右側職業頁不換）；座標、放大查看取得地點開浮動地圖
+  B.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");gvOpen(t,i)});
+  B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);showPoints(f,[[x,z]],nameOf({type:"e",id:oid}),()=>repPin(x,z))});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
+  B.scrollTop=0}
 const closeCW=()=>{$("cwin").hidden=true;$("cwBody").innerHTML="";CW=null};
 $("cwX").onclick=closeCW;
 {let d=null;const w=$("cwin"),h=$("cwHead");h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=w.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
@@ -2008,7 +2018,7 @@ function renderAbout(){const iss=GH_ISSUES;
   <div class="agrid"><div class="rcol">
   <article class="bcard" id="aboutSite"><h4 class="sec">本站介紹</h4>
     <p>阿爾戈的攻略本：把 SAO Minecraft 艾恩葛朗特（Aincrad）的地圖、怪物、裝備、配方、任務、職業技能、世界王互相連結，點任何名稱都能跳到相關資料。</p>
-    <p>此攻略由中文玩家社群協力製作，提供中文玩家使用。資料有錯或缺漏，歡迎到<a href="#report">協作區</a>回報。</p>
+    <p>此攻略由中文玩家社群協力製作，提供中文玩家使用。資料有錯或缺漏，歡迎到<a href="#${hashFor("report",FL)}">協作區</a>回報。</p>
     <h4 class="sec">遊戲官方連結</h4>
     <div class="olinks"><a class="repbtn ghost" href="https://saominecraft.com/" target="_blank" rel="noopener">🌐 遊戲官網 ↗</a><a class="repbtn ghost" href="https://discord.gg/HdHba5awgn" target="_blank" rel="noopener">💬 官方 Discord ↗</a><a class="repbtn ghost" href="https://support.triggersstudio.com/" target="_blank" rel="noopener">📝 官方客服 ↗</a></div>
     <div class="note">開放時段異動、維護等公告會發在官方 Discord 和遊戲內。遊戲問題（帳號、錯誤、檢舉等）可以到官方客服開單，用玩 Minecraft 的 Microsoft 帳號登入，有繁體中文介面。本站的原始碼在 <a href="https://github.com/Cheng-1001/ArgoStrategyGuide" target="_blank" rel="noopener">GitHub</a>。</div>
@@ -2071,7 +2081,7 @@ function questDetail(id){const Q=questById(id);if(!Q)return`<div class="note">�
   ${!Q.main&&qq.raw?`<div class="note">任務原文：${esc(qq.raw)}${qq.tnote?"<br>"+esc(qq.tnote):""}</div>`:""}
   <div class="note srcn">${Z.zh&&!Z.cont?"任務名稱"+(Z.d?"和說明":"")+"取自遊戲中文版的任務日誌（站長 2026-11-07 截圖）。":""}${Q.main?(FL>1&&qq.tip?"任務名稱、說明和獎勵取自遊戲中文版的任務日誌或任務追蹤（站長截圖），沒有截到的部分寫在上面的提示。"+(qq.wrev?"NPC 和英文任務名取自 wiki 主線表（2026-11-17 版）。":""):FL>1&&qq.wrev?"任務名稱、NPC、編號和獎勵取自 wiki 主線表（2026-11-17 版，寫的人依實際遊玩），說明是本站依 wiki 改寫；還沒有遊戲截圖。":FL>1?"說明、NPC、等級和獎勵取自 wiki 主線表（2026-11-10 新增，寫的人依實際遊玩），步驟和說明是本站改寫；還沒有遊戲截圖，任務追蹤的編號未知。":(Z.d?"":"說明取自 wiki 主線表，")+"步驟順序和座標取自參考互動地圖，文字是本站改寫。")+(qq.img?"步驟圖片是站長的遊戲截圖。":""):qq.src==="ref"?"任務、NPC、座標、數量和獎勵取自參考互動地圖，文字是本站改寫。":qq.src==="shot"?(qq.d?`任務名稱、說明、目標和獎勵取自站長的遊戲任務日誌截圖（${esc(qq.date||"")}，法文介面；名稱照遊戲顯示）。步驟是本站依目標改寫，標「任務說明」的是說明裡寫的做法。NPC 和位置還沒有截圖。`:`任務名稱和目標取自站長的任務追蹤截圖（${esc(qq.date||"")}；名稱照遊戲顯示），任務日誌還沒有截圖，說明和獎勵不知道。步驟是本站依目標改寫。NPC 和位置還沒有截圖。`):"任務需求和座標取自 wiki 支線表。物品產地是本站依怪物掉落和採集點推算的建議地點。"}</div>
   ${(qq.reps||[]).length?`<h3 class="sec">玩家回報 <span class="c">${qq.reps.length}</span></h3><ul class="rows">${qq.reps.map(r=>`<li><div class="lrow"><span class="th sm" style="--ring:var(--ok)" aria-hidden="true">📜</span><span class="t"><b>${r.qno?"#"+r.qno+" ":""}${esc(r.name)}</b><span>${r.step?"目前步驟："+esc(r.step):""}${r.x!=null?`・X ${r.x} · Z ${r.z}`:""}${r.reward?"・獎勵："+esc(r.reward):""}</span></span><span class="v">${repLink(r.id)}${r.by?`<br><span class="repby">${esc(r.by)}</span>`:""}</span></div></li>`).join("")}</ul>${qq.nRep?`<div class="muted" style="font-size:12px">任務編號 #${qq.n} 來自玩家回報 ${esc(qq.nRep)} 的任務追蹤截圖。</div>`:""}`:""}
-  ${FLOORS[f].map&&Q.steps.some(x=>x[1]!=null)?`<h3 class="sec">路線</h3>${routeMini(Q.steps,f)}<button class="btn" data-route="${esc(id)}">放大查看路線（另開視窗，可縮放）</button>`:""}`}
+  ${FLOORS[f].map&&Q.steps.some(x=>x[1]!=null)?`<h3 class="sec">路線</h3>${routeMini(Q.steps,f)}<button class="btn" data-route="${esc(id)}">查看路線</button>`:""}`}
 function mqCard(qq,i){const Z=qZ(qq)||{},meta=[qT(qq)!==qq.t&&qq.t,qq.npc&&("NPC "+qNpc(qq.npc)),qq.lv&&("等級 "+qq.lv)].filter(Boolean).map(esc).join("・");const id="mq"+FL+"_"+i;
   return`<button class="card qcard" data-key="q|${id}" data-go="q|${id}"><div class="mqh"><span class="mqn${qq.n?"":" nonum"}${qq.nEst?" est":""}" title="${qq.n?(qq.nEst?"遊戲任務編號（依順序推算）":"遊戲任務編號"):"遊戲編號未確認"}">${qq.n?qq.n:"·"}</span><div class="mqt"><b>${esc(qT(qq))}</b>${meta?`<span>${meta}</span>`:""}</div><div class="reward">${rewardText(qq)}</div></div>
   ${Z.d||qq.d?`<p class="qd">${esc(Z.d||qq.d)}</p>`:""}${qq.s.length?`<span class="muted" style="font-size:12px">${qq.s.length} 個步驟${qq.s.some(x=>x[1]!=null)?"・有路線圖":""}</span>`:""}</button>`}
@@ -4321,7 +4331,7 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   const sec=(title,n)=>{const h=document.createElement("div");h.className="zsec";h.dataset.k=title;h.innerHTML=`${title} <span class="mono">${n}</span><span class="zcv" aria-hidden="true"></span>`;
     h.onclick=()=>{if(ZOPEN.has(title))ZOPEN.delete(title);else ZOPEN.add(title);zfoldSync()};zl.appendChild(h)};
   const coord=(x,z)=>`<span class="mono muted" style="font-size:11px;margin-left:auto">X ${x} · Z ${z}</span>`;
-  const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
+  const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=pN(t)+" "+t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(pN(t))}</button><span class="zzh">${pN(t)!==t.n?esc(t.n)+"・":""}${t.tp?"傳送選單："+esc(t.tp):FL===1?"村鎮・無法傳送":"村鎮・傳送未知"}${t.zh&&pN(t)===t.n?"・"+esc(t.zh):""}</span>${coord(t.x,t.z)}</div>`;
     row.querySelector(".zn").onclick=()=>{centerOn(t.x,t.z,2.6);openP("t",t.id,"new")};zl.appendChild(row)};
   const spotRow=(x,noMons)=>{const st=STATUS[x.src];const row=document.createElement("div");row.className="zrow";row.dataset.s=x.id;
@@ -4335,11 +4345,11 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   if(catOn("land")&&lT.length+lS.length){sec(FL===1?"📍 地標（無法傳送）":"📍 地標（傳送選單還沒有資料）",lT.length+lS.length);lT.forEach(townRow);lS.forEach(x=>spotRow(x))}
   [["gather","⛏️ 採集點"],["wboss","🌋 世界王"],["dungeon","⚔️ 地下城"],["mob","🐾 怪物區"]].forEach(([k,title])=>{if(!catOn(k==="mob"?"area":k))return;const g=sp.filter(x=>x.kind===k);if(!g.length)return;sec(title,g.length);g.forEach(x=>spotRow(x))});
   const bossM=[...new Set(SPAWNS(FL).map(w=>w.m))];
-  [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=m.name+" "+(m.aka||[]).join(" ");
+  [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=mN(m)+" "+m.name+" "+(m.aka||[]).join(" ");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(mN(m))}</button><span class="zzh">${TYPE_ZH[m.type]}・${ws.length} 個重生點${ws.some(w=>w.u)?"・地下":""}</span></div><div class="spawnl">${ws.map(w=>`<button class="linkbtn mono" data-x="${w.x}" data-z="${w.z}">X ${w.x} · Z ${w.z}</button>`).join("")}</div>`;
     row.querySelector(".zn").onclick=()=>{centerOn(ws[0].x,ws[0].z,2.6);openP("m",m.id,"new")};row.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>repPin(+b.dataset.x,+b.dataset.z));zl.appendChild(row)})});
   const np=NPCM(FL).filter(npcVisible);
-  if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
+  if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=npcN(n.n)+" "+npcEn(n.n)+" "+n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
     row.innerHTML=`<div class="zhead"><button class="zn">${NGRP[c][1]} ${esc(npcN(n.n))}</button><span class="zzh">${npcN(n.n)!==npcEn(n.n)?esc(npcEn(n.n))+"・":""}${NGRP[c][0]}${n.u===2?"・地下室":n.u?"・地下":""}${n.src==="beta"?"・測試版資料":""}</span>${coord(n.x,n.z)}</div>`;
     row.querySelector(".zn").onclick=()=>{centerOn(n.x,n.z,2.8);openP("n",n.id,"new")};zl.appendChild(row)})})}
   const uz=unknownZones(FL).filter(z=>!userPos[FL][z]);
@@ -4355,14 +4365,15 @@ let ROUTE=null;
 function clearRoute(){ROUTE=null;world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());$("routeBar").hidden=true}
 $("routeX").onclick=e=>{e.stopPropagation();clearRoute()};
 function drawRoute(){world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());if(!ROUTE||!MP())return;
-  const pts=ROUTE.q.s.map((x,k)=>[k+1,x[1],x[2]]).filter(p=>p[1]!=null);if(!pts.length)return;
+  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);if(!pts.length)return;   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號
   const ns="http://www.w3.org/2000/svg";const sv=document.createElementNS(ns,"svg");sv.setAttribute("class","route");sv.setAttribute("viewBox","0 0 1000 1000");
   const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts.map(p=>toPxX(p[1]).toFixed(1)+","+toPxZ(p[2]).toFixed(1)).join(" "));
   pl.setAttribute("fill","none");pl.setAttribute("stroke","#e8a23a");pl.setAttribute("stroke-width","3");pl.setAttribute("stroke-dasharray","8 6");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("stroke-linejoin","round");
-  sv.appendChild(pl);world.appendChild(sv);
-  const grp=new Map();pts.forEach(p=>{const k=p[1]+","+p[2];grp.set(k,(grp.get(k)||[]).concat(p[0]))});
-  grp.forEach((ns_,k)=>{const [x,z]=k.split(",").map(Number);const d=document.createElement("div");d.className="rstep";d.style.left=toPxX(x)+"px";d.style.top=toPxZ(z)+"px";d.textContent=ns_.join("・");d.title="步驟 "+ns_.join("、")+"："+ns_.map(n=>ROUTE.q.s[n-1][0]).join("／");world.appendChild(d)})}
-function showRoute(qq,i){ROUTE={q:qq,i};if(matchMedia("(max-width:820px)").matches)stage.scrollIntoView({block:"center"});$("routeName").textContent=`${typeof i==="number"?"主線 "+(i+1):i}・${qT(qq)}`;$("routeBar").hidden=false;drawRoute();
+  if(!ROUTE.noLine)sv.appendChild(pl);world.appendChild(sv);
+  const grp=new Map();pts.forEach(p=>{const k=p[1]+","+p[2];const g=grp.get(k)||[];if(!g.some(e=>e[0]===p[0]))g.push([p[0],p[3]]);grp.set(k,g)});
+  grp.forEach((g,k)=>{const [x,z]=k.split(",").map(Number);const d=document.createElement("div");d.className="rstep";d.style.left=toPxX(x)+"px";d.style.top=toPxZ(z)+"px";d.textContent=g.map(e=>e[0]).join("・");
+    d.title=ROUTE.noLine?g.map(e=>e[0]+". "+e[1]).join("\n"):"步驟 "+g.map(e=>e[0]).join("、")+"："+g.map(e=>e[1]).join("／");world.appendChild(d)})}
+function showRoute(qq,i,noLine){ROUTE={q:qq,i,noLine:!!noLine};if(matchMedia("(max-width:820px)").matches)stage.scrollIntoView({block:"center"});$("routeName").textContent=`${typeof i==="number"?"主線 "+(i+1):i}・${qT(qq)}`;$("routeBar").hidden=false;drawRoute();
   const pts=qq.s.filter(x=>x[1]!=null);if(!pts.length)return;const xs=pts.map(p=>p[1]),zs=pts.map(p=>p[2]);
   const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);if(!fitted)fit();const r=stage.getBoundingClientRect();
   const span=Math.max(x1-x0,z1-z0,250)/MP().size*1000;sc=Math.min(fitSc()*3.2,Math.max(fitSc(),Math.min(r.width,r.height)*0.6/span));
@@ -4442,7 +4453,7 @@ function setFloor(f){if(f===FL&&flTrig.dataset.ready)return;FL=f;flTrig.dataset.
 // phones: fold bar for every browse tab's filters (hidden on wider screens by CSS)
 function fbarSync(){document.querySelectorAll(".browse .filters").forEach(F=>{const b=F.querySelector(':scope>.fbar [data-t="fopen"]');if(!b)return;
   const gs=[...F.querySelectorAll(":scope>.fbar~.fgroup")].filter(g=>!g.hidden);b.hidden=!gs.length;
-  let n=0;gs.forEach(g=>{g.querySelectorAll(".chips").forEach(c=>{const a=c.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")n++});
+  let n=0;gs.forEach(g=>{g.querySelectorAll(".chips").forEach(c=>{const d=c.dataset.def;if(d){const on=c.querySelector('.chip[aria-pressed="true"]');if(on&&on.dataset.v!==d)n++;return}const a=c.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")n++});   // 有 data-def 的看預設值（W3 A-R6）
     g.querySelectorAll("select").forEach(x=>{if(x.selectedIndex>0)n++});g.querySelectorAll("input[type=checkbox]").forEach(x=>{if(x.checked)n++});g.querySelectorAll("input[type=number]").forEach(x=>{if(x.value)n++})});
   const op=F.classList.contains("fopen");b.textContent=`更多篩選${n?`（已調整 ${n} 項）`:""} ${op?"▴":"▾"}`;b.classList.toggle("act",!!n);b.setAttribute("aria-expanded",op)})}
 document.querySelectorAll(".browse .filters").forEach(F=>{const gs=F.querySelectorAll(":scope>.fgroup"),ns=F.querySelectorAll(":scope>.note");if(gs.length<2&&!ns.length)return;
@@ -4452,7 +4463,9 @@ document.querySelectorAll(".browse .filters").forEach(F=>{const gs=F.querySelect
   bar.querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{const t=b.dataset.t,op=F.classList.toggle(t);if(t==="nopen"){b.textContent=`ⓘ 說明 ${op?"▴":"▾"}`;b.setAttribute("aria-expanded",op)}else fbarSync()});
   const sy=()=>requestAnimationFrame(fbarSync);F.addEventListener("click",sy);F.addEventListener("change",sy);F.addEventListener("input",sy)});
 function show(){const h=location.hash.replace("#","");const pv=view;const mm=h.match(/^(?:f(\d{1,3})-)?(map|monsters|items|npcs|props|recipes|quests|equip|classes|bosses|report|jmfix|feedback|about|changelog|dungeons)$/);
-  view=mm?mm[2]:"map";if(view==="feedback"){view="report";rSub="feedback"}else if(view==="report")rSub="data";const want=mm&&mm[1]?+mm[1]:1;setFloor(FLOORS[want]?want:1);
+  view=mm?mm[2]:"map";if(view==="feedback"){view="report";rSub="feedback"}else if(view==="report")rSub="data";const want=mm&&mm[1]?+mm[1]:1;const pf=FL;setFloor(FLOORS[want]?want:1);
+  // 換樓層就關掉右側的資料視窗（站長 2026-12-09，電腦和手機都一樣）；電腦的職業／地下城頁是頁面的一部分，由分頁自己換內容
+  if(FL!==pf&&!panel.hidden&&!document.body.classList.contains("cls-inline"))closeP();
   VIEWS.forEach(v=>$("view-"+v).hidden=v!==view);document.body.dataset.view=view;if(INL[pv]&&view!==pv&&!panel.hidden&&INL[pv].ok(stack[0])&&innerWidth>820)closeP();fitClsPanel();if(pv!==view&&GVW.length)gvCloseAll();if(RW&&RW.view!==view){$("rwin").hidden=true;RW=null}if(CW&&CW.view!==view)closeCW();if((view==="report"||view==="jmfix"||view==="bosses"||view==="about"||view==="changelog"||(pv!==view&&!viewPending&&matchMedia("(max-width:820px)").matches))&&!panel.hidden)closeP();
   if(CODEX.includes(view))lastCodex=view;const inCodex=CODEX.includes(view);$("codexTabs").hidden=!inCodex;
   document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn,#jmfixBtn").forEach(a=>{const v=a.dataset.v==="codex"?lastCodex:a.dataset.v;a.href="#"+hashFor(v,FL);
@@ -4480,7 +4493,8 @@ topMQ.addEventListener("change",()=>{placeTopFilters();renderCurrent()});
 const CODEX_V=["monsters","equip","items","props","npcs"];
 function syncVTabs(){CODEX_V.forEach(v=>{const F=document.querySelector(`#view-${v} .filters`);if(!F)return;let nv=F.querySelector(":scope>.vtabs");
   if(!nv){nv=document.createElement("nav");nv.className="vtabs";nv.setAttribute("aria-label","圖鑑分類");F.insertBefore(nv,F.firstChild)}
-  nv.innerHTML='<div class="vth">圖鑑分類</div>'+[...document.querySelectorAll("#codexTabs a")].map(a=>`<a href="${a.getAttribute("href")}" data-v="${a.dataset.v}"${a.dataset.v===view?' aria-current="page"':""}>${a.innerHTML}</a>`).join("")})}
+  nv.innerHTML='<div class="vth">圖鑑分類</div>'+[...document.querySelectorAll("#codexTabs a")].map(a=>`<a href="${a.getAttribute("href")}" data-v="${a.dataset.v}"${a.dataset.v===view?' aria-current="page"':""}>${a.innerHTML}</a>`).join("");
+  nv.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"))})}   // 複本不帶 id（數字由 #codexTabs 那一份更新，W3 A-R1）
 document.addEventListener("click",e=>{const a=e.target.closest(".vtabs a");if(!a)return;e.preventDefault();go(a.dataset.v)});
 // "已篩選" row: active (non-default) controls of the current tab's left column, each removable
 function actControls(sec){const out=[];sec.querySelectorAll(".filters .fgroup,.topf .fgroup,.rsel .fgroup").forEach(g=>{if(g.hidden)return;if(g.closest(".vtabs"))return;const lab=(g.querySelector(".flabel")||{}).textContent||"";
