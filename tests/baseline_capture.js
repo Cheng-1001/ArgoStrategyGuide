@@ -87,7 +87,19 @@ async function probeGo(p, g) {
     const a = pb.querySelector('[data-go]');
     if (!a) return 'NO-LINK';
     a.dataset.go = g;
+    // W3 (owner 2026-12-09): a link in the side panel may open the centre pop-up instead of replacing the panel.
+    // Close every pop-up first, then read the pop-up the click opened (exactly one), or the panel when none opened.
+    // Before that change the click never opens a pop-up, so the result is the same as reading #pBody (933/933 checked).
+    document.querySelectorAll('.gvx').forEach(x => x.click());
+    if (document.querySelectorAll('.gvbox').length) return 'GV-NOT-CLOSED';
+    const before = pb.textContent;
     a.click();
+    const gv = document.querySelectorAll('.gvbody');
+    if (gv.length > 1) return 'GV-MORE-THAN-ONE';
+    if (gv.length === 1) {
+      if (pb.textContent !== before) return 'GV-AND-PANEL-CHANGED';
+      return gv[0].textContent;
+    }
     return pb.textContent;
   }, g);
   return { text: norm(t).slice(0, 60), errs: [...p._errs] };
