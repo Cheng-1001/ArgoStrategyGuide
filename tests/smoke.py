@@ -769,6 +769,12 @@ with sync_playwright() as p:
     def same_pts(a, b, t=1.0):   # same set of (label, tooltip, position) — each point checked as one tuple
         a = sorted(a); b = sorted(b)
         return len(a) == len(b) and all(x[0] == y[0] and x[1] == y[1] and near(x[2:], y[2:], t) for x, y in zip(a, b))
+    # expected quest route, independent of the site's code: read the raw mainq.js file and evaluate it in an empty sandbox;
+    # every step that has coordinates, in data order, converted with that floor's map constants (F1 / F2 below)
+    RAWQ = """async ([f,i])=>{const t=await (await fetch('mainq.js',{cache:'no-store'})).text();const w={};new Function('window',t)(w);
+      return w.SAO_MAINQ[f][i].s.filter(s=>s[1]!=null).map(s=>[s[1],s[2]])}"""
+    def pl_pts(line): return [tuple(float(v) for v in p.split(",")) for p in line.split()] if line else []
+    def route_ok(line, exp, conv): got = pl_pts(line); want = [conv(x, z) for x, z in exp]; return len(got) == len(want) and all(near(a, b, 0.11) for a, b in zip(got, want))
     STEP = """b=>{const li=b.closest('li');const k=[...li.parentNode.children].indexOf(li);return {k:k+1,text:li.childNodes[0].textContent.trim(),rep:b.dataset.rep}}"""
 
     # rule 1: changing floor closes the side panel, whatever it shows (desktop and phone): address, floor picker, browser back, NPC panel
@@ -809,12 +815,14 @@ with sync_playwright() as p:
         q = wp(w, h, "#f1-quests"); card(q, "q|mq1_2"); k0 = st(q)
         stp = q.locator("#pBody .mqs [data-rep]").first; info = stp.evaluate(STEP); stp.click(); q.wait_for_timeout(800)
         k1 = st(q); sel = q.evaluate(SEL); line = q.evaluate(RWLINE)
-        q.goto(base + "#f1-quests"); q.wait_for_timeout(500); card(q, "q|mq1_2"); q.click("#pBody [data-route]") if w > 820 else None; q.wait_for_timeout(600)
-        line_ref = q.evaluate(RWLINE) if w > 820 else line   # the same quest's route opened from its 查看路線 button (desktop; phones hide that button)
+        exp = q.evaluate(RAWQ, [1, 2])   # mq1_2 = SAO_MAINQ[1][2] in the raw file
+        line_ref = None
+        if w > 820:   # desktop also: the same quest's 查看路線 window draws the same line (phones hide that button)
+            q.goto(base + "#f1-quests"); q.wait_for_timeout(500); card(q, "q|mq1_2"); q.click("#pBody [data-route]"); q.wait_for_timeout(600); line_ref = q.evaluate(RWLINE)
         x, z = [int(v) for v in info["rep"].split("|")[1:]]
         check(k1["rwin"] and k1["open"] and k1["view"] == "quests" and k1["body"] == k0["body"] and k1["img"] in ("floor1.jpg", "floor1_jm.jpg") and k1["rwTitle"].startswith("主線 #1・")
-              and sel and f"{info['k']}. {info['text']}" in sel["title"] and near((sel["x"], sel["y"]), F1(x, z)) and sel["dx"] < 0.2 and sel["dy"] < 0.2 and line and line == line_ref,
-              f"W3 rule 2 ({w}px): a quest step opens that quest's floor-1 map with its route and step {info['k']} selected in the middle; the panel stays ({sel and sel['title'][:30]})")
+              and sel and f"{info['k']}. {info['text']}" in sel["title"] and near((sel["x"], sel["y"]), F1(x, z)) and sel["dx"] < 0.2 and sel["dy"] < 0.2 and len(exp) >= 2 and route_ok(line, exp, F1) and (w < 821 or line_ref == line),
+              f"W3 rule 2 ({w}px): a quest step opens that quest's floor-1 map with its whole route (= every step with coordinates in the raw mainq.js, in order) and step {info['k']} selected in the middle; the panel stays ({sel and sel['title'][:30]}; line {line}; data {exp})")
         done(q)
     # desktop map tab: same floor moves the big map to the point; another floor opens floor 2's floating map and nothing else moves
     q = wp(1280, 900, "#f1-equip"); card(q, "e|1760"); q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(900); s0 = st(q)
@@ -838,11 +846,11 @@ with sync_playwright() as p:
     q.evaluate("()=>{const c=document.querySelector('#lQ .card[data-go^=\"q|\"]');c.dataset.go='q|mq2_19';c.click()}"); q.wait_for_timeout(300)   # controlled set-up (not a player path)
     q.evaluate("location.hash='#f1-map'"); q.wait_for_timeout(900); k0 = st(q)
     stp = q.locator("#pBody .mqs [data-rep='2|-6|181']").first; info = stp.evaluate(STEP); stp.click(); q.wait_for_timeout(900)
-    k1 = st(q); sel = q.evaluate(SEL); pts = q.evaluate(RWPTS)
-    check(k0["open"] and k0["title"] == "凱順的燈籠" and k1["rwin"] and k1["floor"] == "1F" and k1["hash"] == "#f1-map" and k1["title"] == k0["title"] and k1["body"] == k0["body"]
+    k1 = st(q); sel = q.evaluate(SEL); pts = q.evaluate(RWPTS); line = q.evaluate(RWLINE); exp = q.evaluate(RAWQ, [2, 19])
+    check(exp == [[-6, 181]] and route_ok(line, exp, F2) and k0["open"] and k0["title"] == "凱順的燈籠" and k1["rwin"] and k1["floor"] == "1F" and k1["hash"] == "#f1-map" and k1["title"] == k0["title"] and k1["body"] == k0["body"]
           and k1["world"] == k0["world"] and k1["img"] in ("floor2.jpg", "floor2_jm.jpg") and sel and near((sel["x"], sel["y"]), F2(-6, 181))
           and f"{info['k']}. {info['text']}" in sel["title"] and len(pts) == 1,
-          f"W3 rule 2 (controlled set-up): a floor-2 quest step on the floor-1 map opens floor 2's map of that quest with step {info['k']} selected; nothing else moves ({k1['img']}, {sel})")
+          f"W3 rule 2 (controlled set-up): a floor-2 quest step on the floor-1 map opens floor 2's map of that quest with step {info['k']} selected and its route (= the raw mainq.js: one step with coordinates); nothing else moves ({k1['img']}, {sel}, line {line})")
     done(q)
     # quest route on the map tab: drawn on the big map with the same line and label as its floating map; ✕ clears it; changing floor clears it
     q = wp(1280, 900, "#f1-quests"); card(q, "q|mq1_2")
@@ -851,11 +859,12 @@ with sync_playwright() as p:
     rt = q.evaluate("()=>({route:document.querySelectorAll('.world .route').length,bar:!document.getElementById('routeBar').hidden,name:document.getElementById('routeName').textContent,rwin:!document.getElementById('rwin').hidden})")
     big_line = q.evaluate(BIGLINE); big_pts = q.evaluate(BIGPTS)
     def pts_of(line): return [tuple(round(float(v), 1) for v in p.split(",")) for p in line.split()] if line else []
+    exp = q.evaluate(RAWQ, [1, 2])
     q.click("#routeX"); q.wait_for_timeout(200)
     rx = q.evaluate("()=>document.querySelectorAll('.world .route,.world .rstep').length+(document.getElementById('routeBar').hidden?0:1)")
     q.click("#pBody [data-route]"); q.wait_for_timeout(500); q.evaluate("location.hash='#f2-map'"); q.wait_for_timeout(700)
     rf = q.evaluate("()=>document.querySelectorAll('.world .route,.world .rstep').length+(document.getElementById('routeBar').hidden?0:1)")
-    check(rt["route"] == 1 and rt["bar"] and not rt["rwin"] and rt["name"].split("・")[0] == win_label and win_label.startswith("主線 #")
+    check(route_ok(big_line, exp, F1) and route_ok(win_line, exp, F1) and rt["route"] == 1 and rt["bar"] and not rt["rwin"] and rt["name"].split("・")[0] == win_label and win_label.startswith("主線 #")
           and big_line and pts_of(big_line) == pts_of(win_line) and [p[0] for p in sorted(big_pts)] == [p[0] for p in sorted(win_pts)]
           and all(near(a[2:], b[2:]) for a, b in zip(sorted(big_pts), sorted(win_pts))) and rx == 0 and rf == 0,
           f"W3 rule 2: on the map tab the quest route is drawn on the big map with the same line, step numbers and label as its floating map ({rt['name']}); ✕ and changing floor clear it ({rx}, {rf})")
