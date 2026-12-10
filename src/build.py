@@ -25,6 +25,17 @@ head = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="阿爾戈的攻略本">
+<meta property="og:title" content="阿爾戈的攻略本｜SAO Minecraft 艾恩葛朗特攻略">
+<meta property="og:description" content="SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
+<meta property="og:url" content="https://cheng-1001.github.io/ArgoStrategyGuide/">
+<meta property="og:image" content="https://cheng-1001.github.io/ArgoStrategyGuide/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="棕色皮革封面的 Guide Book 攻略本">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cheng-1001.github.io/ArgoStrategyGuide/img/og.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 '''
 i = body.index("</style>") + len("</style>")
