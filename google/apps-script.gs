@@ -814,9 +814,52 @@ function gh_(method, path, body, allow404) {
 // 不讓 GitHub 自動帶入帳號的主要信箱（私人 Gmail）。
 const COMMIT_ID = { name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' };
 
-/** 公開到 reports.js 的審核備註不放審核員的帳號（試算表裡的原文保留，不公開）。 */
-function publicReview_(note) {
-  return String(note).replace(/^審核[:：][^｜|]*/, '審核：審核員');
+/**
+ * 審核員的身分：試算表的擁有者、編輯者和執行這支程式的帳號（完整信箱、@ 前面的帳號名稱，一律小寫）。
+ * 審核網頁寫進「審核備註」的開頭是「審核：帳號名稱」（review_server.js 的 apiDecide）。
+ */
+let REVIEWER_IDS_ = null;
+function reviewerIds_() {
+  if (REVIEWER_IDS_) return REVIEWER_IDS_;
+  const emails = [];
+  const add = u => { try { const e = u && u.getEmail && u.getEmail(); if (e) emails.push(String(e).trim().toLowerCase()); } catch (err) { /* 讀不到就略過 */ } };
+  const ss = SpreadsheetApp.openById(P().getProperty('SHEET_ID'));
+  ss.getEditors().forEach(add);
+  try { add(ss.getOwner()); } catch (err) { /* 共用雲端硬碟沒有擁有者 */ }
+  try { add(Session.getEffectiveUser()); } catch (err) { /* 同上 */ }
+  if (!emails.length) throw new Error('讀不到試算表的編輯者，無法確認審核備註裡有沒有帳號；先不公開');
+  const locals = emails.map(e => e.split('@')[0]).filter(Boolean);
+  REVIEWER_IDS_ = { emails: Array.from(new Set(emails)), locals: Array.from(new Set(locals)) };
+  return REVIEWER_IDS_;
+}
+
+/** 文字裡有沒有審核員的帳號、信箱（anyEmail：任何信箱都算）（帳號名稱前後不能是英數字、點、底線、減號，避免 IICHENGII 這種名字誤判）。 */
+function privateHit_(text, ids, anyEmail) {
+  const t = String(text).toLowerCase();
+  if (anyEmail && /[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+/.test(t)) return '信箱';
+  if (ids.emails.some(e => t.indexOf(e) >= 0)) return '審核員信箱';
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (ids.locals.some(l => new RegExp('(^|[^a-z0-9._-])' + esc(l) + '($|[^a-z0-9._-])').test(t))) return '審核員帳號';
+  return '';
+}
+
+/**
+ * 公開到 reports.js 的審核備註（試算表裡的原文保留，不公開）：
+ * 開頭「審核：<審核員帳號名稱或 ?>」才換成「審核：審核員」，後面的備註原樣保留；
+ * 其他寫法（手寫的「審核：已確認座標」、「自動核准：…」）原樣公開。
+ * 換完之後只要還看得到審核員的帳號、信箱或任何信箱，就丟出錯誤、不公開（這一列顯示錯誤，改好備註後 retryApproved）。
+ */
+function publicReview_(note, ids) {
+  ids = ids || reviewerIds_();
+  let s = String(note);
+  const m = s.match(/^審核[:：][ \t]*([^｜|]*?)[ \t]*(?:([｜|])([\s\S]*))?$/);
+  if (m) {
+    const who = m[1].toLowerCase();
+    if (who === '?' || ids.locals.indexOf(who) >= 0 || ids.emails.indexOf(who) >= 0) s = '審核：審核員' + (m[2] ? m[2] + m[3] : '');
+  }
+  const hit = privateHit_(s, ids, true);
+  if (hit) throw new Error('審核備註裡有' + hit + '，不能公開到網站；請改寫「審核備註」後執行 retryApproved');
+  return s;
 }
 
 function putFile_(path, base64, message) {
@@ -836,7 +879,12 @@ function upsertReport_(entry) {
     const list = JSON.parse(m[2]);
     const i = list.findIndex(x => x.id === entry.id);
     if (i >= 0) list[i] = entry; else list.push(entry);
+    // 最後一道檢查：舊的回報也一起整理審核備註；整份檔案還看得到審核員的帳號或信箱就不寫入
+    const ids = reviewerIds_();
+    list.forEach(x => { if (x && x.review) x.review = publicReview_(x.review, ids); });
     const next = m[1] + JSON.stringify(list, null, 1) + ';\n';
+    if (privateHit_(next, ids, false))
+      throw new Error(CFG.REPORTS_FILE + ' 裡有審核員的帳號或信箱，先不寫入；請通知站長檢查');
     try {
       const res = gh_('PUT', '/contents/' + CFG.REPORTS_FILE, {
         message: '收錄回報 ' + entry.id + '：' + entry.name, branch: CFG.BRANCH, sha: cur.sha,
