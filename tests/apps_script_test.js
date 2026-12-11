@@ -276,5 +276,31 @@ const rows = () => [HDR,
   check(/超過 45 MB/.test(err), 'zips over 45 MB are refused with a clear message');
   check(ctx.done_('已送去合併 2026-11-02 10:00') && ctx.done_('已上線 x') && !ctx.done_('錯誤：x') && !ctx.done_(''), 'done_: sent-to-merge counts as done, errors do not');
 }
+
+// ---- 個資：程式寫入 GitHub 的提交用代用身分，公開的審核備註不含審核員帳號（站長 2026-12-10）----
+{
+  const puts = [];
+  const resp = (code, obj) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(obj) });
+  const ctx = { console,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'GITHUB_TOKEN' ? 't' : null) }) },
+    Utilities: { base64Encode: x => 'b64', base64Decode: () => [], newBlob: () => ({ getDataAsString: () => 'window.SAO_REPORTS = [];\n' }), Charset: { UTF_8: 'UTF-8' }, sleep: () => {} },
+    UrlFetchApp: { fetch: (url, opt) => {
+      const m = (opt.method || 'get').toLowerCase();
+      if (m === 'get') return url.includes('reports.js') ? resp(200, { sha: 's1', content: '' }) : resp(404, {});
+      puts.push(JSON.parse(opt.payload)); return resp(201, { commit: { sha: 'c1' } });
+    } } };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + '\nthis.putFile_=putFile_;this.upsertReport_=upsertReport_;this.publicReview_=publicReview_;', ctx);
+  ctx.putFile_('pending.js', 'x', 'm');
+  ctx.upsertReport_({ id: 'R9999', name: 'n' });
+  const id = JSON.stringify({ name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' });
+  check(puts.length === 2 && puts.every(b => JSON.stringify(b.author) === id && JSON.stringify(b.committer) === id),
+    'putFile_ and upsertReport_ commit as Cheng-1001 with the GitHub noreply email (never the account email)');
+  check(ctx.publicReview_('審核：someone') === '審核：審核員' && ctx.publicReview_('審核：someone｜舊名：X') === '審核：審核員｜舊名：X'
+    && ctx.publicReview_('自動核准：探索地圖由程式比對網站地圖檢查') === '自動核准：探索地圖由程式比對網站地圖檢查',
+    'publicReview_ removes the reviewer account from the published review note and keeps the rest');
+  check(!/@gmail\.com/i.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')) && !/"審核：(?!審核員)/.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')),
+    'reports.js publishes no reviewer account');
+}
 console.log('\n' + (fails ? fails + ' FAILED' : 'ALL PASSED'));
 process.exit(fails ? 1 : 0);
