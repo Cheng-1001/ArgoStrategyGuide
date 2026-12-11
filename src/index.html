@@ -646,6 +646,7 @@ button.jmpb{font-family:inherit;cursor:pointer}button.jmpb:hover,button.jmpb[ari
 #panel{position:fixed;top:calc(var(--head-h) + 10px);right:max(10px,env(safe-area-inset-right,0px));bottom:10px;width:400px;max-width:calc(100% - 20px);z-index:30;
   background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0}
 .ptop{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.imaph{display:flex;align-items:center;gap:6px;margin:12px 0 4px;font-weight:600}
 .ptop .crumb{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iconbtn{flex:none;height:30px;min-width:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:13px;padding:0 8px}
 .pbody{overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -1281,9 +1282,9 @@ function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.
     const pts=grp.length>1?grp.map(p=>[p[1],p[2]]):[[x,z]];
     showPoints(f,pts,($("pCrumb").textContent.split(" › ").pop()||"位置"),()=>repPin(x,z),pts.findIndex(p=>p[0]===x&&p[1]===z))}));
   pBody.querySelectorAll("[data-eqcls]").forEach(b=>b.addEventListener("click",()=>openClassEquip(b.dataset.eqcls)));
-  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=itemMap(b.dataset.imap);
+  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=imapOf(b);
     if(view==="map"&&im.f===FL){showRoute({t:"取得地點",s:im.steps},zhI(b.dataset.imap)||b.dataset.imap,true);return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
-    openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)}));
+    openRouteWin(imapTitle(b,im),im.steps,im.f,true)}));
   pBody.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{const Q=questById(b.dataset.route);if(!Q)return;
     if(view==="map"&&Q.f===FL){showRoute({t:Q.title,s:Q.steps},Q.main?mqLabel(Q.q):"支線");return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
     openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)}));
@@ -1342,12 +1343,19 @@ function repBlock(m){const r=repsOf(m);if(!r.length)return"";const a=r[0];
 const killText=qq=>`擊殺 ${qq.kill[0].join(" / ")} ${qq.kill[2]?"各 ":""}${qq.kill[1]} 隻`;
 
 // where an item can be obtained, as numbered map points (monster areas / boss spawns / gathering spots) on one floor
-function itemMap(id){const pts=[];let f=null;const add=(fl,label,xs)=>{if(!FLOORS[fl].map||!xs.length)return null;if(f==null)f=fl;if(fl!==f)return null;const n=pts.length?Math.max(...pts.map(p=>p.n))+1:1;xs.forEach(([x,z])=>pts.push({n,label,x,z}));return n};
+function itemMap(id,want){const pts=[];let f=want??null;const add=(fl,label,xs)=>{if(!FLOORS[fl].map||!xs.length)return null;if(f==null)f=fl;if(fl!==f)return null;const n=pts.length?Math.max(...pts.map(p=>p.n))+1:1;xs.forEach(([x,z])=>pts.push({n,label,x,z}));return n};
   const num={};(SOURCES[id]||[]).forEach(({m})=>{const zp=monPos(m);const xs=zp.spot?[[zp.x,zp.z]]:zp.spawns?zp.spawns.map(w=>[w.x,w.z]):[];num["m"+m.id]=add(m.floor,m.name,xs)});
   (GATHER[id]||[]).forEach(sp=>{num["s"+sp.id]=add(sp.floor,sp.n,[[sp.x,sp.z]])});
-  const steps=pts.map(p=>[p.label,p.x,p.z,0,p.n]);return{f,steps,num}}
+  const steps=pts.map(p=>[p.label,p.x,p.z,0,p.n]);return{f:pts.length?f:null,steps,num}}
+// 有座標的樓層（照來源順序）：取得地點在兩層以上都有座標時，面板每一層各畫一張小地圖（站長 2026-12-10 選 A；目前只有小錢袋）
+function itemMapFloors(id){const fs=[];const ok=(fl,xs)=>{if(FLOORS[fl].map&&xs.length&&!fs.includes(fl))fs.push(fl)};
+  (SOURCES[id]||[]).forEach(({m})=>{const zp=monPos(m);ok(m.floor,zp.spot?[[zp.x,zp.z]]:zp.spawns?zp.spawns.map(w=>[w.x,w.z]):[])});
+  (GATHER[id]||[]).forEach(sp=>ok(sp.floor,[[sp.x,sp.z]]));return fs}
+// 按鈕帶的樓層（data-imapf）；沒有就照舊用第一個有座標的樓層
+const imapOf=b=>itemMap(b.dataset.imap,b.dataset.imapf!=null?+b.dataset.imapf:undefined);
+const imapTitle=(b,im)=>(zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點"+(b.dataset.imapf!=null?`（${FLN(im.f)}）`:"");
 // 取得方式／用途／可以拿去製作 of a site item: shared by the 素材 panel and the equipment / prop panels (four-tab codex, 2026-11-04)
-function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id],gat=GATHER[id];const IM=itemMap(id);const rn=k=>IM.num[k]?`<span class="rnum">${IM.num[k]}</span>`:"";
+function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id],gat=GATHER[id];const IMS=itemMapFloors(id).map(f=>itemMap(id,f));const IM=IMS[0]||itemMap(id);const NUM=Object.assign({},...IMS.map(x=>Object.fromEntries(Object.entries(x.num).filter(([,v])=>v!=null))));const rn=k=>NUM[k]?`<span class="rnum">${NUM[k]}</span>`:"";
   let lastF=0;const fh=f=>{if(f===lastF)return"";lastF=f;return`<li class="fsep">${flBadge(f)} ${FLN(f)}</li>`};
   const multi=itemFloors(id).length>1;
   const srcRows=src.map(({m,p,w})=>{const zp=monPos(m);return(multi?fh(m.floor):"")+`<li><button class="lrow" data-go="m|${m.id}">${thHTML(m,"sm")}<span class="t"><b>${rn("m"+m.id)}${esc(mN(m))}</b><span>${dropTag(w)}${esc(zp.spot?zp.spot.zh:FLOORS[m.floor].zones[m.zone].zh)}・${STATUS[zp.s].t}</span></span><span class="v">${pct(p)}</span></button></li>`}).join("")
@@ -1357,7 +1365,7 @@ function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id
   const gi=GI_SITE[id]||(offOf(id)&&GI_OID[offOf(id).e.oid]);
   return`${giHTML(gi)}  <h3 class="sec">取得方式</h3>
   ${srcRows?`<ul class="rows">${srcRows}</ul>`:""}${it.src?`<div class="note">${esc(it.src)}</div>`:""}${!srcRows&&!it.src?`<div class="note">目前沒有已知的取得方式。</div>`:""}
-  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
+  ${IMS.length>1?IMS.map(x=>`<div class="imaph">${flBadge(x.f)} ${FLN(x.f)}</div>${routeMini(x.steps,x.f,true)}<button class="btn" data-imap="${esc(id)}" data-imapf="${x.f}">查看${FLN(x.f)}取得地點</button>`).join(""):IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
   <h3 class="sec">用途 <span class="c">${use.length?use.length+" 個任務，共 "+needTotal(id)+" 個":""}</span></h3>
   ${use.length?`<ul class="rows">${useRows}</ul>`:""}
   ${RECIPE_BY_MAT[id]?`<h3 class="sec">可以拿去製作 <span class="c">${RECIPE_BY_MAT[id].length}</span></h3>${recipeTable(RECIPE_BY_MAT[id])}`:""}
@@ -1525,7 +1533,7 @@ function gvRender(w){const [t,i]=w.hist[w.hist.length-1],el=w.el,B=el.querySelec
   B.querySelectorAll("[data-repgo]").forEach(b=>b.addEventListener("click",()=>gvCloseAll()));
   const ttl=el.querySelector(".gvtitle").textContent||"位置";
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);gvCloseAll();showPoints(f,[[x,z]],ttl,()=>repPin(x,z),0)});
-  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);gvCloseAll();openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);gvCloseAll();openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
   B.querySelectorAll("[data-spot]").forEach(b=>b.onclick=e=>{e.stopPropagation();const sp=spotById(b.dataset.spot);gvCloseAll();showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))});
   B.querySelectorAll("[data-town]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=townById[b.dataset.town];gvCloseAll();showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))});   // W3 A-R3
   B.scrollTop=0}
@@ -1959,7 +1967,7 @@ function showCWItem(oid){CW.scroll=$("cwBody").scrollTop;$("cwBody").innerHTML=`
   // W3 A-R3：其他資料開彈出視窗（右側職業頁不換）；座標、放大查看取得地點開浮動地圖
   B.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");gvOpen(t,i)});
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);showPoints(f,[[x,z]],nameOf({type:"e",id:oid}),()=>repPin(x,z))});
-  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
   B.scrollTop=0}
 const closeCW=()=>{$("cwin").hidden=true;$("cwBody").innerHTML="";CW=null};
 $("cwX").onclick=closeCW;
