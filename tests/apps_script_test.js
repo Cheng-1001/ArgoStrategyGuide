@@ -299,13 +299,24 @@ const rows = () => [HDR,
     const user = e => (typeof e === 'function' ? { getEmail: e } : { getEmail: () => e });
     const editors = (opt.editors || EDITORS).map(user);
     const owner = opt.owner === null ? null : user(opt.owner || OWNER);
-    const triggers = [];
+    const mkTrig = sp => ({ getHandlerFunction: () => sp.n, getEventType: () => sp.ev, getTriggerSource: () => sp.src, getTriggerSourceId: () => sp.id });
+    const triggers = (opt.preTriggers || []).map(mkTrig);
     const ctx = { console, Logger: { log: () => {} },
       PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'GITHUB_TOKEN' ? 't' : k === 'REVIEWER_IDS_EXTRA' ? (opt.extra || null) : 'X') }) },
       SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh, getEditors: () => editors, getOwner: () => owner }) },
       Session: { getEffectiveUser: () => user('effective' in opt ? opt.effective : OWNER) },
-      ScriptApp: { getProjectTriggers: () => triggers.map(n => ({ getHandlerFunction: () => n })),
-        newTrigger: n => { const b = { forSpreadsheet: () => b, onFormSubmit: () => b, onEdit: () => b, timeBased: () => b, everyMinutes: () => b, create: () => { triggers.push(n); } }; return b; } },
+      ScriptApp: {
+        EventType: { ON_FORM_SUBMIT: 'ON_FORM_SUBMIT', ON_EDIT: 'ON_EDIT', CLOCK: 'CLOCK' }, TriggerSource: { SPREADSHEETS: 'SPREADSHEETS', CLOCK: 'CLOCK' },
+        getProjectTriggers: () => triggers.slice(),
+        deleteTrigger: t => { if (opt.failDelete && opt.failDelete === t.getHandlerFunction()) throw new Error('denied'); triggers.splice(triggers.indexOf(t), 1); },
+        newTrigger: n => {
+          const spec = { n, ev: null, src: null, id: null };
+          const b = { forSpreadsheet: x => { spec.src = 'SPREADSHEETS'; spec.id = opt.wrongSheet && n === opt.wrongSheet ? 'OTHER' : 'X'; return b; },
+            onFormSubmit: () => { spec.ev = 'ON_FORM_SUBMIT'; return b; }, onEdit: () => { spec.ev = 'ON_EDIT'; return b; },
+            timeBased: () => { spec.src = 'CLOCK'; spec.ev = 'CLOCK'; return b; }, everyMinutes: () => b,
+            create: () => { if (opt.failCreate === n) throw new Error('quota'); const t = mkTrig(spec); triggers.push(t); return t; } };
+          return b;
+        } },
       LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
       Utilities: { formatDate: () => '2026-12-11', sleep: () => {}, Charset: { UTF_8: 'UTF-8' },
         base64Encode: (x) => Buffer.from(typeof x === 'string' ? x : '', 'utf8').toString('base64'),
@@ -313,6 +324,7 @@ const rows = () => [HDR,
         newBlob: bytes => ({ getDataAsString: () => Buffer.from(bytes).toString('utf8') }) },
       UrlFetchApp: { fetch: (url, o) => {
         const f = decodeURI(url.split('/contents/')[1] || '').split('?')[0], m = (o.method || 'get').toLowerCase();
+        if (/\/commits\/main$/.test(url)) return resp(200, { sha: 'feedface00' });
         if (m === 'get') return gh.files[f] != null ? resp(200, { sha: 'sha-' + f, content: Buffer.from(gh.files[f], 'utf8').toString('base64') }) : resp(404, {});
         const body = JSON.parse(o.payload); gh.puts.push({ f, body });
         gh.files[f] = Buffer.from(body.content, 'base64').toString('utf8');
@@ -321,13 +333,13 @@ const rows = () => [HDR,
       } } };
     vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + `
-      this.publishRow_=publishRow_;this.putFile_=putFile_;this.upsertReport_=upsertReport_;this.publicReview_=publicReview_;this.resumeTriggers=resumeTriggers;
+      this.publishRow_=publishRow_;this.putFile_=putFile_;this.upsertReport_=upsertReport_;this.publicReview_=publicReview_;this.resumeTriggers=resumeTriggers;this.buildReports_=buildReports_;
       imageBlob_=function(){return{ext:'jpg',blob:{getBytes:function(){return[]}}}};syncPending_=function(){};decorateRow_=function(){};`, ctx);
     const run = () => ctx.publishRow_(sh, 2);
     const result = () => sh.g.rows[1][HP.indexOf('處理結果')], note = () => sh.g.rows[1][HP.indexOf('審核備註')];
     const reportPut = () => gh.puts.filter(p => p.f === 'reports.js').pop();
     const published = () => { const p = reportPut(); return p ? JSON.parse(Buffer.from(p.body.content, 'base64').toString('utf8').replace(/^window\.SAO_REPORTS = /, '').replace(/;\s*$/, '')) : null; };
-    return { ctx, gh, run, result, note, reportPut, published, triggers };
+    return { ctx, gh, run, result, note, reportPut, published, triggers, names: () => triggers.map(t => t.getHandlerFunction()).sort().join() };
   }
   const clean = text => !BANNED.some(x => text.toLowerCase().includes(x));
 
@@ -445,11 +457,11 @@ const rows = () => [HDR,
     check(!h.reportPut() && h.gh.puts.length === 1 && h.gh.puts[0].f.startsWith('reports/') && /^錯誤：/.test(h.result()),
       'PD: a race that adds a reviewer email after the pre-check is caught at the final write; only the screenshot was written');
   }
-  // (11) v3 M04：resumeTriggers 先做公開前檢查，通過才建觸發器
+  // (11) M04：resumeTriggers 先做公開前檢查，通過才建觸發器；建到一半失敗就刪掉這次建的；讀回核對
   {
     const h = harness({});
     h.ctx.resumeTriggers();
-    check(h.triggers.slice().sort().join() === 'onReportSubmit,onReviewEdit,processQueue' && h.gh.puts.length === 0, 'PD: resumeTriggers checks then creates the three triggers and writes nothing');
+    check(h.names() === 'onReportSubmit,onReviewEdit,processQueue' && h.gh.puts.length === 0, 'PD: resumeTriggers checks then creates the three triggers and writes nothing');
     h.ctx.resumeTriggers();
     check(h.triggers.length === 3, 'PD: resumeTriggers does not duplicate triggers');
     const h2 = harness({ existing: [{ id: 'R0001', review: '審核：已確認｜bob_r' }] });
@@ -458,6 +470,37 @@ const rows = () => [HDR,
     const h3 = harness({ editors: ['alice.rev@example.test', ''] });
     err = ''; try { h3.ctx.resumeTriggers(); } catch (e) { err = e.message; }
     check(err && h3.triggers.length === 0, 'PD: resumeTriggers refuses when a reviewer cannot be read');
+    const tryResume = o => { const x = harness(o); let m = ''; try { x.ctx.resumeTriggers(); } catch (e) { m = e.message; } return { x, m }; };
+    let r = tryResume({ failCreate: 'onReviewEdit' });
+    check(/建立觸發器 onReviewEdit 失敗/.test(r.m) && /已全部刪除/.test(r.m) && r.x.triggers.length === 0, 'PD: the 2nd trigger failing removes the 1st one created this run');
+    r = tryResume({ failCreate: 'processQueue' });
+    check(/processQueue 失敗/.test(r.m) && r.x.triggers.length === 0, 'PD: the 3rd trigger failing removes the two created this run');
+    r = tryResume({ failCreate: 'processQueue', failDelete: 'onReportSubmit' });
+    check(/刪不掉的：onReportSubmit/.test(r.m) && /保持表單關閉/.test(r.m) && r.x.names() === 'onReportSubmit', 'PD: a failed clean-up is reported by name (form stays closed)');
+    const pre = { n: 'someOtherJob', ev: 'CLOCK', src: 'CLOCK', id: null };
+    r = tryResume({ failCreate: 'processQueue', preTriggers: [pre] });
+    check(r.x.names() === 'someOtherJob', 'PD: clean-up keeps triggers that existed before this run');
+    r = tryResume({ wrongSheet: 'onReviewEdit' });
+    check(/讀回的觸發器不對：onReviewEdit/.test(r.m) && r.x.triggers.length === 0, 'PD: a trigger pointing at another spreadsheet fails the read-back and is removed');
+    r = tryResume({ preTriggers: [{ n: 'processQueue', ev: 'CLOCK', src: 'CLOCK', id: null }, { n: 'processQueue', ev: 'CLOCK', src: 'CLOCK', id: null }] });
+    check(/讀回的觸發器不對：processQueue/.test(r.m) && r.x.names() === 'processQueue,processQueue', 'PD: a duplicated pre-existing trigger fails the read-back; only this run\'s triggers are removed');
+    r = tryResume({ preTriggers: [{ n: 'onEdit2', ev: 'ON_EDIT', src: 'SPREADSHEETS', id: 'X' }] });
+    check(!r.m && r.x.triggers.length === 4, 'PD: unrelated existing triggers are left alone on success');
+  }
+  // (12) M03-R1a：舊回報其他欄位的一般信箱保留、不擋整份寫入；新回報的同樣內容（含巢狀的 review 欄位）擋下
+  {
+    const h = harness({ note: '審核：alice.rev', existing: [{ id: 'R0001', type: 'monster', raw: { '備註': 'old x.player@example.net' } }] }); h.run();
+    check(/^已上線/.test(h.result()) && /x\.player@example\.net/.test(h.gh.files['reports.js']), 'PD: a general email in an old entry\'s other fields is kept and does not block the write');
+    const h2 = harness({ note: '審核：alice.rev', level: 'x.player@example.net' }); h2.run();
+    check(h2.gh.puts.length === 0 && /^錯誤：回報內容裡有信箱/.test(h2.result()), 'PD: the same email in the new report is blocked');
+    const c = harness();
+    let err = ''; try { c.ctx.buildReports_('window.SAO_REPORTS = [];\n', { id: 'R1', raw: { review: 'y.player@example.net' } }, { emails: [], locals: [] }); } catch (e) { err = e.message; }
+    check(/回報內容裡有信箱/.test(err), 'PD: a nested field named review in player data is still checked');
+  }
+  // 錯誤訊息不帶平台的原始例外內容
+  {
+    const h = harness({ note: '審核：alice.rev', editors: ['alice.rev@example.test', () => { throw new Error('secret.detail@example.test'); }] }); h.run();
+    check(!/secret/.test(h.result()), 'PD: reviewer-read errors use a fixed message, not the platform exception text');
   }
   check(!/@gmail\.com/i.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')) && !/"審核：(?!審核員)/.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')),
     'reports.js publishes no reviewer account');

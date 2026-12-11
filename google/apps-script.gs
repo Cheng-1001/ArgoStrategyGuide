@@ -835,18 +835,18 @@ function reviewerIds_() {
   const emails = [];
   const need = (u, who) => {
     let e = '';
-    try { e = u.getEmail(); } catch (err) { throw new Error('讀不到' + who + '的帳號（' + err.message + '），無法確認審核備註裡有沒有帳號；先不公開'); }
+    try { e = u.getEmail(); } catch (err) { throw new Error('讀不到' + who + '的帳號，無法確認審核備註裡有沒有帳號；先不公開'); }
     e = String(e || '').trim().toLowerCase();
     if (!e) throw new Error('讀不到' + who + '的帳號（空白），無法確認審核備註裡有沒有帳號；先不公開');
     emails.push(e);
   };
   const ss = SpreadsheetApp.openById(P().getProperty('SHEET_ID'));
   let editors;
-  try { editors = ss.getEditors(); } catch (err) { throw new Error('讀不到試算表的編輯者（' + err.message + '）；先不公開'); }
+  try { editors = ss.getEditors(); } catch (err) { throw new Error('讀不到試算表的編輯者；先不公開'); }
   if (!editors || !editors.length) throw new Error('讀不到試算表的編輯者；先不公開');
   editors.forEach((u, k) => need(u, '第 ' + (k + 1) + ' 位編輯者'));
   let owner;
-  try { owner = ss.getOwner(); } catch (err) { throw new Error('讀不到試算表的擁有者（' + err.message + '）；先不公開'); }
+  try { owner = ss.getOwner(); } catch (err) { throw new Error('讀不到試算表的擁有者；先不公開'); }
   if (owner) need(owner, '擁有者');                     // null＝共用雲端硬碟，沒有擁有者
   need(Session.getEffectiveUser(), '執行程式的帳號');
   const extra = String(P().getProperty('REVIEWER_IDS_EXTRA') || '').split(/[,，\n\r]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -894,14 +894,18 @@ function publicReview_(note, ids) {
   return s;
 }
 
-/** 這一筆回報除了審核備註以外的文字（玩家填的內容）不能有信箱。 */
+/**
+ * 這一筆回報除了頂層的審核備註（已經由 publicReview_ 處理）以外的文字（玩家填的內容、欄位名）不能有信箱。
+ * 舊的回報不在這裡檢查：舊回報其他欄位裡的一般信箱不擋整份寫入（站長 2026-12-11 前盤點為 0 筆，
+ * 新的回報都會在這裡擋下，所以不會再增加）；審核員的完整信箱不論在哪裡都由 buildReports_ 擋下。
+ */
 function entryCheck_(entry, ids) {
-  const walk = (v, k) => {
-    if (k === 'review' || v == null) return;
-    if (typeof v === 'object') { Object.keys(v).forEach(x => { walk(x, ''); walk(v[x], x); }); return; }
+  const walk = v => {
+    if (v == null) return;
+    if (typeof v === 'object') { Object.keys(v).forEach(x => { walk(x); walk(v[x]); }); return; }
     if (privateHit_(v, ids, { anyEmail: true, emails: true })) throw new Error('回報內容裡有信箱，不能公開到網站；請站長確認後改寫或退回');
   };
-  walk(entry, '');
+  Object.keys(entry).forEach(k => { if (k !== 'review') { walk(k); walk(entry[k]); } });
 }
 
 /**
@@ -927,19 +931,53 @@ function readReports_() {
 }
 
 /**
- * 切換新版程式後恢復自動處理：先確認審核員名單讀得到、目前的 reports.js 通過公開前檢查（不寫入），
- * 再補建三個觸發器（送出表單、改狀態、每分鐘處理佇列）。不改表單、試算表或其他設定。
+ * 切換新版程式後恢復自動處理（站長在編輯器執行；表單「接受回應」要先保持關閉）：
+ * 1. 記下 T0（UTC 時間、main 的提交 SHA）寫進執行記錄，之後的驗收從這裡起算；
+ * 2. 確認讀得到所有審核員帳號、目前的 reports.js 通過公開前檢查（不寫入）；
+ * 3. 補建三個觸發器（送出表單、改狀態、每分鐘處理佇列），已經有的不重建；
+ *    任何一個建立失敗，就把這次建立的全部刪掉（不動原本就有的觸發器），刪不掉的列出來；
+ * 4. 讀回實際的觸發器，三個都要剛好一個，事件類型、對象（這份試算表／時間）都對，否則同樣刪掉這次建立的。
+ * 不改表單、試算表或其他設定。
  */
 function resumeTriggers() {
+  const sheetId = P().getProperty('SHEET_ID');
+  const head = gh_('GET', '/commits/' + CFG.BRANCH);
+  Logger.log('T0 ' + new Date().toISOString() + ' main ' + head.sha);
   const ids = reviewerIds_();
-  const cur = readReports_();
-  buildReports_(cur.text, { id: '__check__' }, ids);
-  const ss = SpreadsheetApp.openById(P().getProperty('SHEET_ID'));
-  const have = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
-  if (have.indexOf('onReportSubmit') < 0) ScriptApp.newTrigger('onReportSubmit').forSpreadsheet(ss).onFormSubmit().create();
-  if (have.indexOf('onReviewEdit') < 0) ScriptApp.newTrigger('onReviewEdit').forSpreadsheet(ss).onEdit().create();
-  if (have.indexOf('processQueue') < 0) ScriptApp.newTrigger('processQueue').timeBased().everyMinutes(1).create();
-  Logger.log('公開前檢查通過（審核員 ' + ids.emails.length + ' 個信箱）。自動處理：' + ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()).join('、'));
+  buildReports_(readReports_().text, { id: '__check__' }, ids);
+  const ss = SpreadsheetApp.openById(sheetId);
+  const E = ScriptApp.EventType;
+  const want = [
+    { fn: 'onReportSubmit', ev: E.ON_FORM_SUBMIT, sheet: true, make: () => ScriptApp.newTrigger('onReportSubmit').forSpreadsheet(ss).onFormSubmit().create() },
+    { fn: 'onReviewEdit', ev: E.ON_EDIT, sheet: true, make: () => ScriptApp.newTrigger('onReviewEdit').forSpreadsheet(ss).onEdit().create() },
+    { fn: 'processQueue', ev: E.CLOCK, sheet: false, make: () => ScriptApp.newTrigger('processQueue').timeBased().everyMinutes(1).create() }
+  ];
+  const created = [];
+  const undo = why => {
+    const left = [];
+    created.forEach(t => { try { ScriptApp.deleteTrigger(t); } catch (e) { left.push(t.getHandlerFunction()); } });
+    throw new Error(why + (left.length
+      ? '；這次建立的觸發器有刪不掉的：' + left.join('、') + '。請保持表單關閉，到「觸發條件」頁面手動刪除，再把執行記錄交給 W1'
+      : '；這次建立的觸發器已全部刪除。請保持表單關閉，把執行記錄交給 W1'));
+  };
+  const before = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+  want.forEach(w => {
+    if (before.indexOf(w.fn) >= 0) return;
+    let t;
+    try { t = w.make(); } catch (e) { undo('建立觸發器 ' + w.fn + ' 失敗'); }
+    created.push(t);
+  });
+  const now = ScriptApp.getProjectTriggers();
+  const bad = want.filter(w => {
+    const mine = now.filter(t => t.getHandlerFunction() === w.fn);
+    if (mine.length !== 1) return true;
+    const t = mine[0];
+    if (t.getEventType() !== w.ev) return true;
+    if (w.sheet) return t.getTriggerSource() !== ScriptApp.TriggerSource.SPREADSHEETS || t.getTriggerSourceId() !== sheetId;
+    return t.getTriggerSource() !== ScriptApp.TriggerSource.CLOCK;
+  }).map(w => w.fn);
+  if (bad.length) undo('讀回的觸發器不對：' + bad.join('、'));
+  Logger.log('T1 ' + new Date().toISOString() + ' 公開前檢查通過（審核員 ' + ids.emails.length + ' 個信箱）；觸發器：' + now.map(t => t.getHandlerFunction()).join('、') + '。現在可以打開表單「接受回應」。');
 }
 
 function putFile_(path, base64, message) {
