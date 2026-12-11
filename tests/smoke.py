@@ -1129,9 +1129,9 @@ with sync_playwright() as p:
     check(gvb == [["查看第 1 層取得地點", "1"], ["查看第 3 層取得地點", "3"]]
           and pv["1"][0]["rwin"] and pv["1"][0]["img"] in ("floor1.jpg", "floor1_jm.jpg") and pv["1"][0]["rwTitle"] == "小錢袋・取得地點（第 1 層）" and [x[0] for x in pv["1"][1]] == ["1–3"] and near(pv["1"][1][0][2:], F1(4156, 3889))
           and pv["3"][0]["rwin"] and pv["3"][0]["img"] in ("floor3.jpg", "floor3_jm.jpg") and pv["3"][0]["rwTitle"] == "小錢袋・取得地點（第 3 層）" and [x[0] for x in pv["3"][1]] == ["1–5"] and near(pv["3"][1][0][2:], F3(1138, 844))
-          and pv["1"][0]["gv"] == 0 and pv["1"][0]["title"] == p0["title"] and pv["1"][0]["hash"] == "#f3-npcs"
+          and all(pv[f][0]["gv"] == 0 and pv[f][0]["open"] and pv[f][0]["title"] == p0["title"] and pv[f][0]["body"] == p0["body"] and pv[f][0]["hash"] == "#f3-npcs" for f in ("1", "3"))   # GPT NB02: both floors
           and cw[0]["rwin"] and cw[0]["img"] in ("floor3.jpg", "floor3_jm.jpg") and cw[0]["rwTitle"] == "小錢袋・取得地點（第 3 層）" and [x[0] for x in cw[1]] == ["1–5"] and near(cw[1][0][2:], F3(1138, 844)) and cw[2] and cw[0]["view"] == "classes",
-          f"W3 N03: in a pop-up 小錢袋's two buttons open floor 1 / floor 3 (pop-up closes, the side panel stays); in the class equipment window (controlled) the floor-3 button opens floor 3 and the window stays ({gvb}; {pv['1'][1]}; {pv['3'][1]}; {cw[1]})")
+          f"W3 N03: in a pop-up 小錢袋's two buttons open floor 1 / floor 3 (for both floors: the pop-up closes, the side panel keeps its entry and content, the address stays); in the class equipment window (controlled) the floor-3 button opens floor 3 and the window stays ({gvb}; {pv['1'][1]}; {pv['3'][1]}; {cw[1]})")
     check(not errs, "W3: no page errors in the W3 checks" + ("" if not errs else ": " + errs[0]))
 
     pg.goto(base + "#f2-report"); pg.wait_for_timeout(400)
