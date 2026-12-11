@@ -609,7 +609,10 @@ class RegistryB4Provisional(unittest.TestCase):
         import copy
         d=copy.deepcopy(self.held);d['id']='negative-fixture';d['relations']=d['relations'][:1];d['relations'][0]['relation']='different'
         errors,edges=self.checked(self.rows,[self.held,d]);self.assertTrue(any(e['reason']=='conflicting_decisions' for e in errors))
-        self.assertEqual(next(e for e in edges if pair(e['a'],e['b'])==pair(*B4_HELD[0][:2]))['status'],'rejected')
+        self.assertTrue(any(e['code']=='E4' and e['reason']=='provisional_decision_source' and 'negative-fixture' in e['refs'] for e in errors))
+        self.assertEqual(next(e for e in edges if pair(e['a'],e['b'])==pair(*B4_HELD[0][:2]))['status'],'confirmed')
+        self.assertEqual(next(e for e in edges if pair(e['a'],e['b'])==pair(*B4_HELD[0][:2]))['decision_ids'],['owner-2026-12-08-f1-held-provisional-review'])
+        self.assertNotIn('negative-fixture',next(e for e in edges if pair(e['a'],e['b'])==pair(*B4_HELD[0][:2]))['decision_ids'])
 
     def test_B4_P06_D4b_R083_N025(self):
         """B4-P06-D4b-R083-N025; deferred assertion added at D1."""
@@ -795,6 +798,366 @@ class RegistryB4Controls(unittest.TestCase):
         rec={r['source_key']:r for r in records}
         for k in ('ITEMS:Dague glacé','gameinfo:name:Dague glacé'):self.assertEqual((rec[k]['status'],rec[k]['target']),('unresolved',None))
         self.assertNotEqual(dest['ITEMS:Allium Flower']['status'],'held_deferred')
+
+
+
+class RegistryB5(unittest.TestCase):
+    """S15-B5 uses fresh production inputs; mutations never touch the cache."""
+    @classmethod
+    def setUpClass(cls):
+        fixture = registry_build_fixture()
+        cls.fixture_root = fixture['root']
+        cls.rows = json.loads((cls.fixture_root/'build/registry_sources.json').read_text())
+        cls.baseline = json.loads((cls.fixture_root/'build/registry_identity.json').read_text())
+        cls.data = {name: json.loads((cls.fixture_root/'registry'/f'{name}.json').read_text())
+                    for name in ('ids','aliases','decisions','sources','policy','review_controls')}
+
+    def _case(self, test_id, **params):
+        print('B5_SUBTEST '+json.dumps(dict(test_id=test_id, params=params), ensure_ascii=False))
+        return self.subTest(test_id=test_id, **params)
+
+    def _report(self, decisions=None, controls=None, rows=None):
+        import copy
+        data = copy.deepcopy(self.data)
+        if decisions is not None: data['decisions'] = copy.deepcopy(decisions)
+        if controls is not None: data['review_controls'] = copy.deepcopy(controls)
+        validate('decisions', data['decisions'])
+        return build_report(copy.deepcopy(self.rows if rows is None else rows), **data)
+
+    def _decision(self, a, b, relation='same'):
+        import copy
+        d = copy.deepcopy(self.data['decisions'][0])
+        d['id'] = 'b5-placeholder-conflict'
+        d['relations'] = [dict(a=a, b=b, relation=relation)]
+        validate('decisions', [d])
+        return d
+
+    def _evidence_consistent(self, report):
+        edges = {pair(e['a'],e['b']): e for e in report['relations']}
+        for ev in report['manual_pair_evidence']:
+            edge = edges[pair(ev['a'],ev['b'])]
+            self.assertEqual(edge['status'], 'confirmed')
+            self.assertIn(ev['decision_id'], edge['decision_ids'])
+
+    def _no_decision_evidence(self, report, decision_id):
+        self.assertFalse(any(decision_id in e['decision_ids'] for e in report['relations']))
+        self.assertFalse(any(ev['decision_id']==decision_id for ev in report['manual_pair_evidence']))
+        self._evidence_consistent(report)
+
+    def _conflict(self, report, decision, keys):
+        errors = [e for e in report['errors'] if e['reason']=='placeholder_decision_conflict']
+        expected = [dict(code='E4', reason='placeholder_decision_conflict',
+                        refs=[decision['id'], decision['relations'][0]['a'],
+                              decision['relations'][0]['b'], key]) for key in keys]
+        self.assertEqual(sorted(errors,key=lambda e:e['refs']), sorted(expected,key=lambda e:e['refs']))
+        self._no_decision_evidence(report, decision['id'])
+
+    def _cli(self, decisions):
+        import tempfile, shutil, os, hashlib
+        validate('decisions', decisions)
+        with tempfile.TemporaryDirectory(prefix='registry-b5-cli-') as tmp:
+            root = Path(tmp)/'repo'
+            # Copy the existing fixture's immutable snapshot, excluding generated outputs.
+            shutil.copytree(self.fixture_root, root, copy_function=shutil.copyfile,
+                            ignore=shutil.ignore_patterns('build','__pycache__'))
+            for directory, dirs, files in os.walk(root): os.chmod(directory,0o755)
+            self.assertFalse((root/'build').exists())
+            (root/'registry/decisions.json').write_text(json.dumps(decisions,ensure_ascii=False),encoding='utf-8')
+            cmd = [sys.executable,'-I',str(root/'tools/build_registry.py')]
+            completed = subprocess.run(cmd,cwd=root,capture_output=True,text=True,encoding='utf-8')
+            artifact = root/'build/registry_identity.json'
+            self.assertTrue(artifact.is_file(),completed.stdout+completed.stderr)
+            report = json.loads(artifact.read_text())
+            print('B5_CLI '+json.dumps(dict(command=cmd,cwd=str(root),stdout=completed.stdout,
+                  stderr=completed.stderr,exit=completed.returncode,errors=report['errors'],
+                  summary=report['summary'],artifact_sha256=hashlib.sha256(artifact.read_bytes()).hexdigest()),ensure_ascii=False))
+            self.assertEqual(completed.returncode,1,completed.stdout+completed.stderr)
+            return report
+
+    def test_TD_A_01_placeholder_a_cli(self):
+        """TD-A-01: real production CLI, exact conflict refs and exit1."""
+        d = self._decision('ITEMS:Pickaxe','ITEMS:Allium Flower')
+        report = self._cli([*self.data['decisions'],d])
+        self._conflict(report,d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_02_placeholder_b(self):
+        """TD-A-02"""
+        d = self._decision('ITEMS:Allium Flower','ITEMS:Pickaxe')
+        self._conflict(self._report([*self.data['decisions'],d]),d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_03_both_placeholders(self):
+        """TD-A-03"""
+        d = self._decision('ITEMS:Pickaxe','ITEMS:Ika Armour Set')
+        self._conflict(self._report([*self.data['decisions'],d]),d,
+                       ['ITEMS:Pickaxe','ITEMS:Ika Armour Set'])
+
+    def test_TD_A_04_swapped_endpoints(self):
+        """TD-A-04"""
+        for a,b in [('ITEMS:Pickaxe','ITEMS:Allium Flower'),('ITEMS:Allium Flower','ITEMS:Pickaxe')]:
+            with self._case('TD-A-04',a=a,b=b):
+                d = self._decision(a,b)
+                self._conflict(self._report([*self.data['decisions'],d]),d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_05_three_relations(self):
+        """TD-A-05: one method, exactly three relation subTests."""
+        for relation in ('same','different','unconfirmed'):
+            with self._case('TD-A-05',relation=relation):
+                d = self._decision('ITEMS:Pickaxe','ITEMS:Allium Flower',relation)
+                self._conflict(self._report([*self.data['decisions'],d]),d,['ITEMS:Pickaxe'])
+
+    def test_TD_A_06_invalid_controls(self):
+        """TD-A-06"""
+        import copy
+        d = self._decision('ITEMS:Pickaxe','ITEMS:Allium Flower')
+        for mutation,reason in [('stale','stale_source_fingerprint'),('schema','review_controls_schema')]:
+            with self._case('TD-A-06',mutation=mutation):
+                controls = copy.deepcopy(self.data['review_controls'])
+                e = next(x for x in controls['entries'] if x['source_key']=='ITEMS:Pickaxe')
+                if mutation=='stale': e['source_fingerprint']='0'*64
+                else: e['kind']='invalid-kind'
+                report = self._report([*self.data['decisions'],d],controls)
+                self.assertTrue(any(e['code']=='E4' and e['reason']==reason for e in report['errors']))
+                self.assertFalse(any(e['reason']=='placeholder_decision_conflict' for e in report['errors']))
+                print('B5_CONTROL_FAILURE '+json.dumps(dict(mutation=mutation,errors=report['errors']),ensure_ascii=False))
+
+    def test_TD_A_07_ordinary_and_deferred(self):
+        """TD-A-07"""
+        report = self._report()
+        self.assertEqual(report['errors'],[])
+        edges = {pair(e['a'],e['b']):e for e in report['relations']}
+        expected = [('ITEMS:Cursed Skeleton Mage Staff','ITEMS:Cursed Skeleton Shaman Staff','rejected'),
+                    ('ITEMS:Cursed Skeleton Mage Staff','equip:2579','candidate'),
+                    ('ITEMS:Cursed Skeleton Shaman Staff','equip:2592','candidate'),
+                    ('ITEMS:Cursed Skeleton Shaman Staff','equip:2717','candidate'),
+                    ('ITEMS:Violet Broken Fragments','props:2211','confirmed')]
+        for a,b,status in expected: self.assertEqual(edges[pair(a,b)]['status'],status)
+        self.assertEqual(edges[pair('ITEMS:Dague glacé','gameinfo:name:Dague glacé')]['status'],'confirmed')
+        records = {r['source_key']:r for r in report['records']}
+        for key in ('ITEMS:Dague glacé','gameinfo:name:Dague glacé'):
+            self.assertEqual((records[key]['status'],records[key]['target']),('unresolved',None))
+        self._evidence_consistent(report)
+
+    def test_TD_A_08_formal_isolation_and_evidence(self):
+        """TD-A-08"""
+        report = self._report()
+        self.assertEqual(report['errors'],[])
+        self.assertEqual(report['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3680))
+        self.assertEqual(report['summary']['relations'],dict(candidate=2332,confirmed=295,rejected=18))
+        self.assertEqual(len(report['W7_excluded_placeholder']),383)
+        placeholders = {'ITEMS:Pickaxe','ITEMS:Ika Armour Set','ITEMS:Unknown Logs'}
+        for edge in report['relations']: self.assertFalse(placeholders.intersection((edge['a'],edge['b'])))
+        for ev in report['manual_pair_evidence']: self.assertFalse(placeholders.intersection((ev['a'],ev['b'])))
+        self._evidence_consistent(report)
+
+
+    HELD_ID = 'owner-2026-12-08-f1-held-provisional-review'
+    EXPECTED_SCOPE = 'ed19fb876efc7c735e838fa33f21b71e65aabbc58c9311036170593e5db2de46'
+
+    def _held(self, decisions):
+        return next(d for d in decisions if d['id']==self.HELD_ID)
+
+    def _reference_scope(self, decisions):
+        import hashlib
+        # Independent contract oracle: serialize each sorted triple separately.
+        triples = [(r['a'],r['b'],r['relation']) for d in decisions if d['id']==self.HELD_ID
+                   for r in d['relations']]
+        text = '['+','.join(json.dumps(list(t),ensure_ascii=False,separators=(',',':'))
+                            for t in sorted(triples))+']'
+        return hashlib.sha256(text.encode('utf-8')).hexdigest(),len(triples)
+
+    def _scope_report(self, decisions):
+        validate('decisions', decisions)
+        return self._direct_scope_report(decisions)
+
+    def _direct_scope_report(self, decisions):
+        import copy
+        # Real production rows in a closed, isolated subgraph. Keep every decision
+        # and all other formal JSON inputs; trim only unrelated rows/outbound links.
+        # Full-source integration is exercised by both real CLI counterexamples,
+        # the shared fresh positive fixture and the full artifact comparison Gates.
+        keys = {key for d in decisions for r in d['relations'] for key in (r['a'],r['b'])}
+        keys.update(e['source_key'] for e in self.data['review_controls']['entries'])
+        rows = [copy.deepcopy(r) for r in self.rows if r['source_key'] in keys]
+        for row in rows:
+            row['candidates'] = [c for c in row['candidates'] if c['source_key'] in keys]
+        print('B5_SCOPE_INPUT '+json.dumps(dict(rows=len(rows),decisions=len(decisions),
+              selected_id_objects=sum(d['id']==self.HELD_ID for d in decisions)),ensure_ascii=False))
+        data = copy.deepcopy(self.data)
+        data['decisions'] = copy.deepcopy(decisions)
+        # Deliberately bypass validate: this is the independent function-level layer.
+        return build_report(rows, **data)
+
+    def _held_exact(self, report):
+        edges = {pair(e['a'],e['b']):e for e in report['relations']}
+        actual = [(e['a'],e['b'],e['fingerprints'].get('b'))
+                  for e in report['manual_pair_evidence'] if e['decision_id']==self.HELD_ID]
+        self.assertEqual(sorted(actual),sorted(B4_HELD))
+        for a,b,h in B4_HELD:
+            self.assertEqual(edges[pair(a,b)]['status'],'confirmed')
+            self.assertIn(self.HELD_ID,edges[pair(a,b)]['decision_ids'])
+        self._evidence_consistent(report)
+
+    def _scope_mismatch(self, report, decisions):
+        actual,count = self._reference_scope(decisions)
+        objects = sum(d['id']==self.HELD_ID for d in decisions)
+        self.assertTrue(objects != 1 or actual != self.EXPECTED_SCOPE)
+        errors = [e for e in report['errors'] if e['reason']=='held_scope_mismatch']
+        self.assertEqual(errors,[dict(code='E4',reason='held_scope_mismatch',
+                         refs=[self.HELD_ID,'expected='+self.EXPECTED_SCOPE,'actual='+actual])])
+        self._no_decision_evidence(report,self.HELD_ID)
+        print('B5_SCOPE_REJECTION '+json.dumps(dict(relations=count,objects=objects,expected=self.EXPECTED_SCOPE,
+              actual=actual,errors=errors,remaining_owner_edges=0,remaining_owner_evidence=0)))
+
+    def test_TD_B_01_formal_scope_and_order(self):
+        """TD-B-01"""
+        import copy
+        self._held_exact(self.baseline)
+        self.assertEqual(self._reference_scope(self.data['decisions']),(self.EXPECTED_SCOPE,27))
+        for mutation in ('reverse_relations','reverse_objects','partition_same_scope'):
+            with self._case('TD-B-01',mutation=mutation):
+                decisions = copy.deepcopy(self.data['decisions'])
+                held = self._held(decisions)
+                if mutation=='reverse_relations': held['relations'].reverse()
+                elif mutation=='reverse_objects': decisions.reverse()
+                else:
+                    second = copy.deepcopy(held)
+                    second['relations']=second['relations'][13:]
+                    held['relations']=held['relations'][:13]
+                    decisions.append(second)
+                self.assertEqual(self._reference_scope(decisions),(self.EXPECTED_SCOPE,27))
+                if mutation=='partition_same_scope':
+                    with self.assertRaisesRegex(ValueError, '^duplicate decisions id$'):
+                        validate('decisions',decisions)
+                    self._scope_mismatch(self._direct_scope_report(decisions),decisions)
+                    print('B5_DUPLICATE_LAYERS TD-B-01 partition_same_scope schema_rejected direct_report_rejected')
+                else:
+                    report=self._scope_report(decisions)
+                    self.assertEqual(report['errors'],[])
+                    self._held_exact(report)
+
+    def test_TD_B_02_renamed_or_missing(self):
+        """TD-B-02"""
+        import copy
+        for mutation in ('renamed','missing'):
+            with self._case('TD-B-02',mutation=mutation):
+                decisions=copy.deepcopy(self.data['decisions'])
+                held=self._held(decisions)
+                if mutation=='renamed': held['id']='b5-renamed-owner'
+                else: decisions.remove(held)
+                report=self._scope_report(decisions)
+                self.assertFalse(any(e['reason']=='held_scope_mismatch' for e in report['errors']))
+                if mutation=='renamed':
+                    self.assertTrue(any(e['code']=='E4' and e['reason']=='provisional_decision_source'
+                                        and e['refs'][0]=='b5-renamed-owner' for e in report['errors']))
+                    self._no_decision_evidence(report,'b5-renamed-owner')
+                # Missing authorization must fail the independent 27-pair Gate,
+                # not invent a schema rule requiring the decision to exist.
+                with self.assertRaises(AssertionError): self._held_exact(report)
+                print('B5_FIXED27_REJECTION '+mutation)
+
+    def test_TD_B_03_other_id_cannot_borrow_pair(self):
+        """TD-B-03"""
+        import copy
+        decisions=copy.deepcopy(self.data['decisions'])
+        other=copy.deepcopy(self._held(decisions));other['id']='b5-other-id'
+        other['relations']=other['relations'][:1];decisions.append(other)
+        report=self._scope_report(decisions)
+        self.assertTrue(any(e['code']=='E4' and e['reason']=='provisional_decision_source'
+                            and e['refs'][0]==other['id'] for e in report['errors']))
+        self.assertFalse(any(e['reason']=='held_scope_mismatch' for e in report['errors']))
+        self._no_decision_evidence(report,other['id'])
+        # The original owner still confirms this same pair; that cannot validate other-id evidence.
+        self._held_exact(report)
+
+    def test_TD_B_04_extra_ordinary_pair_cli(self):
+        """TD-B-04: full fresh production CLI, not an isolated small-graph substitute."""
+        import copy
+        decisions=copy.deepcopy(self.data['decisions'])
+        self._held(decisions)['relations'].append(dict(a='ITEMS:Allium Flower',
+                                                       b='ITEMS:Boar Meat',relation='same'))
+        report=self._cli(decisions)
+        self._scope_mismatch(report,decisions)
+
+    def test_TD_B_05_replaced_deleted_changed_relation(self):
+        """TD-B-05"""
+        import copy
+        for mutation in ('replace','delete','relation'):
+            with self._case('TD-B-05',mutation=mutation):
+                decisions=copy.deepcopy(self.data['decisions']);held=self._held(decisions)
+                if mutation=='replace':held['relations'][0]=dict(a='ITEMS:Allium Flower',b='ITEMS:Boar Meat',relation='same')
+                elif mutation=='delete':held['relations'].pop()
+                else:held['relations'][0]['relation']='different'
+                self._scope_mismatch(self._scope_report(decisions),decisions)
+
+    def test_TD_B_06_scope_does_not_replace_fingerprints_metadata(self):
+        """TD-B-06"""
+        import copy
+        cases=[('fingerprint','fingerprint_mismatch'),('missing_fingerprint','missing_or_invalid_fingerprint'),
+               ('date','provisional_decision_source'),('origin','provisional_decision_source'),
+               ('evidence','provisional_decision_source')]
+        for mutation,reason in cases:
+            with self._case('TD-B-06',mutation=mutation):
+                decisions=copy.deepcopy(self.data['decisions']);held=self._held(decisions)
+                if mutation=='fingerprint':held['relations'][0]['fingerprints']['b']='0'*64
+                elif mutation=='missing_fingerprint':held['relations'][0].pop('fingerprints')
+                elif mutation=='date':held['date']='not-a-date'
+                elif mutation=='origin':held['origin']=' '
+                else:held['evidence']=[' ']
+                self.assertEqual(self._reference_scope(decisions),(self.EXPECTED_SCOPE,27))
+                report=self._scope_report(decisions)
+                self.assertFalse(any(e['reason']=='held_scope_mismatch' for e in report['errors']))
+                self.assertTrue(any(e['code']=='E4' and e['reason']==reason for e in report['errors']))
+                first=B4_HELD[0]
+                self.assertFalse(any(e['decision_id']==self.HELD_ID and (e['a'],e['b'])==first[:2]
+                                     for e in report['manual_pair_evidence']))
+                self._evidence_consistent(report)
+
+    def test_TD_B_07_duplicate_relations_objects_and_schema(self):
+        """TD-B-07: one method; full-copy duplicate-ID cannot leave the original valid."""
+        import copy
+        for mutation in ('duplicate_pair','same_id_one_old_pair','same_id_new_provisional_pair','full_copy','illegal_structure'):
+            with self._case('TD-B-07',mutation=mutation):
+                decisions=copy.deepcopy(self.data['decisions']);held=self._held(decisions)
+                if mutation=='duplicate_pair':held['relations'].append(copy.deepcopy(held['relations'][0]))
+                elif mutation=='illegal_structure':
+                    held['relations']='invalid'
+                    with self.assertRaises(ValidationError):validate('decisions',decisions)
+                    print('B5_SCHEMA_REJECTION TD-B-07 illegal_structure')
+                    continue
+                else:
+                    second=copy.deepcopy(held)
+                    if mutation=='same_id_one_old_pair':second['relations']=second['relations'][:1]
+                    elif mutation=='same_id_new_provisional_pair':
+                        new=copy.deepcopy(second['relations'][1]);new['a']=held['relations'][0]['a']
+                        self.assertNotIn((new['a'],new['b']),[(r['a'],r['b']) for r in held['relations']])
+                        second['relations']=[new]
+                    decisions.append(second)
+                if mutation=='full_copy':
+                    from collections import Counter
+                    triples=[(r['a'],r['b'],r['relation']) for d in decisions if d['id']==self.HELD_ID for r in d['relations']]
+                    self.assertEqual(len(triples),54)
+                    self.assertEqual(set(Counter(triples).values()),{2})
+                if mutation=='duplicate_pair':
+                    self._scope_mismatch(self._scope_report(decisions),decisions)
+                else:
+                    with self.assertRaisesRegex(ValueError, '^duplicate decisions id$'):
+                        validate('decisions',decisions)
+                    self._scope_mismatch(self._direct_scope_report(decisions),decisions)
+                    print('B5_DUPLICATE_LAYERS TD-B-07 '+mutation+' schema_rejected direct_report_rejected')
+
+    def test_TD_B_08_ordinary_decisions_and_formal_results(self):
+        """TD-B-08"""
+        self.assertEqual(self.baseline['errors'],[])
+        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3680))
+        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2332,confirmed=295,rejected=18))
+        ordinary=self._decision('ITEMS:Allium Flower','ITEMS:Boar Meat')
+        ordinary['id']='b5-ordinary'
+        report=self._scope_report([*self.data['decisions'],ordinary])
+        self.assertEqual(report['errors'],[])
+        edge=next(e for e in report['relations'] if pair(e['a'],e['b'])==pair('ITEMS:Allium Flower','ITEMS:Boar Meat'))
+        self.assertEqual(edge['status'],'confirmed');self.assertIn('b5-ordinary',edge['decision_ids'])
+        self._held_exact(report)
+
 
 if __name__ == '__main__':
     sys.path.insert(0, str(ROOT / 'tests'))
