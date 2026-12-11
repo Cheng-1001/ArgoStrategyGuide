@@ -299,7 +299,9 @@ const rows = () => [HDR,
     const user = e => (typeof e === 'function' ? { getEmail: e } : { getEmail: () => e });
     const editors = (opt.editors || EDITORS).map(user);
     const owner = opt.owner === null ? null : user(opt.owner || OWNER);
-    const mkTrig = sp => ({ getHandlerFunction: () => sp.n, getEventType: () => sp.ev, getTriggerSource: () => sp.src, getTriggerSourceId: () => sp.id });
+    let listCalls = 0;
+    const mkTrig = sp => ({ getHandlerFunction: () => sp.n, getEventType: () => { if (opt.failGetter && sp.made) throw new Error('getter error'); return sp.ev; },
+      getTriggerSource: () => sp.src, getTriggerSourceId: () => sp.id });
     const triggers = (opt.preTriggers || []).map(mkTrig);
     const ctx = { console, Logger: { log: () => {} },
       PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'GITHUB_TOKEN' ? 't' : k === 'REVIEWER_IDS_EXTRA' ? (opt.extra || null) : 'X') }) },
@@ -307,14 +309,14 @@ const rows = () => [HDR,
       Session: { getEffectiveUser: () => user('effective' in opt ? opt.effective : OWNER) },
       ScriptApp: {
         EventType: { ON_FORM_SUBMIT: 'ON_FORM_SUBMIT', ON_EDIT: 'ON_EDIT', CLOCK: 'CLOCK' }, TriggerSource: { SPREADSHEETS: 'SPREADSHEETS', CLOCK: 'CLOCK' },
-        getProjectTriggers: () => triggers.slice(),
+        getProjectTriggers: () => { listCalls++; if (opt.failList && listCalls >= opt.failList) throw new Error('service error'); return triggers.slice(); },
         deleteTrigger: t => { if (opt.failDelete && opt.failDelete === t.getHandlerFunction()) throw new Error('denied'); triggers.splice(triggers.indexOf(t), 1); },
         newTrigger: n => {
           const spec = { n, ev: null, src: null, id: null };
           const b = { forSpreadsheet: x => { spec.src = 'SPREADSHEETS'; spec.id = opt.wrongSheet && n === opt.wrongSheet ? 'OTHER' : 'X'; return b; },
             onFormSubmit: () => { spec.ev = 'ON_FORM_SUBMIT'; return b; }, onEdit: () => { spec.ev = 'ON_EDIT'; return b; },
             timeBased: () => { spec.src = 'CLOCK'; spec.ev = 'CLOCK'; return b; }, everyMinutes: () => b,
-            create: () => { if (opt.failCreate === n) throw new Error('quota'); const t = mkTrig(spec); triggers.push(t); return t; } };
+            create: () => { if (opt.failCreate === n) throw new Error('quota'); spec.made = true; const t = mkTrig(spec); triggers.push(t); return t; } };
           return b;
         } },
       LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
@@ -484,6 +486,10 @@ const rows = () => [HDR,
     check(/讀回的觸發器不對：onReviewEdit/.test(r.m) && r.x.triggers.length === 0, 'PD: a trigger pointing at another spreadsheet fails the read-back and is removed');
     r = tryResume({ preTriggers: [{ n: 'processQueue', ev: 'CLOCK', src: 'CLOCK', id: null }, { n: 'processQueue', ev: 'CLOCK', src: 'CLOCK', id: null }] });
     check(/讀回的觸發器不對：processQueue/.test(r.m) && r.x.names() === 'processQueue,processQueue', 'PD: a duplicated pre-existing trigger fails the read-back; only this run\'s triggers are removed');
+    r = tryResume({ failList: 2, preTriggers: [{ n: 'keepMe', ev: 'CLOCK', src: 'CLOCK', id: null }] });
+    check(/讀回觸發器時發生錯誤/.test(r.m) && /已全部刪除/.test(r.m) && r.x.names() === 'keepMe', 'PD: the read-back API throwing removes all triggers created this run (0 left) and keeps the old one');
+    r = tryResume({ failGetter: true, preTriggers: [{ n: 'keepMe', ev: 'CLOCK', src: 'CLOCK', id: null }] });
+    check(/讀回觸發器時發生錯誤/.test(r.m) && /已全部刪除/.test(r.m) && r.x.names() === 'keepMe', 'PD: a trigger getter throwing during read-back removes all triggers created this run (0 left)');
     r = tryResume({ preTriggers: [{ n: 'onEdit2', ev: 'ON_EDIT', src: 'SPREADSHEETS', id: 'X' }] });
     check(!r.m && r.x.triggers.length === 4, 'PD: unrelated existing triggers are left alone on success');
   }

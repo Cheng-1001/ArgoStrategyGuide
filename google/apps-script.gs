@@ -967,17 +967,23 @@ function resumeTriggers() {
     try { t = w.make(); } catch (e) { undo('建立觸發器 ' + w.fn + ' 失敗'); }
     created.push(t);
   });
-  const now = ScriptApp.getProjectTriggers();
-  const bad = want.filter(w => {
-    const mine = now.filter(t => t.getHandlerFunction() === w.fn);
-    if (mine.length !== 1) return true;
-    const t = mine[0];
-    if (t.getEventType() !== w.ev) return true;
-    if (w.sheet) return t.getTriggerSource() !== ScriptApp.TriggerSource.SPREADSHEETS || t.getTriggerSourceId() !== sheetId;
-    return t.getTriggerSource() !== ScriptApp.TriggerSource.CLOCK;
-  }).map(w => w.fn);
+  // 讀回本身出錯（API 或 getter 丟例外）也一樣刪掉這次建立的
+  let now, bad;
+  try {
+    now = ScriptApp.getProjectTriggers();
+    bad = want.filter(w => {
+      const mine = now.filter(t => t.getHandlerFunction() === w.fn);
+      if (mine.length !== 1) return true;
+      const t = mine[0];
+      if (t.getEventType() !== w.ev) return true;
+      if (w.sheet) return t.getTriggerSource() !== ScriptApp.TriggerSource.SPREADSHEETS || t.getTriggerSourceId() !== sheetId;
+      return t.getTriggerSource() !== ScriptApp.TriggerSource.CLOCK;
+    }).map(w => w.fn);
+  } catch (e) { undo('讀回觸發器時發生錯誤'); }
   if (bad.length) undo('讀回的觸發器不對：' + bad.join('、'));
-  Logger.log('T1 ' + new Date().toISOString() + ' 公開前檢查通過（審核員 ' + ids.emails.length + ' 個信箱）；觸發器：' + now.map(t => t.getHandlerFunction()).join('、') + '。現在可以打開表單「接受回應」。');
+  let list = '';
+  try { list = now.map(t => t.getHandlerFunction()).join('、'); } catch (e) { undo('讀回觸發器時發生錯誤'); }
+  Logger.log('T1 ' + new Date().toISOString() + ' 公開前檢查通過（審核員 ' + ids.emails.length + ' 個信箱）；觸發器：' + list + '。現在可以打開表單「接受回應」。');
 }
 
 function putFile_(path, base64, message) {
