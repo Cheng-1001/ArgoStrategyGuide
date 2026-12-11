@@ -748,7 +748,7 @@ with sync_playwright() as p:
       body:(document.getElementById('pBody')||{}).textContent||'',floor:document.getElementById('flNo').textContent,hash:location.hash,
       gv:document.querySelectorAll('#gvLayer .gvbox').length,gvTitle:[...document.querySelectorAll('.gvtitle')].map(x=>x.textContent).pop()||'',
       gvBody:[...document.querySelectorAll('.gvbody')].map(x=>x.textContent).pop()||'',
-      rwin:!document.getElementById('rwin').hidden,rwTitle:document.getElementById('rwTitle').textContent,back:!document.getElementById('pBack').hidden,
+      rwin:!document.getElementById('rwin').hidden,rwTitle:document.getElementById('rwTitle').textContent,back:!!document.getElementById('pBack'),
       world:document.querySelector('.world').style.transform,inline:document.body.classList.contains('cls-inline'),view:document.body.dataset.view,
       img:((document.querySelector('#rwSvg image')||{getAttribute:()=>''}).getAttribute('href')||'').split('/').pop(),
       pin:[...document.querySelectorAll('.world .rpin b')].map(x=>x.textContent)})"""
