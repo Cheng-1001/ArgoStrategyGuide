@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="0d92a72a50">
+<meta name="sao-build" content="897f450ae1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <meta property="og:type" content="website">
@@ -669,6 +669,7 @@ button.jmpb{font-family:inherit;cursor:pointer}button.jmpb:hover,button.jmpb[ari
 #panel{position:fixed;top:calc(var(--head-h) + 10px);right:max(10px,env(safe-area-inset-right,0px));bottom:10px;width:400px;max-width:calc(100% - 20px);z-index:30;
   background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0}
 .ptop{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.imaph{display:flex;align-items:center;gap:6px;margin:12px 0 4px;font-weight:600}
 .ptop .crumb{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iconbtn{flex:none;height:30px;min-width:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:13px;padding:0 8px}
 .pbody{overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -733,9 +734,9 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   nav.tabs{gap:2px}nav.tabs a{flex:1 1 auto;justify-content:center;padding:6px 2px;white-space:nowrap;font-size:13px;letter-spacing:0;min-width:0}
   nav.tabs a .tl{display:none} nav.tabs a .ts{display:inline}
   nav.tabs a .n{display:none}
-  /* phones: the panel takes the whole screen; its top bar only shows the path when there is a previous page */
+  /* phones: the panel takes the whole screen; its top bar shows only ✕ (the right panel never stacks pages since W3 rule 2) */
   #panel{top:0;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
-  body:not(.pdeep) #pCrumb{visibility:hidden}
+  #pCrumb{visibility:hidden}
   .brand{display:none}
   .hud .coord{display:none}
   .card .pill.s-player,.card .pill.s-ref,.card .pill.s-label,.zrow .pill.s-player,.zrow .pill.s-ref,.zrow .pill.s-label{display:none}
@@ -963,7 +964,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <div class="rwin" id="cwin" hidden role="dialog" aria-label="職業可用的裝備"><div class="rwhead" id="cwHead"><b id="cwTitle"></b><span class="muted">拖曳標題移動・拉右下角調整大小</span><button class="iconbtn" id="cwX" aria-label="關閉">✕</button></div><div class="cwbody" id="cwBody"></div></div>
 <div class="rwin" id="rwin" hidden role="dialog" aria-label="任務路線"><div class="rwhead" id="rwHead"><b id="rwTitle"></b><span class="muted">滾輪縮放・拖曳移動・拉右下角調整大小</span><button class="iconbtn" id="rwIn" aria-label="放大">＋</button><button class="iconbtn" id="rwOut" aria-label="縮小">－</button><button class="iconbtn" id="rwFit" aria-label="顯示整條路線">⤢</button><button class="iconbtn" id="rwX" aria-label="關閉">✕</button></div><div class="rwbody" id="rwBody"><svg id="rwSvg" role="img" aria-label="任務路線圖"></svg></div></div>
 <aside id="panel" hidden aria-live="polite">
-  <div class="ptop"><button class="iconbtn" id="pBack" aria-label="上一頁" hidden>←</button><span class="crumb" id="pCrumb"></span><button class="iconbtn" id="pClose" aria-label="關閉">✕</button></div>
+  <div class="ptop"><span class="crumb" id="pCrumb"></span><button class="iconbtn" id="pClose" aria-label="關閉">✕</button></div>
   <div class="pbody" id="pBody"></div>
 </aside>
 
@@ -980,7 +981,7 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 <script src="props.js?v=a6c9503f"></script>
 <script src="gameinfo.js?v=c65516cc"></script><script src="buyback.js?v=75ad19b4"></script>
 <script src="npcs.js?v=ad0e5ad2"></script>
-<script src="changelog.js?v=d8cb59c5"></script>
+<script src="changelog.js?v=ca158c1f"></script>
 <script src="recipes.js?v=5f1dc21c"></script>
 <script src="jmmeta.js?v=63cbb418"></script>
 <script src="formcfg.js?v=54663be2"></script>
@@ -1256,8 +1257,8 @@ const questHit=(qq,s)=>{if(!s)return true;const t=townById[qq.town]||{n:""};retu
 // ================= detail drawer =================
 const panel=$("panel"),pBody=$("pBody");let stack=[];
 let lastCls=null,lastDg=null;
-function openP(type,id,mode){if(type==="c")lastCls=id;else if(isDgP({type,id}))lastDg=type+"|"+id;if(type==="i"){const r=redirI(id);if(r)[type,id]=r}else if(type==="p"){const r=redirP(id);if(r)[type,id]=r}
-  if(mode==="push"&&!panel.hidden&&stack.length)stack.push({type,id});else stack=[{type,id}];
+function openP(type,id){if(type==="c")lastCls=id;else if(isDgP({type,id}))lastDg=type+"|"+id;if(type==="i"){const r=redirI(id);if(r)[type,id]=r}else if(type==="p"){const r=redirP(id);if(r)[type,id]=r}
+  stack=[{type,id}];   // 右側只放一筆資料：裡面的連結開彈出視窗（W3 規則 2），不再疊頁
   renderP();panel.hidden=false;document.body.classList.add("panel-open");pBody.scrollTop=0;markSel();fixCols()}
 let pending=null;
 // a place asked for from a panel / list: on the map tab move the big map; elsewhere open the floating map window
@@ -1286,14 +1287,14 @@ addEventListener("resize",()=>fitClsPanel());
 // all "資料來源" notes of one panel in one box, one paragraph each (user 2026-11-13: two separate boxes at the bottom looked messy)
 function srcMerge(sn){if(sn.length===1){sn[0].remove();return sn[0]}const m=document.createElement("div");m.className="note srcn srcmerge";sn.forEach(n=>{const p=document.createElement("p");p.innerHTML=n.innerHTML;m.appendChild(p);n.remove()});return m}
 function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.classList.toggle("panel-wide",cur.type==="q");document.body.classList.toggle("panel-xwide",cur.type==="c");fitClsPanel();
-  $("pBack").hidden=stack.length<2;$("pCrumb").textContent=stack.map(nameOf).join(" › ");document.body.classList.toggle("pdeep",stack.length>1);
+  $("pCrumb").textContent=nameOf(cur);
   pBody.innerHTML=detailHTML(cur.type,cur.id);
   // phones: source notes fold into one 「ⓘ 資料來源」 line at the bottom of the panel
   {const sn=[...pBody.querySelectorAll(".note.srcn")];if(sn.length){const m=srcMerge(sn);if(matchMedia("(max-width:820px)").matches){const d=document.createElement("details");d.className="srcfold";d.innerHTML="<summary>ⓘ 資料來源</summary>";d.appendChild(m);pBody.appendChild(d)}else{m.classList.add("srcend");pBody.appendChild(m)}}}
   // inline class / dungeon pages (user 2026-11-07, clicking 骷髏之劍 in a dungeon's loot blanked the page): links open the
   // centre pop-up and the page stays; a link to another class / dungeon switches the page itself
   pBody.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const [t,i]=b.dataset.go.split("|");
-    if(document.body.classList.contains("cls-inline")){const n=gvNorm(t,i),c=INL[view];if(c&&c.ok({type:n[0],id:n[1]}))openP(n[0],n[1],"new");else gvOpen(t,i);return}
+    if(document.body.classList.contains("cls-inline")){const n=gvNorm(t,i),c=INL[view];if(c&&c.ok({type:n[0],id:n[1]}))openP(n[0],n[1]);else gvOpen(t,i);return}
     gvOpen(t,i)}));   // 站長 2026-12-09：右側資料裡連到其他資料一律開彈出視窗，右側不換
   pBody.querySelectorAll("[data-goview]").forEach(b=>b.addEventListener("click",()=>{const [v,t,i]=b.dataset.goview.split("|");gvOpen(t,i)}));
   pBody.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{const [f,x,z]=b.dataset.rep.split("|").map(Number);
@@ -1307,16 +1308,15 @@ function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.
     const pts=grp.length>1?grp.map(p=>[p[1],p[2]]):[[x,z]];
     showPoints(f,pts,($("pCrumb").textContent.split(" › ").pop()||"位置"),()=>repPin(x,z),pts.findIndex(p=>p[0]===x&&p[1]===z))}));
   pBody.querySelectorAll("[data-eqcls]").forEach(b=>b.addEventListener("click",()=>openClassEquip(b.dataset.eqcls)));
-  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=itemMap(b.dataset.imap);
+  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=imapOf(b);
     if(view==="map"&&im.f===FL){showRoute({t:"取得地點",s:im.steps},zhI(b.dataset.imap)||b.dataset.imap,true);return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
-    openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)}));
+    openRouteWin(imapTitle(b,im),im.steps,im.f,true)}));
   pBody.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{const Q=questById(b.dataset.route);if(!Q)return;
     if(view==="map"&&Q.f===FL){showRoute({t:Q.title,s:Q.steps},Q.main?mqLabel(Q.q):"支線");return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
     openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)}));
   pBody.querySelectorAll("[data-spot]").forEach(b=>b.addEventListener("click",()=>{const sp=spotById(b.dataset.spot);showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))}));
   pBody.querySelectorAll("[data-town]").forEach(b=>b.addEventListener("click",()=>{const t=townById[b.dataset.town];showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))}));
 }
-$("pBack").onclick=()=>{stack.pop();renderP();markSel()};
 $("pClose").onclick=closeP;
 function closeP(){panel.hidden=true;stack=[];document.body.classList.remove("panel-open","cls-inline");markSel();fixCols()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden&&!document.body.classList.contains("cls-inline"))closeP()});
@@ -1369,12 +1369,19 @@ function repBlock(m){const r=repsOf(m);if(!r.length)return"";const a=r[0];
 const killText=qq=>`擊殺 ${qq.kill[0].join(" / ")} ${qq.kill[2]?"各 ":""}${qq.kill[1]} 隻`;
 
 // where an item can be obtained, as numbered map points (monster areas / boss spawns / gathering spots) on one floor
-function itemMap(id){const pts=[];let f=null;const add=(fl,label,xs)=>{if(!FLOORS[fl].map||!xs.length)return null;if(f==null)f=fl;if(fl!==f)return null;const n=pts.length?Math.max(...pts.map(p=>p.n))+1:1;xs.forEach(([x,z])=>pts.push({n,label,x,z}));return n};
+function itemMap(id,want){const pts=[];let f=want??null;const add=(fl,label,xs)=>{if(!FLOORS[fl].map||!xs.length)return null;if(f==null)f=fl;if(fl!==f)return null;const n=pts.length?Math.max(...pts.map(p=>p.n))+1:1;xs.forEach(([x,z])=>pts.push({n,label,x,z}));return n};
   const num={};(SOURCES[id]||[]).forEach(({m})=>{const zp=monPos(m);const xs=zp.spot?[[zp.x,zp.z]]:zp.spawns?zp.spawns.map(w=>[w.x,w.z]):[];num["m"+m.id]=add(m.floor,m.name,xs)});
   (GATHER[id]||[]).forEach(sp=>{num["s"+sp.id]=add(sp.floor,sp.n,[[sp.x,sp.z]])});
-  const steps=pts.map(p=>[p.label,p.x,p.z,0,p.n]);return{f,steps,num}}
+  const steps=pts.map(p=>[p.label,p.x,p.z,0,p.n]);return{f:pts.length?f:null,steps,num}}
+// 有座標的樓層（照來源順序）：取得地點在兩層以上都有座標時，面板每一層各畫一張小地圖（站長 2026-12-10 選 A；目前只有小錢袋）
+function itemMapFloors(id){const fs=[];const ok=(fl,xs)=>{if(FLOORS[fl].map&&xs.length&&!fs.includes(fl))fs.push(fl)};
+  (SOURCES[id]||[]).forEach(({m})=>{const zp=monPos(m);ok(m.floor,zp.spot?[[zp.x,zp.z]]:zp.spawns?zp.spawns.map(w=>[w.x,w.z]):[])});
+  (GATHER[id]||[]).forEach(sp=>ok(sp.floor,[[sp.x,sp.z]]));return fs}
+// 按鈕帶的樓層（data-imapf）；沒有就照舊用第一個有座標的樓層
+const imapOf=b=>itemMap(b.dataset.imap,b.dataset.imapf!=null?+b.dataset.imapf:undefined);
+const imapTitle=(b,im)=>(zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點"+(b.dataset.imapf!=null?`（${FLN(im.f)}）`:"");
 // 取得方式／用途／可以拿去製作 of a site item: shared by the 素材 panel and the equipment / prop panels (four-tab codex, 2026-11-04)
-function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id],gat=GATHER[id];const IM=itemMap(id);const rn=k=>IM.num[k]?`<span class="rnum">${IM.num[k]}</span>`:"";
+function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id],gat=GATHER[id];const IMS=itemMapFloors(id).map(f=>itemMap(id,f));const IM=IMS[0]||itemMap(id);const NUM=Object.assign({},...IMS.map(x=>Object.fromEntries(Object.entries(x.num).filter(([,v])=>v!=null))));const rn=k=>NUM[k]?`<span class="rnum">${NUM[k]}</span>`:"";
   let lastF=0;const fh=f=>{if(f===lastF)return"";lastF=f;return`<li class="fsep">${flBadge(f)} ${FLN(f)}</li>`};
   const multi=itemFloors(id).length>1;
   const srcRows=src.map(({m,p,w})=>{const zp=monPos(m);return(multi?fh(m.floor):"")+`<li><button class="lrow" data-go="m|${m.id}">${thHTML(m,"sm")}<span class="t"><b>${rn("m"+m.id)}${esc(mN(m))}</b><span>${dropTag(w)}${esc(zp.spot?zp.spot.zh:FLOORS[m.floor].zones[m.zone].zh)}・${STATUS[zp.s].t}</span></span><span class="v">${pct(p)}</span></button></li>`}).join("")
@@ -1384,7 +1391,7 @@ function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id
   const gi=GI_SITE[id]||(offOf(id)&&GI_OID[offOf(id).e.oid]);
   return`${giHTML(gi)}  <h3 class="sec">取得方式</h3>
   ${srcRows?`<ul class="rows">${srcRows}</ul>`:""}${it.src?`<div class="note">${esc(it.src)}</div>`:""}${!srcRows&&!it.src?`<div class="note">目前沒有已知的取得方式。</div>`:""}
-  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
+  ${IMS.length>1?IMS.map(x=>`<div class="imaph">${flBadge(x.f)} ${FLN(x.f)}</div>${routeMini(x.steps,x.f,true)}<button class="btn" data-imap="${esc(id)}" data-imapf="${x.f}">查看${FLN(x.f)}取得地點</button>`).join(""):IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
   <h3 class="sec">用途 <span class="c">${use.length?use.length+" 個任務，共 "+needTotal(id)+" 個":""}</span></h3>
   ${use.length?`<ul class="rows">${useRows}</ul>`:""}
   ${RECIPE_BY_MAT[id]?`<h3 class="sec">可以拿去製作 <span class="c">${RECIPE_BY_MAT[id].length}</span></h3>${recipeTable(RECIPE_BY_MAT[id])}`:""}
@@ -1505,7 +1512,7 @@ Object.values(window.SAO_MAINQ||{}).forEach(L=>L.forEach(q=>{if(!q.rw)return;con
 // ================= shared filter chips =================
 const chipsInto=(el,opts,get,set,cb)=>{el.innerHTML=opts.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${get()===v}">${l}</button>`).join("");
   el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{set(c.dataset.v);el.querySelectorAll(".chip").forEach(o=>o.setAttribute("aria-pressed",o===c));cb()})};
-function bindGo(root){root.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");openP(t,i,"new")});
+function bindGo(root){root.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");openP(t,i)});
   root.querySelectorAll("[data-goview]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [v,t,i]=b.dataset.goview.split("|");gvOpen(t,i)})}
 // 查看配方／查看圖鑑 open the entry in a pop-up in the middle of the screen; the tab and the side panel stay as they are
 // (user 2026-11-05: 不要跳轉，在中間開啟彈出視窗). Inside a pop-up:
@@ -1552,7 +1559,7 @@ function gvRender(w){const [t,i]=w.hist[w.hist.length-1],el=w.el,B=el.querySelec
   B.querySelectorAll("[data-repgo]").forEach(b=>b.addEventListener("click",()=>gvCloseAll()));
   const ttl=el.querySelector(".gvtitle").textContent||"位置";
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);gvCloseAll();showPoints(f,[[x,z]],ttl,()=>repPin(x,z),0)});
-  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);gvCloseAll();openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);gvCloseAll();openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
   B.querySelectorAll("[data-spot]").forEach(b=>b.onclick=e=>{e.stopPropagation();const sp=spotById(b.dataset.spot);gvCloseAll();showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))});
   B.querySelectorAll("[data-town]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=townById[b.dataset.town];gvCloseAll();showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))});   // W3 A-R3
   B.scrollTop=0}
@@ -1570,7 +1577,7 @@ function goView(v,t,i){if(t==="i"){const r=redirI(i);if(r){[t,i]=r;v=t==="e"?"eq
       sec.querySelectorAll(".chips").forEach(g=>{const a=g.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")a.click()});
       sec.querySelectorAll(".lvrange input").forEach(x=>{if(x.value){x.value="";x.dispatchEvent(new Event("input"))}});
       sec.querySelectorAll("select").forEach(x=>{if([...x.options].some(o=>o.value==="all")&&x.value!=="all"){x.value="all";x.dispatchEvent(new Event("change"))}})}
-    openP(t,i,"new");requestAnimationFrame(()=>{const c=card();if(c)c.scrollIntoView({block:"center"})})};
+    openP(t,i);requestAnimationFrame(()=>{const c=card();if(c)c.scrollIntoView({block:"center"})})};
   if(view===v){fn();return}viewPending=fn;go(v)}
 
 // ================= monsters tab =================
@@ -1986,7 +1993,7 @@ function showCWItem(oid){CW.scroll=$("cwBody").scrollTop;$("cwBody").innerHTML=`
   // W3 A-R3：其他資料開彈出視窗（右側職業頁不換）；座標、放大查看取得地點開浮動地圖
   B.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");gvOpen(t,i)});
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);showPoints(f,[[x,z]],nameOf({type:"e",id:oid}),()=>repPin(x,z))});
-  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
   B.scrollTop=0}
 const closeCW=()=>{$("cwin").hidden=true;$("cwBody").innerHTML="";CW=null};
 $("cwX").onclick=closeCW;
@@ -4238,7 +4245,7 @@ $("fpanel").addEventListener("pointerdown",ev=>ev.stopPropagation());$("fpanel")
 const SRC_COL={label:"var(--ok)",npc:"var(--ok)",player:"var(--ok)",quest:"var(--ok)",est:"var(--warn)",user:"var(--accent)",ref:"var(--ref)"};
 function mapThumb(m){const b=document.createElement("button");b.className=`th mapth ${cls(m.type)}`;b.dataset.id=m.id;b.dataset.key="m|"+m.id;
   b.setAttribute("aria-label",mN(m)+"，"+TYPE_ZH[m.type]);b.title=mN(m)+(mN(m)!==m.name?"（"+m.name+"）":"");b.innerHTML=face(m)+`<i class="beh beh-${m.beh}"></i>`;
-  b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id,"new")});return b}
+  b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id)});return b}
 // monster-area outlines: smooth closed Catmull-Rom curve through the traced points; the stroke keeps the
 // same on-screen width at every zoom (vector-effect), only the area grows
 const AREA_COL=["#e8a23a","#5fb8e8","#7bd37b","#e0709a","#b48cf0","#f0d050","#62d6c4"];
@@ -4285,18 +4292,18 @@ function renderMap(){world.querySelectorAll(".zone,.town,.rpin,.bsp").forEach(n=
   renderFilter();SRCH_ALL=!!Sq();
   F().towns.forEach(t=>{if(!catOn(townCat(t)))return;const b=document.createElement("button");b.className="town";b.dataset.t=t.id;b.style.left=toPxX(t.x)+"px";b.style.top=toPxZ(t.z)+"px";
     b.classList.add(t.tp?"tp":"land");b.innerHTML=`<span class="pin"></span><span class="tname">${esc(pN(t))}</span>`;b.setAttribute("aria-label",(t.tp?"可傳送的村鎮 ":"村鎮 ")+t.n);if(t.tp)b.title="傳送點："+t.tp;
-    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("t",t.id,"new")});world.appendChild(b)});
+    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("t",t.id)});world.appendChild(b)});
   const rank={"Boss":0,"Mini-Boss":1,"Monster":2,"Minion":3};
   spotsOf(FL).forEach(sp=>{if(!spotVisible(sp))return;const own=catOn(spotCat(sp));const vm=(sp.kind==="dungeon"&&!own)||(sp.tp&&sp.kind!=="mob"&&!own)?[]:sp.mons.map(n=>F().monByName[n]).filter(m=>m&&showMon(m));
     if(sp.kind==="mob"&&!own&&!vm.length&&!(sp.tp&&catOn("tp")))return;
     const mk=sp.tp?"tp":sp.kind==="poi"?"land":sp.kind==="gather"?"gather":sp.kind==="wboss"?"wboss":sp.kind==="dungeon"?"dungeon":"";
     if(mk){const b=document.createElement("button");b.className="town "+mk;b.dataset.s=sp.id;b.style.left=toPxX(sp.x)+"px";b.style.top=toPxZ(sp.z)+"px";
       b.innerHTML=`<span class="pin">${mk==="dungeon"?"⚔":""}</span><span class="tname">${sp.gt?GT[sp.gt][1]+" ":mk==="wboss"?"🌋 ":""}${esc(pN(sp))}</span>`;b.title=[sp.tp?"傳送點："+sp.tp:"",sp.zh||""].filter(Boolean).join("・");b.setAttribute("aria-label",(KIND[sp.kind]||["地點"])[0]+" "+sp.n);
-      b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id,"new")});world.appendChild(b);zoneEls[sp.id]=b;if(!vm.length)return}
+      b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id)});world.appendChild(b);zoneEls[sp.id]=b;if(!vm.length)return}
     const d=document.createElement("div");d.className="zone"+(sp.src==="est"?" est":"")+(vm.length?"":" poi")+(mk?" under":"")+(sp.kind==="mob"&&!sp.tp?" mobarea":"");d.dataset.s=sp.id;
     d.style.left=toPxX(sp.x)+"px";d.style.top=toPxZ(sp.z)+"px";
     const lb=document.createElement("button");lb.className="zlabel";lb.innerHTML=`<i style="background:${SRC_COL[sp.src]}"></i>${sp.tp?'<span class="tpi" title="傳送點">🌀</span>':""}${vm.length||sp.kind==="mob"?"":(sp.gt?GT[sp.gt][1]:sp.tp?"":KIND[sp.kind][1])+" "}${esc(pN(sp))}`;if(sp.tp)lb.title="傳送點："+sp.tp;if(sp.kind==="shop"){lb.title=sp.n+"（"+sp.zh+"）";lb.setAttribute("aria-label","收購商 "+sp.n)}
-    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id,"new")});if(!mk&&(sp.kind!=="mob"||own))d.appendChild(lb);
+    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id)});if(!mk&&(sp.kind!=="mob"||own))d.appendChild(lb);
     if(vm.length){const tw=document.createElement("div");tw.className="thumbs";
       vm.sort((a,b)=>rank[a.type]-rank[b.type]).forEach(mm=>tw.appendChild(mapThumb(mm)));
       if(vm.length>1){const mo=document.createElement("span");mo.className="more";mo.textContent="+"+(vm.length-1);tw.appendChild(mo)}
@@ -4305,10 +4312,10 @@ function renderMap(){world.querySelectorAll(".zone,.town,.rpin,.bsp").forEach(n=
   drawAreas();
   SPAWNS(FL).filter(w=>catOn(bossCat(w.m))).forEach(w=>{const m=w.m;const b=document.createElement("button");b.className="bsp "+cls(m.type)+(w.u?" ug":"");b.dataset.id=m.id;b.dataset.key="m|"+m.id;
     b.style.left=toPxX(w.x)+"px";b.style.top=toPxZ(w.z)+"px";b.innerHTML=face(m);b.title=`${mN(m)}${mN(m)!==m.name?"（"+m.name+"）":""}・重生點 X ${w.x} · Z ${w.z}${w.u?"（地下）":""}`;b.setAttribute("aria-label",b.title);
-    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id,"new")});world.appendChild(b)});
+    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id)});world.appendChild(b)});
   NPCM(FL).forEach(n=>{if(!npcVisible(n))return;const d=document.createElement("div");d.className="zone poi shop npc";d.dataset.n=n.id;d.style.left=toPxX(n.x)+"px";d.style.top=toPxZ(n.z)+"px";
     const lb=document.createElement("button");lb.className="zlabel";lb.textContent=NGRP[npcGrp(n.c)][1];lb.title=`${NGRP[npcGrp(n.c)][0]}：${n.n}${n.u===2?"（地下室）":n.u?"（地下）":""}`;lb.setAttribute("aria-label",lb.title);
-    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("n",n.id,"new")});d.appendChild(lb);world.appendChild(d)});
+    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("n",n.id)});d.appendChild(lb);world.appendChild(d)});
   SRCH_ALL=false;drawRoute();filterMap();markSel();requestAnimationFrame(declutter)}
 // label collision: teleport / dungeon names stay put; other names try nearby free spots (screen px), monster-area
 // names that find none are hidden at this zoom. Re-run after rendering and when zooming settles.
@@ -4348,10 +4355,10 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   const coord=(x,z)=>`<span class="mono muted" style="font-size:11px;margin-left:auto">X ${x} · Z ${z}</span>`;
   const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=pN(t)+" "+t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(pN(t))}</button><span class="zzh">${pN(t)!==t.n?esc(t.n)+"・":""}${t.tp?"傳送選單："+esc(t.tp):FL===1?"村鎮・無法傳送":"村鎮・傳送未知"}${t.zh&&pN(t)===t.n?"・"+esc(t.zh):""}</span>${coord(t.x,t.z)}</div>`;
-    row.querySelector(".zn").onclick=()=>{centerOn(t.x,t.z,2.6);openP("t",t.id,"new")};zl.appendChild(row)};
+    row.querySelector(".zn").onclick=()=>{centerOn(t.x,t.z,2.6);openP("t",t.id)};zl.appendChild(row)};
   const spotRow=(x,noMons)=>{const st=STATUS[x.src];const row=document.createElement("div");row.className="zrow";row.dataset.s=x.id;
     row.innerHTML=`<div class="zhead"><button class="zn">${x.gt?GT[x.gt][1]+" ":""}${esc(pN(x))}</button><span class="zzh">${[pN(x)!==x.n?esc(x.n):"",x.tp?"傳送選單："+esc(x.tp):"",pN(x)!==x.n?"":esc(x.zh||"")].filter(Boolean).join("・")}</span>${x.gt?`<span class="pill">${GT[x.gt][0]}</span>`:""}<span class="pill ${st.c}">${st.t}</span>${coord(x.x,x.z)}</div>`;
-    row.querySelector(".zn").onclick=()=>{focusSpot(x.id);openP("s",x.id,"new")};
+    row.querySelector(".zn").onclick=()=>{focusSpot(x.id);openP("s",x.id)};
     if(x.mons.length&&!noMons){const tw=document.createElement("div");tw.className="thumbs";x.mons.forEach(n=>{const mm=F().monByName[n];if(!mm)return;const b=mapThumb(mm);b.classList.remove("mapth");tw.appendChild(b)});row.appendChild(tw)}
     zl.appendChild(row)};
   const tpT=F().towns.filter(t=>t.tp),tpS=sp.filter(x=>x.tp);
@@ -4362,11 +4369,11 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   const bossM=[...new Set(SPAWNS(FL).map(w=>w.m))];
   [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=mN(m)+" "+m.name+" "+(m.aka||[]).join(" ");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(mN(m))}</button><span class="zzh">${TYPE_ZH[m.type]}・${ws.length} 個重生點${ws.some(w=>w.u)?"・地下":""}</span></div><div class="spawnl">${ws.map(w=>`<button class="linkbtn mono" data-x="${w.x}" data-z="${w.z}">X ${w.x} · Z ${w.z}</button>`).join("")}</div>`;
-    row.querySelector(".zn").onclick=()=>{centerOn(ws[0].x,ws[0].z,2.6);openP("m",m.id,"new")};row.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>repPin(+b.dataset.x,+b.dataset.z));zl.appendChild(row)})});
+    row.querySelector(".zn").onclick=()=>{centerOn(ws[0].x,ws[0].z,2.6);openP("m",m.id)};row.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>repPin(+b.dataset.x,+b.dataset.z));zl.appendChild(row)})});
   const np=NPCM(FL).filter(npcVisible);
   if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=npcN(n.n)+" "+npcEn(n.n)+" "+n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
     row.innerHTML=`<div class="zhead"><button class="zn">${NGRP[c][1]} ${esc(npcN(n.n))}</button><span class="zzh">${npcN(n.n)!==npcEn(n.n)?esc(npcEn(n.n))+"・":""}${NGRP[c][0]}${n.u===2?"・地下室":n.u?"・地下":""}${n.src==="beta"?"・測試版資料":""}</span>${coord(n.x,n.z)}</div>`;
-    row.querySelector(".zn").onclick=()=>{centerOn(n.x,n.z,2.8);openP("n",n.id,"new")};zl.appendChild(row)})})}
+    row.querySelector(".zn").onclick=()=>{centerOn(n.x,n.z,2.8);openP("n",n.id)};zl.appendChild(row)})})}
   const uz=unknownZones(FL).filter(z=>!userPos[FL][z]);
   if(uz.length){sec("位置未知",uz.length);
     uz.forEach(z=>{const row=document.createElement("div");row.className="zrow";row.dataset.z=z;
