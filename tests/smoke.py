@@ -1063,6 +1063,28 @@ with sync_playwright() as p:
                 if r[0] != ("report" if v == "feedback" else v) or r[1] != f"{f}F" or (w < 500 and r[2]): bad.append((w, f, v, r))
         done(q)
     check(not bad, f"W3 §9: npcs, dungeons, about, changelog, feedback load on floors 1-3 at 1280 and 390 with the right tab and floor, no horizontal scroll ({bad})")
+    # W3 待辦 2（站長 2026-12-10 選 A）：取得地點在兩層都有座標（小錢袋）時，面板每一層各一張小地圖和按鈕，按鈕開那一層的地圖
+    F3 = lambda x, z: ((x + 253) / 1700 * 1000, (z + 79) / 1700 * 1000)    # floor 3: size 1700, x0 -253, z0 -79
+    q = wp(1280, 900, "#f3-items"); card(q, "i|Small Purse")
+    sp = q.evaluate("()=>({heads:[...document.querySelectorAll('#pBody .imaph')].map(x=>x.textContent),btns:[...document.querySelectorAll('#pBody [data-imap]')].map(b=>[b.textContent,b.dataset.imapf||null]),rnum:[...document.querySelectorAll('#pBody .rnum')].map(x=>x.textContent)})")
+    sp_win = {}
+    for f in ("1", "3"):
+        q.click(f'#pBody [data-imapf="{f}"]'); q.wait_for_timeout(700); sp_win[f] = (st(q), q.evaluate(RWPTS)); q.click("#rwX"); q.wait_for_timeout(200)
+    q.evaluate("location.hash='#f3-map'"); q.wait_for_timeout(900); b0 = st(q)
+    q.click('#pBody [data-imapf="3"]'); q.wait_for_timeout(700); big3 = q.evaluate(BIGPTS); r3 = q.evaluate("!document.getElementById('rwin').hidden"); b1 = st(q)
+    q.click('#pBody [data-imapf="1"]'); q.wait_for_timeout(700); w1 = st(q)   # the big map stays where the floor-3 drawing left it
+    done(q)
+    a1, p1 = sp_win["1"]; a3, p3 = sp_win["3"]
+    check(sp["heads"] == ["F1 第 1 層", "F3 第 3 層"] and sp["btns"] == [["查看第 1 層取得地點", "1"], ["查看第 3 層取得地點", "3"]] and sp["rnum"] == ["1", "2", "3", "1", "2", "3", "4", "5"]
+          and a1["rwin"] and a1["img"] in ("floor1.jpg", "floor1_jm.jpg") and a1["rwTitle"] == "小錢袋・取得地點（第 1 層）" and len(p1) == 1 and p1[0][0] == "1–3" and near(p1[0][2:], F1(4156, 3889))
+          and a3["rwin"] and a3["img"] in ("floor3.jpg", "floor3_jm.jpg") and a3["rwTitle"] == "小錢袋・取得地點（第 3 層）" and len(p3) == 1 and p3[0][0] == "1–5" and near(p3[0][2:], F3(1138, 844))
+          and a1["hash"] == a3["hash"] == "#f3-items" and a1["floor"] == "3F" and a1["body"] == a3["body"]
+          and not r3 and len(big3) == 1 and big3[0][0] == "1・2・3・4・5" and near(big3[0][2:], F3(1138, 844))
+          and w1["rwin"] and w1["img"] in ("floor1.jpg", "floor1_jm.jpg") and w1["floor"] == "3F" and b1["world"] != b0["world"] and w1["world"] == b1["world"],
+          f"W3 item 2 (A): 小錢袋 has a map and a button per floor; each button opens that floor's map at its sources (F1 1–3 at 4156,3889; F3 1–5 at 1138,844); on the floor-3 map the floor-3 one is drawn on the big map, the floor-1 one opens a floating map ({sp}; {p1}; {p3}; {big3})")
+    q = wp(1280, 900, "#f1-items"); card(q, "i|Wolf Fur")
+    one = q.evaluate("()=>({heads:document.querySelectorAll('#pBody .imaph').length,btns:[...document.querySelectorAll('#pBody [data-imap]')].map(b=>[b.textContent,b.dataset.imapf||null])})"); done(q)
+    check(one == {"heads": 0, "btns": [["查看取得地點", None]]}, f"W3 item 2 (A): an item whose sources are on one floor keeps a single map and button, unchanged ({one})")
     check(not errs, "W3: no page errors in the W3 checks" + ("" if not errs else ": " + errs[0]))
 
     pg.goto(base + "#f2-report"); pg.wait_for_timeout(400)
