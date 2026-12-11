@@ -1085,6 +1085,53 @@ with sync_playwright() as p:
     q = wp(1280, 900, "#f1-items"); card(q, "i|Wolf Fur")
     one = q.evaluate("()=>({heads:document.querySelectorAll('#pBody .imaph').length,btns:[...document.querySelectorAll('#pBody [data-imap]')].map(b=>[b.textContent,b.dataset.imapf||null])})"); done(q)
     check(one == {"heads": 0, "btns": [["查看取得地點", None]]}, f"W3 item 2 (A): an item whose sources are on one floor keeps a single map and button, unchanged ({one})")
+    # GPT W3 待辦 2、3 審查的非阻擋建議 N01～N03（站長 2026-12-10「做」）
+    # N01：右側頂端（待辦 3 之後）：沒有返回鍵、沒有 pdeep；路徑顯示目前這一筆，電腦看得到、手機隱藏；點右側的連結開彈出視窗，路徑不變
+    top = {}
+    for w, h in [(1280, 900), (390, 844)]:
+        q = wp(w, h, "#f1-items"); card(q, "i|Wolf Fur")
+        t0 = q.evaluate("()=>({back:!!document.getElementById('pBack'),deep:document.body.classList.contains('pdeep'),crumb:document.getElementById('pCrumb').textContent,vis:getComputedStyle(document.getElementById('pCrumb')).visibility})")
+        seq = []
+        for k in range(3):
+            q.evaluate("k=>[...document.querySelectorAll('#pBody [data-go]')][k].click()", k); q.wait_for_timeout(300)
+            seq.append(q.evaluate("()=>[document.querySelectorAll('#gvLayer .gvbox').length,document.getElementById('pCrumb').textContent,document.body.classList.contains('pdeep'),!!document.getElementById('pBack')]"))
+            q.evaluate("document.querySelectorAll('.gvx').forEach(x=>x.click())"); q.wait_for_timeout(150)
+        top[w] = (t0, seq); done(q)
+    check(top[1280][0] == {"back": False, "deep": False, "crumb": "狼皮", "vis": "visible"} and top[390][0] == {"back": False, "deep": False, "crumb": "狼皮", "vis": "hidden"}
+          and all(x == [1, "狼皮", False, False] for w in top for x in top[w][1]),
+          f"W3 N01: the side panel's top has no back button and no pdeep; the path shows the current entry (visible at 1280, hidden at 390) and stays after opening links in pop-ups ({top})")
+    # N02：小錢袋的兩張小地圖：各自的底圖、標記編號和位置（和按鈕開的浮動地圖同一套 0～1000 單位）
+    MINI = """()=>[...document.querySelectorAll('#pBody .qmap svg')].map(v=>({img:(v.querySelector('image').getAttribute('href')||'').split('/').pop(),
+      pts:[...v.querySelectorAll('g[data-xz]')].map(g=>{const r=g.querySelector('rect');return [g.querySelector('text').textContent,+r.getAttribute('x')+(+r.getAttribute('width'))/2,+r.getAttribute('y')+(+r.getAttribute('height'))/2]})}))"""
+    mini = {}
+    for w, h in [(1280, 900), (390, 844)]:
+        q = wp(w, h, "#f3-items"); card(q, "i|Small Purse"); mini[w] = q.evaluate(MINI)
+        mini[str(w) + "btn"] = q.evaluate("()=>[...document.querySelectorAll('#pBody [data-imap]')].map(b=>b.offsetParent!==null)"); done(q)
+    def mini_ok(m):
+        return (len(m) == 2 and m[0]["img"] in ("floor1.jpg", "floor1_jm.jpg") and m[1]["img"] in ("floor3.jpg", "floor3_jm.jpg")
+                and [p[0] for p in m[0]["pts"]] == ["1–3"] and near(m[0]["pts"][0][1:], F1(4156, 3889))
+                and [p[0] for p in m[1]["pts"]] == ["1–5"] and near(m[1]["pts"][0][1:], F3(1138, 844)))
+    check(mini_ok(mini[1280]) and mini_ok(mini[390]) and mini["1280btn"] == [True, True] and mini["390btn"] == [False, False],
+          f"W3 N02: 小錢袋's two small maps show floor 1 (1–3 at 4156,3889) and floor 3 (1–5 at 1138,844), at 1280 and 390; the buttons show on desktop and are hidden on phones ({mini})")
+    # N03：彈出視窗裡的小錢袋（受控：把第 3 層煉金術士面板的一個連結改成 i|Small Purse 再點）兩顆按鈕各開那一層；職業可用裝備視窗也用受控案例（目前沒有跨層的裝備）
+    q = wp(1280, 900, "#f3-npcs"); card(q, "n|n3_0")
+    q.evaluate("()=>{const a=document.querySelector('#pBody [data-go]');a.dataset.go='i|Small Purse';a.click()}"); q.wait_for_timeout(500)   # controlled: open 小錢袋 in a pop-up
+    gvb = q.evaluate("()=>[...document.querySelectorAll('#gvLayer .gvback:last-child .gvbody [data-imap]')].map(b=>[b.textContent,b.dataset.imapf||null])")
+    p0 = st(q); pv = {}
+    for f in ("1", "3"):
+        if f == "3":
+            q.evaluate("()=>{const a=document.querySelector('#pBody [data-go]');a.dataset.go='i|Small Purse';a.click()}"); q.wait_for_timeout(500)
+        q.click(f'#gvLayer .gvback:last-child .gvbody [data-imapf="{f}"]'); q.wait_for_timeout(700); pv[f] = (st(q), q.evaluate(RWPTS)); q.click("#rwX"); q.wait_for_timeout(200)
+    done(q)
+    q = wp(1280, 900, "#f1-classes"); q.click("#pBody [data-eqcls]"); q.wait_for_timeout(400); q.click('#cwBody [data-cwe="2476"]'); q.wait_for_timeout(300)
+    q.evaluate("()=>{const b=document.querySelector('#cwBody [data-imap]');b.dataset.imap='Small Purse';b.dataset.imapf='3';b.click()}"); q.wait_for_timeout(700)   # controlled: no equipment has sources on two floors
+    cw = (st(q), q.evaluate(RWPTS), q.evaluate("!document.getElementById('cwin').hidden")); done(q)
+    check(gvb == [["查看第 1 層取得地點", "1"], ["查看第 3 層取得地點", "3"]]
+          and pv["1"][0]["rwin"] and pv["1"][0]["img"] in ("floor1.jpg", "floor1_jm.jpg") and pv["1"][0]["rwTitle"] == "小錢袋・取得地點（第 1 層）" and [x[0] for x in pv["1"][1]] == ["1–3"] and near(pv["1"][1][0][2:], F1(4156, 3889))
+          and pv["3"][0]["rwin"] and pv["3"][0]["img"] in ("floor3.jpg", "floor3_jm.jpg") and pv["3"][0]["rwTitle"] == "小錢袋・取得地點（第 3 層）" and [x[0] for x in pv["3"][1]] == ["1–5"] and near(pv["3"][1][0][2:], F3(1138, 844))
+          and pv["1"][0]["gv"] == 0 and pv["1"][0]["title"] == p0["title"] and pv["1"][0]["hash"] == "#f3-npcs"
+          and cw[0]["rwin"] and cw[0]["img"] in ("floor3.jpg", "floor3_jm.jpg") and cw[0]["rwTitle"] == "小錢袋・取得地點（第 3 層）" and [x[0] for x in cw[1]] == ["1–5"] and near(cw[1][0][2:], F3(1138, 844)) and cw[2] and cw[0]["view"] == "classes",
+          f"W3 N03: in a pop-up 小錢袋's two buttons open floor 1 / floor 3 (pop-up closes, the side panel stays); in the class equipment window (controlled) the floor-3 button opens floor 3 and the window stays ({gvb}; {pv['1'][1]}; {pv['3'][1]}; {cw[1]})")
     check(not errs, "W3: no page errors in the W3 checks" + ("" if not errs else ": " + errs[0]))
 
     pg.goto(base + "#f2-report"); pg.wait_for_timeout(400)
