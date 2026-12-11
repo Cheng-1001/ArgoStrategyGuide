@@ -145,7 +145,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "Nosleo"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0009",
@@ -163,7 +163,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "Nosleo"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0010",
@@ -316,7 +316,7 @@ window.SAO_REPORTS = [
    "怪物・行為": "主動攻擊（看到就打）"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0020",
@@ -336,7 +336,7 @@ window.SAO_REPORTS = [
    "怪物・行為": "主動攻擊（看到就打）"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0021",
@@ -353,7 +353,7 @@ window.SAO_REPORTS = [
    "怪物・座標 x, z": "832,285"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0022",
@@ -377,7 +377,7 @@ window.SAO_REPORTS = [
    "怪物・圖鑑描述或 LOCATION HINT": "年輕的黑橡樹精靈,對自己的植物身軀還很笨拙。不起眼\n的體型下藏著日益高漲的怒火。"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0023",
@@ -400,7 +400,7 @@ window.SAO_REPORTS = [
    "地點・NPC 類別": "飾品商人"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0026",
@@ -420,7 +420,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "鍋粒"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0028",
@@ -439,7 +439,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "guoli"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0027",
@@ -459,7 +459,7 @@ window.SAO_REPORTS = [
    "地點・在地下嗎": "地下（要從入口走下去）"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0029",
@@ -477,7 +477,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "guoli"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0040",
@@ -510,7 +510,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "guoli"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0037",
@@ -528,7 +528,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "guoli"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0030",
@@ -550,7 +550,7 @@ window.SAO_REPORTS = [
    "地點・NPC 類別": "收購商"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0038",
@@ -570,7 +570,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "f912"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0039",
@@ -593,7 +593,7 @@ window.SAO_REPORTS = [
    "配方・備註": "神話"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0031",
@@ -613,6 +613,6 @@ window.SAO_REPORTS = [
    "地點・NPC 類別": "收購商"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  }
 ];

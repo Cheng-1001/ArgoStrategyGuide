@@ -145,7 +145,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "Nosleo"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0009",
@@ -163,7 +163,7 @@ window.SAO_REPORTS = [
    "回報者・遊戲內暱稱": "Nosleo"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0010",
@@ -316,7 +316,7 @@ window.SAO_REPORTS = [
    "怪物・行為": "主動攻擊（看到就打）"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0020",
@@ -336,7 +336,7 @@ window.SAO_REPORTS = [
    "怪物・行為": "主動攻擊（看到就打）"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0021",
@@ -353,7 +353,7 @@ window.SAO_REPORTS = [
    "怪物・座標 x, z": "832285"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  },
  {
   "id": "R0022",
@@ -377,6 +377,6 @@ window.SAO_REPORTS = [
    "怪物・圖鑑描述或 LOCATION HINT": "年輕的黑橡樹精靈,對自己的植物身軀還很笨拙。不起眼\n的體型下藏著日益高漲的怒火。"
   },
   "source": "form",
-  "review": "審核：lintcbruce"
+  "review": "審核：審核員"
  }
 ];

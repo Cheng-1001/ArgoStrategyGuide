@@ -639,7 +639,7 @@ function publishRow_(sh, row) {
       date: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'),
       img: imgs[0] || null, imgs: imgs, raw: raw, source: 'form'
     };
-    if (get(CFG.C_NOTE)) entry.review = get(CFG.C_NOTE);
+    if (get(CFG.C_NOTE)) entry.review = publicReview_(get(CFG.C_NOTE));
     const sha = upsertReport_(entry);
     if (type === 'jmap') {
       publishJmap_(id, zipIds[0]);
@@ -810,9 +810,18 @@ function gh_(method, path, body, allow404) {
   return JSON.parse(r.getContentText() || '{}');
 }
 
+// 站長 2026-12-10「個人資料全部消除」：程式寫入 GitHub 的提交一律用 GitHub 代用信箱，
+// 不讓 GitHub 自動帶入帳號的主要信箱（私人 Gmail）。
+const COMMIT_ID = { name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' };
+
+/** 公開到 reports.js 的審核備註不放審核員的帳號（試算表裡的原文保留，不公開）。 */
+function publicReview_(note) {
+  return String(note).replace(/^審核[:：][^｜|]*/, '審核：審核員');
+}
+
 function putFile_(path, base64, message) {
   const cur = gh_('GET', '/contents/' + encodeURI(path) + '?ref=' + CFG.BRANCH, null, true);
-  const body = { message: message, content: base64, branch: CFG.BRANCH };
+  const body = { message: message, content: base64, branch: CFG.BRANCH, author: COMMIT_ID, committer: COMMIT_ID };
   if (cur && cur.sha) body.sha = cur.sha;
   return gh_('PUT', '/contents/' + encodeURI(path), body);
 }
@@ -831,6 +840,7 @@ function upsertReport_(entry) {
     try {
       const res = gh_('PUT', '/contents/' + CFG.REPORTS_FILE, {
         message: '收錄回報 ' + entry.id + '：' + entry.name, branch: CFG.BRANCH, sha: cur.sha,
+        author: COMMIT_ID, committer: COMMIT_ID,
         content: Utilities.base64Encode(next, Utilities.Charset.UTF_8)
       });
       return res.commit.sha;
