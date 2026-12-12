@@ -677,5 +677,24 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：審核員｜座標錯誤"
+ },
+ {
+  "id": "R0025",
+  "type": "place",
+  "floor": 1,
+  "name": "哈娜卡",
+  "date": "2026-12-12",
+  "img": "reports/R0025.jpg",
+  "imgs": [
+   "reports/R0025.jpg"
+  ],
+  "raw": {
+   "地點・種類": "NPC",
+   "地點・座標 x, z": "1537,3525",
+   "地點・在地下嗎": "地面",
+   "地點・NPC 類別": "飾品商人"
+  },
+  "source": "form",
+  "review": "審核：審核員｜座標錯誤"
  }
 ];
