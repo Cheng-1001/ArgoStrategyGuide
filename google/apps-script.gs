@@ -626,6 +626,14 @@ function publishRow_(sh, row) {
     // 截圖：Google Drive 上的檔案 → 縮成約 1600px 的 JPEG → 存進網站的 reports 資料夾
     const ids = (get(CFG.Q_SHOT).match(/id=([\w-]+)/g) || []).map(s => s.slice(3));
     if (!ids.length && type !== 'idea' && type !== 'jmap') throw new Error('沒有截圖');
+
+    // 公開前檢查放在第一次寫入 GitHub（上傳截圖）之前：審核員名單、審核備註、回報內容、目前的 reports.js，
+    // 看得出來的個資問題都在這裡停下，不會留下已上傳的截圖。寫入 reports.js 時會用最新內容再檢查一次。
+    const rid = reviewerIds_();
+    const review = get(CFG.C_NOTE) ? publicReview_(get(CFG.C_NOTE), rid) : null;
+    const draft = { id: id, type: type, floor: floor, name: name, raw: raw, source: 'form' };
+    if (review) draft.review = review;
+    buildReports_(readReports_().text, draft, rid);
     const imgs = [];
     ids.forEach((fid, k) => {
       const img = imageBlob_(fid);
@@ -639,7 +647,7 @@ function publishRow_(sh, row) {
       date: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'),
       img: imgs[0] || null, imgs: imgs, raw: raw, source: 'form'
     };
-    if (get(CFG.C_NOTE)) entry.review = get(CFG.C_NOTE);
+    if (review) entry.review = review;
     const sha = upsertReport_(entry);
     if (type === 'jmap') {
       publishJmap_(id, zipIds[0]);
@@ -810,9 +818,177 @@ function gh_(method, path, body, allow404) {
   return JSON.parse(r.getContentText() || '{}');
 }
 
+// 站長 2026-12-10「個人資料全部消除」：程式寫入 GitHub 的提交一律用 GitHub 代用信箱，
+// 不讓 GitHub 自動帶入帳號的主要信箱（私人 Gmail）。
+const COMMIT_ID = { name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' };
+
+/**
+ * 審核員的身分（完整信箱、@ 前面的帳號名稱，一律小寫）：
+ * 試算表的每一位編輯者、擁有者、執行這支程式的帳號，加上指令碼屬性 REVIEWER_IDS_EXTRA（站長自己填的
+ * 以前的審核員，信箱或帳號名稱，用逗號或換行分開；真的帳號不寫進程式或 GitHub）。
+ * 任何一位該讀到的人讀不到（例外或空白）就停下來、不公開；只有「沒有擁有者」（共用雲端硬碟）是合法的。
+ * 審核網頁寫進「審核備註」的開頭是「審核：帳號名稱」（review_server.js 的 apiDecide）。
+ */
+let REVIEWER_IDS_ = null;
+function reviewerIds_() {
+  if (REVIEWER_IDS_) return REVIEWER_IDS_;
+  const emails = [];
+  const need = (u, who) => {
+    let e = '';
+    try { e = u.getEmail(); } catch (err) { throw new Error('讀不到' + who + '的帳號，無法確認審核備註裡有沒有帳號；先不公開'); }
+    e = String(e || '').trim().toLowerCase();
+    if (!e) throw new Error('讀不到' + who + '的帳號（空白），無法確認審核備註裡有沒有帳號；先不公開');
+    emails.push(e);
+  };
+  const ss = SpreadsheetApp.openById(P().getProperty('SHEET_ID'));
+  let editors;
+  try { editors = ss.getEditors(); } catch (err) { throw new Error('讀不到試算表的編輯者；先不公開'); }
+  if (!editors || !editors.length) throw new Error('讀不到試算表的編輯者；先不公開');
+  editors.forEach((u, k) => need(u, '第 ' + (k + 1) + ' 位編輯者'));
+  let owner;
+  try { owner = ss.getOwner(); } catch (err) { throw new Error('讀不到試算表的擁有者；先不公開'); }
+  if (owner) need(owner, '擁有者');                     // null＝共用雲端硬碟，沒有擁有者
+  need(Session.getEffectiveUser(), '執行程式的帳號');
+  const extra = String(P().getProperty('REVIEWER_IDS_EXTRA') || '').split(/[,，\n\r]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+  const all = emails.concat(extra);
+  REVIEWER_IDS_ = {
+    emails: Array.from(new Set(all.filter(x => x.indexOf('@') > 0))),
+    locals: Array.from(new Set(all.map(x => x.split('@')[0]).filter(Boolean)))
+  };
+  return REVIEWER_IDS_;
+}
+
+const EMAIL_RE_ = /[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+/;
+/**
+ * 文字裡有沒有個資。o.emails：審核員的完整信箱；o.anyEmail：任何信箱；o.locals：審核員的帳號名稱
+ * （前後不能是英數字、點、底線、減號，避免 IICHENGII 這種名字誤判）。帳號名稱只拿來檢查審核備註，
+ * 不掃整份檔案（帳號名稱可能剛好是遊戲名稱或欄位名稱）。
+ */
+function privateHit_(text, ids, o) {
+  const t = String(text).toLowerCase();
+  if (o.anyEmail && EMAIL_RE_.test(t)) return '信箱';
+  if (o.emails && ids.emails.some(e => t.indexOf(e) >= 0)) return '審核員信箱';
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (o.locals && ids.locals.some(l => new RegExp('(^|[^a-z0-9._-])' + esc(l) + '($|[^a-z0-9._-])').test(t))) return '審核員帳號';
+  return '';
+}
+
+/**
+ * 公開到 reports.js 的審核備註（試算表裡的原文保留，不公開）：
+ * 開頭「審核：<X>」的 X 完全等於審核員帳號名稱、完整信箱或 ?（審核網頁沒登入）才換成「審核：審核員」，後面的備註原樣保留；
+ * X 是像帳號的一串英數字（例如已經不是編輯者的舊審核員）但認不得 → 停下來給人看，不公開；
+ * 其他寫法（手寫的「審核：已確認座標」、「審核：舊名：X」、「自動核准：…」）原樣公開。
+ * 換完之後只要還看得到審核員的帳號、信箱或任何信箱，就丟出錯誤、不公開（這一列顯示錯誤，改好備註後 retryApproved）。
+ */
+function publicReview_(note, ids) {
+  ids = ids || reviewerIds_();
+  let s = String(note);
+  const m = s.match(/^審核[:：][ \t]*([^｜|]*?)[ \t]*(?:([｜|])([\s\S]*))?$/);
+  if (m) {
+    const who = m[1].toLowerCase();
+    if (who === '?' || ids.locals.indexOf(who) >= 0 || ids.emails.indexOf(who) >= 0) s = '審核：審核員' + (m[2] ? m[2] + m[3] : '');
+    else if (/^[a-z0-9._%+-]+$/.test(who)) throw new Error('審核備註開頭「審核：' + m[1].replace(/[^.]/g, '＊').slice(0, 3) + '…」像帳號但不在審核員名單，不能公開；請站長確認（以前的審核員加進 REVIEWER_IDS_EXTRA，或改寫備註）後執行 retryApproved');
+  }
+  const hit = privateHit_(s, ids, { anyEmail: true, emails: true, locals: true });
+  if (hit) throw new Error('審核備註裡有' + hit + '，不能公開到網站；請改寫「審核備註」後執行 retryApproved');
+  return s;
+}
+
+/**
+ * 這一筆回報除了頂層的審核備註（已經由 publicReview_ 處理）以外的文字（玩家填的內容、欄位名）不能有信箱。
+ * 舊的回報不在這裡檢查：舊回報其他欄位裡的一般信箱不擋整份寫入（站長 2026-12-11 前盤點為 0 筆，
+ * 新的回報都會在這裡擋下，所以不會再增加）；審核員的完整信箱不論在哪裡都由 buildReports_ 擋下。
+ */
+function entryCheck_(entry, ids) {
+  const walk = v => {
+    if (v == null) return;
+    if (typeof v === 'object') { Object.keys(v).forEach(x => { walk(x); walk(v[x]); }); return; }
+    if (privateHit_(v, ids, { anyEmail: true, emails: true })) throw new Error('回報內容裡有信箱，不能公開到網站；請站長確認後改寫或退回');
+  };
+  Object.keys(entry).forEach(k => { if (k !== 'review') { walk(k); walk(entry[k]); } });
+}
+
+/**
+ * 由目前的 reports.js 文字組出新的內容（加入或取代 entry），並做公開前的全部檢查：
+ * 每一筆（含舊的）審核備註都過 publicReview_；這一筆的內容不能有信箱；整份檔案不能有審核員的完整信箱。
+ */
+function buildReports_(text, entry, ids) {
+  const m = text.match(/^([\s\S]*?window\.SAO_REPORTS\s*=\s*)(\[[\s\S]*\])\s*;?\s*$/);
+  if (!m) throw new Error(CFG.REPORTS_FILE + ' 的格式不對，無法自動加入');
+  const list = JSON.parse(m[2]);
+  entryCheck_(entry, ids);
+  const i = list.findIndex(x => x.id === entry.id);
+  if (i >= 0) list[i] = entry; else list.push(entry);
+  list.forEach(x => { if (x && x.review) x.review = publicReview_(x.review, ids); });
+  const next = m[1] + JSON.stringify(list, null, 1) + ';\n';
+  if (privateHit_(next, ids, { emails: true })) throw new Error(CFG.REPORTS_FILE + ' 裡有審核員的信箱，先不寫入；請通知站長檢查');
+  return next;
+}
+
+function readReports_() {
+  const cur = gh_('GET', '/contents/' + CFG.REPORTS_FILE + '?ref=' + CFG.BRANCH);
+  return { sha: cur.sha, text: Utilities.newBlob(Utilities.base64Decode(cur.content.replace(/\n/g, ''))).getDataAsString('UTF-8') };
+}
+
+/**
+ * 切換新版程式後恢復自動處理（站長在編輯器執行；表單「接受回應」要先保持關閉）：
+ * 1. 記下 T0（UTC 時間、main 的提交 SHA）寫進執行記錄，之後的驗收從這裡起算；
+ * 2. 確認讀得到所有審核員帳號、目前的 reports.js 通過公開前檢查（不寫入）；
+ * 3. 補建三個觸發器（送出表單、改狀態、每分鐘處理佇列），已經有的不重建；
+ *    任何一個建立失敗，就把這次建立的全部刪掉（不動原本就有的觸發器），刪不掉的列出來；
+ * 4. 讀回實際的觸發器，三個都要剛好一個，事件類型、對象（這份試算表／時間）都對，否則同樣刪掉這次建立的。
+ * 不改表單、試算表或其他設定。
+ */
+function resumeTriggers() {
+  const sheetId = P().getProperty('SHEET_ID');
+  const head = gh_('GET', '/commits/' + CFG.BRANCH);
+  Logger.log('T0 ' + new Date().toISOString() + ' main ' + head.sha);
+  const ids = reviewerIds_();
+  buildReports_(readReports_().text, { id: '__check__' }, ids);
+  const ss = SpreadsheetApp.openById(sheetId);
+  const E = ScriptApp.EventType;
+  const want = [
+    { fn: 'onReportSubmit', ev: E.ON_FORM_SUBMIT, sheet: true, make: () => ScriptApp.newTrigger('onReportSubmit').forSpreadsheet(ss).onFormSubmit().create() },
+    { fn: 'onReviewEdit', ev: E.ON_EDIT, sheet: true, make: () => ScriptApp.newTrigger('onReviewEdit').forSpreadsheet(ss).onEdit().create() },
+    { fn: 'processQueue', ev: E.CLOCK, sheet: false, make: () => ScriptApp.newTrigger('processQueue').timeBased().everyMinutes(1).create() }
+  ];
+  const created = [];
+  const undo = why => {
+    const left = [];
+    created.forEach(t => { try { ScriptApp.deleteTrigger(t); } catch (e) { left.push(t.getHandlerFunction()); } });
+    throw new Error(why + (left.length
+      ? '；這次建立的觸發器有刪不掉的：' + left.join('、') + '。請保持表單關閉，到「觸發條件」頁面手動刪除，再把執行記錄交給 W1'
+      : '；這次建立的觸發器已全部刪除。請保持表單關閉，把執行記錄交給 W1'));
+  };
+  const before = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+  want.forEach(w => {
+    if (before.indexOf(w.fn) >= 0) return;
+    let t;
+    try { t = w.make(); } catch (e) { undo('建立觸發器 ' + w.fn + ' 失敗'); }
+    created.push(t);
+  });
+  // 讀回本身出錯（API 或 getter 丟例外）也一樣刪掉這次建立的
+  let now, bad;
+  try {
+    now = ScriptApp.getProjectTriggers();
+    bad = want.filter(w => {
+      const mine = now.filter(t => t.getHandlerFunction() === w.fn);
+      if (mine.length !== 1) return true;
+      const t = mine[0];
+      if (t.getEventType() !== w.ev) return true;
+      if (w.sheet) return t.getTriggerSource() !== ScriptApp.TriggerSource.SPREADSHEETS || t.getTriggerSourceId() !== sheetId;
+      return t.getTriggerSource() !== ScriptApp.TriggerSource.CLOCK;
+    }).map(w => w.fn);
+  } catch (e) { undo('讀回觸發器時發生錯誤'); }
+  if (bad.length) undo('讀回的觸發器不對：' + bad.join('、'));
+  let list = '';
+  try { list = now.map(t => t.getHandlerFunction()).join('、'); } catch (e) { undo('讀回觸發器時發生錯誤'); }
+  Logger.log('T1 ' + new Date().toISOString() + ' 公開前檢查通過（審核員 ' + ids.emails.length + ' 個信箱）；觸發器：' + list + '。現在可以打開表單「接受回應」。');
+}
+
 function putFile_(path, base64, message) {
   const cur = gh_('GET', '/contents/' + encodeURI(path) + '?ref=' + CFG.BRANCH, null, true);
-  const body = { message: message, content: base64, branch: CFG.BRANCH };
+  const body = { message: message, content: base64, branch: CFG.BRANCH, author: COMMIT_ID, committer: COMMIT_ID };
   if (cur && cur.sha) body.sha = cur.sha;
   return gh_('PUT', '/contents/' + encodeURI(path), body);
 }
@@ -820,17 +996,13 @@ function putFile_(path, base64, message) {
 /** 讀 reports.js、加入或取代同編號的回報、寫回。遇到同時寫入的衝突會重試。 */
 function upsertReport_(entry) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const cur = gh_('GET', '/contents/' + CFG.REPORTS_FILE + '?ref=' + CFG.BRANCH);
-    const text = Utilities.newBlob(Utilities.base64Decode(cur.content.replace(/\n/g, ''))).getDataAsString('UTF-8');
-    const m = text.match(/^([\s\S]*?window\.SAO_REPORTS\s*=\s*)(\[[\s\S]*\])\s*;?\s*$/);
-    if (!m) throw new Error(CFG.REPORTS_FILE + ' 的格式不對，無法自動加入');
-    const list = JSON.parse(m[2]);
-    const i = list.findIndex(x => x.id === entry.id);
-    if (i >= 0) list[i] = entry; else list.push(entry);
-    const next = m[1] + JSON.stringify(list, null, 1) + ';\n';
+    const cur = readReports_();
+    // 每次都用最新的 reports.js 重新做公開前檢查（衝突重試時也一樣）
+    const next = buildReports_(cur.text, entry, reviewerIds_());
     try {
       const res = gh_('PUT', '/contents/' + CFG.REPORTS_FILE, {
         message: '收錄回報 ' + entry.id + '：' + entry.name, branch: CFG.BRANCH, sha: cur.sha,
+        author: COMMIT_ID, committer: COMMIT_ID,
         content: Utilities.base64Encode(next, Utilities.Charset.UTF_8)
       });
       return res.commit.sha;
