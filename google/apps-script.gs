@@ -63,6 +63,12 @@ const NEW_TYPES = ['配方', '任務追蹤', '技能', '探索地圖', '建議']
 const NICK_HELP = '選填。填了會顯示在網站上，表示這筆資料是你提供的（上傳探索地圖時也會列在貢獻名單上）；不想公開就留空。請不要填 Google 帳號或真實姓名。';
 const JMAP_OLD_NAME = '探索地圖・貢獻者名稱';   // 2026-11-02 加、2026-11-03 刪（和暱稱重複）；upgradeForm 會刪掉，試算表的舊欄位和資料保留
 const NUM = () => FormApp.createTextValidation().requireWholeNumber().setHelpText('只填數字').build();
+/** 座標題（4 題，題目名稱不變）：只收 X、Z 兩個整數，中間用逗號、頓號或空白隔開（2026-12-12 站長：R0023～R0025 打成「5051408」）。
+ *  打成一串數字、多填高度 Y、填文字都會在送出前擋下。網站和審核頁都取前兩個數字當 X、Z，這個格式兩邊都讀得對。 */
+const COORD_TITLES = ['怪物・座標 x, z', '物品・座標 x, z', '地點・座標 x, z', '任務・座標 x, z'];
+const COORD_RE = '^\\s*-?\\d+\\s*(?:[,，、]\\s*|\\s+)-?\\d+\\s*$';
+const COORD_VAL = () => FormApp.createTextValidation().requireTextMatchesPattern(COORD_RE)
+  .setHelpText('請填 X 和 Z 兩個數字，中間用逗號隔開，例如 505, 1408（不用填高度 Y）').build();
 const FLOOR_VAL = () => FormApp.createTextValidation().requireNumberBetween(1, 100).setHelpText('請填 1 到 100 的數字').build();
 /** 所有種類頁的樓層、名稱題目（摘要和送到網站的原始欄位都略過它們，因為已經是 floor、name）。 */
 const HEAD_TITLES = Object.keys(CFG.HEAD).reduce((a, k) => a.concat([CFG.HEAD[k].floor, CFG.HEAD[k].name].filter(Boolean).map(x => x[0])), []);
@@ -135,7 +141,7 @@ const PAGE_BUILDERS = {
   form.addTextItem().setTitle('任務・編號').setHelpText('追蹤畫面上任務標題前面的數字，例如「24. The Truth About the Seal」就填 24').setValidation(NUM());
   form.addParagraphTextItem().setTitle('任務・目前步驟').setHelpText('照抄追蹤畫面上的步驟原文，例如 Speak with Catherine to continue the main story');
   form.addTextItem().setTitle('任務・NPC');
-  form.addTextItem().setTitle('任務・座標 x, z').setHelpText('步驟目標的位置（小地圖座標），例如 2382, 2415');
+  form.addTextItem().setTitle('任務・座標 x, z').setHelpText('步驟目標的位置（小地圖座標），例如 2382, 2415').setValidation(COORD_VAL());
   form.addTextItem().setTitle('任務・獎勵');
   form.addParagraphTextItem().setTitle('任務・備註');
   return pg;
@@ -228,6 +234,8 @@ function upgradeForm() {
     if (pb && PAGE_HELP[n] !== undefined) pb.asPageBreakItem().setHelpText(PAGE_HELP[n]);
   });
   [CFG.Q_FLOOR, CFG.Q_NAME, JMAP_OLD_NAME].forEach(t => { const it = byTitle(t, FormApp.ItemType.TEXT); if (it) form.deleteItem(it); });
+  // 座標題加格式檢查（題目名稱不變；重複執行只是再設一次）
+  COORD_TITLES.forEach(t => { const it = byTitle(t, FormApp.ItemType.TEXT); if (it) it.asTextItem().setValidation(COORD_VAL()); });
 
   // 回報種類：保留原本三個選項的跳頁，再加三個新的
   const mc = typeQ.asMultipleChoiceItem();
@@ -261,7 +269,7 @@ function setup() {
     .setChoiceValues(['野外截圖（看得到等級和座標）', '圖鑑截圖（Codex）', '兩種都有']);
   form.addTextItem().setTitle('怪物・等級').setHelpText('只填數字；每隻怪物只有一個等級。圖鑑截圖不用填。')
     .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('只填數字').build());
-  form.addTextItem().setTitle('怪物・座標 x, z').setHelpText('截圖時小地圖上的座標，例如 1340, 3569');
+  form.addTextItem().setTitle('怪物・座標 x, z').setHelpText('截圖時小地圖上的座標，例如 1340, 3569').setValidation(COORD_VAL());
   form.addTextItem().setTitle('怪物・圖鑑編號').setHelpText('圖鑑截圖才填，例如 #012');
   form.addTextItem().setTitle('怪物・圖鑑區域').setHelpText('圖鑑截圖才填，例如 Forêts du 1er Palier');
   form.addListItem().setTitle('怪物・類型').setChoiceValues(['不確定', '一般怪物', '小首領', '首領']);
@@ -275,14 +283,14 @@ function setup() {
   addHead_(form, '物品');
   form.addListItem().setTitle('物品・怎麼拿到的').setRequired(true).setChoiceValues(['怪物掉落', '採集', '任務獎勵', '商店購買', '合成或鍛造', '其他']);
   form.addTextItem().setTitle('物品・來源').setHelpText('怪物名稱、NPC 或地點');
-  form.addTextItem().setTitle('物品・座標 x, z');
+  form.addTextItem().setTitle('物品・座標 x, z').setValidation(COORD_VAL());
   form.addParagraphTextItem().setTitle('物品・備註').setHelpText('例如數值、用途、合成配方、價格');
 
   // 地點
   const pPlace = form.addPageBreakItem().setTitle('地點');
   addHead_(form, '地點');
   form.addListItem().setTitle('地點・種類').setRequired(true).setChoiceValues(PLACE_KINDS);
-  form.addTextItem().setTitle('地點・座標 x, z').setRequired(true).setHelpText('小地圖上的座標，例如 4309, 3697');
+  form.addTextItem().setTitle('地點・座標 x, z').setRequired(true).setHelpText('小地圖上的座標，例如 4309, 3697').setValidation(COORD_VAL());
   addPlaceExtras_(form);
   form.addParagraphTextItem().setTitle('地點・說明');
 
