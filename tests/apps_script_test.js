@@ -221,14 +221,16 @@ const rows = () => [HDR,
     row({ '時間戳記': '2026/11/02 9:40', '回報者・遊戲內暱稱': 'Kirito_TW', '回報種類': '探索地圖', ' 探索地圖・壓縮檔 ': 'https://drive.google.com/open?id=Z1', '回報編號': '' })]);
   const entries = [], jm = [];
   const ctx = { console, Logger: { log: () => {} }, PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'X' }) },
-    SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh }) },
+    SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh, getEditors: () => [{ getEmail: () => 'fake.reviewer@example.test' }], getOwner: () => ({ getEmail: () => 'fake.owner@example.test' }) }) },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'fake.owner@example.test' }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: { formatDate: () => '2026-11-02', base64Encode: () => '' } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + `
     this.publishRow_=publishRow_;this.onReportSubmit=onReportSubmit;
     imageBlob_=function(){return{ext:'jpg',blob:{getBytes:function(){return[]}}}};putFile_=function(){};syncPending_=function(){};decorateRow_=function(){};
-    upsertReport_=function(e){__e.push(e);return'abcdef0123'};publishJmap_=function(id,f){__jm.push([id,f])};`, Object.assign(ctx, { __e: entries, __jm: jm }));
+    upsertReport_=function(e){__e.push(e);return'abcdef0123'};publishJmap_=function(id,f){__jm.push([id,f])};
+    readReports_=function(){return{sha:'s',text:'window.SAO_REPORTS = [];\\n'}};`, Object.assign(ctx, { __e: entries, __jm: jm }));
   const col = n => H2.indexOf(n);
   [2, 3, 4, 5, 6].forEach(r => ctx.publishRow_(sh, r));
   const E = id => entries.find(e => e.id === id);
@@ -275,6 +277,239 @@ const rows = () => [HDR,
   let err = ''; try { ctx.publishJmap_('R0010', 'BIG'); } catch (e) { err = e.message; }
   check(/超過 45 MB/.test(err), 'zips over 45 MB are refused with a clear message');
   check(ctx.done_('已送去合併 2026-11-02 10:00') && ctx.done_('已上線 x') && !ctx.done_('錯誤：x') && !ctx.done_(''), 'done_: sent-to-merge counts as done, errors do not');
+}
+
+// ---- 個資：程式寫入 GitHub 的提交用代用身分，公開的審核備註不含審核員帳號（站長 2026-12-10；PD_STOPGAP_v2 M01／M03）----
+// 帳號全部是假的（example.test／example.org），不用真的帳號。
+{
+  const COMMIT = JSON.stringify({ name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' });
+  const EDITORS = ['alice.rev@example.test', 'bob_r@example.org', 'chen@example.test'], OWNER = 'Owner.X@example.test';
+  const BANNED = ['alice.rev', 'bob_r', 'owner.x', '@example.test', '@example.org'];
+  const HP = ['時間戳記', '回報種類', '怪物・樓層', '怪物・名稱', '怪物・等級', '截圖', '回報編號', '截圖預覽', '內容摘要', '狀態', '審核備註', '處理結果'];
+  const SITE_IDEA = /^審核[:：][^｜|]*[｜|]?/, OLDNAME_RE = /舊名[:：]\s*([^｜|\n,，;；]+)/;   // src/index.html 的寫法
+  const reportsText = list => 'window.SAO_REPORTS = ' + JSON.stringify(list, null, 1) + ';\n';
+  // 假的 GitHub（記住 reports.js 的內容，記下每次 PUT）＋假的試算表（一列怪物回報）
+  function harness(opt) {
+    opt = opt || {};
+    const gh = { files: { 'reports.js': reportsText(opt.existing || []) }, puts: [] };
+    const resp = (code, obj) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(obj) });
+    const row = HP.map(h => ({ '時間戳記': '2026/12/11 9:00', '回報種類': '怪物', '怪物・樓層': '1', '怪物・名稱': 'Test Wolf', '怪物・等級': opt.level || '5',
+      '截圖': 'https://drive.google.com/open?id=S1', '回報編號': 'R0900', '狀態': '核准', '審核備註': opt.note || '' })[h] ?? '');
+    const sh = fakeSheet([HP, row]);
+    const user = e => (typeof e === 'function' ? { getEmail: e } : { getEmail: () => e });
+    const editors = (opt.editors || EDITORS).map(user);
+    const owner = opt.owner === null ? null : user(opt.owner || OWNER);
+    let listCalls = 0;
+    const mkTrig = sp => ({ getHandlerFunction: () => sp.n, getEventType: () => { if (opt.failGetter && sp.made) throw new Error('getter error'); return sp.ev; },
+      getTriggerSource: () => sp.src, getTriggerSourceId: () => sp.id });
+    const triggers = (opt.preTriggers || []).map(mkTrig);
+    const ctx = { console, Logger: { log: () => {} },
+      PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'GITHUB_TOKEN' ? 't' : k === 'REVIEWER_IDS_EXTRA' ? (opt.extra || null) : 'X') }) },
+      SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh, getEditors: () => editors, getOwner: () => owner }) },
+      Session: { getEffectiveUser: () => user('effective' in opt ? opt.effective : OWNER) },
+      ScriptApp: {
+        EventType: { ON_FORM_SUBMIT: 'ON_FORM_SUBMIT', ON_EDIT: 'ON_EDIT', CLOCK: 'CLOCK' }, TriggerSource: { SPREADSHEETS: 'SPREADSHEETS', CLOCK: 'CLOCK' },
+        getProjectTriggers: () => { listCalls++; if (opt.failList && listCalls >= opt.failList) throw new Error('service error'); return triggers.slice(); },
+        deleteTrigger: t => { if (opt.failDelete && opt.failDelete === t.getHandlerFunction()) throw new Error('denied'); triggers.splice(triggers.indexOf(t), 1); },
+        newTrigger: n => {
+          const spec = { n, ev: null, src: null, id: null };
+          const b = { forSpreadsheet: x => { spec.src = 'SPREADSHEETS'; spec.id = opt.wrongSheet && n === opt.wrongSheet ? 'OTHER' : 'X'; return b; },
+            onFormSubmit: () => { spec.ev = 'ON_FORM_SUBMIT'; return b; }, onEdit: () => { spec.ev = 'ON_EDIT'; return b; },
+            timeBased: () => { spec.src = 'CLOCK'; spec.ev = 'CLOCK'; return b; }, everyMinutes: () => b,
+            create: () => { if (opt.failCreate === n) throw new Error('quota'); spec.made = true; const t = mkTrig(spec); triggers.push(t); return t; } };
+          return b;
+        } },
+      LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+      Utilities: { formatDate: () => '2026-12-11', sleep: () => {}, Charset: { UTF_8: 'UTF-8' },
+        base64Encode: (x) => Buffer.from(typeof x === 'string' ? x : '', 'utf8').toString('base64'),
+        base64Decode: x => Array.from(Buffer.from(x, 'base64')),
+        newBlob: bytes => ({ getDataAsString: () => Buffer.from(bytes).toString('utf8') }) },
+      UrlFetchApp: { fetch: (url, o) => {
+        const f = decodeURI(url.split('/contents/')[1] || '').split('?')[0], m = (o.method || 'get').toLowerCase();
+        if (/\/commits\/main$/.test(url)) return resp(200, { sha: 'feedface00' });
+        if (m === 'get') return gh.files[f] != null ? resp(200, { sha: 'sha-' + f, content: Buffer.from(gh.files[f], 'utf8').toString('base64') }) : resp(404, {});
+        const body = JSON.parse(o.payload); gh.puts.push({ f, body });
+        gh.files[f] = Buffer.from(body.content, 'base64').toString('utf8');
+        if (opt.onPut) opt.onPut(f, gh);
+        return resp(201, { commit: { sha: 'c0ffee1234' } });
+      } } };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + `
+      this.publishRow_=publishRow_;this.putFile_=putFile_;this.upsertReport_=upsertReport_;this.publicReview_=publicReview_;this.resumeTriggers=resumeTriggers;this.buildReports_=buildReports_;
+      imageBlob_=function(){return{ext:'jpg',blob:{getBytes:function(){return[]}}}};syncPending_=function(){};decorateRow_=function(){};`, ctx);
+    const run = () => ctx.publishRow_(sh, 2);
+    const result = () => sh.g.rows[1][HP.indexOf('處理結果')], note = () => sh.g.rows[1][HP.indexOf('審核備註')];
+    const reportPut = () => gh.puts.filter(p => p.f === 'reports.js').pop();
+    const published = () => { const p = reportPut(); return p ? JSON.parse(Buffer.from(p.body.content, 'base64').toString('utf8').replace(/^window\.SAO_REPORTS = /, '').replace(/;\s*$/, '')) : null; };
+    return { ctx, gh, run, result, note, reportPut, published, triggers, names: () => triggers.map(t => t.getHandlerFunction()).sort().join() };
+  }
+  const clean = text => !BANNED.some(x => text.toLowerCase().includes(x));
+
+  // (1) 提交身分：截圖和 reports.js 都用代用信箱
+  {
+    const h = harness({ note: '審核：alice.rev' }); h.run();
+    check(h.gh.puts.length === 2 && h.gh.puts.every(p => JSON.stringify(p.body.author) === COMMIT && JSON.stringify(p.body.committer) === COMMIT),
+      'PD: the screenshot and reports.js commits use Cheng-1001 with the GitHub noreply email (never the account email)');
+  }
+  // (2) 從 publishRow_ 到最後寫入 reports.js 的內容（整合）
+  const pub = (note, want, label) => {
+    const h = harness({ note }); h.run();
+    const e = (h.published() || []).find(x => x.id === 'R0900');
+    const put = h.reportPut(), text = put ? Buffer.from(put.body.content, 'base64').toString('utf8') : '';
+    check(e && e.review === want && /^已上線/.test(h.result()) && h.note() === note && clean(text),
+      'PD publish: ' + label + ' → ' + JSON.stringify(want) + ' (sheet note unchanged, final PUT has no reviewer account)');
+    return e;
+  };
+  pub('審核：alice.rev', '審核：審核員', 'standard reviewer prefix');
+  pub('審核:alice.rev|清楚', '審核：審核員|清楚', 'half-width colon and separator');
+  pub('審核： ALICE.REV ｜等級對', '審核：審核員｜等級對', 'account in another case and with spaces');
+  pub('審核：alice.rev@example.test｜ok', '審核：審核員｜ok', 'full email as the prefix');
+  pub('審核：?｜沒登入', '審核：審核員｜沒登入', 'review page without a signed-in account (?)');
+  const old = pub('審核：bob_r｜舊名：Old Wolf', '審核：審核員｜舊名：Old Wolf', 'old-name note');
+  check(old && (OLDNAME_RE.exec(old.review) || [])[1] === 'Old Wolf', 'PD: the site still reads 舊名 from the published note');
+  const idea = pub('審核：alice.rev｜謝謝建議，已加入', '審核：審核員｜謝謝建議，已加入', 'idea reply');
+  check(idea && idea.review.replace(SITE_IDEA, '') === '謝謝建議，已加入', 'PD: the site idea reply strips the prefix and keeps the reply');
+  pub('審核：已確認座標正確', '審核：已確認座標正確', 'hand-written note is not altered');
+  pub('審核：舊名：Old Wolf', '審核：舊名：Old Wolf', 'hand-written old-name note is not altered');
+  pub('審核：已確認｜玩家 IICHENGII 提供', '審核：已確認｜玩家 IICHENGII 提供', 'a name that only contains an account as part of a word is not blocked');
+  {
+    const h = harness({ note: '' }); h.run();
+    const e = (h.published() || []).find(x => x.id === 'R0900');
+    check(e && !('review' in e) && /^已上線/.test(h.result()), 'PD publish: no note → no review field');
+  }
+  // 自動核准（探索地圖）的備註原樣
+  check(harness().ctx.publicReview_('自動核准：探索地圖由程式比對網站地圖檢查') === '自動核准：探索地圖由程式比對網站地圖檢查', 'PD: the auto-approve note is unchanged');
+  // (3) 擋下：帳號或信箱出現在其他位置 → 這一列顯示錯誤、reports.js 不寫入、試算表備註不變
+  const blocked = (note, label) => {
+    const h = harness({ note }); h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：審核備註/.test(h.result()) && h.note() === note, 'PD blocked before any GitHub write (no screenshot either): ' + label);
+  };
+  blocked('審核：alice.rev｜請找 alice.rev 確認', 'reviewer account repeated in the trailing note');
+  blocked('審核：已確認｜owner.x@example.test', 'reviewer email in the trailing note');
+  blocked('審核：已確認｜聯絡 someone@else.example', 'any other email in the note');
+  blocked('已確認 by bob_r', 'reviewer account outside the standard prefix');
+  blocked('審核：bob_r 和 alice.rev', 'ambiguous prefix with two accounts');
+  // (4) reports.js 裡舊的回報：還留著帳號前綴的整理掉；帳號在別的地方就整份不寫入
+  {
+    const h = harness({ note: '審核：alice.rev', existing: [{ id: 'R0001', type: 'monster', review: '審核：bob_r｜舊名：A' }, { id: 'R0002', type: 'jmap', review: '自動核准：探索地圖由程式比對網站地圖檢查' }] });
+    h.run();
+    const L = h.published() || [];
+    check(L.length === 3 && L[0].review === '審核：審核員｜舊名：A' && L[1].review === '自動核准：探索地圖由程式比對網站地圖檢查' && clean(h.gh.files['reports.js']),
+      'PD: existing reports.js entries with a reviewer prefix are cleaned in the same write');
+  }
+  {
+    const h = harness({ note: '審核：alice.rev', existing: [{ id: 'R0001', type: 'monster', raw: { '怪物・名稱': 'x alice.rev@example.test' } }] });
+    h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：/.test(h.result()), 'PD: a reviewer email left anywhere in reports.js blocks before any GitHub write');
+  }
+  {
+    const h = harness({ note: '審核：alice.rev', existing: [{ id: 'R0001', type: 'monster', review: '審核：已確認｜bob_r 說的' }] });
+    h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：審核備註裡有/.test(h.result()), 'PD: an existing entry with an account in its trailing note blocks before any GitHub write');
+  }
+  // (5) 讀不到編輯者 → 不公開
+  {
+    const h = harness({ note: '審核：alice.rev', editors: [] }); h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：讀不到試算表的編輯者/.test(h.result()), 'PD: without the editor list nothing is published');
+  }
+  // (6) v3 M01-R2：任何一位該讀到的人讀不到 → 不公開（只有沒有擁有者是合法的）
+  const failClosed = (o, label) => {
+    const h = harness(Object.assign({ note: '審核：alice.rev' }, o)); h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：讀不到/.test(h.result()), 'PD fail-closed: ' + label);
+  };
+  failClosed({ editors: ['alice.rev@example.test', () => { throw new Error('denied'); }] }, 'one editor throws while the others are read');
+  failClosed({ editors: ['alice.rev@example.test', ''] }, 'one editor comes back blank');
+  failClosed({ owner: () => { throw new Error('denied'); } }, 'the owner cannot be read');
+  failClosed({ effective: '' }, 'the running account is blank');
+  {
+    const h = harness({ note: '審核：alice.rev', owner: null }); h.run();
+    check(/^已上線/.test(h.result()) && ((h.published() || []).find(x => x.id === 'R0900') || {}).review === '審核：審核員', 'PD: a spreadsheet without an owner (shared drive) still publishes');
+  }
+  // (7) v3 M01-R1：已經不是編輯者的審核員（REVIEWER_IDS_EXTRA，站長自己填，不進程式）
+  {
+    const h = harness({ note: '審核：former.rev｜舊名：Old Wolf' }); h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：審核備註開頭/.test(h.result()), 'PD: an account-like prefix that is not a known reviewer is held for the owner (not published)');
+    const h2 = harness({ note: '審核：former.rev｜舊名：Old Wolf', extra: 'someone.else@example.test, former.rev' }); h2.run();
+    const e2 = (h2.published() || []).find(x => x.id === 'R0900');
+    check(e2 && e2.review === '審核：審核員｜舊名：Old Wolf' && /^已上線/.test(h2.result()), 'PD: a former reviewer listed in REVIEWER_IDS_EXTRA (account name) is anonymised');
+    const h3 = harness({ note: '審核：Former.Rev', extra: 'former.rev@example.test' }); h3.run();
+    check(((h3.published() || []).find(x => x.id === 'R0900') || {}).review === '審核：審核員' && clean(h3.gh.files['reports.js']), 'PD: a former reviewer listed by email is anonymised and never published');
+    const h4 = harness({ note: '審核：已確認｜former.rev 說的', extra: 'former.rev' }); h4.run();
+    check(h4.gh.puts.length === 0, 'PD: a former reviewer account in the trailing note is blocked');
+  }
+  // (8) v3 M03-R1：帳號名稱剛好是遊戲名稱或 JSON 欄位名稱時，不會擋住正常回報
+  {
+    const h = harness({ note: '審核：wolf｜等級對', editors: ['wolf@example.test', 'review@example.test', 'name@example.test'],
+      existing: [{ id: 'R0001', type: 'monster', name: 'Old Wolf', raw: { '怪物・名稱': 'Old Wolf', 'type': 'name review' } }] });
+    h.run();
+    const L = h.published() || [];
+    check(/^已上線/.test(h.result()) && L.length === 2 && L[0].name === 'Old Wolf' && L[1].review === '審核：審核員｜等級對' && !/@example/.test(h.gh.files['reports.js']),
+      'PD: reviewer accounts named like game words or JSON keys (wolf, review, name) do not block ordinary data');
+  }
+  // (9) v3：玩家填的內容有信箱 → 截圖前就停下
+  {
+    const h = harness({ note: '審核：alice.rev', level: '5（聯絡 x.player@example.net）' }); h.run();
+    check(h.gh.puts.length === 0 && /^錯誤：回報內容裡有信箱/.test(h.result()), 'PD: an email in the player-written fields is blocked before any GitHub write');
+  }
+  // (10) v3 M03-R2：預檢之後、寫入之前 reports.js 被別人改了（競爭）→ 寫入時再檢查一次，擋下 reports.js；
+  //      已上傳的截圖保留（retryApproved 會覆蓋同一路徑，不刪正式資料）
+  {
+    const h = harness({ note: '審核：alice.rev', onPut: (f, gh) => { if (f.startsWith('reports/')) gh.files['reports.js'] = reportsText([{ id: 'R0002', raw: { x: 'alice.rev@example.test' } }]); } });
+    h.run();
+    check(!h.reportPut() && h.gh.puts.length === 1 && h.gh.puts[0].f.startsWith('reports/') && /^錯誤：/.test(h.result()),
+      'PD: a race that adds a reviewer email after the pre-check is caught at the final write; only the screenshot was written');
+  }
+  // (11) M04：resumeTriggers 先做公開前檢查，通過才建觸發器；建到一半失敗就刪掉這次建的；讀回核對
+  {
+    const h = harness({});
+    h.ctx.resumeTriggers();
+    check(h.names() === 'onReportSubmit,onReviewEdit,processQueue' && h.gh.puts.length === 0, 'PD: resumeTriggers checks then creates the three triggers and writes nothing');
+    h.ctx.resumeTriggers();
+    check(h.triggers.length === 3, 'PD: resumeTriggers does not duplicate triggers');
+    const h2 = harness({ existing: [{ id: 'R0001', review: '審核：已確認｜bob_r' }] });
+    let err = ''; try { h2.ctx.resumeTriggers(); } catch (e) { err = e.message; }
+    check(err && h2.triggers.length === 0, 'PD: resumeTriggers refuses (and creates no trigger) when reports.js fails the check');
+    const h3 = harness({ editors: ['alice.rev@example.test', ''] });
+    err = ''; try { h3.ctx.resumeTriggers(); } catch (e) { err = e.message; }
+    check(err && h3.triggers.length === 0, 'PD: resumeTriggers refuses when a reviewer cannot be read');
+    const tryResume = o => { const x = harness(o); let m = ''; try { x.ctx.resumeTriggers(); } catch (e) { m = e.message; } return { x, m }; };
+    let r = tryResume({ failCreate: 'onReviewEdit' });
+    check(/建立觸發器 onReviewEdit 失敗/.test(r.m) && /已全部刪除/.test(r.m) && r.x.triggers.length === 0, 'PD: the 2nd trigger failing removes the 1st one created this run');
+    r = tryResume({ failCreate: 'processQueue' });
+    check(/processQueue 失敗/.test(r.m) && r.x.triggers.length === 0, 'PD: the 3rd trigger failing removes the two created this run');
+    r = tryResume({ failCreate: 'processQueue', failDelete: 'onReportSubmit' });
+    check(/刪不掉的：onReportSubmit/.test(r.m) && /保持表單關閉/.test(r.m) && r.x.names() === 'onReportSubmit', 'PD: a failed clean-up is reported by name (form stays closed)');
+    const pre = { n: 'someOtherJob', ev: 'CLOCK', src: 'CLOCK', id: null };
+    r = tryResume({ failCreate: 'processQueue', preTriggers: [pre] });
+    check(r.x.names() === 'someOtherJob', 'PD: clean-up keeps triggers that existed before this run');
+    r = tryResume({ wrongSheet: 'onReviewEdit' });
+    check(/讀回的觸發器不對：onReviewEdit/.test(r.m) && r.x.triggers.length === 0, 'PD: a trigger pointing at another spreadsheet fails the read-back and is removed');
+    r = tryResume({ preTriggers: [{ n: 'processQueue', ev: 'CLOCK', src: 'CLOCK', id: null }, { n: 'processQueue', ev: 'CLOCK', src: 'CLOCK', id: null }] });
+    check(/讀回的觸發器不對：processQueue/.test(r.m) && r.x.names() === 'processQueue,processQueue', 'PD: a duplicated pre-existing trigger fails the read-back; only this run\'s triggers are removed');
+    r = tryResume({ failList: 2, preTriggers: [{ n: 'keepMe', ev: 'CLOCK', src: 'CLOCK', id: null }] });
+    check(/讀回觸發器時發生錯誤/.test(r.m) && /已全部刪除/.test(r.m) && r.x.names() === 'keepMe', 'PD: the read-back API throwing removes all triggers created this run (0 left) and keeps the old one');
+    r = tryResume({ failGetter: true, preTriggers: [{ n: 'keepMe', ev: 'CLOCK', src: 'CLOCK', id: null }] });
+    check(/讀回觸發器時發生錯誤/.test(r.m) && /已全部刪除/.test(r.m) && r.x.names() === 'keepMe', 'PD: a trigger getter throwing during read-back removes all triggers created this run (0 left)');
+    r = tryResume({ preTriggers: [{ n: 'onEdit2', ev: 'ON_EDIT', src: 'SPREADSHEETS', id: 'X' }] });
+    check(!r.m && r.x.triggers.length === 4, 'PD: unrelated existing triggers are left alone on success');
+  }
+  // (12) M03-R1a：舊回報其他欄位的一般信箱保留、不擋整份寫入；新回報的同樣內容（含巢狀的 review 欄位）擋下
+  {
+    const h = harness({ note: '審核：alice.rev', existing: [{ id: 'R0001', type: 'monster', raw: { '備註': 'old x.player@example.net' } }] }); h.run();
+    check(/^已上線/.test(h.result()) && /x\.player@example\.net/.test(h.gh.files['reports.js']), 'PD: a general email in an old entry\'s other fields is kept and does not block the write');
+    const h2 = harness({ note: '審核：alice.rev', level: 'x.player@example.net' }); h2.run();
+    check(h2.gh.puts.length === 0 && /^錯誤：回報內容裡有信箱/.test(h2.result()), 'PD: the same email in the new report is blocked');
+    const c = harness();
+    let err = ''; try { c.ctx.buildReports_('window.SAO_REPORTS = [];\n', { id: 'R1', raw: { review: 'y.player@example.net' } }, { emails: [], locals: [] }); } catch (e) { err = e.message; }
+    check(/回報內容裡有信箱/.test(err), 'PD: a nested field named review in player data is still checked');
+  }
+  // 錯誤訊息不帶平台的原始例外內容
+  {
+    const h = harness({ note: '審核：alice.rev', editors: ['alice.rev@example.test', () => { throw new Error('secret.detail@example.test'); }] }); h.run();
+    check(!/secret/.test(h.result()), 'PD: reviewer-read errors use a fixed message, not the platform exception text');
+  }
+  check(!/@gmail\.com/i.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')) && !/"審核：(?!審核員)/.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')),
+    'reports.js publishes no reviewer account');
 }
 console.log('\n' + (fails ? fails + ' FAILED' : 'ALL PASSED'));
 process.exit(fails ? 1 : 0);
