@@ -42,7 +42,7 @@ window.__calls=[];window.__items=%s;window.__ifr=[];
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.tagName==="IFRAME")__ifr.push({sb:n.getAttribute("sandbox"),src:n.srcdoc})})})}).observe(document.documentElement,{childList:true,subtree:true});
 window.google={script:{get run(){var ok=function(){},no=function(){};var o={
  withSuccessHandler:function(f){ok=f;return o},withFailureHandler:function(f){no=f;return o},
- apiList:function(){__calls.push(["apiList"]);setTimeout(function(){ok({me:"reviewer@gmail.com",items:JSON.parse(JSON.stringify(__items))})},30)},
+ apiList:function(){__calls.push(["apiList"]);setTimeout(function(){ok({me:"reviewer@example.test",items:JSON.parse(JSON.stringify(__items))})},30)},
  apiShot:function(id){__calls.push(["apiShot",id]);setTimeout(function(){ok(id==="fR0003"?{src:%s,via:"原檔",why:"測試原因",ms:1234}:%s)},30)},
  apiDecide:function(row,id,d,note){__calls.push(["apiDecide",row,id,d,note]);var x=__items.find(function(i){return i.id===id});x.status=d;
    setTimeout(function(){ok({ok:true,note:"審核：reviewer"+(note?"｜"+note:""),msg:id+(d==="核准"?" 已核准，約 1 分鐘內自動上線":" 已退回")})},30)}};return o}}};
@@ -151,7 +151,12 @@ with sync_playwright() as p:
     # coordinates the spreadsheet turned into one number ("505,1408" -> 5051408): split by the floor's map frame
     OLD = [it(2, "R0201", "地點", 1, "Glued", [["地點・座標 x, z", "5051408"]]), it(3, "R0202", "地點", 1, "Two ways", [["地點・座標 x, z", "1234567"]]),
            it(4, "R0203", "怪物", 3, "Treant", [["怪物・座標 x, z", "374281"]]), it(5, "R0204", "怪物", 2, "Neg", [["怪物・座標 x, z", "-521196"]]),
-           it(6, "R0205", "地點", 1, "Normal", [["地點・座標 x, z", "505, 1408"]])]
+           it(6, "R0205", "地點", 1, "Normal", [["地點・座標 x, z", "505, 1408"]]),
+           # GPT review 2026-12-12: a thousands-separated display value must not be read as "the first two numbers"
+           it(7, "R0206", "地點", 1, "Thou", [["地點・座標 x, z", "5,051,408"]]), it(8, "R0207", "地點", 1, "ThouTwo", [["地點・座標 x, z", "1,234,567"]]),
+           it(9, "R0208", "地點", 1, "Flagged", [["地點・座標 x, z", "5051408", 1]]), it(10, "R0209", "地點", 1, "OneComma", [["地點・座標 x, z", "505,140"]]),
+           it(11, "R0210", "地點", 1, "ThreeNums", [["地點・座標 x, z", "505, 64, 1408"]]), it(12, "R0211", "地點", 1, "Words", [["地點・座標 x, z", "X 505 Z 1408"]]),
+           it(13, "R0212", "地點", 1, "NoSplit", [["地點・座標 x, z", "9,999,999"]])]
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://cheng-1001.github.io/**", serve(ROOT))
@@ -172,6 +177,22 @@ with sync_playwright() as p:
     check("X -521・Z 196" in t, f"a negative X is kept ({t})")
     t, n = card("Normal")
     check(t == "" and n == 1, "an ordinary 'X, Z' answer shows no note")
+    def lab():
+        return pg.inner_text(".map span") if pg.locator(".map span").count() else ""
+    t, n = card("Thou")
+    check("X 505・Z 1408" in t and "推測" in t and n == 1 and "X 505 · Z 1408" in lab(), f"5,051,408 is split like 5051408, not read as X 5, Z 51 ({t} / {lab()})")
+    t, n = card("ThouTwo")
+    check("X 123・Z 4567" in t and "X 1234・Z 567" in t and n == 0, f"1,234,567 lists both splits and is not put on the map ({t})")
+    t, n = card("Flagged")
+    check("X 505・Z 1408" in t and n == 1, f"a coordinate the server marks as a number is split ({t})")
+    t, n = card("OneComma")
+    check(t == "" and n == 1 and "X 505 · Z 140" in lab(), f"'505,140' typed as text stays X 505, Z 140 ({lab()})")
+    t, n = card("ThreeNums")
+    check(t == "" and n == 0, "three numbers (X, Y, Z) are not guessed and not put on the map")
+    t, n = card("Words")
+    check(t == "" and n == 1 and "X 505 · Z 1408" in lab(), f"'X 505 Z 1408' is read as X 505, Z 1408 ({lab()})")
+    t, n = card("NoSplit")
+    check("找不到合理的拆法" in t and n == 0, f"a number with no sensible split says so and is not put on the map ({t})")
     check(not errs, "no page errors (old coordinates)" + ("" if not errs else ": " + errs[0]))
     pg.close()
     # the site can't be read: only the sheet is compared, and the card says why

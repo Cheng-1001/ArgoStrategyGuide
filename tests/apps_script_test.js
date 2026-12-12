@@ -12,7 +12,8 @@ function fakeSheet(rows) {
     setValue: v => { while (g.rows.length < r) g.rows.push([]); g.rows[r - 1][c - 1] = v; return range(r, c); },
   });
   return { g, getRange: range, getLastColumn: () => g.rows[0].length, getLastRow: () => g.rows.length,
-    getDataRange: () => ({ getDisplayValues: () => g.rows.map(r => g.rows[0].map((_, j) => String(r[j] ?? ''))) }) };
+    getDataRange: () => ({ getDisplayValues: () => g.rows.map(r => g.rows[0].map((_, j) => typeof r[j] === 'number' ? r[j].toLocaleString('en-US') : String(r[j] ?? ''))),
+      getValues: () => g.rows.map(r => g.rows[0].map((_, j) => r[j] ?? '')) }) };
 }
 const HDR = ['時間戳記', '樓層', '名稱', '回報種類', '怪物・等級', '怪物・座標 x, z', '截圖', '回報編號', '截圖預覽', '內容摘要', '狀態', '審核備註', '處理結果'];
 const rows = () => [HDR,
@@ -23,7 +24,7 @@ const rows = () => [HDR,
 // ---- review web app server ----
 {
   const sh = fakeSheet(rows());
-  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@gmail.com' }) },
+  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@example.test' }) },
     SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh }), flush() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) } };
   vm.createContext(ctx);
@@ -31,10 +32,14 @@ const rows = () => [HDR,
     .replace("const SHEET_URL = '';", "const SHEET_URL = 'https://docs.google.com/spreadsheets/d/TEST123/edit';");
   vm.runInContext(src + '\nthis.apiList=apiList;this.apiDecide=apiDecide;', ctx);
   const L = ctx.apiList();
-  check(L.me === 'rev@gmail.com' && L.items.length === 3, 'apiList returns every report and the reviewer');
+  check(L.me === 'rev@example.test' && L.items.length === 3, 'apiList returns every report and the reviewer');
   const a = L.items.find(x => x.id === 'R0002');
   check(a.row === 3 && a.type === '怪物' && a.floor === '1' && a.shots.join() === 'BBB,CCC', 'apiList reads row, type, floor and screenshot ids');
   check(JSON.stringify(a.fields) === JSON.stringify([['怪物・等級', '8'], ['怪物・座標 x, z', '2513, 3722']]), 'apiList keeps only the answer fields');
+  sh.g.rows[3][5] = 5051408;   // 試算表把「505,1408」轉成數字，顯示成 5,051,408
+  const b = ctx.apiList().items.find(x => x.id === 'R0003');
+  check(JSON.stringify(b.fields) === JSON.stringify([['怪物・座標 x, z', '5051408', 1]]), 'apiList sends a coordinate the sheet turned into a number as plain digits, marked for splitting');
+  sh.g.rows[3][5] = '';
   const r = ctx.apiDecide(3, 'R0002', '核准', '清楚');
   check(r.ok && sh.g.rows[2][10] === '核准' && sh.g.rows[2][11] === '審核：rev｜清楚' && sh.g.rows[2][12] === '', 'apiDecide sets status and note only');
   const r2 = ctx.apiDecide(3, 'R0002', '退回', '');
@@ -52,7 +57,7 @@ const rows = () => [HDR,
     ['2026/11/02 9:10', '', '', '物品', '', 'Health Potion I', 'Shop', 'https://drive.google.com/open?id=Q1', 'R0010', '待審核', '', ''],
     ['2026/11/02 9:20', '', '', '技能', '', '', '', 'https://drive.google.com/open?id=Q2', 'R0011', '待審核', '', '']]);
   sh.g.rows[2][7] = 'Combinaison Brutale';
-  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@gmail.com' }) },
+  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@example.test' }) },
     SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh }), flush() {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'review.gs'), 'utf8')
@@ -184,7 +189,7 @@ const rows = () => [HDR,
   const sh = fakeSheet([HDR.concat(['回報者・遊戲內暱稱']),
     ['2026/11/01 0:20', '1', 'Young Spider', '怪物', '3', '', 'x', 'R0001', '', '', '核准', '', '已上線 x', ''],
     ['2026/11/01 1:00', '1', 'Albal', '怪物', '8', '', 'x', 'R0002', '', '', '待審核', '', '', 'Kirito_TW'],
-    ['2026/11/2 9:05', '2', 'Hidden Well', '地點', '', '', 'x', 'R0003', '', '', '核准', '審核：someone@gmail.com｜ok', '處理中…', ''],
+    ['2026/11/2 9:05', '2', 'Hidden Well', '地點', '', '', 'x', 'R0003', '', '', '核准', '審核：someone@example.test｜ok', '處理中…', ''],
     ['2026/10/01 1:00', '1', 'Old', '物品', '', '', 'x', 'R0004', '', '', '退回', '', '已退回，不會上線 2026-10-01', ''],
     ['2026/10/30 1:00', '1', 'Bad shot', '物品', '', '', 'x', 'R0005', '', '', '退回', '審核：a@b.c｜看不清楚', '已退回，不會上線 2026-10-31', ''],
     ['2026/11/01 2:00', '1', 'My map', '探索地圖', '', '', '', 'R0006', '', '', '核准', '', '已送去合併 2026-11-01', ''],
@@ -207,7 +212,7 @@ const rows = () => [HDR,
   check(JSON.stringify(L[0]) === JSON.stringify({ id: 'R0002', type: 'monster', floor: 1, date: '2026-11-01 01:00', status: 'pending' }) && L[1].date === '2026-11-02 09:05' && L[2].rdate === '2026-10-31',
     'each entry has only id, type, floor, submit time and status (plus the rejection date)');
   const txt = JSON.stringify(L);
-  check(!/Albal|Kirito|someone|gmail|看不清楚|Bad shot/.test(txt), 'no names, nicknames, review notes or reviewer accounts are published');
+  check(!/Albal|Kirito|someone|example\.test|看不清楚|Bad shot/.test(txt), 'no names, nicknames, review notes or reviewer accounts are published');
   ctx.syncPending_();
   const body = puts.length === 1 ? Buffer.from(puts[0].content, 'base64').toString() : '';
   const m = body.match(/window\.SAO_PENDING = ([\s\S]*);\n$/);
@@ -296,7 +301,12 @@ const rows = () => [HDR,
 // ---- 個資：程式寫入 GitHub 的提交用代用身分，公開的審核備註不含審核員帳號（站長 2026-12-10；PD_STOPGAP_v2 M01／M03）----
 // 帳號全部是假的（example.test／example.org），不用真的帳號。
 {
-  const COMMIT = JSON.stringify({ name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' });
+  // 提交身分也用假的（GPT 審查 2026-12-12）：測試時把程式的 COMMIT_ID 換成假身分，確認寫入都用它；正式值只檢查格式（GitHub noreply）
+  const COMMIT_RE = /^const COMMIT_ID = \{ name: '[^']+', email: '[^']+' \};$/m;
+  const COMMIT = JSON.stringify({ name: 'Test Bot', email: 'test.bot@example.test' });
+  const SRC_FAKE_ID = fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8').replace(COMMIT_RE, "const COMMIT_ID = { name: 'Test Bot', email: 'test.bot@example.test' };");
+  check(COMMIT_RE.test(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8')) && /^const COMMIT_ID = \{ name: '[^']+', email: '\d+\+[^@']+@users\.noreply\.github\.com' \};$/m.test(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8')),
+    'PD: the real commit identity in apps-script.gs is a GitHub noreply address (test replaces it with a fake one)');
   const EDITORS = ['alice.rev@example.test', 'bob_r@example.org', 'chen@example.test'], OWNER = 'Owner.X@example.test';
   const BANNED = ['alice.rev', 'bob_r', 'owner.x', '@example.test', '@example.org'];
   const HP = ['時間戳記', '回報種類', '怪物・樓層', '怪物・名稱', '怪物・等級', '截圖', '回報編號', '截圖預覽', '內容摘要', '狀態', '審核備註', '處理結果'];
@@ -348,7 +358,7 @@ const rows = () => [HDR,
         return resp(201, { commit: { sha: 'c0ffee1234' } });
       } } };
     vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + `
+    vm.runInContext(SRC_FAKE_ID + `
       this.publishRow_=publishRow_;this.putFile_=putFile_;this.upsertReport_=upsertReport_;this.publicReview_=publicReview_;this.resumeTriggers=resumeTriggers;this.buildReports_=buildReports_;
       imageBlob_=function(){return{ext:'jpg',blob:{getBytes:function(){return[]}}}};syncPending_=function(){};decorateRow_=function(){};`, ctx);
     const run = () => ctx.publishRow_(sh, 2);
@@ -363,7 +373,7 @@ const rows = () => [HDR,
   {
     const h = harness({ note: '審核：alice.rev' }); h.run();
     check(h.gh.puts.length === 2 && h.gh.puts.every(p => JSON.stringify(p.body.author) === COMMIT && JSON.stringify(p.body.committer) === COMMIT),
-      'PD: the screenshot and reports.js commits use Cheng-1001 with the GitHub noreply email (never the account email)');
+      'PD: the screenshot and reports.js commits use the COMMIT_ID identity (a fake one in this test), never the account email');
   }
   // (2) 從 publishRow_ 到最後寫入 reports.js 的內容（整合）
   const pub = (note, want, label) => {
