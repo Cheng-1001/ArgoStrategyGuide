@@ -117,19 +117,20 @@ function siteIndexBuilder(){
   Object.keys(W.SAO23_ITEMS||{}).forEach(function(k){add("物品",0,k,[k])});
   [W.SAO_EQUIP||[],W.SAO_PROPS||[]].forEach(function(L){L.forEach(function(e){if(Array.isArray(e)&&e[1])add("物品",0,e[1],[e[1]])})});
   (Z.items||[]).forEach(function(z){if(z&&z.zh)add("物品",0,lab(z.zh,z.en||z.fr||""),[z.zh,z.en,z.fr])});
-  var R=W.SAO_RECIPES||{};Object.keys(R).forEach(function(key){var m=String(key).match(/^(\d+)\|(.*)$/),f=m?+m[1]:1,npc=m?m[2]:key;(R[key]||[]).forEach(function(r){if(Array.isArray(r)&&r[1])add("配方",f,r[1]+"（"+(npcs[npc]||npc)+"）",[r[1]])})});
+  var R=W.SAO_RECIPES||{};Object.keys(R).forEach(function(key){var o=R[key]||{},m=String(key).match(/^(\d+)\|(.*)$/),f=+o.floor||(m?+m[1]:1),npc=m?m[2]:key;(Array.isArray(o)?o:o.items||[]).forEach(function(r){if(Array.isArray(r)&&r[1])add("配方",f,r[1]+"（"+(npcs[npc]||npc)+"）",[r[1]])})});
   var Q=W.SAO_MAINQ||{};Object.keys(Q).forEach(function(f){(Q[f]||[]).forEach(function(q){if(!q||!q.t)return;var z=zq[q.t];add("任務",f,lab(z&&z.zh,q.t),[q.t,q.wen,z&&z.zh,q.aka||[]])})});
-  (S.QUESTS||[]).forEach(function(q){if(!q||!q.title)return;var z=zq[q.title];add("任務",1,lab(z&&z.zh,q.title),[q.title,z&&z.zh])});
+  (S.QUESTS||[]).forEach(function(q){if(!q)return;if(q.title){var z=zq[q.title];add("任務",1,lab(z&&z.zh,q.title),[q.title,z&&z.zh])}else if(q.npc)add("任務",1,"支線（"+(npcs[q.npc]||q.npc)+"）",[q.npc,npcs[q.npc]])});
   [2,3].forEach(function(f){((S23[f]||{}).quests||[]).forEach(function(q){if(q&&q.title)add("任務",f,q.title,[q.title,q.en])})});
   return out;
 }
 function cleanRows(rows){if(!Array.isArray(rows))return[];var ok={"怪物":1,"物品":1,"地點":1,"NPC":1,"配方":1,"任務":1},a=[];
   for(var i=0;i<rows.length&&a.length<40000;i++){var r=rows[i];if(!r||!ok[r.k]||typeof r.t!=="string"||!Array.isArray(r.n))continue;
-    a.push({k:r.k,f:+r.f||0,t:r.t.slice(0,200),n:r.n.filter(function(s){return typeof s==="string"}).slice(0,20).map(nz),x:typeof r.x==="number"?r.x:null,z:typeof r.z==="number"?r.z:null})}return a}
+    a.push({k:r.k,f:+r.f||0,t:r.t.slice(0,200),n:r.n.filter(function(s){return typeof s==="string"}).slice(0,20).map(nz),x:typeof r.x==="number"&&isFinite(r.x)?r.x:null,z:typeof r.z==="number"&&isFinite(r.z)?r.z:null})}return a}
 function loadSiteIndex(){var v=Date.now(),fr=document.createElement("iframe");
   fr.setAttribute("sandbox","allow-scripts");fr.setAttribute("aria-hidden","true");fr.id="siteIdx";fr.style.display="none";
-  fr.srcdoc='<!doctype html><meta charset="utf-8">'+SITE_FILES.map(function(f){return'<script src="'+esc(SITE+f+"?_="+v)+'"><\/script>'}).join("")
-    +'<script>try{parent.postMessage({sao:"idx",rows:('+siteIndexBuilder.toString()+')()},"*")}catch(e){parent.postMessage({sao:"idx-err",m:String(e&&e.message||e)},"*")}<\/script>';
+  // 每個檔案都要讀到才算數：少一個檔案時比對結果會漏，寧可寫明讀不到哪個檔
+  fr.srcdoc='<!doctype html><meta charset="utf-8"><script>var __bad=[]<\/script>'+SITE_FILES.map(function(f){return'<script src="'+esc(SITE+f+"?_="+v)+'" onerror="__bad.push(&quot;'+esc(f)+'&quot;)"><\/script>'}).join("")
+    +'<script>try{if(__bad.length)throw new Error("讀不到 "+__bad.join("、"));parent.postMessage({sao:"idx",rows:('+siteIndexBuilder.toString()+')()},"*")}catch(e){parent.postMessage({sao:"idx-err",m:String(e&&e.message||e)},"*")}<\/script>';
   var done=function(st,rows,why){if(IDX.state!=="loading")return;IDX={state:st,rows:rows||[],why:why||""};window.removeEventListener("message",onMsg);fr.remove();refreshDup()};
   var onMsg=function(e){if(e.source!==fr.contentWindow||!e.data)return;if(e.data.sao==="idx"){var rows=cleanRows(e.data.rows);rows.length?done("ok",rows):done("err",[],"網站資料是空的")}else if(e.data.sao==="idx-err")done("err",[],String(e.data.m).slice(0,120))};
   window.addEventListener("message",onMsg);setTimeout(function(){done("err",[],"30 秒內沒有讀到")},30000);document.body.appendChild(fr)}
