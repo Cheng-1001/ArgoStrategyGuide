@@ -42,7 +42,10 @@ function apiList() {
   try { sh = sheet_(); } catch (e) {
     return { me: me, error: '打不開審核試算表：' + e.message + '\n\n請確認你是「Aincrad 查詢工具・回報審核」試算表的編輯者。' };
   }
-  const vals = sh.getDataRange().getDisplayValues();
+  const dr = sh.getDataRange();
+  const vals = dr.getDisplayValues();
+  // 試算表把「505,1408」當成千位分隔存成數字時，顯示值可能是 5051408 或 5,051,408：座標欄是數字就改送純數字，並標記（第 3 欄 1），審核頁才知道要拆
+  const raws = dr.getValues();
   const hdr = vals[0];
   const hn = x => String(x == null ? '' : x).replace(/[\s\u3000]+/g, '').replace(/[·･‧•⋅]/g, '・');   // 忽略空白和中點寫法
   const ix = n => hdr.findIndex(x => hn(x) === hn(n));
@@ -56,8 +59,9 @@ function apiList() {
     const fields = [];
     hdr.forEach((h, i) => {
       if (!h || i === 0 || skip.indexOf(hn(h)) >= 0) return;
-      const x = String(v[i]).trim();
-      if (x && x !== '不確定') fields.push([String(h).trim(), x]);
+      const x = String(v[i]).trim(), rv = raws[r] && raws[r][i];
+      if (/座標/.test(h) && typeof rv === 'number' && Number.isInteger(rv)) fields.push([String(h).trim(), String(rv), 1]);
+      else if (x && x !== '不確定') fields.push([String(h).trim(), x]);
     });
     items.push({
       row: r + 1, id: id, time: v[0], type: v[ix(H.TYPE)], floor: first(v, HEAD_FLOOR, H.FLOOR) || (v[ix(H.TYPE)] === '探索地圖' ? '1' : ''),
