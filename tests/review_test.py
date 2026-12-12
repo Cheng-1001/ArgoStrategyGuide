@@ -148,6 +148,32 @@ with sync_playwright() as p:
     check(pg.evaluate("__calls.filter(c=>c[0]==='apiDecide').length") == 0 and pg.title() == "review", "no decision was sent and the page was not changed")
     check(not errs, "no page errors (fake site)" + ("" if not errs else ": " + errs[0]))
     pg.close()
+    # coordinates the spreadsheet turned into one number ("505,1408" -> 5051408): split by the floor's map frame
+    OLD = [it(2, "R0201", "地點", 1, "Glued", [["地點・座標 x, z", "5051408"]]), it(3, "R0202", "地點", 1, "Two ways", [["地點・座標 x, z", "1234567"]]),
+           it(4, "R0203", "怪物", 3, "Treant", [["怪物・座標 x, z", "374281"]]), it(5, "R0204", "怪物", 2, "Neg", [["怪物・座標 x, z", "-521196"]]),
+           it(6, "R0205", "地點", 1, "Normal", [["地點・座標 x, z", "505, 1408"]])]
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("https://cheng-1001.github.io/**", serve(ROOT))
+    pg.set_content(page_html(OLD)); pg.wait_for_timeout(300)
+    def card(nm):
+        pg.click('.qi:has-text("%s")' % nm); pg.wait_for_timeout(150)
+        return (pg.inner_text(".cnote") if pg.locator(".cnote").count() else ""), pg.locator(".map i").count()
+    t, n = card("Glued")
+    left = pg.evaluate("parseFloat(document.querySelector('.map i').style.left)") if n else None
+    check("5051408" in t and "X 505・Z 1408" in t and "推測" in t and n == 1 and abs(left - (505 - 70) / 4980 * 100) < 0.01,
+          f"5051408 on floor 1 is read as X 505, Z 1408 (marked as a guess) and put on the map ({t} / left {left})")
+    if OUT: pg.screenshot(path=os.path.join(OUT, "review_oldcoord.png"))
+    t, n = card("Two ways")
+    check("X 123・Z 4567" in t and "X 1234・Z 567" in t and n == 0, f"a number that splits two ways lists both and is not put on the map ({t})")
+    t, n = card("Treant")
+    check("X 374・Z 281" in t, f"floor 3 uses its own frame ({t})")
+    t, n = card("Neg")
+    check("X -521・Z 196" in t, f"a negative X is kept ({t})")
+    t, n = card("Normal")
+    check(t == "" and n == 1, "an ordinary 'X, Z' answer shows no note")
+    check(not errs, "no page errors (old coordinates)" + ("" if not errs else ": " + errs[0]))
+    pg.close()
     # the site can't be read: only the sheet is compared, and the card says why
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))

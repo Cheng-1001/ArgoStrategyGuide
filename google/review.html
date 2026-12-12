@@ -53,6 +53,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;overflow-wrap:anywhere;whit
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:12px;white-space:pre-line}
 kbd{font:11.5px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel2)}
+.cnote{background:var(--warnbg);color:#5c4400;border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
 .dup{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2);font-size:13px;display:flex;flex-direction:column;gap:6px}
 .dup h3{margin:0;font-size:13.5px}
 .dup ul{margin:0;padding-left:18px}
@@ -144,7 +145,7 @@ function dupFind(x){var me=nz(x.name),fl=String(x.floor||""),c=coords(x);var she
   if(IDX.state==="ok"&&kinds.length)IDX.rows.forEach(function(r){if(kinds.indexOf(r.k)<0)return;if(fl&&r.f&&String(r.f)!==fl)return;
     var ex=r.n.indexOf(me)>=0,nr=!ex&&r.n.some(function(n){return near(me,n)});if(!ex&&!nr)return;var key=r.k+"|"+r.f+"|"+r.t;if(seen[key])return;seen[key]=1;site.push({r:r,ex:ex?1:0})});
   site.sort(function(a,b){return b.ex-a.ex});
-  if(IDX.state==="ok"&&c&&x.type==="地點")IDX.rows.forEach(function(r){if(r.x==null||r.z==null||(r.k!=="地點"&&r.k!=="NPC"))return;if(fl&&r.f&&String(r.f)!==fl)return;var d=Math.round(Math.sqrt(Math.pow(r.x-c.x,2)+Math.pow(r.z-c.z,2)));if(d<=30)close.push({r:r,d:d})});
+  if(IDX.state==="ok"&&c&&c.x!=null&&x.type==="地點")IDX.rows.forEach(function(r){if(r.x==null||r.z==null||(r.k!=="地點"&&r.k!=="NPC"))return;if(fl&&r.f&&String(r.f)!==fl)return;var d=Math.round(Math.sqrt(Math.pow(r.x-c.x,2)+Math.pow(r.z-c.z,2)));if(d<=30)close.push({r:r,d:d})});
   close.sort(function(a,b){return a.d-b.d});
   return{sheet:sheet.slice(0,8),site:site.slice(0,8),close:close.slice(0,6),siteMore:site.length>8}}
 function siteLink(r,x){return SITE+"#f"+encodeURIComponent(r.f||x.floor||1)+"-"+(KIND_TAB[r.k]||"map")}
@@ -155,7 +156,7 @@ function dupHTML(x){var d=dupFind(x),h=[];
   var st=IDX.state==="loading"?'<span class="muted">網站資料載入中…</span>':IDX.state==="err"?'<span class="muted">讀不到網站資料，只比對了試算表（'+esc(IDX.why)+'）</span>':null;
   if(!(DUP_KINDS[x.type]||[]).length)h.push('<div class="muted">這個種類不比對網站資料。</div>');
   else h.push('<div><div class="muted">網站目前的資料</div>'+(st||(d.site.length?'<ul>'+d.site.map(function(s){return'<li>'+(s.ex?'<span class="ex">同名</span> ':'名稱相近 ')+'<span class="k">'+esc(s.r.k)+'</span><a href="'+esc(siteLink(s.r,x))+'" target="_blank" rel="noopener">'+esc(s.r.t)+'</a>'+(s.r.f?'（第 '+s.r.f+' 層）':'')+'</li>'}).join("")+(d.siteMore?'<li class="muted">還有更多，只列前 8 筆</li>':'')+'</ul>':'<span class="muted">沒有</span>'))+'</div>');
-  if(x.type==="地點"&&IDX.state==="ok"&&coords(x))h.push('<div><div class="muted">網站上這個座標 30 格內已有</div>'+(d.close.length?'<ul>'+d.close.map(function(s){return'<li><span class="k">'+esc(s.r.k)+'</span><a href="'+esc(siteLink(s.r,x))+'" target="_blank" rel="noopener">'+esc(s.r.t)+'</a>（約 '+s.d+' 格，X '+s.r.x+' Z '+s.r.z+'）</li>'}).join("")+'</ul>':'<span class="muted">沒有</span>')+'</div>');
+  if(x.type==="地點"&&IDX.state==="ok"&&(coords(x)||{}).x!=null)h.push('<div><div class="muted">網站上這個座標 30 格內已有</div>'+(d.close.length?'<ul>'+d.close.map(function(s){return'<li><span class="k">'+esc(s.r.k)+'</span><a href="'+esc(siteLink(s.r,x))+'" target="_blank" rel="noopener">'+esc(s.r.t)+'</a>（約 '+s.d+' 格，X '+s.r.x+' Z '+s.r.z+'）</li>'}).join("")+'</ul>':'<span class="muted">沒有</span>')+'</div>');
   h.push('<div class="muted">只比對名稱（地點另比對座標附近）；有同名不代表一定重複，請看內容再決定。</div>');
   return h.join("")}
 function refreshDup(){var el=$("dup");if(!el||!S.list)return;var x=S.list.filter(function(y){return y.id===S.cur})[0];if(x)fillDup(x)}
@@ -174,7 +175,20 @@ function filtered(){var a=S.items.filter(function(x){return(S.view==="wait"?pend
   var t=function(x){return x.row};
   a.sort(function(x,y){if(S.view==="done")return t(y)-t(x);if(S.sort==="new")return t(y)-t(x);if(S.sort==="old")return t(x)-t(y);
     var px=PRI[x.type]===0?0:1,py=PRI[y.type]===0?0:1;return px-py||t(x)-t(y)});return a}
-function coords(x){for(var i=0;i<x.fields.length;i++){if(/座標/.test(x.fields[i][0])){var m=x.fields[i][1].match(/(-?\d+)[^\d-]+(-?\d+)/);if(m)return{x:+m[1],z:+m[2]}}}return null}
+// 各層地圖範圍（和網站相同的座標框）：拆舊寫法時用
+var FRAMES={1:{x0:70,z0:70,size:4980},2:{x0:-1062,z0:-1062,size:2124},3:{x0:-253,z0:-79,size:1700}};
+// 試算表會把「505,1408」的逗號當成千位分隔、轉成數字 5051408（R0019～R0025）。只有一串數字時，
+// 試每一種拆法，留下 X、Z 都在這一層地圖範圍內的；剛好一種就用它（標成推測），多種就全部列出、不標地圖。
+function splitDigits(raw,floor){var m=String(raw).trim().match(/^(-?)(\d{2,})$/);if(!m)return null;
+  var fr=floor&&FRAMES[floor]?[FRAMES[floor]]:Object.keys(FRAMES).map(function(k){return FRAMES[k]}),d=m[2],out=[];
+  for(var i=1;i<d.length;i++){var a=d.slice(0,i),b=d.slice(i);if((a.length>1&&a[0]==="0")||(b.length>1&&b[0]==="0"))continue;
+    var x=+(m[1]+a),z=+b;if(fr.some(function(f){return x>=f.x0&&x<=f.x0+f.size&&z>=f.z0&&z<=f.z0+f.size}))out.push([x,z])}
+  return out}
+function coords(x){for(var i=0;i<x.fields.length;i++){if(/座標/.test(x.fields[i][0])){var raw=x.fields[i][1],m=String(raw).match(/(-?\d+)[^\d-]+(-?\d+)/);if(m)return{x:+m[1],z:+m[2]};
+  var c=splitDigits(raw,x.floor);if(c&&c.length===1)return{x:c[0][0],z:c[0][1],raw:String(raw).trim(),guess:1};if(c&&c.length)return{raw:String(raw).trim(),cand:c}}}return null}
+function coordNote(c,x){if(!c||!c.raw)return"";var why="原文「"+esc(c.raw)+"」是一串數字：試算表常把「X,Z」的逗號當成千位分隔，轉成了數字。";
+  return'<div class="cnote">'+why+(c.guess?"依"+(x.floor?"第 "+esc(x.floor)+" 層":"各層")+"地圖範圍只有一種拆法：<b>X "+c.x+"・Z "+c.z+"</b>（推測，請對照截圖）。"
+    :"可能是 "+c.cand.map(function(p){return"X "+p[0]+"・Z "+p[1]}).join("、")+"，請對照截圖；地圖不標位置。")+'</div>'}
 function label(h){return String(h).replace(/^(怪物|物品|地點|配方|任務|技能|探索地圖|建議)・/,"")}
 function render(){
   var base=S.items.filter(function(x){return S.view==="wait"?pending(x):!pending(x)});
@@ -199,7 +213,8 @@ function renderCard(a){S.list=a;
   var i=a.findIndex(function(x){return x.id===S.cur}),x=a[i];var c=coords(x),mp=MAPS[x.floor];
   var dl=x.fields.map(function(f){return"<dt>"+esc(label(f[0]))+"</dt><dd>"+esc(f[1])+"</dd>"}).join("")||'<dt>內容</dt><dd class="muted">玩家只填了名稱</dd>';
   var map="";
-  if(c&&mp){var px=(c.x-mp.x0)/mp.size*100,pz=(c.z-mp.x0)/mp.size*100;map='<div><div class="muted" style="margin-bottom:4px">位置</div><div class="map"><img src="'+mp.img+'" alt="第 '+esc(x.floor)+' 層地圖"><i style="left:'+px+'%;top:'+pz+'%"></i><span>X '+c.x+' · Z '+c.z+'</span></div></div>'}
+  if(c&&c.x!=null&&mp){var px=(c.x-mp.x0)/mp.size*100,pz=(c.z-mp.x0)/mp.size*100;map='<div><div class="muted" style="margin-bottom:4px">位置</div><div class="map"><img src="'+mp.img+'" alt="第 '+esc(x.floor)+' 層地圖"><i style="left:'+px+'%;top:'+pz+'%"></i><span>X '+c.x+' · Z '+c.z+(c.guess?'（推測）':'')+'</span></div></div>'}
+  map=coordNote(c,x)+map;
   var wait=pending(x);
   $("card").innerHTML='<div class="ctop"><span style="font-size:24px">'+(ICON[x.type]||"❔")+'</span><h2>'+esc(x.name)+'</h2><span class="badge">'+esc(x.type)+'</span><span class="badge">'+flTxt(x)+'</span><span class="badge">'+esc(x.id)+'</span>'
     +(wait?(PRI[x.type]===0?'<span class="pri">優先</span>':""):'<span class="st '+stCls(x.status)+'">'+esc(x.status)+'</span>')+'<span class="muted">'+esc(x.time)+'</span></div>'
