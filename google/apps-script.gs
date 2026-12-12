@@ -63,8 +63,8 @@ const NEW_TYPES = ['配方', '任務追蹤', '技能', '探索地圖', '建議']
 const NICK_HELP = '選填。填了會顯示在網站上，表示這筆資料是你提供的（上傳探索地圖時也會列在貢獻名單上）；不想公開就留空。請不要填 Google 帳號或真實姓名。';
 const JMAP_OLD_NAME = '探索地圖・貢獻者名稱';   // 2026-11-02 加、2026-11-03 刪（和暱稱重複）；upgradeForm 會刪掉，試算表的舊欄位和資料保留
 const NUM = () => FormApp.createTextValidation().requireWholeNumber().setHelpText('只填數字').build();
-/** 座標題（4 題，題目名稱不變）：只收 X、Z 兩個整數，中間用逗號、頓號或空白隔開（2026-12-12 站長：R0023～R0025 打成「5051408」）。
- *  打成一串數字、多填高度 Y、填文字都會在送出前擋下。網站和審核頁都取前兩個數字當 X、Z，這個格式兩邊都讀得對。 */
+/** 座標題（4 題，題目名稱不變）：只收 X、Z 兩個整數，中間用逗號、頓號或空白隔開（2026-12-12 站長）。
+ *  多填高度 Y、填文字會在送出前擋下。玩家填對的「505,1408」仍會被試算表轉成數字 5051408，由 keepCoordText_ 寫回原文。網站和審核頁都取前兩個數字當 X、Z，這個格式兩邊都讀得對。 */
 const COORD_TITLES = ['怪物・座標 x, z', '物品・座標 x, z', '地點・座標 x, z', '任務・座標 x, z'];
 const COORD_RE = '^\\s*-?\\d+\\s*(?:[,，、]\\s*|\\s+)-?\\d+\\s*$';
 const COORD_VAL = () => FormApp.createTextValidation().requireTextMatchesPattern(COORD_RE)
@@ -440,6 +440,7 @@ function onReportSubmit(e) {
   const col = headers_(sh);
   sh.getRange(row, col[CFG.C_ID]).setValue('R' + String(row - 1).padStart(4, '0'));
   sh.getRange(row, col[CFG.C_STATUS]).setValue('待審核');
+  try { keepCoordText_(sh, row); } catch (err) { console.warn('keepCoordText_: ' + err.message); }
   if (col[CFG.C_PREVIEW]) { try { decorateRow_(sh, row); } catch (err) { console.warn('decorateRow_: ' + err.message); } }
   // 探索地圖不用人工審核：審核員看不出 zip 裡是哪個世界，真正的檢查是 tools/jm_merge.py 和網站地圖的比對
   if (CFG.TYPES[String(sh.getRange(row, col[CFG.Q_TYPE]).getValue()).trim()] === 'jmap') {
@@ -448,6 +449,28 @@ function onReportSubmit(e) {
     publishRow_(sh, row);
   }
   syncPending_();
+}
+
+/** 座標題寫回玩家打的原文（2026-12-12 站長）：試算表收到「505,1408」會把逗號當成千位分隔、存成數字 5051408（R0019～R0025）。
+ *  只處理被轉成數字的座標格：依時間戳記（前後 5 秒）找表單裡的回答，把數字以外的字拿掉後和儲存格相同才算同一份；
+ *  找到的回答都寫一樣的原文才寫回（先把那一格設成純文字）。找不到、對不上、有兩種寫法就不動，審核頁仍會推測拆法。 */
+function keepCoordText_(sh, row) {
+  const hdr = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const cols = COORD_TITLES.map(t => [t, hdr.findIndex(h => hn_(h) === hn_(t)) + 1])
+    .filter(x => x[1] > 0 && typeof sh.getRange(row, x[1]).getValue() === 'number');
+  if (!cols.length) return;
+  const ts = sh.getRange(row, 1).getValue();
+  if (Object.prototype.toString.call(ts) !== '[object Date]') return;
+  const dig = v => String(v).replace(/[^\d-]/g, '');
+  const form = FormApp.openById(P().getProperty('FORM_ID'));
+  const ans = form.getResponses(new Date(ts.getTime() - 5000)).filter(r => Math.abs(r.getTimestamp().getTime() - ts.getTime()) <= 5000)
+    .map(r => { const o = {}; r.getItemResponses().forEach(ir => { o[hn_(ir.getItem().getTitle())] = String(ir.getResponse()); }); return o; });
+  cols.forEach(([t, c]) => {
+    const cell = sh.getRange(row, c), d = dig(cell.getValue());
+    const hit = ans.map(o => o[hn_(t)]).filter(a => a != null && dig(a) === d);
+    if (!hit.length || hit.some(a => a !== hit[0])) { console.warn('keepCoordText_：' + t + ' 找不到唯一的表單原文，維持原樣'); return; }
+    cell.setNumberFormat('@').setValue(hit[0].trim());
+  });
 }
 
 function onReviewEdit(e) {
