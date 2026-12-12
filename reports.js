@@ -657,5 +657,25 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：審核員"
+ },
+ {
+  "id": "R0024",
+  "type": "place",
+  "floor": 1,
+  "name": "托爾巴納",
+  "date": "2026-12-12",
+  "img": "reports/R0024.jpg",
+  "imgs": [
+   "reports/R0024.jpg"
+  ],
+  "raw": {
+   "地點・種類": "NPC",
+   "地點・座標 x, z": "3304,1645",
+   "地點・說明": "沒看到網站提供的武器商人",
+   "地點・在地下嗎": "地面",
+   "地點・NPC 類別": "武器鐵匠"
+  },
+  "source": "form",
+  "review": "審核：審核員｜座標錯誤"
  }
 ];
