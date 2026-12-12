@@ -525,5 +525,48 @@ const rows = () => [HDR,
   check(!/@gmail\.com/i.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')) && !/"審核：(?!審核員)/.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')),
     'reports.js publishes no reviewer account');
 }
+// ---- 2026-12-12：試算表把「505,1408」轉成數字 5051408，送出時從表單回答寫回原文 ----
+{
+  const H = ['時間戳記', '回報種類', '地點・名稱', '地點・座標 x, z', '任務・座標 x, z', '回報編號', '狀態', '審核備註', '處理結果'];
+  const T0 = new Date('2026-12-12T10:00:00Z');
+  const resp = (sec, ans) => ({ getTimestamp: () => new Date(T0.getTime() + sec * 1000),
+    getItemResponses: () => Object.keys(ans).map(k => ({ getItem: () => ({ getTitle: () => k }), getResponse: () => ans[k] })) });
+  const run = (cells, responses, opt = {}) => {
+    const g = { rows: [H, H.map(h => cells[h] ?? '')], fmt: {} };
+    const range = (r, c, nr = 1, nc = 1) => ({
+      getValue: () => g.rows[r - 1][c - 1] ?? '',
+      getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => g.rows[r - 1 + i][c - 1 + j] ?? '')),
+      setValue: v => { g.rows[r - 1][c - 1] = v; return range(r, c); },
+      setNumberFormat: f => { g.fmt[r + ',' + c] = f; return range(r, c); } });
+    const sh = { g, getRange: range, getLastColumn: () => H.length, getLastRow: () => g.rows.length };
+    let opened = 0;
+    const ctx = { console: { warn() {}, log() {} }, Logger: { log: () => {} },
+      PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'FORM_ID' ? 'F' : null }) },
+      FormApp: { openById: () => { opened++; if (opt.formFails) throw new Error('no access'); return { getResponses: d => responses.filter(x => x.getTimestamp() >= d) }; } } };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') +
+      '\nthis.onReportSubmit=onReportSubmit;decorateRow_=function(){};syncPending_=function(){};', ctx);
+    ctx.onReportSubmit({ range: { getSheet: () => sh, getRow: () => 2 } });
+    const v = n => g.rows[1][H.indexOf(n)];
+    return { v, fmt: n => g.fmt['2,' + (H.indexOf(n) + 1)], opened };
+  };
+  const C = '地點・座標 x, z', Q = '任務・座標 x, z';
+  let r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [resp(1, { [C]: '505,1408' })]);
+  check(r.v(C) === '505,1408' && r.fmt(C) === '@' && r.v('回報編號') === 'R0001', 'COORD: a coordinate the sheet turned into 5051408 is written back as the player typed it, as plain text');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: -521196 }, [resp(-2, { [C]: ' -521, 196 ' }), resp(30, { [C]: '1, 1' })]);
+  check(r.v(C) === '-521, 196', 'COORD: negative X works; a response outside 5 seconds is not used');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: '505, 1408' }, [resp(0, { [C]: '505, 1408' })]);
+  check(r.v(C) === '505, 1408' && r.opened === 0 && !r.fmt(C), 'COORD: a cell that is already text is left alone and the form is not opened');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [resp(0, { [C]: '505,1409' })]);
+  check(r.v(C) === 5051408 && !r.fmt(C), 'COORD: an answer whose digits differ from the cell is not written');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [resp(0, { [C]: '505,1408' }), resp(1, { [C]: '50,51408' })]);
+  check(r.v(C) === 5051408, 'COORD: two responses with the same digits but different text leave the cell unchanged');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, []);
+  check(r.v(C) === 5051408 && r.v('回報編號') === 'R0001' && r.v('狀態') === '待審核', 'COORD: no matching response leaves the cell unchanged and the report is still numbered');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [], { formFails: true });
+  check(r.v(C) === 5051408 && r.v('回報編號') === 'R0001' && r.v('狀態') === '待審核', 'COORD: if the form cannot be opened, submitting still works');
+  r = run({ '時間戳記': T0, '回報種類': '任務追蹤', [C]: '', [Q]: 33041645 }, [resp(0, { [Q]: '3304，1645' })]);
+  check(r.v(Q) === '3304，1645' && r.v(C) === '', 'COORD: the other coordinate questions are handled too; empty ones are skipped');
+}
 console.log('\n' + (fails ? fails + ' FAILED' : 'ALL PASSED'));
 process.exit(fails ? 1 : 0);
