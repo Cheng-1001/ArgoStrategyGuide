@@ -384,7 +384,7 @@ window.SAO_REPORTS = [
   "type": "place",
   "floor": 3,
   "name": "特里亞格",
-  "date": "2026-11-19",
+  "date": "2026-12-12",
   "img": "reports/R0023.jpg",
   "imgs": [
    "reports/R0023.jpg",
@@ -395,7 +395,7 @@ window.SAO_REPORTS = [
   ],
   "raw": {
    "地點・種類": "NPC",
-   "地點・座標 x, z": "5051408",
+   "地點・座標 x, z": "505,1408",
    "地點・在地下嗎": "地面",
    "地點・NPC 類別": "飾品商人"
   },
