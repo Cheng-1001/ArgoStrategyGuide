@@ -88,7 +88,7 @@ const rows = () => [HDR,
     const self = {
       _it: it, getTitle: () => it.title, getType: () => it.type, getIndex: () => list.indexOf(self),
       setTitle: v => { it.title = v; return self; }, setHelpText: v => { it.help = v; return self; }, setRequired: () => self,
-      setValidation: () => self, setChoiceValues: v => { it.choices = v.map(x => ({ getValue: () => x, getGotoPage: () => null })); return self; },
+      setValidation: v => { it.val = v; return self; }, setChoiceValues: v => { it.choices = v.map(x => ({ getValue: () => x, getGotoPage: () => null })); return self; },
       setGoToPage: pg => { it.goto = pg; return self; }, getChoices: () => it.choices, setChoices: c => { it.choices = c; return self; },
       createChoice: (v, pg) => ({ getValue: () => v, getGotoPage: () => pg }),
       asListItem: () => self, asPageBreakItem: () => self, asMultipleChoiceItem: () => self, asTextItem: () => self,
@@ -108,16 +108,17 @@ const rows = () => [HDR,
   };
   // the live form
   mk(T.TEXT, '樓層'); mk(T.TEXT, '名稱'); const type = mk(T.MULTIPLE_CHOICE, '回報種類');
-  const pMon = mk(T.PAGE_BREAK, '怪物'); mk(T.TEXT, '怪物・等級');
-  const pItem = mk(T.PAGE_BREAK, '物品'); mk(T.LIST, '物品・怎麼拿到的');
+  const pMon = mk(T.PAGE_BREAK, '怪物'); mk(T.TEXT, '怪物・等級'); mk(T.TEXT, '怪物・座標 x, z');
+  const pItem = mk(T.PAGE_BREAK, '物品'); mk(T.LIST, '物品・怎麼拿到的'); mk(T.TEXT, '物品・座標 x, z');
   const pPlace = mk(T.PAGE_BREAK, '地點'); mk(T.LIST, '地點・種類'); mk(T.TEXT, '地點・座標 x, z'); mk(T.PARAGRAPH_TEXT, '地點・說明');
   const pShot = mk(T.PAGE_BREAK, '截圖'); mk(T.FILE_UPLOAD, '截圖');
   type.setChoices([type.createChoice('怪物', pMon), type.createChoice('物品', pItem), type.createChoice('地點', pPlace)]);
   pItem.setGoToPage(pShot); pPlace.setGoToPage(pShot);
-  const val = { requireWholeNumber: () => val, requireNumberBetween: () => val, setHelpText: () => val, build: () => ({}) };
+  const mkVal = () => { const v = {}; const b = { requireWholeNumber: () => (v.kind = 'num', b), requireNumberBetween: () => (v.kind = 'between', b),
+    requireTextMatchesPattern: re => (v.kind = 'pattern', v.re = re, b), setHelpText: h => (v.help = h, b), build: () => v }; return b; };
   const puts = [];
   const ctx = { console, Logger: { log: () => {} }, PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'F' }) },
-    FormApp: { ItemType: T, PageNavigationType: { SUBMIT: 'SUBMIT' }, openById: () => form, createTextValidation: () => val },
+    FormApp: { ItemType: T, PageNavigationType: { SUBMIT: 'SUBMIT' }, openById: () => form, createTextValidation: mkVal },
     Utilities: { formatDate: () => '2026-11-02 10:00', base64Encode: x => Buffer.from(String(x)).toString('base64'), Charset: { UTF_8: 'UTF-8' } },
     UrlFetchApp: { fetch: (url, opt) => { if ((opt.method || '').toLowerCase() === 'put') { puts.push(JSON.parse(opt.payload)); return { getResponseCode: () => 200, getContentText: () => '{}' }; }
       return { getResponseCode: () => 404, getContentText: () => '' }; } } };
@@ -142,6 +143,19 @@ const rows = () => [HDR,
     && after('配方', 2) === '配方・樓層|配方・物品名稱' && after('任務追蹤', 2) === '任務・樓層|任務・標題' && after('技能', 1) === '技能・名稱'
     && after('建議', 1) === '建議・標題' && after('探索地圖', 1) === '探索地圖・說明' && !titles.includes('探索地圖・貢獻者名稱'),
     'each type page starts with its own floor / name questions (skills, suggestions, explored map: no floor; explored map has no separate contributor name — the page-1 nickname is used)');
+  // coordinate questions: same titles, a pattern that takes only X and Z
+  const coordQ = ['怪物・座標 x, z', '物品・座標 x, z', '地點・座標 x, z', '任務・座標 x, z'].map(q);
+  check(coordQ.every(c => c.val && c.val.kind === 'pattern' && /505, 1408/.test(c.val.help)),
+    'upgradeForm adds the X, Z format check to all 4 coordinate questions, titles unchanged (' + coordQ.map(c => c.val && c.val.kind).join(',') + ')');
+  const re = new RegExp(coordQ[0].val.re);
+  const good = { '505, 1408': [505, 1408], '505,1408': [505, 1408], '-160, 725': [-160, 725], '505，1408': [505, 1408], '505、1408': [505, 1408],
+    '505 1408': [505, 1408], ' 505 ,  -1408 ': [505, -1408], '-576 -288': [-576, -288] };
+  const bad = ['5051408', '505, 64, 1408', '505 64 1408', '已經有', '505', 'X 505 Z 1408', '505.5, 1408', '505, ', ', 1408', '505--1408', ''];
+  // the site (src/index.html normRep) and the review page (coords) both read the first two numbers like this
+  const siteRe = /(-?\d+)[^\d-]+(-?\d+)/;
+  check(Object.keys(good).every(s => re.test(s) && (m => m && +m[1] === good[s][0] && +m[2] === good[s][1])(s.match(siteRe))),
+    'accepted coordinates pass the check and are read as the right X and Z by the site and the review page');
+  check(bad.every(s => !re.test(s)), 'rejected: digits run together (5051408), a third number (Y), text, one number, decimals (' + bad.filter(s => re.test(s)).join(' | ') + ')');
   check(q('怪物・樓層').req && !q('物品・樓層').req && q('任務・樓層').req, 'floor is required except for items (shared items leave it empty)');
   const cfg = puts.length ? Buffer.from(puts[puts.length - 1].content, 'base64').toString() : '';
   const pre = (cfg.match(/"prefill": "([^"]+)"/) || [])[1] || '';
