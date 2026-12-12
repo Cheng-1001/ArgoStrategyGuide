@@ -634,5 +634,28 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：審核員"
+ },
+ {
+  "id": "R0043",
+  "type": "recipe",
+  "floor": 1,
+  "name": "Bracelet of ice",
+  "date": "2026-12-12",
+  "img": "reports/R0043.jpg",
+  "imgs": [
+   "reports/R0043.jpg"
+  ],
+  "raw": {
+   "配方・NPC": "Secret Ice Bracelet",
+   "配方・分類": "飾品",
+   "配方・材料": "Fragment of the Bear's Soul 3\nHard Glacial Hide",
+   "配方・費用 Col": "45",
+   "配方・製作時間（秒）": "60",
+   "配方・需求等級": "8",
+   "配方・稀有度": "史詩",
+   "配方・備註": "一般寒冰手環的強化版，座標：x:4214  z:1802"
+  },
+  "source": "form",
+  "review": "審核：審核員"
  }
 ];
