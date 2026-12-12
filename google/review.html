@@ -53,6 +53,14 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;overflow-wrap:anywhere;whit
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:12px;white-space:pre-line}
 kbd{font:11.5px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel2)}
+.cnote{background:var(--warnbg);color:#5c4400;border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.dup{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.dup h3{margin:0;font-size:13.5px}
+.dup ul{margin:0;padding-left:18px}
+.dup li{margin:2px 0;overflow-wrap:anywhere}
+.dup .k{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;margin-right:4px;background:var(--panel)}
+.dup .ex{color:var(--bad);font-weight:600}
+.dup button{border:0;background:none;color:#1f6fd1;padding:0;cursor:pointer;text-decoration:underline}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:grid;place-items:center;cursor:zoom-out}
 .zoom img{max-width:96vw;max-height:94vh}
 @media (max-width:860px){
@@ -87,6 +95,73 @@ var TYPES=["怪物","物品","地點","配方","任務追蹤","技能","探索�
 var SITE_TAB={"物品":"items","地點":"map","配方":"recipes","任務追蹤":"quests","技能":"classes","探索地圖":"map","建議":"feedback"};
 var S={items:[],view:"wait",type:"all",floor:"all",sort:"pri",cur:null,shotIdx:0,busy:false};
 var shotCache={};
+// ---- 已有同名資料的提示（2026-12-12 站長）：比對試算表裡的其他回報，和網站目前的資料（名稱；地點另比對座標附近）。
+// 網站資料在 sandbox iframe（只有 allow-scripts、沒有 allow-same-origin）裡載入並建立名稱清單，再用 postMessage 傳回來，
+// 網站的程式碼碰不到這個頁面（也就碰不到核准／退回）。傳回來的內容一律當資料處理、只用 esc() 顯示。
+var SITE=window.__SITE||"https://cheng-1001.github.io/ArgoStrategyGuide/";
+var SITE_FILES=["data.js","data23.js","npcs.js","zhnames.js","equip.js","props.js","mainq.js","recipes.js"];
+var IDX={state:"loading",rows:[],why:""};
+var KIND_TAB={"怪物":"monsters","物品":"items","地點":"map","NPC":"npcs","配方":"recipes","任務":"quests"};
+var DUP_KINDS={"怪物":["怪物"],"物品":["物品"],"地點":["地點","NPC"],"配方":["配方","物品"],"任務追蹤":["任務"]};
+function siteIndexBuilder(){
+  var W=window,out=[],Z=W.SAO_ZHNAMES||{},S=W.SAO||{},S23=(W.SAO23||{}).floors||{};
+  var num=function(v){return typeof v==="number"&&isFinite(v)?v:null};
+  var add=function(k,f,t,names,x,z){var n=[];(names||[]).forEach(function(v){[].concat(v).forEach(function(s){if(s!=null&&s!=="")n.push(String(s))})});if(n.length&&t!=null)out.push({k:k,f:+f||0,t:String(t),n:n,x:num(x),z:num(z)})};
+  var lab=function(zh,en){return zh&&zh!==en?zh+"（"+en+"）":en};
+  var mobsZh=Z.mobs||{},mobsBy=Z.mobsByName||{},places=Z.places||{},npcs=Z.npcs||{},npcEn=Z.npcEn||{},zq=Z.quests||{};
+  var mons=function(list,f){(list||[]).forEach(function(m){if(!m||!m.name)return;var zh=(f===1&&m.num&&mobsZh[m.num])||mobsBy[m.name]||"";add("怪物",f,lab(zh,m.name),[m.name,zh,m.aka||[]])})};
+  mons(S.M,1);[2,3].forEach(function(f){mons((S23[f]||{}).M,f)});
+  var plc=function(list,f){(list||[]).forEach(function(p){if(!p||!p.n)return;var zh=places[p.n]||p.zh||"";add("地點",f,lab(zh,p.n),[p.n,zh,p.zh,p.tp,p.old||[],typeof p.csrc==="string"?p.csrc:""],p.x,p.z)})};
+  plc(S.TOWNS,1);plc(S.SPOTS,1);[2,3].forEach(function(f){var F=S23[f]||{};plc(F.towns,f);plc(F.spots,f)});
+  var N=W.SAO_NPCS||{};Object.keys(N).forEach(function(f){(N[f]||[]).forEach(function(r){if(!Array.isArray(r)||!r[1])return;add("NPC",f,lab(npcs[r[1]],r[1]),[r[1],npcs[r[1]],npcEn[r[1]]],r[2],r[3])})});
+  Object.keys(S.ITEMS||{}).forEach(function(k){add("物品",0,k,[k])});
+  Object.keys(W.SAO23_ITEMS||{}).forEach(function(k){add("物品",0,k,[k])});
+  [W.SAO_EQUIP||[],W.SAO_PROPS||[]].forEach(function(L){L.forEach(function(e){if(Array.isArray(e)&&e[1])add("物品",0,e[1],[e[1]])})});
+  (Z.items||[]).forEach(function(z){if(z&&z.zh)add("物品",0,lab(z.zh,z.en||z.fr||""),[z.zh,z.en,z.fr])});
+  var R=W.SAO_RECIPES||{};Object.keys(R).forEach(function(key){var o=R[key]||{},m=String(key).match(/^(\d+)\|(.*)$/),f=+o.floor||(m?+m[1]:1),npc=m?m[2]:key;(Array.isArray(o)?o:o.items||[]).forEach(function(r){if(Array.isArray(r)&&r[1])add("配方",f,r[1]+"（"+(npcs[npc]||npc)+"）",[r[1]])})});
+  var Q=W.SAO_MAINQ||{};Object.keys(Q).forEach(function(f){(Q[f]||[]).forEach(function(q){if(!q||!q.t)return;var z=zq[q.t];add("任務",f,lab(z&&z.zh,q.t),[q.t,q.wen,z&&z.zh,q.aka||[]])})});
+  (S.QUESTS||[]).forEach(function(q){if(!q)return;if(q.title){var z=zq[q.title];add("任務",1,lab(z&&z.zh,q.title),[q.title,z&&z.zh])}else if(q.npc)add("任務",1,"支線（"+(npcs[q.npc]||q.npc)+"）",[q.npc,npcs[q.npc]])});
+  [2,3].forEach(function(f){((S23[f]||{}).quests||[]).forEach(function(q){if(q&&q.title)add("任務",f,q.title,[q.title,q.en])})});
+  return out;
+}
+function cleanRows(rows){if(!Array.isArray(rows))return[];var ok={"怪物":1,"物品":1,"地點":1,"NPC":1,"配方":1,"任務":1},a=[];
+  for(var i=0;i<rows.length&&a.length<40000;i++){var r=rows[i];if(!r||!ok[r.k]||typeof r.t!=="string"||!Array.isArray(r.n))continue;
+    a.push({k:r.k,f:isFinite(+r.f)?+r.f||0:0,t:r.t.slice(0,200),n:r.n.filter(function(s){return typeof s==="string"}).slice(0,20).map(nz),x:typeof r.x==="number"&&isFinite(r.x)?r.x:null,z:typeof r.z==="number"&&isFinite(r.z)?r.z:null})}return a}
+function loadSiteIndex(){var v=Date.now(),fr=document.createElement("iframe");
+  fr.setAttribute("sandbox","allow-scripts");fr.setAttribute("aria-hidden","true");fr.id="siteIdx";fr.style.display="none";
+  // 每個檔案都要讀到才算數：少一個檔案時比對結果會漏，寧可寫明讀不到哪個檔
+  fr.srcdoc='<!doctype html><meta charset="utf-8"><script>var __bad=[]<\/script>'+SITE_FILES.map(function(f){return'<script src="'+esc(SITE+f+"?_="+v)+'" onerror="__bad.push(&quot;'+esc(f)+'&quot;)"><\/script>'}).join("")
+    +'<script>try{if(__bad.length)throw new Error("讀不到 "+__bad.join("、"));parent.postMessage({sao:"idx",rows:('+siteIndexBuilder.toString()+')()},"*")}catch(e){parent.postMessage({sao:"idx-err",m:String(e&&e.message||e)},"*")}<\/script>';
+  var done=function(st,rows,why){if(IDX.state!=="loading")return;IDX={state:st,rows:rows||[],why:why||""};window.removeEventListener("message",onMsg);fr.remove();refreshDup()};
+  var onMsg=function(e){if(e.source!==fr.contentWindow||!e.data)return;if(e.data.sao==="idx"){var rows=cleanRows(e.data.rows);rows.length?done("ok",rows):done("err",[],"網站資料是空的")}else if(e.data.sao==="idx-err")done("err",[],String(e.data.m).slice(0,120))};
+  window.addEventListener("message",onMsg);setTimeout(function(){done("err",[],"30 秒內沒有讀到")},30000);document.body.appendChild(fr)}
+function nz(s){return String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\s　・·･‧•⋅'’‘"“”`\-_.,，、()（）\[\]【】「」『』:：!！?？\/]/g,"")}
+function near(a,b){if(!a||!b||a===b)return false;var s=a.length<b.length?a:b,l=s===a?b:a;return s.length>=(/[^\x00-\x7f]/.test(s)?2:4)&&l.indexOf(s)>=0}
+function dupFind(x){var me=nz(x.name),fl=String(x.floor||""),c=coords(x);var sheet=[],site=[],close=[];
+  if(!me||x.type==="探索地圖")return{sheet:sheet,site:site,close:close};
+  S.items.forEach(function(y){if(y.id===x.id||y.type!==x.type)return;if(fl&&y.floor&&String(y.floor)!==fl)return;var n=nz(y.name);if(n===me)sheet.push({y:y,ex:1});else if(near(me,n))sheet.push({y:y,ex:0})});
+  sheet.sort(function(a,b){return b.ex-a.ex||a.y.row-b.y.row});
+  var kinds=DUP_KINDS[x.type]||[],seen={};
+  if(IDX.state==="ok"&&kinds.length)IDX.rows.forEach(function(r){if(kinds.indexOf(r.k)<0)return;if(fl&&r.f&&String(r.f)!==fl)return;
+    var ex=r.n.indexOf(me)>=0,nr=!ex&&r.n.some(function(n){return near(me,n)});if(!ex&&!nr)return;var key=r.k+"|"+r.f+"|"+r.t;if(seen[key])return;seen[key]=1;site.push({r:r,ex:ex?1:0})});
+  site.sort(function(a,b){return b.ex-a.ex});
+  if(IDX.state==="ok"&&c&&c.x!=null&&x.type==="地點")IDX.rows.forEach(function(r){if(r.x==null||r.z==null||(r.k!=="地點"&&r.k!=="NPC"))return;if(fl&&r.f&&String(r.f)!==fl)return;var d=Math.round(Math.sqrt(Math.pow(r.x-c.x,2)+Math.pow(r.z-c.z,2)));if(d<=30)close.push({r:r,d:d})});
+  close.sort(function(a,b){return a.d-b.d});
+  return{sheet:sheet.slice(0,8),site:site.slice(0,8),close:close.slice(0,6),siteMore:site.length>8}}
+function siteLink(r,x){return SITE+"#f"+encodeURIComponent(r.f||x.floor||1)+"-"+(KIND_TAB[r.k]||"map")}
+function dupHTML(x){var d=dupFind(x),h=[];
+  if(x.type==="探索地圖")return'<span class="muted">探索地圖不比對名稱（合併時由程式比對網站地圖）。</span>';
+  h.push('<h3>已有同名資料</h3>');
+  h.push('<div><div class="muted">試算表裡的其他回報</div>'+(d.sheet.length?'<ul>'+d.sheet.map(function(s){var y=s.y;return'<li>'+(s.ex?'<span class="ex">同名</span> ':'名稱相近 ')+'<button type="button" data-jump="'+esc(y.id)+'">'+esc(y.id)+' '+esc(y.name)+'</button>（'+esc(y.status||"待審核")+'・'+flTxt(y)+'・'+esc(String(y.time).slice(0,10))+'）</li>'}).join("")+'</ul>':'<span class="muted">沒有</span>')+'</div>');
+  var st=IDX.state==="loading"?'<span class="muted">網站資料載入中…</span>':IDX.state==="err"?'<span class="muted">讀不到網站資料，只比對了試算表（'+esc(IDX.why)+'）</span>':null;
+  if(!(DUP_KINDS[x.type]||[]).length)h.push('<div class="muted">這個種類不比對網站資料。</div>');
+  else h.push('<div><div class="muted">網站目前的資料</div>'+(st||(d.site.length?'<ul>'+d.site.map(function(s){return'<li>'+(s.ex?'<span class="ex">同名</span> ':'名稱相近 ')+'<span class="k">'+esc(s.r.k)+'</span><a href="'+esc(siteLink(s.r,x))+'" target="_blank" rel="noopener">'+esc(s.r.t)+'</a>'+(s.r.f?'（第 '+s.r.f+' 層）':'')+'</li>'}).join("")+(d.siteMore?'<li class="muted">還有更多，只列前 8 筆</li>':'')+'</ul>':'<span class="muted">沒有</span>'))+'</div>');
+  if(x.type==="地點"&&IDX.state==="ok"&&(coords(x)||{}).x!=null)h.push('<div><div class="muted">網站上這個座標 30 格內已有</div>'+(d.close.length?'<ul>'+d.close.map(function(s){return'<li><span class="k">'+esc(s.r.k)+'</span><a href="'+esc(siteLink(s.r,x))+'" target="_blank" rel="noopener">'+esc(s.r.t)+'</a>（約 '+s.d+' 格，X '+s.r.x+' Z '+s.r.z+'）</li>'}).join("")+'</ul>':'<span class="muted">沒有</span>')+'</div>');
+  h.push('<div class="muted">只比對名稱（地點另比對座標附近）；有同名不代表一定重複，請看內容再決定。</div>');
+  return h.join("")}
+function refreshDup(){var el=$("dup");if(!el||!S.list)return;var x=S.list.filter(function(y){return y.id===S.cur})[0];if(x)fillDup(x)}
+function fillDup(x){var el=$("dup");if(!el)return;el.innerHTML=dupHTML(x);
+  [].forEach.call(el.querySelectorAll("[data-jump]"),function(b){b.onclick=function(){var y=S.items.filter(function(z){return z.id===b.dataset.jump})[0];if(!y)return;S.view=pending(y)?"wait":"done";S.type="all";S.floor="all";S.cur=y.id;S.shotIdx=0;render()}})}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function run(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){no(e&&e.message?e:new Error(String(e)))});r[fn].apply(r,args)})}
@@ -100,7 +175,29 @@ function filtered(){var a=S.items.filter(function(x){return(S.view==="wait"?pend
   var t=function(x){return x.row};
   a.sort(function(x,y){if(S.view==="done")return t(y)-t(x);if(S.sort==="new")return t(y)-t(x);if(S.sort==="old")return t(x)-t(y);
     var px=PRI[x.type]===0?0:1,py=PRI[y.type]===0?0:1;return px-py||t(x)-t(y)});return a}
-function coords(x){for(var i=0;i<x.fields.length;i++){if(/座標/.test(x.fields[i][0])){var m=x.fields[i][1].match(/(-?\d+)[^\d-]+(-?\d+)/);if(m)return{x:+m[1],z:+m[2]}}}return null}
+// 各層地圖範圍（和網站相同的座標框）：拆舊寫法時用
+var FRAMES={1:{x0:70,z0:70,size:4980},2:{x0:-1062,z0:-1062,size:2124},3:{x0:-253,z0:-79,size:1700}};
+// 試算表會把「505,1408」的逗號當成千位分隔、轉成數字 5051408（R0019～R0025）。只有一串數字時，
+// 試每一種拆法，留下 X、Z 都在這一層地圖範圍內的；剛好一種就用它（標成推測），多種就全部列出、不標地圖。
+function splitDigits(raw,floor){var m=String(raw).trim().match(/^(-?)(\d{2,})$/);if(!m)return null;
+  var fr=floor&&FRAMES[floor]?[FRAMES[floor]]:Object.keys(FRAMES).map(function(k){return FRAMES[k]}),d=m[2],out=[];
+  for(var i=1;i<d.length;i++){var a=d.slice(0,i),b=d.slice(i);if((a.length>1&&a[0]==="0")||(b.length>1&&b[0]==="0"))continue;
+    var x=+(m[1]+a),z=+b;if(fr.some(function(f){return x>=f.x0&&x<=f.x0+f.size&&z>=f.z0&&z<=f.z0+f.size}))out.push([x,z])}
+  return out}
+// 座標的讀法（GPT 審查 2026-12-12：原本取「前兩個數字」，5,051,408 會被讀成 X 5・Z 51）：
+// ① 伺服器標記成數字（第 3 欄 1）或完整符合千位分隔格式（兩個以上逗號、每段 3 位）＝被試算表轉成數字 → 去掉分組逗號後試拆法；
+// ② 整串剛好是兩個整數（逗號、頓號或空白隔開）→ 直接用；③ 其他寫法只有在整串恰好含兩個整數、其餘不是數字或分隔符號時才用（例如「X 505 Z 1408」）。
+var COORD2=/^\s*(-?\d+)\s*(?:[,，、]\s*|\s+)(-?\d+)\s*$/,THOUS=/^\s*-?\d{1,3}(?:,\d{3}){2,}\s*$/;
+function coordOf(raw,num,floor){var s=String(raw).trim();
+  if(num||THOUS.test(s)){var c=splitDigits(s.replace(/,/g,""),floor);if(c&&c.length===1)return{x:c[0][0],z:c[0][1],raw:s,guess:1};return{raw:s,cand:c||[]}}
+  var m=s.match(COORD2);if(m)return{x:+m[1],z:+m[2]};
+  var all=s.match(/-?\d+/g);if(all&&all.length===2&&!/\d[.,]\d/.test(s))return{x:+all[0],z:+all[1]};
+  var d=splitDigits(s,floor);if(d&&d.length===1)return{x:d[0][0],z:d[0][1],raw:s,guess:1};if(d&&d.length)return{raw:s,cand:d};return null}
+function coords(x){for(var i=0;i<x.fields.length;i++){if(/座標/.test(x.fields[i][0])){var c=coordOf(x.fields[i][1],x.fields[i][2]===1,x.floor);if(c)return c}}return null}
+function coordNote(c,x){if(!c||!c.raw)return"";var why="原文「"+esc(c.raw)+"」是一串數字：試算表常把「X,Z」的逗號當成千位分隔，轉成了數字。";
+  if(!c.guess&&!(c.cand&&c.cand.length))return'<div class="cnote">'+why+"依地圖範圍找不到合理的拆法，請對照截圖；地圖不標位置。</div>";
+  return'<div class="cnote">'+why+(c.guess?"依"+(x.floor?"第 "+esc(x.floor)+" 層":"各層")+"地圖範圍只有一種拆法：<b>X "+c.x+"・Z "+c.z+"</b>（推測，請對照截圖）。"
+    :"可能是 "+c.cand.map(function(p){return"X "+p[0]+"・Z "+p[1]}).join("、")+"，請對照截圖；地圖不標位置。")+'</div>'}
 function label(h){return String(h).replace(/^(怪物|物品|地點|配方|任務|技能|探索地圖|建議)・/,"")}
 function render(){
   var base=S.items.filter(function(x){return S.view==="wait"?pending(x):!pending(x)});
@@ -125,13 +222,14 @@ function renderCard(a){S.list=a;
   var i=a.findIndex(function(x){return x.id===S.cur}),x=a[i];var c=coords(x),mp=MAPS[x.floor];
   var dl=x.fields.map(function(f){return"<dt>"+esc(label(f[0]))+"</dt><dd>"+esc(f[1])+"</dd>"}).join("")||'<dt>內容</dt><dd class="muted">玩家只填了名稱</dd>';
   var map="";
-  if(c&&mp){var px=(c.x-mp.x0)/mp.size*100,pz=(c.z-mp.x0)/mp.size*100;map='<div><div class="muted" style="margin-bottom:4px">位置</div><div class="map"><img src="'+mp.img+'" alt="第 '+esc(x.floor)+' 層地圖"><i style="left:'+px+'%;top:'+pz+'%"></i><span>X '+c.x+' · Z '+c.z+'</span></div></div>'}
+  if(c&&c.x!=null&&mp){var px=(c.x-mp.x0)/mp.size*100,pz=(c.z-mp.x0)/mp.size*100;map='<div><div class="muted" style="margin-bottom:4px">位置</div><div class="map"><img src="'+mp.img+'" alt="第 '+esc(x.floor)+' 層地圖"><i style="left:'+px+'%;top:'+pz+'%"></i><span>X '+c.x+' · Z '+c.z+(c.guess?'（推測）':'')+'</span></div></div>'}
+  map=coordNote(c,x)+map;
   var wait=pending(x);
   $("card").innerHTML='<div class="ctop"><span style="font-size:24px">'+(ICON[x.type]||"❔")+'</span><h2>'+esc(x.name)+'</h2><span class="badge">'+esc(x.type)+'</span><span class="badge">'+flTxt(x)+'</span><span class="badge">'+esc(x.id)+'</span>'
     +(wait?(PRI[x.type]===0?'<span class="pri">優先</span>':""):'<span class="st '+stCls(x.status)+'">'+esc(x.status)+'</span>')+'<span class="muted">'+esc(x.time)+'</span></div>'
     +'<div class="cbody"><div><div class="shot" id="shot">'+(x.shots.length?"截圖載入中…":"這筆回報沒有截圖")+'</div>'
     +(x.shots.length>1?'<div class="thumbs">'+x.shots.map(function(s,k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(k===S.shotIdx)+'">第 '+(k+1)+' 張</button>'}).join("")+'</div>':"")+'<div id="shotVia" style="font-size:12px;color:#8a94a3;margin-top:4px;overflow-wrap:anywhere"></div></div>'
-    +'<div style="display:flex;flex-direction:column;gap:12px;min-width:0"><dl>'+dl+'</dl>'+map
+    +'<div style="display:flex;flex-direction:column;gap:12px;min-width:0"><dl>'+dl+'</dl>'+map+'<div class="dup" id="dup"></div>'
     +'<a class="muted" href="https://cheng-1001.github.io/ArgoStrategyGuide/#f'+encodeURIComponent(x.floor||1)+'-'+(SITE_TAB[x.type]||"monsters")+'" target="_blank" rel="noopener">在網站上看目前的資料 ↗</a></div></div>'
     +(wait?'<div class="act"><textarea id="note" placeholder="審核備註（可不填）。退回時寫原因；如果這隻其實是舊怪物改名，寫「舊名：原本的名字」，例如 舊名：Young Spider"></textarea><button class="btn ok" id="bOk" type="button">✅ 核准</button><button class="btn bad" id="bNo" type="button">❌ 退回</button></div>'
       :'<div class="result"><b>處理結果</b>\n'+esc(x.result||(x.status==="核准"?"等待上線（約 1 分鐘內）":"—"))+(x.note?'\n\n<b>審核備註</b>\n'+esc(x.note):"")+'</div>')
@@ -141,6 +239,7 @@ function renderCard(a){S.list=a;
   $("bPrev").onclick=function(){if(i>0){S.cur=a[i-1].id;S.shotIdx=0;render()}};
   $("bNext").onclick=function(){if(i<a.length-1){S.cur=a[i+1].id;S.shotIdx=0;render()}};
   if(wait){$("bOk").onclick=function(){decide(x,"核准",a,i)};$("bNo").onclick=function(){decide(x,"退回",a,i)}}
+  fillDup(x);
   loadShot(x);
 }
 // one request per screenshot (shared by the card and the background prefetch)
@@ -167,6 +266,7 @@ function load(){$("main").innerHTML='<div class="empty" style="grid-column:1/-1"
 $("fFloor").onchange=function(){S.floor=this.value;S.cur=null;render()};
 $("fSort").onchange=function(){S.sort=this.value;S.cur=null;render()};
 $("reload").onclick=load;
+loadSiteIndex();
 document.addEventListener("keydown",function(e){if(/TEXTAREA|SELECT|INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key.toLowerCase();
   if(k==="a"&&$("bOk"))$("bOk").click();else if(k==="r"&&$("bNo"))$("bNo").click();else if(k==="j"&&$("bNext"))$("bNext").click();else if(k==="k"&&$("bPrev"))$("bPrev").click()});
 load();

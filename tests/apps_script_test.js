@@ -12,7 +12,8 @@ function fakeSheet(rows) {
     setValue: v => { while (g.rows.length < r) g.rows.push([]); g.rows[r - 1][c - 1] = v; return range(r, c); },
   });
   return { g, getRange: range, getLastColumn: () => g.rows[0].length, getLastRow: () => g.rows.length,
-    getDataRange: () => ({ getDisplayValues: () => g.rows.map(r => g.rows[0].map((_, j) => String(r[j] ?? ''))) }) };
+    getDataRange: () => ({ getDisplayValues: () => g.rows.map(r => g.rows[0].map((_, j) => typeof r[j] === 'number' ? r[j].toLocaleString('en-US') : String(r[j] ?? ''))),
+      getValues: () => g.rows.map(r => g.rows[0].map((_, j) => r[j] ?? '')) }) };
 }
 const HDR = ['時間戳記', '樓層', '名稱', '回報種類', '怪物・等級', '怪物・座標 x, z', '截圖', '回報編號', '截圖預覽', '內容摘要', '狀態', '審核備註', '處理結果'];
 const rows = () => [HDR,
@@ -23,7 +24,7 @@ const rows = () => [HDR,
 // ---- review web app server ----
 {
   const sh = fakeSheet(rows());
-  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@gmail.com' }) },
+  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@example.test' }) },
     SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh }), flush() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) } };
   vm.createContext(ctx);
@@ -31,10 +32,14 @@ const rows = () => [HDR,
     .replace("const SHEET_URL = '';", "const SHEET_URL = 'https://docs.google.com/spreadsheets/d/TEST123/edit';");
   vm.runInContext(src + '\nthis.apiList=apiList;this.apiDecide=apiDecide;', ctx);
   const L = ctx.apiList();
-  check(L.me === 'rev@gmail.com' && L.items.length === 3, 'apiList returns every report and the reviewer');
+  check(L.me === 'rev@example.test' && L.items.length === 3, 'apiList returns every report and the reviewer');
   const a = L.items.find(x => x.id === 'R0002');
   check(a.row === 3 && a.type === '怪物' && a.floor === '1' && a.shots.join() === 'BBB,CCC', 'apiList reads row, type, floor and screenshot ids');
   check(JSON.stringify(a.fields) === JSON.stringify([['怪物・等級', '8'], ['怪物・座標 x, z', '2513, 3722']]), 'apiList keeps only the answer fields');
+  sh.g.rows[3][5] = 5051408;   // 試算表把「505,1408」轉成數字，顯示成 5,051,408
+  const b = ctx.apiList().items.find(x => x.id === 'R0003');
+  check(JSON.stringify(b.fields) === JSON.stringify([['怪物・座標 x, z', '5051408', 1]]), 'apiList sends a coordinate the sheet turned into a number as plain digits, marked for splitting');
+  sh.g.rows[3][5] = '';
   const r = ctx.apiDecide(3, 'R0002', '核准', '清楚');
   check(r.ok && sh.g.rows[2][10] === '核准' && sh.g.rows[2][11] === '審核：rev｜清楚' && sh.g.rows[2][12] === '', 'apiDecide sets status and note only');
   const r2 = ctx.apiDecide(3, 'R0002', '退回', '');
@@ -52,7 +57,7 @@ const rows = () => [HDR,
     ['2026/11/02 9:10', '', '', '物品', '', 'Health Potion I', 'Shop', 'https://drive.google.com/open?id=Q1', 'R0010', '待審核', '', ''],
     ['2026/11/02 9:20', '', '', '技能', '', '', '', 'https://drive.google.com/open?id=Q2', 'R0011', '待審核', '', '']]);
   sh.g.rows[2][7] = 'Combinaison Brutale';
-  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@gmail.com' }) },
+  const ctx = { console, Session: { getActiveUser: () => ({ getEmail: () => 'rev@example.test' }) },
     SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh }), flush() {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'review.gs'), 'utf8')
@@ -88,7 +93,7 @@ const rows = () => [HDR,
     const self = {
       _it: it, getTitle: () => it.title, getType: () => it.type, getIndex: () => list.indexOf(self),
       setTitle: v => { it.title = v; return self; }, setHelpText: v => { it.help = v; return self; }, setRequired: () => self,
-      setValidation: () => self, setChoiceValues: v => { it.choices = v.map(x => ({ getValue: () => x, getGotoPage: () => null })); return self; },
+      setValidation: v => { it.val = v; return self; }, setChoiceValues: v => { it.choices = v.map(x => ({ getValue: () => x, getGotoPage: () => null })); return self; },
       setGoToPage: pg => { it.goto = pg; return self; }, getChoices: () => it.choices, setChoices: c => { it.choices = c; return self; },
       createChoice: (v, pg) => ({ getValue: () => v, getGotoPage: () => pg }),
       asListItem: () => self, asPageBreakItem: () => self, asMultipleChoiceItem: () => self, asTextItem: () => self,
@@ -108,16 +113,17 @@ const rows = () => [HDR,
   };
   // the live form
   mk(T.TEXT, '樓層'); mk(T.TEXT, '名稱'); const type = mk(T.MULTIPLE_CHOICE, '回報種類');
-  const pMon = mk(T.PAGE_BREAK, '怪物'); mk(T.TEXT, '怪物・等級');
-  const pItem = mk(T.PAGE_BREAK, '物品'); mk(T.LIST, '物品・怎麼拿到的');
+  const pMon = mk(T.PAGE_BREAK, '怪物'); mk(T.TEXT, '怪物・等級'); mk(T.TEXT, '怪物・座標 x, z');
+  const pItem = mk(T.PAGE_BREAK, '物品'); mk(T.LIST, '物品・怎麼拿到的'); mk(T.TEXT, '物品・座標 x, z');
   const pPlace = mk(T.PAGE_BREAK, '地點'); mk(T.LIST, '地點・種類'); mk(T.TEXT, '地點・座標 x, z'); mk(T.PARAGRAPH_TEXT, '地點・說明');
   const pShot = mk(T.PAGE_BREAK, '截圖'); mk(T.FILE_UPLOAD, '截圖');
   type.setChoices([type.createChoice('怪物', pMon), type.createChoice('物品', pItem), type.createChoice('地點', pPlace)]);
   pItem.setGoToPage(pShot); pPlace.setGoToPage(pShot);
-  const val = { requireWholeNumber: () => val, requireNumberBetween: () => val, setHelpText: () => val, build: () => ({}) };
+  const mkVal = () => { const v = {}; const b = { requireWholeNumber: () => (v.kind = 'num', b), requireNumberBetween: () => (v.kind = 'between', b),
+    requireTextMatchesPattern: re => (v.kind = 'pattern', v.re = re, b), setHelpText: h => (v.help = h, b), build: () => v }; return b; };
   const puts = [];
   const ctx = { console, Logger: { log: () => {} }, PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'F' }) },
-    FormApp: { ItemType: T, PageNavigationType: { SUBMIT: 'SUBMIT' }, openById: () => form, createTextValidation: () => val },
+    FormApp: { ItemType: T, PageNavigationType: { SUBMIT: 'SUBMIT' }, openById: () => form, createTextValidation: mkVal },
     Utilities: { formatDate: () => '2026-11-02 10:00', base64Encode: x => Buffer.from(String(x)).toString('base64'), Charset: { UTF_8: 'UTF-8' } },
     UrlFetchApp: { fetch: (url, opt) => { if ((opt.method || '').toLowerCase() === 'put') { puts.push(JSON.parse(opt.payload)); return { getResponseCode: () => 200, getContentText: () => '{}' }; }
       return { getResponseCode: () => 404, getContentText: () => '' }; } } };
@@ -142,6 +148,19 @@ const rows = () => [HDR,
     && after('配方', 2) === '配方・樓層|配方・物品名稱' && after('任務追蹤', 2) === '任務・樓層|任務・標題' && after('技能', 1) === '技能・名稱'
     && after('建議', 1) === '建議・標題' && after('探索地圖', 1) === '探索地圖・說明' && !titles.includes('探索地圖・貢獻者名稱'),
     'each type page starts with its own floor / name questions (skills, suggestions, explored map: no floor; explored map has no separate contributor name — the page-1 nickname is used)');
+  // coordinate questions: same titles, a pattern that takes only X and Z
+  const coordQ = ['怪物・座標 x, z', '物品・座標 x, z', '地點・座標 x, z', '任務・座標 x, z'].map(q);
+  check(coordQ.every(c => c.val && c.val.kind === 'pattern' && /505, 1408/.test(c.val.help)),
+    'upgradeForm adds the X, Z format check to all 4 coordinate questions, titles unchanged (' + coordQ.map(c => c.val && c.val.kind).join(',') + ')');
+  const re = new RegExp(coordQ[0].val.re);
+  const good = { '505, 1408': [505, 1408], '505,1408': [505, 1408], '-160, 725': [-160, 725], '505，1408': [505, 1408], '505、1408': [505, 1408],
+    '505 1408': [505, 1408], ' 505 ,  -1408 ': [505, -1408], '-576 -288': [-576, -288] };
+  const bad = ['5051408', '505, 64, 1408', '505 64 1408', '已經有', '505', 'X 505 Z 1408', '505.5, 1408', '505, ', ', 1408', '505--1408', ''];
+  // the site (src/index.html normRep) and the review page (coords) both read the first two numbers like this
+  const siteRe = /(-?\d+)[^\d-]+(-?\d+)/;
+  check(Object.keys(good).every(s => re.test(s) && (m => m && +m[1] === good[s][0] && +m[2] === good[s][1])(s.match(siteRe))),
+    'accepted coordinates pass the check and are read as the right X and Z by the site and the review page');
+  check(bad.every(s => !re.test(s)), 'rejected: digits run together (5051408), a third number (Y), text, one number, decimals (' + bad.filter(s => re.test(s)).join(' | ') + ')');
   check(q('怪物・樓層').req && !q('物品・樓層').req && q('任務・樓層').req, 'floor is required except for items (shared items leave it empty)');
   const cfg = puts.length ? Buffer.from(puts[puts.length - 1].content, 'base64').toString() : '';
   const pre = (cfg.match(/"prefill": "([^"]+)"/) || [])[1] || '';
@@ -170,7 +189,7 @@ const rows = () => [HDR,
   const sh = fakeSheet([HDR.concat(['回報者・遊戲內暱稱']),
     ['2026/11/01 0:20', '1', 'Young Spider', '怪物', '3', '', 'x', 'R0001', '', '', '核准', '', '已上線 x', ''],
     ['2026/11/01 1:00', '1', 'Albal', '怪物', '8', '', 'x', 'R0002', '', '', '待審核', '', '', 'Kirito_TW'],
-    ['2026/11/2 9:05', '2', 'Hidden Well', '地點', '', '', 'x', 'R0003', '', '', '核准', '審核：someone@gmail.com｜ok', '處理中…', ''],
+    ['2026/11/2 9:05', '2', 'Hidden Well', '地點', '', '', 'x', 'R0003', '', '', '核准', '審核：someone@example.test｜ok', '處理中…', ''],
     ['2026/10/01 1:00', '1', 'Old', '物品', '', '', 'x', 'R0004', '', '', '退回', '', '已退回，不會上線 2026-10-01', ''],
     ['2026/10/30 1:00', '1', 'Bad shot', '物品', '', '', 'x', 'R0005', '', '', '退回', '審核：a@b.c｜看不清楚', '已退回，不會上線 2026-10-31', ''],
     ['2026/11/01 2:00', '1', 'My map', '探索地圖', '', '', '', 'R0006', '', '', '核准', '', '已送去合併 2026-11-01', ''],
@@ -193,7 +212,7 @@ const rows = () => [HDR,
   check(JSON.stringify(L[0]) === JSON.stringify({ id: 'R0002', type: 'monster', floor: 1, date: '2026-11-01 01:00', status: 'pending' }) && L[1].date === '2026-11-02 09:05' && L[2].rdate === '2026-10-31',
     'each entry has only id, type, floor, submit time and status (plus the rejection date)');
   const txt = JSON.stringify(L);
-  check(!/Albal|Kirito|someone|gmail|看不清楚|Bad shot/.test(txt), 'no names, nicknames, review notes or reviewer accounts are published');
+  check(!/Albal|Kirito|someone|example\.test|看不清楚|Bad shot/.test(txt), 'no names, nicknames, review notes or reviewer accounts are published');
   ctx.syncPending_();
   const body = puts.length === 1 ? Buffer.from(puts[0].content, 'base64').toString() : '';
   const m = body.match(/window\.SAO_PENDING = ([\s\S]*);\n$/);
@@ -282,7 +301,12 @@ const rows = () => [HDR,
 // ---- 個資：程式寫入 GitHub 的提交用代用身分，公開的審核備註不含審核員帳號（站長 2026-12-10；PD_STOPGAP_v2 M01／M03）----
 // 帳號全部是假的（example.test／example.org），不用真的帳號。
 {
-  const COMMIT = JSON.stringify({ name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' });
+  // 提交身分也用假的（GPT 審查 2026-12-12）：測試時把程式的 COMMIT_ID 換成假身分，確認寫入都用它；正式值只檢查格式（GitHub noreply）
+  const COMMIT_RE = /^const COMMIT_ID = \{ name: '[^']+', email: '[^']+' \};$/m;
+  const COMMIT = JSON.stringify({ name: 'Test Bot', email: 'test.bot@example.test' });
+  const SRC_FAKE_ID = fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8').replace(COMMIT_RE, "const COMMIT_ID = { name: 'Test Bot', email: 'test.bot@example.test' };");
+  check(COMMIT_RE.test(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8')) && /^const COMMIT_ID = \{ name: '[^']+', email: '\d+\+[^@']+@users\.noreply\.github\.com' \};$/m.test(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8')),
+    'PD: the real commit identity in apps-script.gs is a GitHub noreply address (test replaces it with a fake one)');
   const EDITORS = ['alice.rev@example.test', 'bob_r@example.org', 'chen@example.test'], OWNER = 'Owner.X@example.test';
   const BANNED = ['alice.rev', 'bob_r', 'owner.x', '@example.test', '@example.org'];
   const HP = ['時間戳記', '回報種類', '怪物・樓層', '怪物・名稱', '怪物・等級', '截圖', '回報編號', '截圖預覽', '內容摘要', '狀態', '審核備註', '處理結果'];
@@ -334,7 +358,7 @@ const rows = () => [HDR,
         return resp(201, { commit: { sha: 'c0ffee1234' } });
       } } };
     vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + `
+    vm.runInContext(SRC_FAKE_ID + `
       this.publishRow_=publishRow_;this.putFile_=putFile_;this.upsertReport_=upsertReport_;this.publicReview_=publicReview_;this.resumeTriggers=resumeTriggers;this.buildReports_=buildReports_;
       imageBlob_=function(){return{ext:'jpg',blob:{getBytes:function(){return[]}}}};syncPending_=function(){};decorateRow_=function(){};`, ctx);
     const run = () => ctx.publishRow_(sh, 2);
@@ -349,7 +373,7 @@ const rows = () => [HDR,
   {
     const h = harness({ note: '審核：alice.rev' }); h.run();
     check(h.gh.puts.length === 2 && h.gh.puts.every(p => JSON.stringify(p.body.author) === COMMIT && JSON.stringify(p.body.committer) === COMMIT),
-      'PD: the screenshot and reports.js commits use Cheng-1001 with the GitHub noreply email (never the account email)');
+      'PD: the screenshot and reports.js commits use the COMMIT_ID identity (a fake one in this test), never the account email');
   }
   // (2) 從 publishRow_ 到最後寫入 reports.js 的內容（整合）
   const pub = (note, want, label) => {
@@ -510,6 +534,49 @@ const rows = () => [HDR,
   }
   check(!/@gmail\.com/i.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')) && !/"審核：(?!審核員)/.test(fs.readFileSync(path.join(ROOT, 'reports.js'), 'utf8')),
     'reports.js publishes no reviewer account');
+}
+// ---- 2026-12-12：試算表把「505,1408」轉成數字 5051408，送出時從表單回答寫回原文 ----
+{
+  const H = ['時間戳記', '回報種類', '地點・名稱', '地點・座標 x, z', '任務・座標 x, z', '回報編號', '狀態', '審核備註', '處理結果'];
+  const T0 = new Date('2026-12-12T10:00:00Z');
+  const resp = (sec, ans) => ({ getTimestamp: () => new Date(T0.getTime() + sec * 1000),
+    getItemResponses: () => Object.keys(ans).map(k => ({ getItem: () => ({ getTitle: () => k }), getResponse: () => ans[k] })) });
+  const run = (cells, responses, opt = {}) => {
+    const g = { rows: [H, H.map(h => cells[h] ?? '')], fmt: {} };
+    const range = (r, c, nr = 1, nc = 1) => ({
+      getValue: () => g.rows[r - 1][c - 1] ?? '',
+      getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => g.rows[r - 1 + i][c - 1 + j] ?? '')),
+      setValue: v => { g.rows[r - 1][c - 1] = v; return range(r, c); },
+      setNumberFormat: f => { g.fmt[r + ',' + c] = f; return range(r, c); } });
+    const sh = { g, getRange: range, getLastColumn: () => H.length, getLastRow: () => g.rows.length };
+    let opened = 0;
+    const ctx = { console: { warn() {}, log() {} }, Logger: { log: () => {} },
+      PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'FORM_ID' ? 'F' : null }) },
+      FormApp: { openById: () => { opened++; if (opt.formFails) throw new Error('no access'); return { getResponses: d => responses.filter(x => x.getTimestamp() >= d) }; } } };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') +
+      '\nthis.onReportSubmit=onReportSubmit;decorateRow_=function(){};syncPending_=function(){};', ctx);
+    ctx.onReportSubmit({ range: { getSheet: () => sh, getRow: () => 2 } });
+    const v = n => g.rows[1][H.indexOf(n)];
+    return { v, fmt: n => g.fmt['2,' + (H.indexOf(n) + 1)], opened };
+  };
+  const C = '地點・座標 x, z', Q = '任務・座標 x, z';
+  let r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [resp(1, { [C]: '505,1408' })]);
+  check(r.v(C) === '505,1408' && r.fmt(C) === '@' && r.v('回報編號') === 'R0001', 'COORD: a coordinate the sheet turned into 5051408 is written back as the player typed it, as plain text');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: -521196 }, [resp(-2, { [C]: ' -521, 196 ' }), resp(30, { [C]: '1, 1' })]);
+  check(r.v(C) === '-521, 196', 'COORD: negative X works; a response outside 5 seconds is not used');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: '505, 1408' }, [resp(0, { [C]: '505, 1408' })]);
+  check(r.v(C) === '505, 1408' && r.opened === 0 && !r.fmt(C), 'COORD: a cell that is already text is left alone and the form is not opened');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [resp(0, { [C]: '505,1409' })]);
+  check(r.v(C) === 5051408 && !r.fmt(C), 'COORD: an answer whose digits differ from the cell is not written');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [resp(0, { [C]: '505,1408' }), resp(1, { [C]: '50,51408' })]);
+  check(r.v(C) === 5051408, 'COORD: two responses with the same digits but different text leave the cell unchanged');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, []);
+  check(r.v(C) === 5051408 && r.v('回報編號') === 'R0001' && r.v('狀態') === '待審核', 'COORD: no matching response leaves the cell unchanged and the report is still numbered');
+  r = run({ '時間戳記': T0, '回報種類': '地點', [C]: 5051408 }, [], { formFails: true });
+  check(r.v(C) === 5051408 && r.v('回報編號') === 'R0001' && r.v('狀態') === '待審核', 'COORD: if the form cannot be opened, submitting still works');
+  r = run({ '時間戳記': T0, '回報種類': '任務追蹤', [C]: '', [Q]: 33041645 }, [resp(0, { [Q]: '3304，1645' })]);
+  check(r.v(Q) === '3304，1645' && r.v(C) === '', 'COORD: the other coordinate questions are handled too; empty ones are skipped');
 }
 console.log('\n' + (fails ? fails + ' FAILED' : 'ALL PASSED'));
 process.exit(fails ? 1 : 0);
