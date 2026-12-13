@@ -220,7 +220,9 @@ const rows = () => [HDR,
     'syncPending_ writes pending.js as window.SAO_PENDING = {updated, list}');
   ctx.syncPending_();
   check(puts.length === 1, 'syncPending_ does not commit again when nothing changed');
-  sh.g.rows[2][10] = '退回'; sh.g.rows[2][12] = '已退回，不會上線 2026-11-02';
+  // syncPending_ judges the 14-day window against the real clock, so the rejection date is today (Taiwan time), not a fixed date (the old 2026-11-02 fell out of the window after 11-16)
+  const TODAY_TW = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  sh.g.rows[2][10] = '退回'; sh.g.rows[2][12] = '已退回，不會上線 ' + TODAY_TW;
   ctx.syncPending_();
   check(puts.length === 2 && /"R0002"[\s\S]*?"rejected"/.test(Buffer.from(puts[1].content, 'base64').toString()), 'a status change is written again');
   ctx.syncPending();
@@ -243,6 +245,7 @@ const rows = () => [HDR,
     SpreadsheetApp: { openById: () => ({ getSheetByName: () => sh, getEditors: () => [{ getEmail: () => 'fake.reviewer@example.test' }], getOwner: () => ({ getEmail: () => 'fake.owner@example.test' }) }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'fake.owner@example.test' }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    DriveApp: { getFileById: () => ({ getSize: () => 1000, getName: () => 'map.zip' }) },   // JM-RECEIPT-STOP-01: the zip is checked (size, name) before anything is written
     Utilities: { formatDate: () => '2026-11-02', base64Encode: () => '' } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + `
@@ -261,41 +264,27 @@ const rows = () => [HDR,
   check(!E('R0005') && /樓層或名稱沒填好/.test(sh.g.rows[5][col('處理結果')]), 'a monster without a floor is refused with a clear message');
   ctx.onReportSubmit({ range: { getSheet: () => sh, getRow: () => 7 } });
   const r7 = sh.g.rows[6];
-  check(r7[col('回報編號')] === 'R0006' && r7[col('狀態')] === '核准' && /自動核准/.test(r7[col('審核備註')]) && jm.length === 1 && jm[0][1] === 'Z1'
-    && E('R0006') && E('R0006').floor === 1 && E('R0006').name === '探索地圖' && E('R0006').img === null && /^已送去合併/.test(r7[col('處理結果')]),
-    'an explored-map report is approved on submit and sent to merge without a screenshot (floor 1), even with spaces around the upload question title');
+  check(r7[col('回報編號')] === 'R0006' && r7[col('狀態')] === '核准' && /自動收件/.test(r7[col('審核備註')]) && jm.length === 0
+    && E('R0006') && E('R0006').floor === 1 && E('R0006').name === '探索地圖' && E('R0006').img === null && /^已接收/.test(r7[col('處理結果')]),
+    'an explored-map report is approved on submit and only received (JM-RECEIPT-STOP-01: no GitHub release) without a screenshot (floor 1), even with spaces around the upload question title');
   check(!Object.keys(E('R0006').raw).some(k => /壓縮檔/.test(k)), 'the zip link is not published in raw');
 }
-// ---- publishJmap_: zip to a GitHub release (created once), size limit; processQueue does not redo it ----
+// ---- publishJmap_ is disabled (JM-RECEIPT-STOP-01): it never calls GitHub; the size limit moved to jmapCheck_ ----
 {
   const calls = [];
-  let release = null;
-  const resp = (code, obj) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(obj || {}) });
   const ctx = { console, Logger: { log: () => {} }, PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'GITHUB_TOKEN' ? 'tok' : 'X' }) },
-    // getBytes throws: a zip of tens of MB as a JavaScript array ran out of memory (2026-11-07 R0007), size comes from getSize
-    DriveApp: { getFileById: id => ({ getSize: () => id === 'BIG' ? 46 * 1048576 : 1000, getBlob: () => ({ isBlob: true, getBytes: () => { throw new Error('getBytes called'); } }) }) },
-    UrlFetchApp: { fetch: (url, opt) => {
-      const m = (opt.method || 'get').toLowerCase();
-      calls.push(m + ' ' + url.replace('https://api.github.com/repos/Cheng-1001/ArgoStrategyGuide', '') + (m === 'patch' ? ' ' + opt.payload : ''));
-      if (url.includes('/releases?per_page')) return resp(200, release ? [release] : []);
-      if (url.endsWith('/releases') && m === 'post') { release = { id: 9, tag_name: 'jmap-R0009', draft: JSON.parse(opt.payload).draft, upload_url: 'https://uploads.github.com/repos/x/y/releases/9/assets{?name,label}', assets: [] }; return resp(201, release); }
-      if (url.includes('uploads.github.com')) { if (!(opt.payload && opt.payload.isBlob)) return resp(500, { m: 'payload is not the Drive blob' }); if (release.draft !== true) return resp(500, { m: 'published before the upload' }); release.assets.push({}); return resp(201, {}); }
-      if (url.endsWith('/releases/9') && m === 'patch') { release.draft = false; return resp(200, release); }
-      return resp(500);
-    } } };
+    DriveApp: { getFileById: id => ({ getSize: () => id === 'BIG' ? 46 * 1048576 : 1000, getName: () => id + '.zip', getBlob: () => ({ isBlob: true, getBytes: () => { throw new Error('getBytes called'); } }) }) },
+    UrlFetchApp: { fetch: (url, opt) => { calls.push(url); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + '\nthis.publishJmap_=publishJmap_;this.done_=done_;', ctx);
-  ctx.publishJmap_('R0009', 'ZIP');
-  check(calls.join(' | ') === 'get /releases?per_page=100 | post /releases | post https://uploads.github.com/repos/x/y/releases/9/assets?name=R0009.zip | patch /releases/9 {"draft":false}',
-    'publishJmap_ creates a draft release, uploads R0009.zip, then publishes it (GitHub Actions starts only after the upload): ' + calls.join(' | '));
-  calls.length = 0; ctx.publishJmap_('R0009', 'ZIP');
-  check(calls.length === 1, 'a retry does not upload the zip twice');
-  // a retry after a failure between upload and publish: the draft already has the zip -> only publish
-  release.draft = true; calls.length = 0; ctx.publishJmap_('R0009', 'ZIP');
-  check(calls.join(' | ') === 'get /releases?per_page=100 | patch /releases/9 {"draft":false}', 'a draft that already has the zip is just published');
-  let err = ''; try { ctx.publishJmap_('R0010', 'BIG'); } catch (e) { err = e.message; }
-  check(/超過 45 MB/.test(err), 'zips over 45 MB are refused with a clear message');
-  check(ctx.done_('已送去合併 2026-11-02 10:00') && ctx.done_('已上線 x') && !ctx.done_('錯誤：x') && !ctx.done_(''), 'done_: sent-to-merge counts as done, errors do not');
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'google', 'apps-script.gs'), 'utf8') + '\nthis.publishJmap_=publishJmap_;this.jmapCheck_=jmapCheck_;this.done_=done_;', ctx);
+  let err = ''; try { ctx.publishJmap_('R0009', 'ZIP'); } catch (e) { err = e.message; }
+  check(/JM-RECEIPT-STOP-01/.test(err) && calls.length === 0, 'publishJmap_ refuses and calls nothing (no public GitHub release)');
+  err = ''; try { ctx.jmapCheck_(['BIG']); } catch (e) { err = e.message; }
+  check(/超過 45 MB/.test(err), 'zips over 45 MB are refused with a clear message (getBytes is never called)');
+  err = ''; try { ctx.jmapCheck_(['ZIP']); } catch (e) { err = e.message; }
+  check(err === '' && calls.length === 0, 'a normal zip passes the check without any fetch');
+  check(ctx.done_('已送去合併 2026-11-02 10:00') && ctx.done_('已接收 2026-12-14 10:00') && ctx.done_('已上線 x') && !ctx.done_('錯誤：x') && !ctx.done_(''),
+    'done_: old sent-to-merge and new received count as done, errors do not');
 }
 
 // ---- 個資：程式寫入 GitHub 的提交用代用身分，公開的審核備註不含審核員帳號（站長 2026-12-10；PD_STOPGAP_v2 M01／M03）----
