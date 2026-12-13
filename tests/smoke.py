@@ -962,14 +962,46 @@ with sync_playwright() as p:
     rr = q.evaluate("""RD=>{const f=eval(RD);const d=document.createElement('div');d.innerHTML=window.__detail('n','n3_0');
       return [...d.querySelectorAll('[data-go^="r|"],[data-goview*="|r|"]')].map(a=>{const r=(a.dataset.go||a.dataset.goview).split('|').pop();const t=f(r);return [r,t.slice(0,2),t.includes('尊弗特')]})}""", RD)
     check(len(rr) == 8 and all(x[1] == "F3" and x[2] for x in rr), f"W3 B-R2: all 8 recipe links of the floor-3 Alchemist open floor-3 recipes made near 尊弗特 ({rr})")
+    # D6 (replaces PR #5's 「（第 N 層）」 labels, spec v7 B8/B10b): one button per product; on floor 3 it opens the floor-3 row r|162;
+    # the craft section lists every floor's row, current floor first, each with its floor
     q.goto(base + "#f3-props"); q.wait_for_timeout(500); card(q, "p|2464"); item = st(q)["title"]
-    bt = q.evaluate("""RD=>{const f=eval(RD);return [...document.querySelectorAll('#pBody [data-goview^="recipes|r|"]')].map(b=>{const r=b.dataset.goview.split('|')[2],t=f(r);return [b.textContent,r,t.slice(0,2),t.includes('Quality Health Potion II'),t.includes('起始之鎮'),t.includes('尊弗特')]})}""", RD)
-    q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|1627")
-    sm = q.evaluate("()=>[...document.querySelectorAll('#pBody [data-goview^=\"recipes|r|\"]')].map(b=>b.textContent)")
-    # the floor-2 button is the base's (2038edfa) button unchanged: same text, same recipe r|318
-    check(item == "品質 生命藥水 II" and bt == [["查看配方：煉金術士（第 1 層）", "1", "F1", True, True, False], ["查看配方：煉金術士（第 3 層）", "162", "F3", True, False, True],
-                                         ["查看配方：第 2 層 - 第 2 層鍊金術師", "318", "F2", True, True, True]] and sm == ["查看配方：新手商人", "查看配方：新手商人"],
-          f"W3 B-R2: {item}: the 煉金術士 buttons open this item's floor-1 recipe r|1 (起始之鎮) and floor-3 recipe r|162 (尊弗特) and say the floor; the floor-2 button is unchanged (r|318); same-floor buttons get no floor ({bt}; {sm})")
+    BT = "()=>[...document.querySelectorAll('#pBody [data-d6] [data-goview^=\"recipes|r|\"]')].map(b=>[b.textContent.trim(),b.dataset.goview.split('|')[2]])"
+    bt = q.evaluate(BT)
+    rows = q.evaluate("()=>[...document.querySelectorAll('#pBody [data-d6=\"craft\"] li[data-ri]')].map(li=>[li.dataset.ri,(li.querySelector('.fltag')||{}).textContent||''])")
+    old = q.evaluate("()=>[...document.querySelectorAll('#pBody [data-goview^=\"recipes|r|\"]')].filter(b=>/（第 \\d+ 層）/.test(b.textContent)).length")
+    check(item == "品質 生命藥水 II" and bt == [["查看配方", "162"]] and rows == [["162", "第 3 層"], ["1", "第 1 層"], ["318", "第 2 層"]] and old == 0,
+          f"W3 D6 B8/B10b: {item} on floor 3: one 查看配方 button opens the floor-3 row r|162; the craft list is 162, 1, 318 with floor tags; no 「（第 N 層）」 labels ({bt}; {rows}; {old})")
+    q.goto(base + "#f1-equip"); q.wait_for_timeout(500); card(q, "e|1627"); sm = q.evaluate(BT)
+    check(sm == [["查看販售地點：Training Lantern", "127"], ["查看販售地點：Training Lantern (2)", "133"]],
+          f"W3 D6 B8: e|1627 has two 查看販售地點 buttons told apart by the English name, opening r|127 and r|133 ({sm})")
+    # p|2470 / p|2458 have no card on the floor-1 props list (floor filter), so read their panel rendering
+    BTD = "k=>{const d=document.createElement('div');d.innerHTML=window.__detail(...k.split('|'));return [...d.querySelectorAll('[data-d6] [data-goview^=\"recipes|r|\"]')].map(b=>[b.textContent.trim(),b.dataset.goview.split('|')[2]])}"
+    q.goto(base + "#f1-props"); q.wait_for_timeout(500); b2470 = q.evaluate(BTD, "p|2470"); b2458 = q.evaluate(BTD, "p|2458")
+    check(b2470 == [["查看販售地點", "185"]] and len(b2458) == 1 and b2458[0][0] == "查看販售地點",
+          f"W3 D6 B8: p|2470 has no 查看配方 and one 查看販售地點 → r|185; p|2458 has one 查看販售地點 ({b2470}; {b2458})")
+    # B9: the floor drop-down in the pop-up switches rows in place (same window, same depth) and keeps focus
+    card(q, "p|2464"); q.click('#pBody [data-d6] [data-goview="recipes|r|1"]'); q.wait_for_timeout(400)
+    GV = """()=>{const ws=document.querySelectorAll('#gvLayer .gvback'),w=ws[ws.length-1],s=w&&w.querySelector('select.rcfl');
+      return {n:ws.length,opts:s?[...s.options].map(o=>o.value):null,val:s?s.value:null,badge:(w.querySelector('.num')||{}).textContent||'',
+        txt:w.textContent.replace(/\\s+/g,' '),focus:!!(document.activeElement&&document.activeElement.matches('select.rcfl'))}}"""
+    g0 = q.evaluate(GV)
+    q.locator('#gvLayer .gvback').last.locator('select.rcfl').select_option("3"); q.wait_for_timeout(300); g3 = q.evaluate(GV)
+    q.locator('#gvLayer .gvback').last.locator('select.rcfl').select_option("2"); q.wait_for_timeout(300); g2 = q.evaluate(GV)
+    q.locator('#gvLayer .gvback').last.locator('select.rcfl').select_option("1"); q.wait_for_timeout(300); g1 = q.evaluate(GV)
+    check(g0["n"] == 1 and g0["opts"] == ["1", "2", "3"] and g0["val"] == "1" and g0["badge"].startswith("F1")
+          and g3["n"] == 1 and g3["val"] == "3" and g3["badge"].startswith("F3") and "尊弗特" in g3["txt"] and g3["focus"]
+          and g2["n"] == 1 and g2["val"] == "2" and g2["badge"].startswith("F2") and g1["n"] == 1 and g1["val"] == "1" and g1["badge"].startswith("F1") and g1["focus"],
+          f"W3 D6 B9: r|1's floor drop-down (1, 2, 3; preset 1) switches the same pop-up to floor 3 / 2 / 1 and keeps focus ({[[g['n'], g['val'], g['badge'][:6]] for g in (g0, g3, g2, g1)]})")
+    done(q)
+    # B17-a: the two floor-3 Consumables Merchants are both listed, with one 位置未確認 line per block
+    q = wp(1280, 900, "#f3-recipes")
+    ca = q.evaluate("""()=>{const D=document.createElement('div');const blk=(t,i,k)=>{D.innerHTML=window.__detail(t,i);const s=D.querySelector('[data-d6="'+k+'"]');
+        return s?{n:[...s.querySelectorAll('[data-go^="n|"]')].map(a=>a.dataset.go),notes:(s.textContent.match(/位置未確認/g)||[]).length,self:[...s.querySelectorAll('.npccand1')].filter(c=>c.querySelector('.selfp')).map(c=>c.querySelector('[data-go]').dataset.go)}:null};
+      return {where:blk('r','185','where'),n25:blk('n','n3_25','npccand'),n26:blk('n','n3_26','npccand'),sell:blk('p','2470','sell')}}""")
+    check(ca["where"] and ca["where"]["n"] == ["n|n3_25", "n|n3_26"] and ca["where"]["notes"] == 1
+          and ca["n25"]["n"] == ["n|n3_25", "n|n3_26"] and ca["n25"]["notes"] == 1 and ca["n25"]["self"] == ["n|n3_25"]
+          and ca["n26"]["self"] == ["n|n3_26"] and ca["n26"]["notes"] == 1 and ca["sell"]["notes"] == 1 and set(ca["sell"]["n"]) == {"n|n3_25", "n|n3_26"},
+          f"W3 D6 B17-a: r|185's 在哪裡買, both Consumables Merchant panels and p|2470's sell list name both candidates with one 位置未確認 line; each NPC panel marks itself ({ca})")
     done(q)
     # C-R1: official Chinese names find exactly the matching list rows, and the same NPCs as the map markers (fresh search and after another search)
     def zl(q):
