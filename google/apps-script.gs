@@ -47,8 +47,10 @@ const CFG = {
 const P = () => PropertiesService.getScriptProperties();
 /** 比對題目／欄位名稱用：忽略空白（手動加題目時常多打空白）和不同寫法的中點。 */
 const hn_ = s => String(s == null ? '' : s).replace(/[\s\u3000]+/g, '').replace(/[·･‧•⋅]/g, '・');
-/** 「處理結果」表示已經完成（上線，或探索地圖已交給 GitHub 合併），不再重做。 */
-const done_ = v => /^(已上線|已送去合併)/.test(String(v || ''));
+/** 「處理結果」表示已經完成，不再重做：已上線；探索地圖的舊紀錄「已送去合併」（2026-12 以前，交給 GitHub 合併）；
+ *  探索地圖的「已接收」（JM-RECEIPT-STOP-01：原始壓縮檔只留在表單的私人 Drive，不再放到公開的 GitHub Release）。 */
+const JMAP_RECEIVED = '已接收';
+const done_ = v => /^(已上線|已送去合併|已接收)/.test(String(v || ''));
 
 /** 表單「截圖」頁的說明：教玩家用遊戲內建的 F2 截圖。upgradeSheet() 會把現有表單的說明換成這段。 */
 const SHOT_HELP = '用遊戲內建截圖就好：在遊戲裡按 F2（有些筆電要按 Fn+F2）。聊天框會出現「Saved screenshot as ….png」，點檔名可以直接打開。\n檔案在：%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots（按 Win+R，貼上這一行按 Enter 就會打開資料夾）。\n按「新增檔案」→「瀏覽」選檔，按住 Ctrl 可以一次選多張（最多 5 張）。不用裁切。\n拍怪物時不要按 F1，F1 會把等級和座標一起藏起來。';
@@ -109,10 +111,10 @@ const PAGE_HELP = {
   '配方': '打開 NPC 的製作或購買選單，點到那個物品按 F2 截圖（要看得到材料、數量、費用、時間）。',
   '任務追蹤': '任務追蹤畫面（右側 Tracked quest）或任務選單按 F2 截圖。',
   '技能': '打開技能選單，點到那個技能按 F2 截圖。技能和樓層無關，不用填樓層。',
-  '探索地圖': '上傳 JourneyMap 記錄的地圖，網站會自動檢查並合併到「探索地圖」，不用截圖、不用等審核。合併後第 1 頁填的暱稱和貢獻比例會列在網站探索地圖的貢獻名單上（沒填暱稱就顯示「未具名玩家」）。\n' +
+  '探索地圖': '上傳 JourneyMap 記錄的地圖，不用截圖、不用等審核。因應第 1 層雪地地圖更新，網站目前暫停探索地圖的自動合併，以避免不同樓層的圖資發生錯誤合併；仍可正常提交，收到的資料會保留，等修正和驗證完成後再處理，目前沒有確定的恢復時間。合併後第 1 頁填的暱稱和貢獻比例會列在網站探索地圖的貢獻名單上（沒填暱稱就顯示「未具名玩家」）。\n' +
     '1. 到查詢工具網站「協作區 → 攻略資料維護」，用「打包探索地圖」選 JourneyMap 的 mp 資料夾，它會自動找出第 1 層、只留網站還沒有的區域，下載壓縮檔。\n' +
     '2. 把壓縮檔上傳到下面的「探索地圖・壓縮檔」，送出。\n' +
-    '結果（合併了多少、或為什麼沒合併）會顯示在網站協作區的「已收錄」。目前只合併第 1 層。',
+    '結果（合併了多少、或為什麼沒合併）會顯示在網站協作區的「已收錄」。',
   '建議': '對查詢工具網站的建議：想要的新功能、版面或操作上的改善、任何讓攻略更好用的想法。不用截圖，填完直接送出。\n' +
     '審核員看過後會公開在網站「協作區 → 問題回報及建議」，你的 Google 帳號不會公開。'
 };
@@ -442,10 +444,10 @@ function onReportSubmit(e) {
   sh.getRange(row, col[CFG.C_STATUS]).setValue('待審核');
   try { keepCoordText_(sh, row); } catch (err) { console.warn('keepCoordText_: ' + err.message); }
   if (col[CFG.C_PREVIEW]) { try { decorateRow_(sh, row); } catch (err) { console.warn('decorateRow_: ' + err.message); } }
-  // 探索地圖不用人工審核：審核員看不出 zip 裡是哪個世界，真正的檢查是 tools/jm_merge.py 和網站地圖的比對
+  // 探索地圖不用人工審核：審核員看不出 zip 裡是哪個世界。暫停自動合併期間只收件（原始壓縮檔留在私人 Drive），由站長之後處理
   if (CFG.TYPES[String(sh.getRange(row, col[CFG.Q_TYPE]).getValue()).trim()] === 'jmap') {
     sh.getRange(row, col[CFG.C_STATUS]).setValue('核准');
-    sh.getRange(row, col[CFG.C_NOTE]).setValue('自動核准：探索地圖由程式比對網站地圖檢查');
+    sh.getRange(row, col[CFG.C_NOTE]).setValue('自動收件：探索地圖目前暫停自動合併，資料保留待處理');
     publishRow_(sh, row);
   }
   syncPending_();
@@ -607,21 +609,27 @@ function enableReviewQueue() {
   const editors = SpreadsheetApp.openById(P().getProperty('SHEET_ID')).getEditors().map(u => u.getEmail()).filter(e => e && e !== me);
   const col = headers_(sh);
   const shots = sh.getRange(2, col[CFG.Q_SHOT], Math.max(1, sh.getLastRow() - 1), 1).getValues().map(r => String(r[0])).join(' ');
+  // JM-RECEIPT-STOP-01 RECEIPT-M3／RS-M03：只分享站長核准的截圖資料夾（指令碼屬性 SHOT_FOLDER_ID），而且它必須真的是截圖檔案所在的資料夾。
+  // 沒設定、對不上、或是探索地圖的資料夾，一律不分享（不再往上找上一層，也不改任何既有的共用設定）。
+  const approved = String(P().getProperty('SHOT_FOLDER_ID') || '').trim();
   const roots = {};
-  (shots.match(/id=([\w-]+)/g) || []).slice(0, 20).forEach(s => {
+  if (approved) (shots.match(/id=([\w-]+)/g) || []).slice(0, 20).forEach(s => {
     try {
-      const q = DriveApp.getFileById(s.slice(3)).getParents();          // 「截圖」題目的資料夾
-      if (!q.hasNext()) return;
-      const qf = q.next(); const up = qf.getParents();                    // 上一層：整份表單的上傳資料夾
-      const root = up.hasNext() ? up.next() : qf;
-      roots[root.getId()] = root;
+      const q = DriveApp.getFileById(s.slice(3)).getParents();          // 截圖檔案的直接上層資料夾
+      while (q.hasNext()) {
+        const qf = q.next();
+        if (qf.getId() !== approved) continue;
+        if (hn_(qf.getName()).indexOf(hn_(CFG.Q_JMAP)) >= 0) continue;   // 設定錯成探索地圖的資料夾也不分享
+        roots[qf.getId()] = qf;
+      }
     } catch (e) { /* 找不到就略過 */ }
   });
   const folders = Object.keys(roots).map(k => roots[k]);
   if (editors.length) folders.forEach(f => f.addViewers(editors));
   Logger.log('每分鐘處理佇列：已啟用。');
-  Logger.log(folders.length ? '截圖資料夾「' + folders.map(f => f.getName()).join('、') + '」已分享給：' + (editors.join('、') || '（目前沒有其他編輯者）')
-                            : '還沒找到截圖資料夾（試算表裡還沒有附截圖的回報）。有回報之後再執行一次。');
+  Logger.log(!approved ? '沒有分享任何資料夾：還沒設定站長核准的截圖資料夾（指令碼屬性 SHOT_FOLDER_ID）。審核員要看截圖，請站長自己確認截圖資料夾後再設定。'
+    : folders.length ? '截圖資料夾「' + folders.map(f => f.getName()).join('、') + '」已分享給：' + (editors.join('、') || '（目前沒有其他編輯者）')
+    : '沒有分享任何資料夾：核准的截圖資料夾和試算表裡截圖檔案所在的資料夾對不上（或還沒有附截圖的回報）。');
 }
 
 /* ===================== 上線 ===================== */
@@ -648,11 +656,14 @@ function publishRow_(sh, row) {
     if ((head.needFloor && !floor) || (head.needName && !name)) throw new Error('樓層或名稱沒填好');
 
     const skip = [CFG.Q_TYPE, CFG.Q_FLOOR, CFG.Q_NAME, CFG.Q_SHOT, CFG.Q_JMAP, CFG.C_ID, CFG.C_STATUS, CFG.C_NOTE, CFG.C_RESULT, CFG.C_PREVIEW, CFG.C_SUMMARY].concat(HEAD_TITLES);
-    const zipIds = type === 'jmap' ? (get(CFG.Q_JMAP).match(/id=([\w-]+)/g) || []).map(s => s.slice(3)) : [];
+    const zipIds = type === 'jmap' ? jmapZipIds_(get(CFG.Q_JMAP)) : [];
     if (type === 'jmap' && !zipIds.length) throw new Error('探索地圖回報沒有附壓縮檔（' + CFG.Q_JMAP + '）');
+    const zipNames = type === 'jmap' ? jmapCheck_(zipIds) : [];   // 先檢查附件（數量、大小、讀得到），任何寫入 GitHub 之前
     const raw = {};
     const skipN = skip.map(hn_);
-    hdr.forEach((h, i) => { if (i === 0 || skipN.includes(hn_(h)) || !h) return; const v = String(val[i]).trim(); if (v && v !== '不確定') raw[String(h).trim()] = v; });
+    // RS-M02：探索地圖只公開白名單欄位（第 1 頁的暱稱；舊的「貢獻者名稱」題目），其他欄位不帶到網站
+    const onlyN = type === 'jmap' ? JMAP_PUBLIC_RAW.map(hn_) : null;
+    hdr.forEach((h, i) => { if (i === 0 || skipN.includes(hn_(h)) || !h || (onlyN && !onlyN.includes(hn_(h)))) return; const v = String(val[i]).trim(); if (v && v !== '不確定') raw[String(h).trim()] = v; });
 
     // 截圖：Google Drive 上的檔案 → 縮成約 1600px 的 JPEG → 存進網站的 reports 資料夾
     const ids = (get(CFG.Q_SHOT).match(/id=([\w-]+)/g) || []).map(s => s.slice(3));
@@ -664,6 +675,7 @@ function publishRow_(sh, row) {
     const review = get(CFG.C_NOTE) ? publicReview_(get(CFG.C_NOTE), rid) : null;
     const draft = { id: id, type: type, floor: floor, name: name, raw: raw, source: 'form' };
     if (review) draft.review = review;
+    if (type === 'jmap') jmapPublicCheck_(draft, zipIds, zipNames);
     buildReports_(readReports_().text, draft, rid);
     const imgs = [];
     ids.forEach((fid, k) => {
@@ -679,10 +691,11 @@ function publishRow_(sh, row) {
       img: imgs[0] || null, imgs: imgs, raw: raw, source: 'form'
     };
     if (review) entry.review = review;
+    if (type === 'jmap') jmapPublicCheck_(entry, zipIds, zipNames);
     const sha = upsertReport_(entry);
     if (type === 'jmap') {
-      publishJmap_(id, zipIds[0]);
-      out.setValue('已送去合併 ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') + '（GitHub 約 3～5 分鐘自動合併；結果會顯示在網站協作區的這筆回報上）');
+      // JM-RECEIPT-STOP-01：只收件。原始壓縮檔留在表單的私人 Drive（這一列的上傳題連結），不上傳到 GitHub
+      out.setValue(JMAP_RECEIVED + '，目前暫停自動合併，等待站長處理');
       return;
     }
     out.setValue('已上線 ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') + '（網站約 1～3 分鐘後更新，' + sha.slice(0, 7) + '）');
@@ -806,30 +819,54 @@ function decorateRow_(sh, row) {
 /* ===================== GitHub ===================== */
 
 /**
- * 探索地圖：把玩家上傳的 zip 放到 GitHub Release「jmap-回報編號」，GitHub Actions（.github/workflows/jm_merge.yml）
- * 會下載、檢查、合併到網站的探索地圖，然後刪掉這個 Release。重試時同一個 Release 不會重複上傳。
+ * 探索地圖的附件檢查（JM-RECEIPT-STOP-01 RECEIPT-M2，原本在 publishJmap_ 裡）：一筆回報只收一個壓縮檔；
+ * 壓縮檔要讀得到，大小用 Drive 的檔案資訊（不要 blob.getBytes()：2026-11-07 R0007 記憶體不足），不超過 CFG.JMAP_MAX_MB。
+ * 只讀 metadata，不讀內容、不上傳。有問題就丟出錯誤：這一列不算收件完成，修好後可以照舊用 retryApproved 重試。
+ */
+function jmapCheck_(zipIds) {
+  if (zipIds.length !== 1) throw new Error('探索地圖回報附了 ' + zipIds.length + ' 個壓縮檔，一筆只收一個（先保留，請站長處理）');
+  const f = DriveApp.getFileById(zipIds[0]);
+  const mb = f.getSize() / 1048576;
+  if (mb > CFG.JMAP_MAX_MB) throw new Error('壓縮檔 ' + mb.toFixed(1) + ' MB，超過 ' + CFG.JMAP_MAX_MB + ' MB。請用網站的「打包探索地圖」產生壓縮檔（會自動分成 40 MB 以內的幾份）');
+  return [String(f.getName() || '')];   // 檔名只用來做公開前檢查（jmapPublicCheck_），不寫到任何地方
+}
+
+/**
+ * RS-M01：探索地圖上傳題的內容要整格都認得。Google 表單的檔案上傳題寫進試算表的格式是
+ * 「https://drive.google.com/open?id=檔案ID」，多個檔案用「, 」隔開。只要有一段不是這個格式（別的連結格式、多餘的文字），
+ * 就整筆停下記為錯誤（不算收件完成），附件都留在 Drive 由站長處理。錯誤訊息不包含格子的內容。
+ */
+function jmapZipIds_(cell) {
+  const v = String(cell || '').trim();
+  if (!v) return [];
+  return v.split(/\s*,\s*/).map(part => {
+    const m = part.match(/^https:\/\/drive\.google\.com\/open\?id=([\w-]+)$/);
+    if (!m) throw new Error('探索地圖上傳題有無法辨識的內容（不是表單上傳的檔案連結），先保留，請站長處理');
+    return m[1];
+  });
+}
+
+/** RS-M02：探索地圖公開的欄位白名單（raw 只帶這些）。 */
+const JMAP_PUBLIC_RAW = [CFG.Q_NICK, JMAP_OLD_NAME];
+
+/**
+ * RS-M02：探索地圖的公開內容（要寫到 reports.js 的這一筆）不能含有這筆附件的私人識別資料：
+ * Drive 檔案 ID、檔名（含去掉副檔名的部分）、任何 Google Drive 連結。有的話整筆停下記為錯誤，不寫入 GitHub。
+ */
+function jmapPublicCheck_(entry, zipIds, zipNames) {
+  const text = JSON.stringify(entry);
+  const names = (zipNames || []).reduce((a, n) => a.concat([n, n.replace(/\.[^.]*$/, '')]), []).filter(n => n.length >= 4);
+  const bad = (zipIds || []).concat(names).some(t => t && text.indexOf(JSON.stringify(t).slice(1, -1)) >= 0)   // 用和 text 相同的 JSON 跳脫寫法比對（RS-M02-R）
+    || /drive\.google\.com|docs\.google\.com|open\?id=|\/file\/d\//i.test(text);
+  if (bad) throw new Error('探索地圖回報的公開內容含有附件的連結、ID 或檔名，不公開，先保留，請站長處理');
+}
+
+/**
+ * 已停用（JM-RECEIPT-STOP-01，2026-12）：以前會把玩家上傳的 zip 放到公開的 GitHub Release「jmap-回報編號」。
+ * 壓縮檔裡有玩家電腦上的資料夾路徑和檔案時間，不能公開，所以這個函式不再呼叫 GitHub，任何地方呼叫都會停下。
  */
 function publishJmap_(id, fileId) {
-  // 大小用 Drive 的檔案資訊，不要 blob.getBytes()：getBytes 會把整個壓縮檔轉成 JavaScript 數字陣列（幾十 MB 的檔案要好幾百 MB 記憶體），
-  // 2026-11-07 R0007 在 retryApproved 出現「記憶體不足，導致發生錯誤」。上傳時也直接傳 blob。
-  const file = DriveApp.getFileById(fileId);
-  const mb = file.getSize() / 1048576;
-  if (mb > CFG.JMAP_MAX_MB) throw new Error('壓縮檔 ' + mb.toFixed(1) + ' MB，超過 ' + CFG.JMAP_MAX_MB + ' MB。請用網站的「打包探索地圖」產生壓縮檔（會自動分成 40 MB 以內的幾份）');
-  const tag = 'jmap-' + id;
-  // 先建「草稿」：Release 一發佈 GitHub Actions 就會開始合併，所以要等壓縮檔上傳完才發佈（2026-11-02 R0002 就是發佈得太早、Actions 找不到檔案）。
-  // 草稿沒有 tag，用 /releases/tags/ 查不到，所以從清單找。
-  let rel = (gh_('GET', '/releases?per_page=100') || []).find(r => r.tag_name === tag);
-  if (rel && !rel.draft && (rel.assets || []).length) return rel;   // 之前已經送出，不重複
-  if (!rel) rel = gh_('POST', '/releases', { tag_name: tag, target_commitish: CFG.BRANCH, name: '探索地圖 ' + id, draft: true, prerelease: true,
-    body: '玩家回報 ' + id + ' 的 JourneyMap 地圖。GitHub Actions 合併完會自動刪除這個 Release。' });
-  if (!(rel.assets || []).length) {
-    const r = UrlFetchApp.fetch(String(rel.upload_url).replace(/\{.*\}$/, '') + '?name=' + encodeURIComponent(id + '.zip'), {
-      method: 'post', contentType: 'application/zip', payload: file.getBlob(), muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + P().getProperty('GITHUB_TOKEN'), Accept: 'application/vnd.github+json' } });
-    if (r.getResponseCode() >= 300) throw new Error('上傳探索地圖到 GitHub 失敗 ' + r.getResponseCode() + '：' + r.getContentText().slice(0, 150));
-  }
-  if (rel.draft !== false) rel = gh_('PATCH', '/releases/' + rel.id, { draft: false });   // 發佈 → GitHub Actions 開始合併
-  return rel;
+  throw new Error('JM-RECEIPT-STOP-01：探索地圖不再上傳到公開的 GitHub Release');
 }
 
 function gh_(method, path, body, allow404) {

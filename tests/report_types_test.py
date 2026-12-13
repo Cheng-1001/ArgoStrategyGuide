@@ -109,7 +109,7 @@ with sync_playwright() as p:
     t = pg.inner_text("#doneL")
     check("配方・Iron Sword" in t and "技能・Boule de Feu" in t and "任務・A New World" in t and "看配方" in t and "看職業" in t and "看任務" in t,
           "received list labels the new types and links to them")
-    check("探索地圖・My map" in t and "合併中" in t, "an approved JourneyMap upload shows as merging until jmmeta.js has its result")
+    check("探索地圖・My map" in t and "尚無合併結果（目前暫停自動合併）" in t and "3～5 分鐘" not in t, "an approved JourneyMap upload shows as received / waiting (auto-merge paused) until jmmeta.js has its result")
     check("Mark my position" not in t, "suggestions are not listed with the data reports")
     check("Kirito_TW 提供" in t, "the reporter's in-game nickname is shown with the report")
     check("通用 物品・Health Potion I" in t and "Fnull" not in t and "FNone" not in t, "an item reported without a floor is listed as shared by all floors")
