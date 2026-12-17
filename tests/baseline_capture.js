@@ -80,7 +80,9 @@ async function panels(p) {
 async function probeGo(p, g) {
   p._errs.length = 0;
   const t = await p.evaluate(g => {
-    const card = document.querySelector('.card[data-key="m|m0"]');
+    // stable base card (W3 規格 v10 第 9 項): floor-1 codex #001 Corrupted Boar, found by codex number and name, not by array index
+    const bm = ((window.SAO && window.SAO.M) || []).find(x => x.num === '001' && x.name === 'Corrupted Boar');
+    const card = bm && document.querySelector('.card[data-key="m|' + bm.id + '"]');
     if (!card) return 'NO-BASE';
     card.click();
     const pb = document.getElementById('pBody');
@@ -258,7 +260,7 @@ async function resolveLinks(root, fixtures, links) {
   return out;
 }
 
-module.exports = { capture, resolveLinks, serve, EXTERNAL, ROUTE_VIEWS, SEARCHES };
+module.exports = { capture, resolveLinks, serve, openPage, EXTERNAL, ROUTE_VIEWS, SEARCHES };
 
 if (require.main === module) {
   (async () => {
