@@ -1,0 +1,28 @@
+// W2-A G-A8 用的全站檢查（GPT 複審 M08）：檢查邏輯逐字取自 tests/site_audit.js（main cf149068），只改輸出：
+// 不截斷、排序後寫成 JSON 檔。這支放在 repo 外面跑，不改共用的 tests/site_audit.js。
+// 用法：node site_audit_full.js <網址> <輸出.json>；回傳 0＝跑完（結果看 JSON）；2＝程式出錯
+// Site-wide check (2026-11-07, user: 全站檢查): opens every detail panel (monsters, equipment, props, items, recipes, NPCs, quests,
+// places, towns, classes) through the window.__detail / __auditIds hooks and reports script errors, 「找不到」/「本站還沒有這個物品的資料」/
+// undefined / NaN in the text, links to things that do not exist, images that do not load, and placeholder (emoji) icons.
+// Usage: serve the repo (python3 -m http.server 8765) and run  node tests/site_audit.js [http://localhost:8765/]
+const BASE=process.argv[2];const OUT=process.argv[3];if(!BASE||!OUT){console.error('用法：node site_audit_full.js <網址> <輸出.json>');process.exit(2)}
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{try{localStorage.setItem('sao-tour-v1','1')}catch(e){}});await p.goto(BASE+'index.html#equip');await p.waitForTimeout(2000);
+const R=await p.evaluate(()=>{const ids=window.__auditIds();const all={};for(const [t,L] of Object.entries(ids))for(const i of L)(all[t]=all[t]||new Set()).add(i);
+ const out={err:[],flags:{},badgo:{},imgs:new Set(),emoji:{},counts:{}};const W=document.createElement('div');
+ const PH=[/本站還沒有這個物品的資料/,/找不到/,/undefined/,/NaN/,/\bnull\b/,/\[object/];
+ for(const [t,L] of Object.entries(ids)){out.counts[t]=L.length;for(const i of L){let h;try{h=window.__detail(t,i)}catch(e){out.err.push(t+'|'+i+': '+e.message);continue}
+  W.innerHTML=h;const tx=W.innerText||W.textContent;for(const r of PH){if(r.test(tx)){const k=String(r);(out.flags[k]=out.flags[k]||[]).push(t+'|'+i)}}
+  W.querySelectorAll('[data-go]').forEach(a=>{const g=a.getAttribute('data-go');const [gt,gi]=g.split(/\|(.+)/);if(!gt||gt==='t'||gt==='d'||gt==='wb')return;if(all[gt]&&!all[gt].has(gi))(out.badgo[g]=out.badgo[g]||[]).push(t+'|'+i)});
+  W.querySelectorAll('img').forEach(im=>out.imgs.add(im.getAttribute('src')));
+  W.querySelectorAll('.eslot.empty').forEach(e=>{const x=e.textContent.trim();if(x){const lab=(e.closest('li,.phead,.lrow')||e.parentNode).textContent.replace(/\s+/g,' ').slice(0,60);(out.emoji[t+'|'+i]=out.emoji[t+'|'+i]||[]).push(x+' '+lab)}});
+ }}out.imgs=[...out.imgs];return out});
+const bad=[];for(const s of R.imgs){if(!s||/^data:/.test(s))continue;const r=await p.request.get(BASE+''+s.replace(/^\.\//,'').split('?')[0]).catch(()=>null);if(!r||r.status()!==200)bad.push(s)}
+R.badimgs=bad;R.pageerrs=errs;
+// 完整結果（不截斷），每個清單都排序，兩邊可以逐位元組比對
+const S=a=>[...a].sort();const full={counts:R.counts,errors:S(R.err),flags:Object.fromEntries(Object.keys(R.flags).sort().map(k=>[k,S(R.flags[k])])),
+ badgo:Object.fromEntries(Object.keys(R.badgo).sort().map(k=>[k,S(R.badgo[k])])),imgs:S(R.imgs),badimgs:S(bad),
+ emoji:Object.fromEntries(Object.keys(R.emoji).sort().map(k=>[k,R.emoji[k]])),pageerrs:S(errs)};
+fs.writeFileSync(OUT,JSON.stringify(full,null,1)+'\n');
+console.log('counts',JSON.stringify(R.counts),'errors',R.err.length,'flags',Object.values(R.flags).reduce((a,v)=>a+v.length,0),'badgo',Object.keys(R.badgo).length,'imgs',R.imgs.length,'badimgs',bad.length,'emoji',Object.keys(R.emoji).length,'pageerrs',errs.length);
+await b.close()})().catch(e=>{console.error(e);process.exit(2)})

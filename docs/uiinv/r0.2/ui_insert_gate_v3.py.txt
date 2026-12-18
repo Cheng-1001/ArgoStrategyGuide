@@ -1,0 +1,64 @@
+# G-A2／G-A3 v3：data-ui 插入契約檢查（W2-A 規格 v3 §6.4；GPT 複審 M04）
+# 以「候選 worktree 之外、SHA-256 已鎖定」的核准版附錄 B 為準，不信任候選分支自己的 tests/ui_keys.json
+# 用法：python3 -I ui_insert_gate_v3.py --approved <核准版附錄B.json> --approved-sha256 <hex> --cand-root <候選 worktree>
+#         --cand-manifest <候選 tests/ui_keys.json> <基準 src/index.html> <候選 src/index.html> [<基準 index.html> <候選 index.html>]
+# 回傳 0＝PASS；1＝FAIL（逐項列出）；2＝參數或程式錯誤
+import sys,json,re,hashlib,os,argparse
+EXPECT_TOTAL,EXPECT_ATTR,EXPECT_SET=49,47,2   # 第一批核准數量（寫死，不從清單推算）
+ap=argparse.ArgumentParser();ap.add_argument('--approved',required=True);ap.add_argument('--approved-sha256',required=True)
+ap.add_argument('--cand-root',required=True);ap.add_argument('--cand-manifest',required=True);ap.add_argument('files',nargs='+')
+try: a=ap.parse_args()
+except SystemExit: sys.exit(2)
+if len(a.files) not in (2,4): print('要 2 個或 4 個檔案'); sys.exit(2)
+fails=[]
+raw=open(a.approved,'rb').read()
+if hashlib.sha256(raw).hexdigest()!=a.approved_sha256.lower(): fails.append('核准版清單的 SHA-256 不符（被改過或拿錯檔）')
+ap_real=os.path.realpath(a.approved); cr=os.path.realpath(a.cand_root)
+if os.path.commonpath([ap_real,cr])==cr: fails.append('核准版清單放在候選 worktree 裡面，不能當獨立依據')
+M=json.loads(raw.decode('utf-8'))
+na=sum(m['form']=='attribute' for m in M); ns=sum(m['form']=='setAttribute' for m in M)
+if (len(M),na,ns)!=(EXPECT_TOTAL,EXPECT_ATTR,EXPECT_SET): fails.append('核准版清單數量 %d／%d／%d，要 49／47／2'%(len(M),na,ns))
+if len({m['key'] for m in M})!=len(M): fails.append('核准版清單有重複的 key')
+cm=open(a.cand_manifest,'rb').read()
+if cm!=raw: fails.append('候選的 tests/ui_keys.json 和核准版清單不是逐位元組相同')
+def load(p): return open(p,'rb').read().decode('utf-8')
+META=re.compile(r'<meta name="sao-build" content="[0-9a-f]+">')
+def check(base,cand,tag):
+    f=[]
+    if 'data-ui' in base: f.append(tag+': 基準檔已經有 data-ui')
+    ins=[]
+    for m in M:
+        n=base.count(m['anchor'])
+        if n!=1: f.append('%s: 錨點 %r 在基準檔出現 %d 次（要 1 次）'%(tag,m['anchor'],n)); continue
+        ins.append((base.find(m['anchor'])+len(m['anchor']),m['insert']))
+    if f: return f
+    exp=base
+    for pos,s in sorted(ins,reverse=True): exp=exp[:pos]+s+exp[pos:]
+    tot=cand.count('data-ui'); attr=len(re.findall(r' data-ui="[^"]*"',cand)); sa=len(re.findall(r'\.setAttribute\("data-ui","[^"]*"\);',cand))
+    if tot!=EXPECT_TOTAL: f.append('%s: data-ui 出現 %d 次（要 %d 次）'%(tag,tot,EXPECT_TOTAL))
+    if attr!=EXPECT_ATTR: f.append('%s: 屬性形式 %d 個（要 %d 個）'%(tag,attr,EXPECT_ATTR))
+    if sa!=EXPECT_SET: f.append('%s: setAttribute 形式 %d 個（要 %d 個）'%(tag,sa,EXPECT_SET))
+    if 'dataset.ui' in cand: f.append(tag+': 出現 dataset.ui')
+    for m in M:
+        c=cand.count(m['insert'])
+        if c!=1: f.append('%s: %s 的宣告出現 %d 次（要 1 次）'%(tag,m['key'],c))
+    if cand!=exp:
+        i=next((k for k in range(min(len(cand),len(exp))) if cand[k]!=exp[k]),min(len(cand),len(exp)))
+        f.append('%s: 候選檔和「基準＋核准插入」不同，第一個差異在第 %d 行'%(tag,cand.count('\n',0,i)+1))
+    rev=cand
+    for m in M: rev=rev.replace(m['anchor']+m['insert'],m['anchor'],1)
+    if rev!=base: f.append('%s: 移除核准插入後和基準檔不同'%tag)
+    return f
+if not fails:
+    fails+=check(load(a.files[0]),load(a.files[1]),'src/index.html')
+    if len(a.files)==4:
+        bi,ci=load(a.files[2]),load(a.files[3])
+        for t,x in (('基準 index.html',bi),('候選 index.html',ci)):
+            n=len(META.findall(x))
+            if n!=1: fails.append('%s: sao-build meta 有 %d 個（要 1 個）'%(t,n))
+        if not fails:
+            P='<meta name="sao-build" content="0000000000">'
+            fails+=check(META.sub(P,bi,1),META.sub(P,ci,1),'index.html')
+for x in fails: print('FAIL',x)
+print('GATE PASS' if not fails else 'GATE FAIL %d'%len(fails))
+sys.exit(1 if fails else 0)
