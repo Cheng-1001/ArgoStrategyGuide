@@ -81,9 +81,12 @@ async function probeGo(p, g) {
   p._errs.length = 0;
   const t = await p.evaluate(g => {
     // stable base card (W3 規格 v10 第 9 項): floor-1 codex #001 Corrupted Boar, found by codex number and name, not by array index
-    const bm = ((window.SAO && window.SAO.M) || []).find(x => x.num === '001' && x.name === 'Corrupted Boar');
-    const card = bm && document.querySelector('.card[data-key="m|' + bm.id + '"]');
-    if (!card) return 'NO-BASE';
+    // exactly one match is required (W1 QCD v2, GPT M03): none or several -> NO-BASE, never "take the first one"
+    const bms = ((window.SAO && window.SAO.M) || []).filter(x => x.num === '001' && x.name === 'Corrupted Boar');
+    if (bms.length !== 1) return 'NO-BASE';
+    const cards = document.querySelectorAll('.card[data-key="m|' + bms[0].id + '"]');
+    if (cards.length !== 1) return 'NO-BASE';
+    const card = cards[0];
     card.click();
     const pb = document.getElementById('pBody');
     const a = pb.querySelector('[data-go]');

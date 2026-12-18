@@ -1,0 +1,23 @@
+// W1 QCD v2：tests/fixed_links_add_qcd.js 的驗證函式和停止條件（不開瀏覽器、不改 fixed_links.json）。
+'use strict';
+const { validate, sourceProblems } = require('./fixed_links_add_qcd.js');
+const path = require('path');
+let fail = 0;
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
+const W = (t) => ({ id: 'entity:' + t, type: 'entity', target: t });
+const good = { got: '📜F1 主線 A', errs: [] };
+ok(validate([W('q|a')], { 'entity:q|a': good }, new Set()).length === 0, 'good result passes');
+ok(validate([W('q|a')], { 'entity:q|a': { got: '', errs: [] } }, new Set()).length === 1, 'empty result stops');
+ok(validate([W('q|a')], { 'entity:q|a': { got: '   ', errs: [] } }, new Set()).length === 1, 'blank result stops');
+ok(validate([W('q|a')], { 'entity:q|a': { got: 'ERROR:x', errs: [] } }, new Set()).length === 1, 'ERROR result stops');
+ok(validate([W('q|a')], { 'entity:q|a': { got: 'NO-LINK', errs: [] } }, new Set()).length === 1, 'NO- result stops');
+ok(validate([W('q|a')], { 'entity:q|a': { got: 'GV-MORE-THAN-ONE', errs: [] } }, new Set()).length === 1, 'GV- result stops');
+ok(validate([W('q|a')], { 'entity:q|a': { got: 'x', errs: ['TypeError'] } }, new Set()).length === 1, 'page error stops');
+ok(validate([W('q|a')], {}, new Set()).length === 1, 'missing result stops');
+ok(validate([W('q|a'), W('q|a')], { 'entity:q|a': good }, new Set()).length >= 1, 'duplicate id stops');
+ok(validate([W('q|a')], { 'entity:q|a': good }, new Set(['entity:q|a'])).length === 1, 'id already in list stops');
+ok(validate([W('e|1')], { 'entity:e|1': good }, new Set()).length === 1, 'kind other than q/c/d stops');
+ok(validate([W('q|a'), W('q|b')], { 'entity:q|a': good, 'entity:q|b': good }, new Set()).length === 1, 'two identical expects stop');
+ok(Array.isArray(sourceProblems(path.resolve(__dirname, '..'))), 'sourceProblems runs');
+console.log(fail ? 'FAILED ' + fail : 'ALL PASSED');
+process.exit(fail ? 1 : 0);
