@@ -1176,5 +1176,12 @@ srv.shutdown()
 import subprocess
 _cs = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "changelog_sum_check.py")], capture_output=True, text=True)
 check(_cs.returncode == 0, "changelog summaries present for every day up to today (" + (_cs.stdout + _cs.stderr).strip() + ")")
+# W2-A (spec v6 §5.5, T02=A): data-ui declarations must match tests/ui_keys.json
+_ui_cmd = ["node", os.path.join(ROOT, "tests", "ui_keys_test.js"), "--static"]
+try:
+    _ui = subprocess.run(_ui_cmd, capture_output=True, text=True, cwd=ROOT)
+    check(_ui.returncode == 0, "UI keys static check (" + (_ui.stdout + _ui.stderr).strip()[-300:] + ")")
+except FileNotFoundError:
+    check(False, "UI keys static check needs Node (node not found)")
 print("\n" + ("ALL PASSED" if not fails else f"{len(fails)} FAILED"))
 sys.exit(1 if fails else 0)

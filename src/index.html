@@ -738,18 +738,18 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 </style>
 
 <div class="app">
-  <header class="top" id="top">
+  <header class="top" id="top" data-ui="global.header">
     <div class="brand"><span class="floor">SAO Minecraft</span><h1>阿爾戈的攻略本</h1></div>
     <div class="flpick" id="floorPick">
-      <button class="fltrig" id="flTrig" aria-haspopup="dialog" aria-expanded="false" aria-controls="flPop"><span class="flno" id="flNo">1F</span><span class="flnm" id="flNm"></span><span class="caret" aria-hidden="true">▾</span></button>
-      <div class="flpop" id="flPop" hidden role="dialog" aria-label="選擇樓層">
+      <button class="fltrig" id="flTrig" data-ui="global.floor.trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="flPop"><span class="flno" id="flNo">1F</span><span class="flnm" id="flNm"></span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="flpop" id="flPop" data-ui="global.floor.popup" hidden role="dialog" aria-label="選擇樓層">
         <form class="flhead" id="flForm"><label for="flJump">跳到第</label><input id="flJump" type="number" min="1" max="100" inputmode="numeric" placeholder="1–100"><span>層</span><button class="btn" type="submit">前往</button></form>
         <div class="flmsg" id="flMsg" aria-live="polite"></div>
         <div class="flgrid" id="flGrid"></div>
         <div class="fllegend"><span><i class="sw open"></i>已開放</span><span><i class="sw soon"></i>即將開放（wiki 已有資料）</span><span><i class="sw lock"></i>未開放</span></div>
       </div>
     </div>
-    <nav class="tabs" aria-label="分頁">
+    <nav class="tabs" data-ui="global.nav.tabs" aria-label="分頁">
       <a href="#map" data-v="map">地圖</a>
       <a href="#monsters" data-v="codex">圖鑑</a>
       <a href="#quests" data-v="quests">任務 <span class="n" id="nQuest"></span></a>
@@ -758,15 +758,15 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <a href="#classes" data-v="classes"><span class="tl">職業／技能</span><span class="ts">職業</span></a>
       <a href="#bosses" data-v="bosses">世界王</a>
     </nav>
-    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="i" aria-hidden="true">🔧</span><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
-      <div class="amenu" id="aboutMenu" role="menu" hidden><a role="menuitem" id="aboutInfo" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
+    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" data-ui="global.jmfix-btn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="i" aria-hidden="true">🔧</span><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" data-ui="global.collab-btn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" data-ui="global.about.button" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
+      <div class="amenu" id="aboutMenu" data-ui="global.about.menu" role="menu" hidden><a role="menuitem" id="aboutInfo" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
     <label class="gsearch" for="q">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="q" type="search" placeholder="搜尋怪物、物品、NPC、地區（中文、英文或法文）" autocomplete="off">
+      <input id="q" data-ui="global.search" type="search" placeholder="搜尋怪物、物品、NPC、地區（中文、英文或法文）" autocomplete="off">
     </label>
   </header>
-  <div class="floorinfo" id="floorInfo"></div>
-  <nav class="subtabs" id="codexTabs" aria-label="圖鑑分類" hidden>
+  <div class="floorinfo" id="floorInfo" data-ui="global.floorinfo"></div>
+  <nav class="subtabs" id="codexTabs" data-ui="global.codextabs" aria-label="圖鑑分類" hidden>
     <a href="#monsters" data-v="monsters">怪物 <span class="n" id="nMon"></span></a>
     <a href="#equip" data-v="equip">裝備 <span class="n" id="nEquip"></span></a>
     <a href="#props" data-v="props">道具 <span class="n" id="nProp"></span></a>
@@ -775,9 +775,9 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   </nav>
 
   <!-- MAP -->
-  <section class="view" id="view-map" hidden>
-    <div class="stage" id="stage" aria-label="第一層地圖（可拖曳與縮放）">
-      <div class="world" id="world"><img class="map lo" id="mapLo" alt="" aria-hidden="true" draggable="false"><img class="map" id="mapImg" alt="樓層俯視地圖" draggable="false"><div class="tiles" id="tiles" hidden></div></div>
+  <section class="view" id="view-map" data-ui="map.view" hidden>
+    <div class="stage" id="stage" data-ui="map.view.stage" aria-label="第一層地圖（可拖曳與縮放）">
+      <div class="world" id="world" data-ui="map.view.world"><img class="map lo" id="mapLo" alt="" aria-hidden="true" draggable="false"><img class="map" id="mapImg" data-ui="map.base.image" alt="樓層俯視地圖" draggable="false"><div class="tiles" id="tiles" hidden></div></div>
       <div class="nomap" id="noMap" hidden><b>這一層目前沒有地圖</b><span>wiki 還沒有這一層的地圖。怪物、物品資料可以在其他分頁查詢；右側列出圖鑑上的區域。</span></div>
       <div class="mapnote" id="mapNote" hidden></div>
       <div class="jmcredit" id="jmCredit" hidden></div>
@@ -815,18 +815,18 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   </section>
 
   <!-- MONSTERS -->
-  <section class="view browse" id="view-monsters" hidden>
+  <section class="view browse" id="view-monsters" data-ui="monsters.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fMonType"></div></div>
       <div class="fgroup"><span class="flabel">區域</span><select class="sel" id="fMonZone" aria-label="區域"></select></div>
       <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fMonSort" aria-label="排序">
         <option value="num">圖鑑編號</option><option value="diff">難度（高→低）</option><option value="name">名稱</option><option value="lv">等級（低→高）</option></select></div>
     </div>
-    <div class="results"><div class="rhead"><h2>怪物</h2><span class="count" id="cMon"></span></div><div class="grid" id="lMon"></div></div>
+    <div class="results"><div class="rhead"><h2>怪物</h2><span class="count" id="cMon"></span></div><div class="grid" id="lMon" data-ui="monsters.list.container"></div></div>
   </section>
 
   <!-- ITEMS -->
-  <section class="view browse" id="view-items" hidden>
+  <section class="view browse" id="view-items" data-ui="items.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fItemGroup"></div></div>
       <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fItemRar"></div></div>
@@ -838,20 +838,20 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
         <option value="name">名稱</option><option value="rar">稀有度（高→低）</option><option value="src">掉落來源最多</option><option value="need">任務需求量最多</option></select></div>
       <div class="note">怪物掉的材料和採集物（作物、礦物、木材、漁獲），列出掉落率、採集點和任務需求。預設列出全部（含官網的漁獲、礦物等，本站還沒有取得地點的也列）；勾「只看這一層有取得資料的」只留這一層有掉落、採集點或任務的。怪物掉的裝備、食物、藥水在「裝備」「道具」。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>素材</h2><span class="count" id="cItem"></span></div><div class="grid" id="lItem"></div></div>
+    <div class="results"><div class="rhead"><h2>素材</h2><span class="count" id="cItem"></span></div><div class="grid" id="lItem" data-ui="items.list.container"></div></div>
   </section>
 
-  <section class="view browse" id="view-npcs" hidden>
+  <section class="view browse" id="view-npcs" data-ui="npcs.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fNpcGrp"></div></div>
       <div class="fgroup"><span class="flabel">區域</span><select class="sel" id="fNpcArea" aria-label="區域"></select></div>
       <div class="note">這一層的 NPC，依所在區域分組（離最近的城鎮、傳送點或地標 400 格以內；更遠的列在「野外」）。點了看位置、可以製作／販售的東西；收購商另外列出<b>會回收的物品和收購價</b>（取自遊戲物品說明裡的「Bought back by…」「由…回收」，只列出看過的，不是完整清單）。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>NPC</h2><span class="count" id="cNpc"></span></div><div class="grid" id="lNpc"></div></div>
+    <div class="results"><div class="rhead"><h2>NPC</h2><span class="count" id="cNpc"></span></div><div class="grid" id="lNpc" data-ui="npcs.list.container"></div></div>
   </section>
 
   <!-- QUESTS -->
-  <section class="view browse" id="view-quests" hidden>
+  <section class="view browse" id="view-quests" data-ui="quests.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fQKind"></div></div>
       <div class="fgroup" id="gQTown"><span class="flabel">村鎮</span><div class="chips" id="fQTown"></div></div>
@@ -860,11 +860,11 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <div class="note" id="qNoteMain" hidden>主線依劇情順序排列。圓圈數字是遊戲任務追蹤上的編號（虛線圈是依順序推算的，灰點是編號還沒確認）。任務名稱和說明取自遊戲中文版的任務日誌；步驟順序和座標取自參考互動地圖（DelayedCode），步驟文字是本站改寫。標「約」的是大約位置。按「在地圖上看路線」會在地圖上畫出步驟順序。破碎的地下世界（Fractured Underworld）裡的主線不列在這裡。</div>
       <div class="note" id="qNoteSide">任務需求與座標來自 wiki 支線任務表。標有<span class="inf"> 推斷 </span>的物品是依任務原文的簡寫推斷，原文可在詳細資料裡看到。</div>
     </div>
-    <div class="results"><div class="rhead"><h2 id="hQ">支線任務</h2><span class="count" id="cQ"></span></div><div id="lQ" style="display:flex;flex-direction:column;gap:10px"></div></div>
+    <div class="results"><div class="rhead"><h2 id="hQ">支線任務</h2><span class="count" id="cQ"></span></div><div id="lQ" data-ui="quests.list.container" style="display:flex;flex-direction:column;gap:10px"></div></div>
   </section>
 
   <!-- EQUIPMENT -->
-  <section class="view browse" id="view-equip" hidden>
+  <section class="view browse" id="view-equip" data-ui="equip.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">部位</span><div class="chips" id="fEqPart"></div></div>
       <div class="fgroup" id="gEqSub" hidden><span class="flabel">細分</span><div class="chips" id="fEqSub"></div></div>
@@ -877,11 +877,11 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <div class="fgroup torsel"><span class="flabel">效果</span><span class="effwrap"><input type="search" class="sel effin" id="fEqEff" placeholder="全部" aria-label="依效果篩選" autocomplete="off" aria-controls="effPop" aria-expanded="false"><span class="effpop" id="effPop" role="listbox" hidden></span></span></div>
       <div class="note">資料取自官網物品圖鑑（saominecraft.com/wiki，2026-10-31），名稱和描述是官方的法文原文。圖示是官方圖片，或官網 3D 模型的截圖。官網圖鑑沒有寫取得方式和合成材料，之後靠玩家回報補上。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>裝備</h2><span class="count" id="cEq"></span></div><div class="grid" id="lEq"></div></div>
+    <div class="results"><div class="rhead"><h2>裝備</h2><span class="count" id="cEq"></span></div><div class="grid" id="lEq" data-ui="equip.list.container"></div></div>
   </section>
 
   <!-- PROPS (official catalogue, non-equipment) -->
-  <section class="view browse" id="view-props" hidden>
+  <section class="view browse" id="view-props" data-ui="props.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fPrGroup"></div></div>
       <div class="fgroup" id="gPrSub" hidden><span class="flabel">細分</span><div class="chips" id="fPrSub"></div></div>
@@ -892,11 +892,11 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
         <option value="name">名稱</option><option value="rar">稀有度（高→低）</option><option value="lv">等級（低→高）</option></select></div>
       <div class="note">官網物品圖鑑裡拿來用的東西（消耗品、藥水、水晶、符文、強化藥、工具、鑰匙、活動道具），名稱和描述是官方法文原文；怪物會掉的，資料裡直接列掉落率和取得地點。材料和採集物在「素材」。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>道具</h2><span class="count" id="cPr"></span></div><div class="grid" id="lPr"></div></div>
+    <div class="results"><div class="rhead"><h2>道具</h2><span class="count" id="cPr"></span></div><div class="grid" id="lPr" data-ui="props.list.container"></div></div>
   </section>
 
   <!-- RECIPES -->
-  <section class="view browse" id="view-recipes" hidden>
+  <section class="view browse" id="view-recipes" data-ui="recipes.view" hidden>
     <div class="filters">
       <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fRcCat"></div></div>
       <div class="fgroup" id="gRcSub" hidden><span class="flabel">細分</span><div class="chips" id="fRcSub"></div></div>
@@ -905,42 +905,42 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
         <option value="npc">依 NPC</option><option value="lv">等級（低→高）</option><option value="name">名稱</option></select></div>
       <div class="note">材料、數量、費用來自玩家的遊戲截圖（標「遊戲截圖」）和參考互動地圖的資料。參考地圖的鯊魚飾品配方和遊戲截圖完全相同。武器、防具目前只有起始商人賣的新手裝備，武器鐵匠和防具鐵匠的配方還沒有資料，歡迎在遊戲裡打開製作選單、按 F2 截圖回報。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>配方</h2><span class="count" id="cRc"></span></div><div class="grid" id="lRc"></div></div>
+    <div class="results"><div class="rhead"><h2>配方</h2><span class="count" id="cRc"></span></div><div class="grid" id="lRc" data-ui="recipes.list.container"></div></div>
   </section>
 
   <!-- DUNGEONS -->
-  <section class="view browse" id="view-dungeons" hidden>
+  <section class="view browse" id="view-dungeons" data-ui="dungeons.view" hidden>
     <div class="filters">
       <div class="note">先建立的分頁，目前只列地下城名稱。進入條件、攻略和掉落會陸續補上；點名稱可以看入口位置和裡面的怪物。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>地下城</h2><span class="count" id="cDg"></span></div><div class="grid" id="lDg"></div></div>
+    <div class="results"><div class="rhead"><h2>地下城</h2><span class="count" id="cDg"></span></div><div class="grid" id="lDg" data-ui="dungeons.list.container"></div></div>
   </section>
 
   <!-- CLASSES -->
-  <section class="view browse" id="view-classes" hidden>
+  <section class="view browse" id="view-classes" data-ui="classes.view" hidden>
     <div class="filters">
       <div class="note">職業介紹、角色定位、難度、能力星等、專精和技能名稱取自 <a href="https://saominecraft.wiki.gg/wiki/Classes" target="_blank" rel="noopener">wiki 的 Classes 頁</a>，說明是本站的中文改寫。起始屬性、每級成長和天賦樹數值取自參考互動地圖的配裝計算器資料。可用武器依官方物品圖鑑的「職業限制」統計。</div>
       <div class="note warn">除了戰士以外，wiki 上各職業的技能圖示都是佔位圖，那份技能清單可能是開服前的預定內容，和遊戲實際不同。有遊戲裡的技能畫面截圖，歡迎到「協作區」選回報種類「技能」回報。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>職業</h2><span class="count" id="cCls"></span></div><div class="grid" id="lCls"></div></div>
+    <div class="results"><div class="rhead"><h2>職業</h2><span class="count" id="cCls"></span></div><div class="grid" id="lCls" data-ui="classes.list.container"></div></div>
   </section>
 
   <!-- BOSSES -->
-  <section class="view bossview" id="view-bosses" hidden><div class="bwrap" id="bWrap"></div></section>
+  <section class="view bossview" id="view-bosses" data-ui="bosses.view" hidden><div class="bwrap" id="bWrap"></div></section>
 
   <!-- REPORT -->
-  <section class="view bossview" id="view-report" hidden><div class="bwrap" id="rWrap"></div></section>
-  <section class="view bossview" id="view-jmfix" hidden><div class="bwrap" id="jfWrap"></div></section>
-  <section class="view bossview" id="view-about" hidden><div class="bwrap" id="aWrap"></div></section>
-  <section class="view bossview" id="view-changelog" hidden><div class="bwrap" id="clWrap"></div></section>
+  <section class="view bossview" id="view-report" data-ui="report.view" hidden><div class="bwrap" id="rWrap"></div></section>
+  <section class="view bossview" id="view-jmfix" data-ui="jmfix.view" hidden><div class="bwrap" id="jfWrap"></div></section>
+  <section class="view bossview" id="view-about" data-ui="about.view" hidden><div class="bwrap" id="aWrap"></div></section>
+  <section class="view bossview" id="view-changelog" data-ui="changelog.view" hidden><div class="bwrap" id="clWrap"></div></section>
 </div>
 
-<div id="gvLayer"></div>
-<div class="rwin" id="cwin" hidden role="dialog" aria-label="職業可用的裝備"><div class="rwhead" id="cwHead"><b id="cwTitle"></b><span class="muted">拖曳標題移動・拉右下角調整大小</span><button class="iconbtn" id="cwX" aria-label="關閉">✕</button></div><div class="cwbody" id="cwBody"></div></div>
-<div class="rwin" id="rwin" hidden role="dialog" aria-label="任務路線"><div class="rwhead" id="rwHead"><b id="rwTitle"></b><span class="muted">滾輪縮放・拖曳移動・拉右下角調整大小</span><button class="iconbtn" id="rwIn" aria-label="放大">＋</button><button class="iconbtn" id="rwOut" aria-label="縮小">－</button><button class="iconbtn" id="rwFit" aria-label="顯示整條路線">⤢</button><button class="iconbtn" id="rwX" aria-label="關閉">✕</button></div><div class="rwbody" id="rwBody"><svg id="rwSvg" role="img" aria-label="任務路線圖"></svg></div></div>
-<aside id="panel" hidden aria-live="polite">
-  <div class="ptop"><span class="crumb" id="pCrumb"></span><button class="iconbtn" id="pClose" aria-label="關閉">✕</button></div>
-  <div class="pbody" id="pBody"></div>
+<div id="gvLayer" data-ui="popup.layer"></div>
+<div class="rwin" id="cwin" data-ui="cwin.window" hidden role="dialog" aria-label="職業可用的裝備"><div class="rwhead" id="cwHead"><b id="cwTitle"></b><span class="muted">拖曳標題移動・拉右下角調整大小</span><button class="iconbtn" id="cwX" aria-label="關閉">✕</button></div><div class="cwbody" id="cwBody"></div></div>
+<div class="rwin" id="rwin" data-ui="floatmap.window" hidden role="dialog" aria-label="任務路線"><div class="rwhead" id="rwHead"><b id="rwTitle"></b><span class="muted">滾輪縮放・拖曳移動・拉右下角調整大小</span><button class="iconbtn" id="rwIn" aria-label="放大">＋</button><button class="iconbtn" id="rwOut" aria-label="縮小">－</button><button class="iconbtn" id="rwFit" aria-label="顯示整條路線">⤢</button><button class="iconbtn" id="rwX" aria-label="關閉">✕</button></div><div class="rwbody" id="rwBody"><svg id="rwSvg" role="img" aria-label="任務路線圖"></svg></div></div>
+<aside id="panel" data-ui="panel.root" hidden aria-live="polite">
+  <div class="ptop"><span class="crumb" id="pCrumb" data-ui="panel.crumb"></span><button class="iconbtn" id="pClose" data-ui="panel.close" aria-label="關閉">✕</button></div>
+  <div class="pbody" id="pBody" data-ui="panel.body"></div>
 </aside>
 
 <script src="data.js"></script>
@@ -1509,7 +1509,7 @@ function gvGo(w,t,i){const n=gvNorm(t,i),k=w.hist.findIndex(x=>gvSame(x,n));if(k
 function gvNew(t,i){const n=gvNorm(t,i);
   const k=GVW.findIndex(w=>gvSame(w.hist[w.hist.length-1],n));if(k>=0){while(GVW.length>k+1)gvClose();return}
   const el=document.createElement("div");el.className="gvback";el.style.zIndex=60+GVW.length;el.style.setProperty("--gvn",GVW.length);
-  el.innerHTML=`<div class="gvbox" role="dialog" aria-modal="true"><div class="gvhead"><button class="linkbtn gvprev" hidden>← 上一個</button><b class="gvtitle"></b><button class="iconbtn gvx" aria-label="關閉">✕</button></div><div class="gvbody"></div></div>`;
+  el.innerHTML=`<div class="gvbox" data-ui="popup.window" role="dialog" aria-modal="true"><div class="gvhead"><button class="linkbtn gvprev" hidden>← 上一個</button><b class="gvtitle"></b><button class="iconbtn gvx" aria-label="關閉">✕</button></div><div class="gvbody"></div></div>`;
   const w={el,hist:[n]};GVW.push(w);$("gvLayer").appendChild(el);
   el.querySelector(".gvx").onclick=gvClose;el.querySelector(".gvprev").onclick=()=>{w.hist.pop();gvRender(w)};
   el.addEventListener("click",e=>{if(e.target===el&&!el.__dragged)gvClose();el.__dragged=false});
@@ -3689,7 +3689,7 @@ async function jmDgPreview(d){const tk=++JMPV;
 // quest step pictures open in a viewer on the page, not in a new tab (user 2026-11-07); ←/→ between pictures of the same quest, Esc / ✕ / backdrop closes
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a[data-imgzoom]");if(!a)return;ev.preventDefault();ev.stopPropagation();
   const all=[...a.closest(".mqs,#pBody,.gvbody,body").querySelectorAll("a[data-imgzoom]")];let i=all.indexOf(a);
-  const z=document.createElement("div");z.className="imgzoom";z.setAttribute("role","dialog");z.setAttribute("aria-label","圖片");
+  const z=document.createElement("div");z.className="imgzoom";z.setAttribute("data-ui","imgzoom.viewer");z.setAttribute("role","dialog");z.setAttribute("aria-label","圖片");
   const show=()=>{const b=all[i];z.innerHTML=`<button class="imx" aria-label="關閉">✕</button>${all.length>1?`<button class="imnav imp" aria-label="上一張">‹</button><button class="imnav imn" aria-label="下一張">›</button>`:""}<img src="${esc(b.getAttribute("href"))}" alt="${esc(b.dataset.imgzoom)}"><span>${esc(b.dataset.imgzoom)}${all.length>1?`（${i+1}／${all.length}）`:""}</span>`};
   const close=()=>{z.remove();document.removeEventListener("keydown",key,true)};
   const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}else if(all.length>1&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();i=(i+(e.key==="ArrowRight"?1:all.length-1))%all.length;show()}};
@@ -3919,7 +3919,7 @@ function buildFormReport(){
     <ol class="steps"><li><b>待審核</b>：送出後進到審核用的試算表，幾分鐘內會出現在右邊的「處理中的回報」。</li><li><b>核准</b>：審核員確認截圖和填寫的內容一致，網站自動更新，截圖也會存一份在網站裡。</li><li><b>退回</b>：截圖看不出內容或資料不符，不會上線；「處理中的回報」會標「退回」。想補截圖可以重新回報一次。</li></ol>
     <div class="muted" style="font-size:12.5px">想當審核員？請聯絡網站管理者。</div></article>
   </div><div class="rcol rc-jm pconly">
-  <article class="bcard pconly" id="jmPack"><h4 class="sec">🗺️ 打包探索地圖（JourneyMap）</h4>
+  <article class="bcard pconly" id="jmPack" data-ui="report.jmpack.card"><h4 class="sec">🗺️ 打包探索地圖（JourneyMap）</h4>
     <p class="jmlead">把你的 JourneyMap 地圖打包成壓縮檔，上傳後會合併進網站的「探索地圖」。<b>檔案只在你的瀏覽器裡處理</b>，你自己上傳到表單之前不會送到任何地方。</p>
     <details class="jmhow" id="jmHow" open><summary>怎麼用（4 步）</summary>
     <ol class="steps">
@@ -4588,7 +4588,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-repgo]");i
  async function updCheck(){if(!mine||location.protocol==="file:"||/githack/.test(location.hostname)||Date.now()-last<60000)return;last=Date.now();
   try{const t=await(await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store",headers:{Range:"bytes=0-2047"}})).text();const m=t.match(/<meta name="sao-build" content="([0-9a-f]+)"/);
    if(!m||m[1]===mine||m[1]===shown)return;shown=m[1];
-   let bar=$("updBar");if(!bar){bar=document.createElement("div");bar.id="updBar";bar.setAttribute("role","status");document.body.appendChild(bar)}
+   let bar=$("updBar");if(!bar){bar=document.createElement("div");bar.id="updBar";bar.setAttribute("data-ui","global.update-bar");bar.setAttribute("role","status");document.body.appendChild(bar)}
    bar.innerHTML='<button type="button" class="ub-go">網站有更新，點這裡載入新版</button><button type="button" class="ub-x" aria-label="關閉">✕</button>';
    bar.querySelector(".ub-go").onclick=()=>{const p=new URLSearchParams(location.search);p.set("u",shown);location.replace(location.pathname+"?"+p.toString()+location.hash)};
    bar.querySelector(".ub-x").onclick=()=>bar.remove()}catch(e){}}
