@@ -696,5 +696,17 @@ window.SAO_REPORTS = [
   },
   "source": "form",
   "review": "審核：審核員｜座標錯誤"
+ },
+ {
+  "id": "R0053",
+  "type": "jmap",
+  "floor": 1,
+  "name": "探索地圖",
+  "date": "2026-12-20",
+  "img": null,
+  "imgs": [],
+  "raw": {},
+  "source": "form",
+  "review": "自動收件：探索地圖目前暫停自動合併，資料保留待處理"
  }
 ];
