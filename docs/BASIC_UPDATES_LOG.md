@@ -16,6 +16,7 @@
 | 2026-12-02（台灣）23:20 | `d91565d91acce6108186cf3062622f9c92baa30d`（main 6015d2b 和工作分支 9577654 的合併提交；main 這段時間有 25 個提交：玩家回報、修復分流地圖 v15、探索地圖還原） | data23.js、sets.js、gamestats.js、events.js、zhnames.js、tools/build_npcs.py→npcs.js、tools/build_recipes.py→recipes.js、changelog.js（衝突：12-01 用 main 的版本、12-02 兩邊合在一起）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（重建）、build/registry_report.md、tests/baseline/panels.json、transfer.json | 合併結果對工作分支的基準 IDENTICAL（0 個面板差異）；E5 0 筆（main 9ded530 已更新固定連結） | 沒有 | 7 個檔案合併前後相同（src/index.html 的差異是架構工作線的） | 356→359 | 82／53／66 → 82／53／68 |
 | 2026-12-03（台灣）00:30 | `ae8c666`（main 27aaa31 和工作分支 732f8cb 的合併提交；main 這段時間有修復分流地圖 v15.1.0、玩家回報） | tools/changelog_sum_check.py、tests/smoke.py、src/index.html（站長 12/03 特准的 `changelogCard` 一處）、changelog.js（11/27、12/01、12/02 摘要）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（衝突：重建） | 合併結果對基準 IDENTICAL；E5 0 筆 | 沒有 | src/index.html 只多 `twToday` 一處（合併後 `git diff origin/main` 確認）；其他 6 個凍結檔案對 main 相同 | 359→359 | 82／53／68 → 82／53／68 |
 | 2026-12-04（台灣） | `a6f3ceb`（main f1cbeac 和工作分支 ddecbdc 的合併提交） | data.js、data23.js、zhnames.js、src/index.html（站長 12/03 特准的 `EV_HIDE` 一處）、tests/smoke.py、changelog.js（衝突：12-04 放在 main 的 12-03 上面，兩天的摘要都留）、CLAUDE.md、docs/BASIC_UPDATES_LOG.md、index.html（衝突：重建）、tests/baseline/panels.json、transfer.json | 合併結果 43 筆 E5，和工作分支相同（固定連結存的是舊座標文字，等架構線更新 fixed_links.json）；引用檢查 E1 82／E2 28／E3 1／E9 0；smoke ALL PASSED | 沒有 | src/index.html 只多 `EV_HIDE` 一處（合併後 `git diff origin/main` 確認）；其他 6 個凍結檔案對 main 相同 | 359→359 | 82／53／68 → 82／53／68 |
+| 2026-12-21（台灣）02:45 | `3b87116971dabd27151678a689e828318aecf8f1`（dd3b781 快轉；2e034da 合併 main＋3b87116） | events.js、gamestats.js、zhnames.js、data23.js、changelog.js、index.html、build/registry_report.md、本檔 | 22（9 件平衡調整、凶猛手套配方 r|213、6 把武器的 e|／i| 新面板 12） | 否（src/index.html、registry、fixed_links 沒動） | — | 不變 | 不變 |
 
 ## in30 A 批（2026-11-23 做、2026-11-24 上線）
 
@@ -101,7 +102,7 @@
 - CI 43 vs 本機 46：用 ID 取差集，本機多 `PANEL s|wolf`、`s|nenuphars`、`s|guild`，其他 43 筆相同。把 `tiles/f1jm_under/content.png` 暫時移開跑 G5，得到的 3 個雜湊和本機 log 逐字相同（390d3795／329c4d37／7b5c7b93）：`underNear` 在 content.png 還沒載入或讀取失敗時一律回傳 true，這三個本來沒有「查看地下／室內」按鈕的地點就多出按鈕。所以本機是 content.png 沒載入到（檔案缺少、讀取失敗或時序），不是資料差異；c616be7 時本機已經有這 3 筆。沒有改程式或基準。
 - jm_fix_test v13「images with pieces left out」那一項：CI 明細（ci_main/failed.log 第 991 行）也有 joins、login，只是排在最後（CI own03、donor、login、joins；本機 joins、own03、login、donor）；排序後兩邊完全相同（donor 6 張、joins、login 各 day/0,-1、own03 day/0,3），差別只是印出的順序。
 
-## 官網／wiki 新內容：12/12 平衡調整、聖誕武器（2026-12-20 站長「整理兩批草案」，草案、還沒上線）
+## 官網／wiki 新內容：12/12 平衡調整、聖誕武器（2026-12-20 站長「整理兩批草案」，2026-12-21 上線，main 3b87116）
 
 唯讀查（2026-12-20）：官網圖鑑 125 頁 1,382 件和 11/30 逐筆相同；wiki 11/30 以後只有 Rules 頁和 Geldorack 隱藏按鈕截圖（不是遊戲資料）；新聞 8 篇（12/09～12/17）。
 
