@@ -55,7 +55,6 @@ window.SAO_GAMESTATS = {date:"2026-11-04", items:{
  "1607":{"date": "2026-11-09", "en": "bracelet mielleux", "lvl": 12, "dmg": null, "st": [["Max Health", "+3"], ["Heal Bonus", "+1.5"], ["Movement Speed", "+5%"]]},
  "1484":{"date": "2026-11-09", "en": "masque corrompu", "lvl": 14, "dmg": null, "st": [["Critical Strike Chance", "+3%"], ["Critical Strike Power", "+3%"], ["Skill Critical Strike Chance", "+3%"], ["Skill Critical Strike Power", "+3%"], ["Weapon Damage", "+3%"], ["Skill Damage", "+3%"], ["Max Health", "-20"]]},
  "1488":{"date": "2026-11-10", "en": "pièce d'onyx pur", "lvl": 14, "dmg": null, "st": [["Critical Strike Chance", "+4%"], ["Critical Strike Power", "+2%"], ["Defense", "+3"], ["Max Health", "+15"]]},
- "2074":{"date": "2026-11-12", "en": "gants féroce", "lvl": 17, "dmg": "10", "st": [["Attack Speed", "0.2/s"], ["Lifesteal", "+2%"], ["Spell Vampirism", "+1%"], ["Movement Speed", "+3.5%"]]},
  "1547":{"date": "2026-11-12", "en": "masque de la toile", "lvl": 16, "dmg": null, "st": null, "r": "a"},
  "1549":{"date": "2026-11-12", "en": "ceinture luminescente", "lvl": 16, "dmg": null, "st": null, "r": "a"},
  "1551":{"date": "2026-11-12", "en": "plume spectrale", "lvl": 16, "dmg": null, "st": null, "r": "a"},
@@ -83,7 +82,6 @@ window.SAO_GAMESTATS = {date:"2026-11-04", items:{
  "1598":{"date": "2026-11-07", "en": "bracelet de wolnir", "lvl": 10, "dmg": null, "st": [["Attack Speed", "0.2/s"]], "auc": 1},   // 沃爾尼爾手環 拍賣場 2026-11-07_15.19.07.png
  "1405":{"date": "2026-11-07", "en": "masque du necromancien", "lvl": 14, "dmg": null, "st": [["Skill Critical Strike Chance", "+5%"], ["Skill Critical Strike Power", "+5%"], ["Defense", "+10"], ["Max Health", "+45"]], "auc": 1},   // 死靈法師面具 拍賣場 2026-11-07_15.19.35.png
  "2620":{"date": "2026-11-07", "en": "epée déchue", "lvl": 10, "dmg": "14", "st": [["Attack Speed", "1.1/s"], ["Defense", "+3"]], "auc": 1},   // 墮落之劍 拍賣場 2026-11-07_15.20.45.png
- "1527":{"date": "2026-11-07", "en": "bottes noires", "lvl": 16, "dmg": null, "st": [["Skill Critical Strike Chance", "+10%"], ["Magic Damage", "+4.5%"], ["Damage Reduction", "-25%"], ["Max Mana", "+10"], ["Mana Regeneration", "+0.35/s"], ["Movement Speed", "+12.5%"], ["Sneaking Speed", "+250"]], "auc": 1},   // 黑靴 拍賣場 2026-11-07_15.20.48.png
  "1317":{"date": "2026-11-07", "en": "collier du gardien", "lvl": 13, "dmg": null, "st": [["Max Health", "+10"], ["Max Mana", "+2"], ["Max Stamina", "+2"], ["Mana Regeneration", "+0.2/s"], ["Stamina Regeneration", "+0.2/s"]], "auc": 1},   // 守護者項鍊 拍賣場 2026-11-07_15.20.55.png
  "1334":{"en": "beginner's tunic", "lvl": 1, "dmg": null, "st": [["Max Health", "+2"]]},
  "2482":{"en": "iron ring", "lvl": 5, "dmg": null, "st": [["Critical Strike Chance", "+1%"], ["Skill Critical Strike Chance", "+1%"], ["Max Health", "+1"]]},

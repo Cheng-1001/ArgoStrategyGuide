@@ -101,7 +101,8 @@ window.SAO_EVENTS = {
    "1539": { en: "Cloak of the Wood Fangs", set: {"Cooldown Reduction":  0, "HEAL_BONUS":  5, "Magic Damage":  -2.5, "Max Mana":  8} },
    "1541": { en: "Cloak of the Misty Fangs", set: {"Attack Speed":  0.3, "Critical Strike Chance":  0, "Stamina Regeneration":  -0.3} },
    "1543": { en: "Belt of the Tribe", set: {"Critical Strike Chance":  0, "Max Stamina":  -2, "Physical Damage":  5, "Stamina Regeneration":  0.5} },
-   "1544": { en: "Goblin Orb", set: {"Magic Damage":  5, "Max Mana":  -5, "Skill Critical Strike Chance":  0} },
+   "1544": { en: "Goblin Orb", set: {"Magic Damage":  10, "Max Mana":  5, "Skill Critical Strike Chance":  0},
+             note: "魔法傷害、最大魔力照 12/12 公告〈The Christmas event has arrived in Aincrad〉（4%→10%、-10→+5）；11/29 公告曾改成 5%、-5，但 12/12 公告寫的調整前數值是官網圖鑑的 4%、-10。技能爆擊率拿掉是 11/29 公告的調整，12/12 公告沒有提到，維持拿掉。" },
    "1547": { en: "Mask of the Web", set: {"Attack Speed":  -0.2, "Mana Regeneration":  1.2, "Max Mana":  15} },
    "1548": { en: "Talisman of the Web", set: {"Attack Speed":  0.1, "Cooldown Reduction":  0, "Magic Damage":  2, "Max Health":  15, "Skill Critical Strike Chance":  0, "Skill Critical Strike Power":  5} },
    "1554": { en: "Thief's Mask", set: {"Critical Strike Chance":  0, "Dodge Rating":  5, "Lifesteal":  1, "Max Health":  5},
@@ -111,8 +112,24 @@ window.SAO_EVENTS = {
    "1621": { en: "Bracelet of the Web", set: {"Skill Critical Strike Chance":  0, "Skill Critical Strike Power":  4} },
    "1622": { en: "Spectral Bracelet", set: {"Movement Speed":  0, "Stamina Regeneration":  0.3} },
    "1625": { en: "Bracelet of Faint Corruption", set: {"Critical Strike Chance":  0, "Dodge Rating":  3, "Stamina Regeneration":  0.6} },
-   "2522": { en: "Corrupted Draconic Ring", set: {"Critical Strike Chance":  8} }
+   "2522": { en: "Corrupted Draconic Ring", set: {"Critical Strike Chance":  7.5, "Magic Damage":  10, "Skill Critical Strike Chance":  3},
+             note: "照 12/12 公告〈The Christmas event has arrived in Aincrad〉：爆擊率 10%→7.5%，新增魔法傷害 +10%、技能爆擊率 +3%。11/29 公告曾把爆擊率改成 8%，但 12/12 公告寫的調整前數值是官網圖鑑的 10%。" },
+   // 2026-12-20: 12/12 announcement (balancing since December 4, 10 floor-3 items + 1 skill); user 2026-12-20 「照公告改」 for 2074 / 1527 (gamestats removed)
+   "2074": { en: "Ferocious Gloves", set: {"Attack Speed":  0.1, "Movement Speed":  0},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。公告另外把攻擊傷害從 10 改成 5（網站的數值欄還不能用公告改攻擊傷害，先寫在這裡）。站長 11/12 遊戲截圖是調整前的數值（攻擊傷害 10、攻擊速度 0.2/秒、移動速度 +3.5%），照公告改（站長 2026-12-20）。11/29 公告曾把攻擊速度改成 0.3/秒、拿掉移動速度；12/12 公告寫的調整前攻擊速度是 0.2/秒，攻擊速度照 12/12，移動速度維持 11/29 的拿掉。" },
+   "1527": { en: "Black Boots", set: {"Damage Reduction":  -10, "Magic Damage":  10, "Mana Regeneration":  0.5, "Skill Critical Strike Chance":  0},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。傷害減免 -25%→-10%、魔法傷害 4.5%→10%。站長 11/7 遊戲截圖是調整前的數值，照公告改（站長 2026-12-20）。11/29 公告曾改成傷害減免 -20%、魔法傷害 5%；12/12 公告寫的調整前數值是 -25%、4.5%，這兩項照 12/12。魔力恢復 0.5/秒、拿掉技能爆擊率是 11/29 公告的調整，12/12 公告沒有提到，維持。" },
+   "1326": { en: "Goblin Amulet", set: {"Magic Damage":  8},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。魔法傷害 3%→8%；公告另外把攻擊傷害從 8 改成 5（網站的數值欄還不能用公告改攻擊傷害，先寫在這裡）。" },
+   "1564": { en: "Wolf Tooth Knife", set: {"Attack Speed":  0.1},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。攻擊速度 0.2/秒→0.1/秒；公告另外把攻擊傷害從 10 改成 5（網站的數值欄還不能用公告改攻擊傷害，先寫在這裡）。" },
+   "1469": { en: "Wolf Skull", set: {"Attack Speed":  0.1},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。攻擊速度 0.2/秒→0.1/秒。" },
+   "2068": { en: "Goblin Gloves", set: {"Magic Damage":  7},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。魔法傷害 4%→7%。" },
+   "2514": { en: "Goblin Ring", set: {"Magic Damage":  8, "Skill Critical Strike Chance":  5},
+             note: "這件是 12/12 公告〈The Christmas event has arrived in Aincrad〉的「12 月 4 日以來的平衡調整」，不是 11/29 那篇。魔法傷害 6%→8%、技能爆擊率 4%→5%。" }
   },
-  unmatched: "11/29 公告其他調整的物品沒有套用：調整前數值和官網圖鑑對不上的 14 件（失竊護符、寒冰手環、腐化裂隙腰帶、納拉克斯指環、公牛項鍊、阿斯特里歐斯手環、野性手套、鋁土礦耳環、黑盾、腐化面具、神祕短匕、神祕沙漏、神祕卷軸、盜賊手環），網站還沒有的 5 件（強盜幣、加利亞斯核心、無名之戒、赤狼手環、烏爾巴斯手套；公告的第 2 列微腐化手環＝網站「微腐化手環 (2)」、盜賊手環＝強盜飾品工坊的「盜賊手環 (2)」，數值都是站長 12/2 截圖的調整後數值；盜賊戒指、盜賊護符、盜賊手套、竊賊之靴也改用 12/2 截圖的遊戲數值，不在這裡），以及數值取自遊戲截圖的 9 件（契約之戒、群狼手套、雄鹿腰帶、膠質斗篷、被碾碎的鳥身女妖之戒、蜜色手環、純淨黑瑪瑙硬幣、凶猛手套、黑靴，等新截圖）。11/4 公告的 Lostvayne、Rhitta、Ancient Wood Catalyst／Lantern 也還沒對到。"
+  unmatched: "11/29 公告其他調整的物品沒有套用：調整前數值和官網圖鑑對不上的 14 件（失竊護符、寒冰手環、腐化裂隙腰帶、納拉克斯指環、公牛項鍊、阿斯特里歐斯手環、野性手套、鋁土礦耳環、黑盾、腐化面具、神祕短匕、神祕沙漏、神祕卷軸、盜賊手環），網站還沒有的 5 件（強盜幣、加利亞斯核心、無名之戒、赤狼手環、烏爾巴斯手套；公告的第 2 列微腐化手環＝網站「微腐化手環 (2)」、盜賊手環＝強盜飾品工坊的「盜賊手環 (2)」，數值都是站長 12/2 截圖的調整後數值；盜賊戒指、盜賊護符、盜賊手套、竊賊之靴也改用 12/2 截圖的遊戲數值，不在這裡），以及數值取自遊戲截圖的 9 件（契約之戒、群狼手套、雄鹿腰帶、膠質斗篷、被碾碎的鳥身女妖之戒、蜜色手環、純淨黑瑪瑙硬幣、凶猛手套、黑靴，等新截圖；凶猛手套、黑靴 12/20 起照 12/12 公告改）。11/4 公告的 Lostvayne、Rhitta、Ancient Wood Catalyst／Lantern 也還沒對到。12/12 公告（12 月 4 日以來的平衡調整）網站沒有套用的：古林催化器（Catalyst of the Ancient Woods，公告標「全新」，移動速度 +0.015；官網圖鑑沒有這件）、薩滿技能天罰（Tenbatsu，基礎魔力消耗 15→14；網站的技能資料沒有這個技能）。"
  }
 };

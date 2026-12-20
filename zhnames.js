@@ -8,6 +8,8 @@
    src: "log" = name read from the game's own log (logs/latest.log system messages: 你獲得了 X／傳說戰利品／X 已製作完成; owner's PC, 2026-11-08).
    src: "news1129" = name from the official Traditional Chinese announcement of 2026-11-29 (saominecraft.com/tw/news/patch-note-accessoires-reorganises-correctifs-et-fin-du-black-friday);
    the 51 items of that list the site already had names for are all identical, so the announcement's names are taken as official (user 2026-11-30「收」).
+   src: "news1212" = name from the official Traditional Chinese announcement of 2026-12-12 (saominecraft.com/tw/news/l-evenement-de-noel-est-arrive-sur-l-aincrad, balancing list);
+   matched by the English name of the same list in the US version; the other 6 items of that list already had these names on the site.
    inf: 1 = potion tier named by analogy with the tiers seen in game (user 2026-11-08「藥水只是分階級而已，名稱類比」); replace when a tooltip is screenshotted. */
 window.SAO_ZHNAMES={date:"2026-11-07",
 // set names from the tooltips' set line (sets.js English name -> official Chinese); the wolf set is also shown as 下級狼套裝 on one tooltip
@@ -638,7 +640,10 @@ items:[
  {"zh": "高級長靴", "ids": ["e|1509"], "en": "Superior Boots", "fr": "Bottes Supérieures", "src": "news1129"},
  {"zh": "竊賊之靴", "ids": ["e|1529"], "en": "Thief Boots", "fr": "Bottes de Voleur", "src": "news1129"},
  {"zh": "強盜之靴", "ids": ["e|1528"], "en": null, "fr": "Bottes de Bandit", "src": "shot1202"},
- {"zh": "蛛網護符", "ids": ["e|1548"], "en": "Talisman of the Web", "fr": "Talisman de la Toile", "src": "news1129"}
+ {"zh": "蛛網護符", "ids": ["e|1548"], "en": "Talisman of the Web", "fr": "Talisman de la Toile", "src": "news1129"},
+ {"zh": "哥布林護符", "ids": ["e|1326"], "en": "Goblin Amulet", "fr": "Amulette Goblinne", "src": "news1212"},
+ {"zh": "哥布林手套", "ids": ["e|2068"], "en": "Goblin Gloves", "fr": "Gants Goblin", "src": "news1212"},
+ {"zh": "哥布林戒指", "ids": ["e|2514"], "en": "Goblin Ring", "fr": "Bague Goblinne", "src": "news1212"}
 ],
 "quests": {
  "A Question in the air": {
