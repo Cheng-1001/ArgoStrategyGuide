@@ -90,6 +90,16 @@ jobs:
           sleep 2
           node tests/site_audit.js | tee build/site_audit.txt
           node tests/zh_gap.js build/zh_gap.md | tee build/zh_gap.txt
+      # S15-B2: report-only identity gate; unresolved/candidate/pending do not fail.
+      - name: install identity schema dependency
+        if: always()
+        run: pip install jsonschema==4.26.0
+      - name: registry identity fixtures
+        if: always()
+        run: python3 -I tests/registry_identity_test.py
+      - name: registry identity report
+        if: always()
+        run: python3 -I tools/build_registry.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -98,3 +108,11 @@ jobs:
             build/registry_report.*
             build/site_audit.txt
             build/zh_gap.*
+            build/registry_identity.*
+            build/registry_sources.json
+            build/registry_source_coverage.*
+            build/registry_source_key_migrations.json
+            build/registry_references.json
+            build/registry_unresolved_references.json
+            build/registry_id_candidates.*
+            build/registry_zhnames_duplicates.json

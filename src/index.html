@@ -339,6 +339,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointe
 .editbar{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:6;background:var(--accent);color:var(--accent-ink);padding:6px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow);max-width:calc(100% - 24px);text-align:center}
 aside.mapside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .shopt{font-size:11.5px;font-weight:600;color:var(--ok)}
+.fltag,.entag{font-size:11.5px;font-weight:600}.npccands{margin:4px 0 2px 34px;display:grid;gap:4px}.npccand1{font-size:12.5px}.npcnote{margin:2px 0 0;font-size:12.5px}.selfp{margin-left:6px}select.rcfl{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
 .glist{margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.55}.glist li{margin:2px 0}
 .ginote{margin:0 0 8px;font-size:12.5px;line-height:1.6;color:var(--muted)}.ginote b{font-weight:600;margin-right:6px;color:var(--fg)}
 .wonly{font-style:normal;font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:4px;padding:0 4px;margin-right:6px;white-space:nowrap}
@@ -490,6 +491,15 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
 .note.ok{border-left:3px solid var(--ok)}
 .steps.big{font-size:14.5px;gap:8px}
 .steps code{font-size:12px;background:var(--panel-2);padding:1px 5px;border-radius:4px}
+/* path with a copy button (cpPath): the head of the path shrinks to "…", the end stays visible */
+/* the path box is a flex item (so it gets a real width), but the two halves inside it are inline-block, not flex items:
+   flex items are copied with a line break between them when the player selects the path */
+.cppath{display:inline-flex;align-items:center;max-width:100%;vertical-align:bottom;margin:2px 0}
+.cppath code.cpv{min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--f-mono);font-size:13px;background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:normal}
+.cppath code.cpv.full{display:inline;white-space:normal;overflow-wrap:anywhere}
+.cpv .cph{display:inline-block;vertical-align:bottom;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - var(--tw))}.cpv .cpt{white-space:nowrap}
+.cpbtn{flex:none;margin-left:6px;font:inherit;font-size:13px;padding:1px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer;white-space:nowrap}
+.cpbtn:hover{border-color:var(--accent)}
 .repbtn.off{opacity:.45;filter:grayscale(1);cursor:not-allowed;pointer-events:none}.pausenote{font-size:13px}.repbtn.big{font-size:17px;padding:12px 22px;align-self:flex-start}
 .rbtns{display:flex;gap:8px;flex-wrap:wrap}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
@@ -521,6 +531,50 @@ button.repbtn{font:inherit;font-weight:600;cursor:pointer}
   .mapnote.open{white-space:normal}
 }
 @media (min-width:821px){.jmcredit{left:220px}}
+/* the header button says 修復地圖 where 修復分流地圖 would push the header onto two rows (measured: up to 1150px) */
+#jmfixBtn .jfs{display:none}@media (max-width:1199px){#jmfixBtn .jfl{display:none}#jmfixBtn .jfs{display:inline}}
+/* 修復分流地圖 page (#jmfix, user 2026-12-04): left 「開始前先了解」 18em, right steps up to 44em; one column below 1200px */
+#jfWrap{max-width:none}
+.jfpage{display:grid;grid-template-columns:minmax(0,44em);justify-content:center;gap:16px;align-items:start;font-size:14px}
+/* from 1200px the steps are on the left and 開始前先了解 on the right (cheng 2026-12-05「左右區塊交換位置」); below, one column with the questions on top */
+@media (min-width:1200px){.jfpage{grid-template-columns:minmax(0,44em) 18em}.jfside{order:2;position:sticky;top:0}.jfside.jftall{position:static}}
+.jfmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.jftitle{margin:0;font-size:18px}.jflead{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+/* each question is its own card, like the step cards (mockup shown to cheng 2026-12-04) */
+.jfside{display:flex;flex-direction:column;gap:8px;line-height:1.55}
+.jfq{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.jfst{font-size:13px;font-weight:700}
+.jfq>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;padding:4px 0}.jfq>summary::-webkit-details-marker{display:none}
+.jfq>summary::before{content:"›";display:inline-block;width:1em;color:var(--muted);transition:transform .15s}.jfq[open]>summary::before{transform:rotate(90deg)}
+.jfa{font-size:11px;line-height:1.55;margin:2px 0 6px;padding-left:1.6em}.jfa li{margin:2px 0}.jfa p{margin:4px 0}.jfa ol{margin:4px 0;padding-left:1.4em}
+div.jfa.jmrestore{padding-left:1em;font-size:11px}
+.jfq.jfwarn{border-color:var(--warn)}.jfwarn>summary,.jfwarn>summary::before{color:var(--warn)}.jfwarn .jfa{color:var(--warn)}
+/* step cards: the number shows the state (site-checked / ticked by you / handed to the browser / problem / now / not yet) */
+.jfphase:empty{display:none}.jfreset{margin:0}
+.jmhow.jfsteps{border:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jfstep{background:var(--panel);border:1px solid var(--line);border-radius:12px}.jfstep.now{border-width:2px;border-color:var(--accent)}
+.jfhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px}
+.jftog{flex:1 1 14em;min-width:0;display:flex;align-items:center;gap:10px;font:inherit;background:none;border:0;padding:0;text-align:left;color:var(--fg);cursor:pointer}
+.jfn{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--muted);background:var(--panel)}
+.jfname{font-size:15px}.jfstep.now .jfname{font-weight:700}.jfstat{font-size:12.5px;color:var(--muted)}
+.jfstep.todo .jfname,.jfstep.off .jfname{color:var(--muted)}
+.jfstep.now .jfn{background:var(--accent);border-color:var(--accent);color:#fff}
+.jfstep.ok .jfn{background:var(--ok);border-color:var(--ok);color:transparent;position:relative}.jfstep.ok .jfn::after{content:"✓";position:absolute;color:#fff}
+.jfstep.self .jfn{border-color:var(--ok);color:transparent;position:relative}.jfstep.self .jfn::after{content:"✓";position:absolute;color:var(--ok)}
+.jfstep.sent .jfn{border:1.5px dashed var(--accent);color:var(--accent);background:var(--panel)}.jfstep.sent .jfstat{color:var(--accent)}
+.jfstep.part .jfn{background:var(--panel);border-color:var(--ok);color:var(--ok)}.jfstep.part .jfstat{color:var(--warn)}
+.jfstep.bad .jfn{background:var(--warn);border-color:var(--warn);color:#fff}.jfstep.bad .jfstat{color:var(--warn)}
+.jfstep.off .jfre,.jfstep.todo .jfre{display:none}
+.jfbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.jfbtns .repbtn{font-size:14px}.jfself,.jfre{font:inherit;font-size:13px}
+.jfself{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}.jfself[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.jfbody{padding:0 14px 12px 46px;display:flex;flex-direction:column;gap:8px}
+.jfwarnbox{font-size:13.5px;color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 10px;line-height:1.55}
+.jfpre{margin:0;font-size:14px}.jfdone{margin:0;font-size:12.5px;color:var(--muted)}
+.jfacts{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7}.jfacts li::before{content:"→ ";color:var(--accent)}
+.jfslot:empty{display:none}.jfslot{display:flex;flex-direction:column;gap:8px}
+.jfwhy>summary{font-size:12.5px;color:var(--muted);cursor:pointer}.jfwhy ul{margin:4px 0 0;padding-left:1.4em;font-size:12.5px;color:var(--muted);line-height:1.55}
+.jfbatch{display:flex;flex-direction:column;gap:4px;margin-top:6px}.jfbh{font-size:12.5px;color:var(--ok)}
+.jmcheck li[data-jmnames]{cursor:pointer}.jmcheck li.jfok{color:var(--muted)}.jmcheck li.jfok::marker{content:"✓ ";color:var(--ok)}
 .jmlead{margin:0}.jmhow{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.jmhow>summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
 .jmhow .steps{margin:8px 0 6px}.jmnf{display:block;margin:6px 0 2px;font-size:13px}.jmnf input{vertical-align:-2px;margin-right:4px}
 .jmscope{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
@@ -593,6 +647,7 @@ button.jmpb{font-family:inherit;cursor:pointer}button.jmpb:hover,button.jmpb[ari
 #panel{position:fixed;top:calc(var(--head-h) + 10px);right:max(10px,env(safe-area-inset-right,0px));bottom:10px;width:400px;max-width:calc(100% - 20px);z-index:30;
   background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0}
 .ptop{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.imaph{display:flex;align-items:center;gap:6px;margin:12px 0 4px;font-weight:600}
 .ptop .crumb{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iconbtn{flex:none;height:30px;min-width:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:13px;padding:0 8px}
 .pbody{overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -657,9 +712,9 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   nav.tabs{gap:2px}nav.tabs a{flex:1 1 auto;justify-content:center;padding:6px 2px;white-space:nowrap;font-size:13px;letter-spacing:0;min-width:0}
   nav.tabs a .tl{display:none} nav.tabs a .ts{display:inline}
   nav.tabs a .n{display:none}
-  /* phones: the panel takes the whole screen; its top bar only shows the path when there is a previous page */
+  /* phones: the panel takes the whole screen; its top bar shows only ✕ (the right panel never stacks pages since W3 rule 2) */
   #panel{top:0;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
-  body:not(.pdeep) #pCrumb{visibility:hidden}
+  #pCrumb{visibility:hidden}
   .brand{display:none}
   .hud .coord{display:none}
   .card .pill.s-player,.card .pill.s-ref,.card .pill.s-label,.zrow .pill.s-player,.zrow .pill.s-ref,.zrow .pill.s-label{display:none}
@@ -683,18 +738,18 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
 </style>
 
 <div class="app">
-  <header class="top" id="top">
+  <header class="top" id="top" data-ui="global.header">
     <div class="brand"><span class="floor">SAO Minecraft</span><h1>阿爾戈的攻略本</h1></div>
-    <div class="flpick" id="floorPick">
-      <button class="fltrig" id="flTrig" aria-haspopup="dialog" aria-expanded="false" aria-controls="flPop"><span class="flno" id="flNo">1F</span><span class="flnm" id="flNm"></span><span class="caret" aria-hidden="true">▾</span></button>
-      <div class="flpop" id="flPop" hidden role="dialog" aria-label="選擇樓層">
-        <form class="flhead" id="flForm"><label for="flJump">跳到第</label><input id="flJump" type="number" min="1" max="100" inputmode="numeric" placeholder="1–100"><span>層</span><button class="btn" type="submit">前往</button></form>
-        <div class="flmsg" id="flMsg" aria-live="polite"></div>
-        <div class="flgrid" id="flGrid"></div>
+    <div class="flpick" id="floorPick" data-ui="global.floor.picker">
+      <button class="fltrig" id="flTrig" data-ui="global.floor.trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="flPop"><span class="flno" id="flNo">1F</span><span class="flnm" id="flNm"></span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="flpop" id="flPop" data-ui="global.floor.popup" hidden role="dialog" aria-label="選擇樓層">
+        <form class="flhead" id="flForm" data-ui="global.floor.jump-form"><label for="flJump">跳到第</label><input id="flJump" data-ui="global.floor.jump-form.input" type="number" min="1" max="100" inputmode="numeric" placeholder="1–100"><span>層</span><button class="btn" type="submit">前往</button></form>
+        <div class="flmsg" id="flMsg" data-ui="global.floor.jump-form.message" aria-live="polite"></div>
+        <div class="flgrid" id="flGrid" data-ui="global.floor.grid"></div>
         <div class="fllegend"><span><i class="sw open"></i>已開放</span><span><i class="sw soon"></i>即將開放（wiki 已有資料）</span><span><i class="sw lock"></i>未開放</span></div>
       </div>
     </div>
-    <nav class="tabs" aria-label="分頁">
+    <nav class="tabs" data-ui="global.nav.tabs" aria-label="分頁">
       <a href="#map" data-v="map">地圖</a>
       <a href="#monsters" data-v="codex">圖鑑</a>
       <a href="#quests" data-v="quests">任務 <span class="n" id="nQuest"></span></a>
@@ -703,15 +758,15 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
       <a href="#classes" data-v="classes"><span class="tl">職業／技能</span><span class="ts">職業</span></a>
       <a href="#bosses" data-v="bosses">世界王</a>
     </nav>
-    <div class="hbtns"><a class="aboutbtn" id="collabBtn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
-      <div class="amenu" id="aboutMenu" role="menu" hidden><a role="menuitem" id="aboutInfo" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
+    <div class="hbtns"><a class="aboutbtn pconly" id="jmfixBtn" data-ui="global.jmfix-btn" href="#jmfix" data-v="jmfix" aria-label="修復分流地圖" title="修復分流地圖：分流後遊戲裡的地圖只剩一小塊時，用這個工具補回來"><span class="i" aria-hidden="true">🔧</span><span class="jfl">修復分流地圖</span><span class="jfs">修復地圖</span></a><a class="aboutbtn" id="collabBtn" data-ui="global.collab-btn" href="#report" data-v="report" title="回報攻略資料、問題和建議">協作區</a><div class="amenu-w"><button type="button" class="aboutbtn" id="aboutBtn" data-ui="global.about.button" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" title="介紹及資訊、更新紀錄、網頁導覽"><span class="i" aria-hidden="true">ⓘ</span>關於本站<span class="cv" aria-hidden="true">▾</span></button>
+      <div class="amenu" id="aboutMenu" data-ui="global.about.menu" role="menu" hidden><a role="menuitem" id="aboutInfo" data-ui="global.about.menu.info" href="#about"><span class="amq">介紹及資訊</span></a><a role="menuitem" id="logBtn" data-ui="global.about.menu.changelog" href="#changelog"><span class="amq">更新紀錄</span></a><a role="menuitem" id="tourBtn" data-ui="global.about.menu.tour" href="#"><span class="amq">網頁導覽</span></a></div></div></div>
     <label class="gsearch" for="q">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="q" type="search" placeholder="搜尋怪物、物品、NPC、地區（中文、英文或法文）" autocomplete="off">
+      <input id="q" data-ui="global.search" type="search" placeholder="搜尋怪物、物品、NPC、地區（中文、英文或法文）" autocomplete="off">
     </label>
   </header>
-  <div class="floorinfo" id="floorInfo"></div>
-  <nav class="subtabs" id="codexTabs" aria-label="圖鑑分類" hidden>
+  <div class="floorinfo" id="floorInfo" data-ui="global.floorinfo"></div>
+  <nav class="subtabs" id="codexTabs" data-ui="global.codextabs" aria-label="圖鑑分類" hidden>
     <a href="#monsters" data-v="monsters">怪物 <span class="n" id="nMon"></span></a>
     <a href="#equip" data-v="equip">裝備 <span class="n" id="nEquip"></span></a>
     <a href="#props" data-v="props">道具 <span class="n" id="nProp"></span></a>
@@ -720,34 +775,34 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   </nav>
 
   <!-- MAP -->
-  <section class="view" id="view-map" hidden>
-    <div class="stage" id="stage" aria-label="第一層地圖（可拖曳與縮放）">
-      <div class="world" id="world"><img class="map lo" id="mapLo" alt="" aria-hidden="true" draggable="false"><img class="map" id="mapImg" alt="樓層俯視地圖" draggable="false"><div class="tiles" id="tiles" hidden></div></div>
-      <div class="nomap" id="noMap" hidden><b>這一層目前沒有地圖</b><span>wiki 還沒有這一層的地圖。怪物、物品資料可以在其他分頁查詢；右側列出圖鑑上的區域。</span></div>
-      <div class="mapnote" id="mapNote" hidden></div>
-      <div class="jmcredit" id="jmCredit" hidden></div>
-      <div class="srchint" id="srchHint" hidden role="status"><span id="srchTxt"></span><button class="linkbtn" id="srchClr">清除搜尋</button></div>
+  <section class="view" id="view-map" data-ui="map.view" hidden>
+    <div class="stage" id="stage" data-ui="map.view.stage" aria-label="第一層地圖（可拖曳與縮放）">
+      <div class="world" id="world" data-ui="map.view.world"><img class="map lo" id="mapLo" data-ui="map.base.preview" alt="" aria-hidden="true" draggable="false"><img class="map" id="mapImg" data-ui="map.base.image" alt="樓層俯視地圖" draggable="false"><div class="tiles" id="tiles" data-ui="map.base.tiles" hidden></div></div>
+      <div class="nomap" id="noMap" data-ui="map.overlay.no-map" hidden><b>這一層目前沒有地圖</b><span>wiki 還沒有這一層的地圖。怪物、物品資料可以在其他分頁查詢；右側列出圖鑑上的區域。</span></div>
+      <div class="mapnote" id="mapNote" data-ui="map.overlay.note" hidden></div>
+      <div class="jmcredit" id="jmCredit" data-ui="map.overlay.credit" hidden></div>
+      <div class="srchint" id="srchHint" data-ui="map.overlay.search-hint" hidden role="status"><span id="srchTxt"></span><button class="linkbtn" id="srchClr" data-ui="map.overlay.search-hint.clear">清除搜尋</button></div>
       <div class="legend" role="group" aria-label="地圖顯示項目">
-        <button class="lgb ghost" id="filterBtn" aria-expanded="false" aria-controls="fpanel">篩選 ▾</button>
-        <button class="lgb" id="baseBtn" hidden title="切換底圖：wiki 地圖或 JourneyMap 探索地圖"></button>
-        <select class="lgb lsel" id="dgSel" hidden title="切換第 1 層和地下城的地圖（玩家上傳的 JourneyMap）" aria-label="地圖"></select><button class="lgb" id="dgBack" hidden title="回到第 1 層的地圖">← 回到第 1 層</button>
-        <select class="lgb lsel" id="layerSel" hidden title="探索地圖的高度：地面，或玩家上傳的室內・洞穴地圖（JourneyMap 洞穴地圖，依高度分層）" aria-label="探索地圖的高度"></select>
+        <button class="lgb ghost" id="filterBtn" data-ui="map.legend.filter-button" aria-expanded="false" aria-controls="fpanel">篩選 ▾</button>
+        <button class="lgb" id="baseBtn" data-ui="map.legend.base-button" hidden title="切換底圖：wiki 地圖或 JourneyMap 探索地圖"></button>
+        <select class="lgb lsel" id="dgSel" data-ui="map.legend.dungeon-select@f1" hidden title="切換第 1 層和地下城的地圖（玩家上傳的 JourneyMap）" aria-label="地圖"></select><button class="lgb" id="dgBack" data-ui="map.legend.dungeon-back@f1" hidden title="回到第 1 層的地圖">← 回到第 1 層</button>
+        <select class="lgb lsel" id="layerSel" data-ui="map.legend.layer-select@f1" hidden title="探索地圖的高度：地面，或玩家上傳的室內・洞穴地圖（JourneyMap 洞穴地圖，依高度分層）" aria-label="探索地圖的高度"></select>
       </div>
-      <div class="fpanel" id="fpanel" hidden role="dialog" aria-label="地圖篩選">
-        <div class="fphead"><b>篩選</b><button class="linkbtn" id="fpAll">全部顯示</button><button class="iconbtn" id="fpX" aria-label="關閉">✕</button></div>
-        <div class="fpcats" id="fpCats"></div>
-        <details class="fpsub" id="fpNpcWrap" open><summary class="fpsubh"><b>NPC 類別</b></summary><div id="fpNpcBody"><div class="fpsubh"><button class="linkbtn" id="fpNpcAll">全選</button><button class="linkbtn" id="fpNpcNone">全不選</button></div><div class="fpnpc" id="fpNpc"></div></div></details>
+      <div class="fpanel" id="fpanel" data-ui="map.filter.panel" hidden role="dialog" aria-label="地圖篩選">
+        <div class="fphead"><b>篩選</b><button class="linkbtn" id="fpAll" data-ui="map.filter.panel.all">全部顯示</button><button class="iconbtn" id="fpX" data-ui="map.filter.panel.close" aria-label="關閉">✕</button></div>
+        <div class="fpcats" id="fpCats" data-ui="map.filter.panel.categories"></div>
+        <details class="fpsub" id="fpNpcWrap" data-ui="map.filter.npc-groups" open><summary class="fpsubh"><b>NPC 類別</b></summary><div id="fpNpcBody" data-ui="map.filter.npc-groups.body"><div class="fpsubh"><button class="linkbtn" id="fpNpcAll" data-ui="map.filter.npc-groups.all">全選</button><button class="linkbtn" id="fpNpcNone" data-ui="map.filter.npc-groups.none">全不選</button></div><div class="fpnpc" id="fpNpc" data-ui="map.filter.npc-groups.list"></div></div></details>
         <div class="fpleg">怪物縮圖右下角的點：<span><i class="beh-A"></i>主動攻擊</span><span><i class="beh-N"></i>中立</span><span><i class="beh-P"></i>被動</span></div>
         <div class="fpleg"><span><b class="ugb" aria-hidden="true"></b>首領頭像左下角的洞窟：重生點在地下，要從地下城或洞窟入口走下去</span></div>
       </div>
-      <div class="fpfly" id="fpFly" hidden role="group" aria-label="NPC 類別"><div class="fphead"><b>NPC 類別</b></div></div>
+      <div class="fpfly" id="fpFly" data-ui="map.filter.npc-flyout" hidden role="group" aria-label="NPC 類別"><div class="fphead"><b>NPC 類別</b></div></div>
       <div class="editbar" id="editbar" hidden></div>
       <div class="hud"><span class="coord" id="coord">X — · Z —</span></div>
-      <div class="routebar" id="routeBar" hidden><span id="routeName"></span><button class="iconbtn" id="routeX" aria-label="清除路線">✕</button></div>
-      <div class="zoombtns"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button><button id="zfit" aria-label="顯示整張地圖" style="font-size:13px">⤢</button></div>
+      <div class="routebar" id="routeBar" data-ui="map.overlay.route-bar" hidden><span id="routeName"></span><button class="iconbtn" id="routeX" data-ui="map.overlay.route-bar.close" aria-label="清除路線">✕</button></div>
+      <div class="zoombtns"><button id="zin" data-ui="map.zoom.in" aria-label="放大">+</button><button id="zout" data-ui="map.zoom.out" aria-label="縮小">−</button><button id="zfit" data-ui="map.zoom.fit" aria-label="顯示整張地圖" style="font-size:13px">⤢</button></div>
     </div>
     <aside class="mapside">
-      <div class="zlist" id="zlist"></div>
+      <div class="zlist" id="zlist" data-ui="map.side.list"></div>
       <div class="mapfoot">
         <div class="row">
           <button class="btn" id="editToggle" aria-pressed="false">校正未知區域位置</button>
@@ -760,131 +815,132 @@ h3.sec .c{font-family:var(--f-mono);letter-spacing:0}
   </section>
 
   <!-- MONSTERS -->
-  <section class="view browse" id="view-monsters" hidden>
+  <section class="view browse" id="view-monsters" data-ui="monsters.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fMonType"></div></div>
-      <div class="fgroup"><span class="flabel">區域</span><select class="sel" id="fMonZone" aria-label="區域"></select></div>
-      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fMonSort" aria-label="排序">
+      <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fMonType" data-ui="monsters.filter.type"></div></div>
+      <div class="fgroup"><span class="flabel">區域</span><select class="sel" id="fMonZone" data-ui="monsters.filter.zone" aria-label="區域"></select></div>
+      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fMonSort" data-ui="monsters.sort" aria-label="排序">
         <option value="num">圖鑑編號</option><option value="diff">難度（高→低）</option><option value="name">名稱</option><option value="lv">等級（低→高）</option></select></div>
     </div>
-    <div class="results"><div class="rhead"><h2>怪物</h2><span class="count" id="cMon"></span></div><div class="grid" id="lMon"></div></div>
+    <div class="results"><div class="rhead"><h2>怪物</h2><span class="count" id="cMon"></span></div><div class="grid" id="lMon" data-ui="monsters.list.container"></div></div>
   </section>
 
   <!-- ITEMS -->
-  <section class="view browse" id="view-items" hidden>
+  <section class="view browse" id="view-items" data-ui="items.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fItemGroup"></div></div>
-      <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fItemRar"></div></div>
+      <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fItemGroup" data-ui="items.filter.group"></div></div>
+      <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fItemRar" data-ui="items.filter.rarity"></div></div>
       <div class="fgroup"><span class="flabel">條件</span>
-        <label class="check"><input type="checkbox" id="fItemQuest"> 只看任務需要的</label>
-        <label class="check"><input type="checkbox" id="fItemDrop"> 只看怪物會掉的</label>
-        <label class="check"><input type="checkbox" id="fItemAll"> 只看這一層有取得資料的</label></div>
-      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fItemSort" aria-label="排序">
+        <label class="check"><input type="checkbox" id="fItemQuest" data-ui="items.filter.quest"> 只看任務需要的</label>
+        <label class="check"><input type="checkbox" id="fItemDrop" data-ui="items.filter.drop"> 只看怪物會掉的</label>
+        <label class="check"><input type="checkbox" id="fItemAll" data-ui="items.filter.floor-only"> 只看這一層有取得資料的</label></div>
+      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fItemSort" data-ui="items.sort" aria-label="排序">
         <option value="name">名稱</option><option value="rar">稀有度（高→低）</option><option value="src">掉落來源最多</option><option value="need">任務需求量最多</option></select></div>
       <div class="note">怪物掉的材料和採集物（作物、礦物、木材、漁獲），列出掉落率、採集點和任務需求。預設列出全部（含官網的漁獲、礦物等，本站還沒有取得地點的也列）；勾「只看這一層有取得資料的」只留這一層有掉落、採集點或任務的。怪物掉的裝備、食物、藥水在「裝備」「道具」。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>素材</h2><span class="count" id="cItem"></span></div><div class="grid" id="lItem"></div></div>
+    <div class="results"><div class="rhead"><h2>素材</h2><span class="count" id="cItem"></span></div><div class="grid" id="lItem" data-ui="items.list.container"></div></div>
   </section>
 
-  <section class="view browse" id="view-npcs" hidden>
+  <section class="view browse" id="view-npcs" data-ui="npcs.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fNpcGrp"></div></div>
-      <div class="fgroup"><span class="flabel">區域</span><select class="sel" id="fNpcArea" aria-label="區域"></select></div>
+      <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fNpcGrp" data-ui="npcs.filter.group"></div></div>
+      <div class="fgroup"><span class="flabel">區域</span><select class="sel" id="fNpcArea" data-ui="npcs.filter.area" aria-label="區域"></select></div>
       <div class="note">這一層的 NPC，依所在區域分組（離最近的城鎮、傳送點或地標 400 格以內；更遠的列在「野外」）。點了看位置、可以製作／販售的東西；收購商另外列出<b>會回收的物品和收購價</b>（取自遊戲物品說明裡的「Bought back by…」「由…回收」，只列出看過的，不是完整清單）。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>NPC</h2><span class="count" id="cNpc"></span></div><div class="grid" id="lNpc"></div></div>
+    <div class="results"><div class="rhead"><h2>NPC</h2><span class="count" id="cNpc"></span></div><div class="grid" id="lNpc" data-ui="npcs.list.container"></div></div>
   </section>
 
   <!-- QUESTS -->
-  <section class="view browse" id="view-quests" hidden>
+  <section class="view browse" id="view-quests" data-ui="quests.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fQKind"></div></div>
-      <div class="fgroup" id="gQTown"><span class="flabel">村鎮</span><div class="chips" id="fQTown"></div></div>
-      <div class="fgroup" id="gQSort"><span class="flabel">排序</span><select class="sel" id="fQSort" aria-label="排序">
+      <div class="fgroup"><span class="flabel">類型</span><div class="chips" id="fQKind" data-ui="quests.filter.kind"></div></div>
+      <div class="fgroup" id="gQTown" data-ui="quests.filter.town.group"><span class="flabel">村鎮</span><div class="chips" id="fQTown" data-ui="quests.filter.town"></div></div>
+      <div class="fgroup" id="gQSort" data-ui="quests.sort.group"><span class="flabel">排序</span><select class="sel" id="fQSort" data-ui="quests.sort" aria-label="排序">
         <option value="town">依村鎮</option><option value="xp">經驗值（高→低）</option><option value="col">珂爾（高→低）</option></select></div>
-      <div class="note" id="qNoteMain" hidden>主線依劇情順序排列。圓圈數字是遊戲任務追蹤上的編號（虛線圈是依順序推算的，灰點是編號還沒確認）。任務名稱和說明取自遊戲中文版的任務日誌；步驟順序和座標取自參考互動地圖（DelayedCode），步驟文字是本站改寫。標「約」的是大約位置。按「在地圖上看路線」會在地圖上畫出步驟順序。破碎的地下世界（Fractured Underworld）裡的主線不列在這裡。</div>
-      <div class="note" id="qNoteSide">任務需求與座標來自 wiki 支線任務表。標有<span class="inf"> 推斷 </span>的物品是依任務原文的簡寫推斷，原文可在詳細資料裡看到。</div>
+      <div class="note" id="qNoteMain" data-ui="quests.filter.notes.main" hidden>主線依劇情順序排列。圓圈數字是遊戲任務追蹤上的編號（虛線圈是依順序推算的，灰點是編號還沒確認）。任務名稱和說明取自遊戲中文版的任務日誌；步驟順序和座標取自參考互動地圖（DelayedCode），步驟文字是本站改寫。標「約」的是大約位置。按「在地圖上看路線」會在地圖上畫出步驟順序。破碎的地下世界（Fractured Underworld）裡的主線不列在這裡。</div>
+      <div class="note" id="qNoteSide" data-ui="quests.filter.notes.side">任務需求與座標來自 wiki 支線任務表。標有<span class="inf"> 推斷 </span>的物品是依任務原文的簡寫推斷，原文可在詳細資料裡看到。</div>
     </div>
-    <div class="results"><div class="rhead"><h2 id="hQ">支線任務</h2><span class="count" id="cQ"></span></div><div id="lQ" style="display:flex;flex-direction:column;gap:10px"></div></div>
+    <div class="results"><div class="rhead"><h2 id="hQ">支線任務</h2><span class="count" id="cQ"></span></div><div id="lQ" data-ui="quests.list.container" style="display:flex;flex-direction:column;gap:10px"></div></div>
   </section>
 
   <!-- EQUIPMENT -->
-  <section class="view browse" id="view-equip" hidden>
+  <section class="view browse" id="view-equip" data-ui="equip.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">部位</span><div class="chips" id="fEqPart"></div></div>
-      <div class="fgroup" id="gEqSub" hidden><span class="flabel">細分</span><div class="chips" id="fEqSub"></div></div>
-      <div class="fgroup"><span class="flabel">職業</span><div class="chips" id="fEqClass"></div></div>
-      <div class="fgroup"><span class="flabel">取得樓層</span><div class="chips" id="fEqFl" data-def="here"></div></div>
-      <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fEqRar"></div></div>
-      <div class="fgroup"><span class="flabel">等級</span><div class="lvrange"><input type="number" class="sel" id="fEqMin" min="1" max="99" placeholder="最低" aria-label="最低等級"><span>～</span><input type="number" class="sel" id="fEqMax" min="1" max="99" placeholder="最高" aria-label="最高等級"></div></div>
-      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fEqSort" aria-label="排序">
+      <div class="fgroup"><span class="flabel">部位</span><div class="chips" id="fEqPart" data-ui="equip.filter.part"></div></div>
+      <div class="fgroup" id="gEqSub" data-ui="equip.filter.sub.group" hidden><span class="flabel">細分</span><div class="chips" id="fEqSub" data-ui="equip.filter.sub"></div></div>
+      <div class="fgroup"><span class="flabel">職業</span><div class="chips" id="fEqClass" data-ui="equip.filter.class"></div></div>
+      <div class="fgroup"><span class="flabel">取得樓層</span><div class="chips" id="fEqFl" data-ui="equip.filter.floor" data-def="here"></div></div>
+      <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fEqRar" data-ui="equip.filter.rarity"></div></div>
+      <div class="fgroup"><span class="flabel">等級</span><div class="lvrange"><input type="number" class="sel" id="fEqMin" data-ui="equip.filter.level.min" min="1" max="99" placeholder="最低" aria-label="最低等級"><span>～</span><input type="number" class="sel" id="fEqMax" data-ui="equip.filter.level.max" min="1" max="99" placeholder="最高" aria-label="最高等級"></div></div>
+      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fEqSort" data-ui="equip.sort" aria-label="排序">
         <option value="lv">等級（低→高）</option><option value="lvd">等級（高→低）</option><option value="rar">稀有度（高→低）</option><option value="name">名稱</option></select></div>
-      <div class="fgroup torsel"><span class="flabel">效果</span><span class="effwrap"><input type="search" class="sel effin" id="fEqEff" placeholder="全部" aria-label="依效果篩選" autocomplete="off" aria-controls="effPop" aria-expanded="false"><span class="effpop" id="effPop" role="listbox" hidden></span></span></div>
+      <div class="fgroup torsel"><span class="flabel">效果</span><span class="effwrap"><input type="search" class="sel effin" id="fEqEff" data-ui="equip.filter.effect-input" placeholder="全部" aria-label="依效果篩選" autocomplete="off" aria-controls="effPop" aria-expanded="false"><span class="effpop" id="effPop" data-ui="equip.filter.effect-popup" role="listbox" hidden></span></span></div>
       <div class="note">資料取自官網物品圖鑑（saominecraft.com/wiki，2026-10-31），名稱和描述是官方的法文原文。圖示是官方圖片，或官網 3D 模型的截圖。官網圖鑑沒有寫取得方式和合成材料，之後靠玩家回報補上。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>裝備</h2><span class="count" id="cEq"></span></div><div class="grid" id="lEq"></div></div>
+    <div class="results"><div class="rhead"><h2>裝備</h2><span class="count" id="cEq"></span></div><div class="grid" id="lEq" data-ui="equip.list.container"></div></div>
   </section>
 
   <!-- PROPS (official catalogue, non-equipment) -->
-  <section class="view browse" id="view-props" hidden>
+  <section class="view browse" id="view-props" data-ui="props.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fPrGroup"></div></div>
-      <div class="fgroup" id="gPrSub" hidden><span class="flabel">細分</span><div class="chips" id="fPrSub"></div></div>
-      <div class="fgroup" id="gPrSub2" hidden><span class="flabel">種類</span><div class="chips" id="fPrSub2"></div></div>
-      <div class="fgroup"><span class="flabel">取得樓層</span><div class="chips" id="fPrFl" data-def="here"></div></div>
-      <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fPrRar"></div></div>
-      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fPrSort" aria-label="排序">
+      <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fPrGroup" data-ui="props.filter.group"></div></div>
+      <div class="fgroup" id="gPrSub" data-ui="props.filter.sub.group" hidden><span class="flabel">細分</span><div class="chips" id="fPrSub" data-ui="props.filter.sub"></div></div>
+      <div class="fgroup" id="gPrSub2" data-ui="props.filter.sub2.group" hidden><span class="flabel">種類</span><div class="chips" id="fPrSub2" data-ui="props.filter.sub2"></div></div>
+      <div class="fgroup"><span class="flabel">取得樓層</span><div class="chips" id="fPrFl" data-ui="props.filter.floor" data-def="here"></div></div>
+      <div class="fgroup"><span class="flabel">稀有度</span><div class="chips" id="fPrRar" data-ui="props.filter.rarity"></div></div>
+      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fPrSort" data-ui="props.sort" aria-label="排序">
         <option value="name">名稱</option><option value="rar">稀有度（高→低）</option><option value="lv">等級（低→高）</option></select></div>
       <div class="note">官網物品圖鑑裡拿來用的東西（消耗品、藥水、水晶、符文、強化藥、工具、鑰匙、活動道具），名稱和描述是官方法文原文；怪物會掉的，資料裡直接列掉落率和取得地點。材料和採集物在「素材」。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>道具</h2><span class="count" id="cPr"></span></div><div class="grid" id="lPr"></div></div>
+    <div class="results"><div class="rhead"><h2>道具</h2><span class="count" id="cPr"></span></div><div class="grid" id="lPr" data-ui="props.list.container"></div></div>
   </section>
 
   <!-- RECIPES -->
-  <section class="view browse" id="view-recipes" hidden>
+  <section class="view browse" id="view-recipes" data-ui="recipes.view" hidden>
     <div class="filters">
-      <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fRcCat"></div></div>
-      <div class="fgroup" id="gRcSub" hidden><span class="flabel">細分</span><div class="chips" id="fRcSub"></div></div>
-      <div class="fgroup"><span class="flabel">在哪裡做</span><select class="sel" id="fRcNpc" aria-label="NPC"></select></div>
-      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fRcSort" aria-label="排序">
+      <div class="fgroup"><span class="flabel">分類</span><div class="chips" id="fRcCat" data-ui="recipes.filter.category"></div></div>
+      <div class="fgroup" id="gRcSub" data-ui="recipes.filter.subtype.group" hidden><span class="flabel">細分</span><div class="chips" id="fRcSub" data-ui="recipes.filter.subtype"></div></div>
+      <div class="fgroup"><span class="flabel">在哪裡做</span><select class="sel" id="fRcNpc" data-ui="recipes.filter.npc" aria-label="NPC"></select></div>
+      <div class="fgroup"><span class="flabel">排序</span><select class="sel" id="fRcSort" data-ui="recipes.sort" aria-label="排序">
         <option value="npc">依 NPC</option><option value="lv">等級（低→高）</option><option value="name">名稱</option></select></div>
       <div class="note">材料、數量、費用來自玩家的遊戲截圖（標「遊戲截圖」）和參考互動地圖的資料。參考地圖的鯊魚飾品配方和遊戲截圖完全相同。武器、防具目前只有起始商人賣的新手裝備，武器鐵匠和防具鐵匠的配方還沒有資料，歡迎在遊戲裡打開製作選單、按 F2 截圖回報。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>配方</h2><span class="count" id="cRc"></span></div><div class="grid" id="lRc"></div></div>
+    <div class="results"><div class="rhead"><h2>配方</h2><span class="count" id="cRc"></span></div><div class="grid" id="lRc" data-ui="recipes.list.container"></div></div>
   </section>
 
   <!-- DUNGEONS -->
-  <section class="view browse" id="view-dungeons" hidden>
+  <section class="view browse" id="view-dungeons" data-ui="dungeons.view" hidden>
     <div class="filters">
       <div class="note">先建立的分頁，目前只列地下城名稱。進入條件、攻略和掉落會陸續補上；點名稱可以看入口位置和裡面的怪物。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>地下城</h2><span class="count" id="cDg"></span></div><div class="grid" id="lDg"></div></div>
+    <div class="results"><div class="rhead"><h2>地下城</h2><span class="count" id="cDg"></span></div><div class="grid" id="lDg" data-ui="dungeons.list.container"></div></div>
   </section>
 
   <!-- CLASSES -->
-  <section class="view browse" id="view-classes" hidden>
+  <section class="view browse" id="view-classes" data-ui="classes.view" hidden>
     <div class="filters">
       <div class="note">職業介紹、角色定位、難度、能力星等、專精和技能名稱取自 <a href="https://saominecraft.wiki.gg/wiki/Classes" target="_blank" rel="noopener">wiki 的 Classes 頁</a>，說明是本站的中文改寫。起始屬性、每級成長和天賦樹數值取自參考互動地圖的配裝計算器資料。可用武器依官方物品圖鑑的「職業限制」統計。</div>
       <div class="note warn">除了戰士以外，wiki 上各職業的技能圖示都是佔位圖，那份技能清單可能是開服前的預定內容，和遊戲實際不同。有遊戲裡的技能畫面截圖，歡迎到「協作區」選回報種類「技能」回報。</div>
     </div>
-    <div class="results"><div class="rhead"><h2>職業</h2><span class="count" id="cCls"></span></div><div class="grid" id="lCls"></div></div>
+    <div class="results"><div class="rhead"><h2>職業</h2><span class="count" id="cCls"></span></div><div class="grid" id="lCls" data-ui="classes.list.container"></div></div>
   </section>
 
   <!-- BOSSES -->
-  <section class="view bossview" id="view-bosses" hidden><div class="bwrap" id="bWrap"></div></section>
+  <section class="view bossview" id="view-bosses" data-ui="bosses.view" hidden><div class="bwrap" id="bWrap" data-ui="bosses.view.wrap"></div></section>
 
   <!-- REPORT -->
-  <section class="view bossview" id="view-report" hidden><div class="bwrap" id="rWrap"></div></section>
-  <section class="view bossview" id="view-about" hidden><div class="bwrap" id="aWrap"></div></section>
-  <section class="view bossview" id="view-changelog" hidden><div class="bwrap" id="clWrap"></div></section>
+  <section class="view bossview" id="view-report" data-ui="report.view" hidden><div class="bwrap" id="rWrap" data-ui="report.view.wrap"></div></section>
+  <section class="view bossview" id="view-jmfix" data-ui="jmfix.view" hidden><div class="bwrap" id="jfWrap" data-ui="jmfix.view.wrap"></div></section>
+  <section class="view bossview" id="view-about" data-ui="about.view" hidden><div class="bwrap" id="aWrap" data-ui="about.view.wrap"></div></section>
+  <section class="view bossview" id="view-changelog" data-ui="changelog.view" hidden><div class="bwrap" id="clWrap" data-ui="changelog.view.wrap"></div></section>
 </div>
 
-<div id="gvLayer"></div>
-<div class="rwin" id="cwin" hidden role="dialog" aria-label="職業可用的裝備"><div class="rwhead" id="cwHead"><b id="cwTitle"></b><span class="muted">拖曳標題移動・拉右下角調整大小</span><button class="iconbtn" id="cwX" aria-label="關閉">✕</button></div><div class="cwbody" id="cwBody"></div></div>
-<div class="rwin" id="rwin" hidden role="dialog" aria-label="任務路線"><div class="rwhead" id="rwHead"><b id="rwTitle"></b><span class="muted">滾輪縮放・拖曳移動・拉右下角調整大小</span><button class="iconbtn" id="rwIn" aria-label="放大">＋</button><button class="iconbtn" id="rwOut" aria-label="縮小">－</button><button class="iconbtn" id="rwFit" aria-label="顯示整條路線">⤢</button><button class="iconbtn" id="rwX" aria-label="關閉">✕</button></div><div class="rwbody" id="rwBody"><svg id="rwSvg" role="img" aria-label="任務路線圖"></svg></div></div>
-<aside id="panel" hidden aria-live="polite">
-  <div class="ptop"><button class="iconbtn" id="pBack" aria-label="上一頁" hidden>←</button><span class="crumb" id="pCrumb"></span><button class="iconbtn" id="pClose" aria-label="關閉">✕</button></div>
-  <div class="pbody" id="pBody"></div>
+<div id="gvLayer" data-ui="popup.layer"></div>
+<div class="rwin" id="cwin" data-ui="cwin.window" hidden role="dialog" aria-label="職業可用的裝備"><div class="rwhead" id="cwHead" data-ui="cwin.head"><b id="cwTitle"></b><span class="muted">拖曳標題移動・拉右下角調整大小</span><button class="iconbtn" id="cwX" data-ui="cwin.close" aria-label="關閉">✕</button></div><div class="cwbody" id="cwBody" data-ui="cwin.body"></div></div>
+<div class="rwin" id="rwin" data-ui="floatmap.window" hidden role="dialog" aria-label="任務路線"><div class="rwhead" id="rwHead" data-ui="floatmap.head"><b id="rwTitle"></b><span class="muted">滾輪縮放・拖曳移動・拉右下角調整大小</span><button class="iconbtn" id="rwIn" data-ui="floatmap.zoom-in" aria-label="放大">＋</button><button class="iconbtn" id="rwOut" data-ui="floatmap.zoom-out" aria-label="縮小">－</button><button class="iconbtn" id="rwFit" data-ui="floatmap.zoom-fit" aria-label="顯示整條路線">⤢</button><button class="iconbtn" id="rwX" data-ui="floatmap.close" aria-label="關閉">✕</button></div><div class="rwbody" id="rwBody" data-ui="floatmap.body"><svg id="rwSvg" data-ui="floatmap.svg" role="img" aria-label="任務路線圖"></svg></div></div>
+<aside id="panel" data-ui="panel.root" hidden aria-live="polite">
+  <div class="ptop"><span class="crumb" id="pCrumb" data-ui="panel.crumb"></span><button class="iconbtn" id="pClose" data-ui="panel.close" aria-label="關閉">✕</button></div>
+  <div class="pbody" id="pBody" data-ui="panel.body"></div>
 </aside>
 
 <script src="data.js"></script>
@@ -958,8 +1014,8 @@ function normRep(r){if(!r.raw)return r;const o={...r};const g=re=>{for(const [k,
   o.by=(g(/遊戲內暱稱/)||g(/探索地圖・貢獻者名稱/)).slice(0,32);   // the old page-2 question (form not upgraded yet) counts too: R0007 answered only that one
   if(r.type==="idea"){o.idea=g(/建議・內容/);o.ipage=g(/建議・相關頁面/);o.reply=String(r.review||"").replace(/^審核[:：][^｜|]*[｜|]?/,"").trim();o.summary=o.idea}
   if(r.type==="jmap"){const res=((window.SAO_JM||{}).results||{})[r.id];o.merge=res;if(res&&res.floors&&!res.floors["1"])o.floor=+Object.keys(res.floors).sort()[0];   // the form fixes 探索地圖 to floor 1; the merge knows better
-    o.summary=!res?"合併中（核准後約 3～5 分鐘）":res.ok?`已合併：${res.floors?Object.entries(res.floors).map(([f,v])=>`第 ${f} 層新增 ${v.newChunks} 個區塊（探索約 ${v.pct}%）`).join("、"):res.layers&&!res.newChunks?"地面沒有新區塊":`新增 ${res.newChunks} 個區塊，地圖探索約 ${res.pct}%`}${res.layers?(()=>{const L=Object.entries(res.layers),tot=L.reduce((a,[,n])=>a+n,0),lab=k=>(((((window.SAO_JM||{})["1"]||{}).layers)||{})[k]||{}).label||k;
-      o.layerRows=L.map(([k,n])=>[lab(k),n]);return`；室內・洞穴 ${L.length} 層，共新增 ${tot} 個區塊`})():""}${res.newFloors?`（第 ${res.newFloors.join("、")} 層的第一份地圖）`:""}${res.held?"；有資料夾暫存中，之後自動再判斷是哪一層":""}`:res.held?`暫存中（每天自動再試）：${res.reason}`:`沒有合併：${res.reason}`}
+    o.summary=!res?"尚無合併結果（目前暫停自動合併）":res.ok?`已合併：${res.floors?Object.entries(res.floors).map(([f,v])=>`第 ${f} 層新增 ${v.newChunks} 個區塊（探索約 ${v.pct}%）`).join("、"):res.layers&&!res.newChunks?"地面沒有新區塊":`新增 ${res.newChunks} 個區塊，地圖探索約 ${res.pct}%`}${res.layers?(()=>{const L=Object.entries(res.layers),tot=L.reduce((a,[,n])=>a+n,0),lab=k=>(((((window.SAO_JM||{})["1"]||{}).layers)||{})[k]||{}).label||k;
+      o.layerRows=L.map(([k,n])=>[lab(k),n]);return`；室內・洞穴 ${L.length} 層，共新增 ${tot} 個區塊`})():""}${res.newFloors?`（第 ${res.newFloors.join("、")} 層的第一份地圖）`:""}${res.held?"；有資料夾暫存中，目前暫停自動重試":""}`:res.held?`暫存中（目前暫停自動重試）：${res.reason}`:`沒有合併：${res.reason}`}
   if(r.type==="place"){o.ug=/地下/.test(g(/地點・在地下嗎/));o.tpName=g(/地點・傳送選單名稱/);o.npcCat=g(/地點・NPC 類別/)}
   if(!o.summary){const t=[];if(o.level!=null)t.push("等級 "+o.level);if(o.codexNo)t.push("圖鑑 "+o.codexNo);if(o.drops)t.push("掉落物 "+o.drops.length+" 種");if(o.how)t.push(o.how+(o.from?"："+o.from:""));if(o.kind&&r.type==="place")t.push(o.kind);o.summary=t.join("・")}
   return o}
@@ -1089,7 +1145,7 @@ const spotVisible=sp=>catOn(spotCat(sp))||(sp.tp&&catOn("tp"))||(sp.kind==="mob"
 const townCat=t=>t.tp?"tp":"land";
 const npcHit=(n,s)=>!!s&&norm(n.n+" "+npcN(n.n)+" "+npcEn(n.n)+" "+(NPCCAT[n.c]?NPCCAT[n.c][0]:"")+" "+NGRP[npcGrp(n.c)][0]+" "+n.c.replace(/([A-Z])/g," $1")).includes(s);
 // 搜尋時，名字（或類別）符合的 NPC 就算篩選關著也顯示（使用者 2026-11-03）
-const npcVisible=n=>(catOn("npc")&&!FILT["npc:"+npcGrp(n.c)])||npcHit(n,Sq());
+const npcVisible=n=>(catOn("npc")&&(SRCH_ALL||!FILT["npc:"+npcGrp(n.c)]))||npcHit(n,Sq());   // 搜尋時 NPC 分組篩選也不套用（換搜尋詞時清單才不會漏掉關著的分組，W3）
 // subtitle under a place title: confirmed French in-game names (codex csrc, teleport tp, zone fr) that differ from the title, then Chinese (user 2026-11-04)
 // official Chinese names of monsters / places / NPCs (zhnames.js, user 2026-11-07「1也改」): shown as the title, the English name below; data still keyed by English
 const ZHO=window.SAO_ZHNAMES||{},ZMOB=ZHO.mobs||{},ZMOBN=ZHO.mobsByName||{},ZPL=ZHO.places||{},ZNPC=ZHO.npcs||{};
@@ -1137,8 +1193,9 @@ const flBadge=f=>`<span class="fl fl${f}">F${f}</span>`;
 const cls=t=>t==="Boss"?"boss":t==="Mini-Boss"?"mini":t==="Minion"?"minion":"";
 // monster pictures: the official news images (mobphotos.js, every floor; 使用者 2026-11-06 選 A), else the three old floor 1 photos
 const MPH=window.SAO_MOBPHOTO||{by:{}};const photoOf=m=>((MPH.by||{})[m.floor]||{})[m.name]||(m.floor===1&&S1.PHOTO[m.name]?{f:S1.PHOTO[m.name]}:null);
-// avatar: cut out of the owner's codex screenshot when there is one (mobcodex.js; owner 2026-11-18 「怪物圖片使用截圖，渲染圖先保留」:
-// the 3D renders stay in inbox / mobrenders.js unused), else the news image / old photo; the「官網公布的模樣」section keeps the news images
+// avatar: the approved monsters' icon re-rendered from the game's codex model data when there is one (mobcodex.js, 123 monsters;
+// owner 2026-12-06 approved SITE_THUMBS_PLAN_v1, replacing the 2026-11-18 codex screenshots; tools/import_mobicons.py),
+// else the news image / old photo, else the emoji; mobrenders.js stays unused; the「官網公布的模樣」section keeps the news images
 const MCX=(window.SAO_MOBCODEX||{}).by||{},renderOf=m=>(MCX[m.floor]||{})[m.name]||null;
 const face=m=>{const r=renderOf(m),p=photoOf(m),f=r||(p&&p.f);return f?`<img class="face" src="${f}" alt="">`:`<span aria-hidden="true">${m.icon}</span>`};
 // the news' balance lines ("HP: 220 → 250 (+14%)") in Chinese
@@ -1175,14 +1232,14 @@ const questHit=(qq,s)=>{if(!s)return true;const t=townById[qq.town]||{n:""};retu
 // ================= detail drawer =================
 const panel=$("panel"),pBody=$("pBody");let stack=[];
 let lastCls=null,lastDg=null;
-function openP(type,id,mode){if(type==="c")lastCls=id;else if(isDgP({type,id}))lastDg=type+"|"+id;if(type==="i"){const r=redirI(id);if(r)[type,id]=r}else if(type==="p"){const r=redirP(id);if(r)[type,id]=r}
-  if(mode==="push"&&!panel.hidden&&stack.length)stack.push({type,id});else stack=[{type,id}];
+function openP(type,id){if(type==="c")lastCls=id;else if(isDgP({type,id}))lastDg=type+"|"+id;if(type==="i"){const r=redirI(id);if(r)[type,id]=r}else if(type==="p"){const r=redirP(id);if(r)[type,id]=r}
+  stack=[{type,id}];   // 右側只放一筆資料：裡面的連結開彈出視窗（W3 規則 2），不再疊頁
   renderP();panel.hidden=false;document.body.classList.add("panel-open");pBody.scrollTop=0;markSel();fixCols()}
 let pending=null;
 // a place asked for from a panel / list: on the map tab move the big map; elsewhere open the floating map window
 // sel = index of the point the user clicked: drawn red and named in the title, the others stay numbered
-// phones never open the floating map: they switch to the map tab and centre the point there
-function showPoints(f,pts,title,onMap,sel){if(view==="map"||!FLOORS[f]||!FLOORS[f].map||matchMedia("(max-width:820px)").matches){goMapThen(f,onMap);return}
+// 座標（站長 2026-12-09）：地圖分頁、同一層 → 移動大地圖（手機先關掉蓋住地圖的右側）；地圖分頁的別層座標和其他分頁 → 浮動地圖，不換樓層。電腦和手機一樣
+function showPoints(f,pts,title,onMap,sel){if(!FLOORS[f]||!FLOORS[f].map||(view==="map"&&f===FL)){goMapThen(f,onMap);return}
   const s=sel!=null&&sel>=0?sel:null,c=p=>`X ${p[0]} · Z ${p[1]}`;
   openRouteWin(pts.length>1&&s!=null?`${title}・第 ${s+1} 點（共 ${pts.length} 點）${c(pts[s])}`:`${title}・${pts.map(c).join("、")}`,
     pts.map((p,i)=>[pts.length>1?`${i+1}. ${c(p)}`:c(p),p[0],p[1]]),f,true);if(s!=null&&pts.length>1)RW.sel=s+1}
@@ -1205,34 +1262,39 @@ addEventListener("resize",()=>fitClsPanel());
 // all "資料來源" notes of one panel in one box, one paragraph each (user 2026-11-13: two separate boxes at the bottom looked messy)
 function srcMerge(sn){if(sn.length===1){sn[0].remove();return sn[0]}const m=document.createElement("div");m.className="note srcn srcmerge";sn.forEach(n=>{const p=document.createElement("p");p.innerHTML=n.innerHTML;m.appendChild(p);n.remove()});return m}
 function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.classList.toggle("panel-wide",cur.type==="q");document.body.classList.toggle("panel-xwide",cur.type==="c");fitClsPanel();
-  $("pBack").hidden=stack.length<2;$("pCrumb").textContent=stack.map(nameOf).join(" › ");document.body.classList.toggle("pdeep",stack.length>1);
+  $("pCrumb").textContent=nameOf(cur);
   pBody.innerHTML=detailHTML(cur.type,cur.id);
   // phones: source notes fold into one 「ⓘ 資料來源」 line at the bottom of the panel
   {const sn=[...pBody.querySelectorAll(".note.srcn")];if(sn.length){const m=srcMerge(sn);if(matchMedia("(max-width:820px)").matches){const d=document.createElement("details");d.className="srcfold";d.innerHTML="<summary>ⓘ 資料來源</summary>";d.appendChild(m);pBody.appendChild(d)}else{m.classList.add("srcend");pBody.appendChild(m)}}}
   // inline class / dungeon pages (user 2026-11-07, clicking 骷髏之劍 in a dungeon's loot blanked the page): links open the
   // centre pop-up and the page stays; a link to another class / dungeon switches the page itself
   pBody.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const [t,i]=b.dataset.go.split("|");
-    if(document.body.classList.contains("cls-inline")){const n=gvNorm(t,i),c=INL[view];if(c&&c.ok({type:n[0],id:n[1]}))openP(n[0],n[1],"new");else gvOpen(t,i);return}
-    openP(t,i,"push")}));
+    if(document.body.classList.contains("cls-inline")){const n=gvNorm(t,i),c=INL[view];if(c&&c.ok({type:n[0],id:n[1]}))openP(n[0],n[1]);else gvOpen(t,i);return}
+    gvOpen(t,i)}));   // 站長 2026-12-09：右側資料裡連到其他資料一律開彈出視窗，右側不換
   pBody.querySelectorAll("[data-goview]").forEach(b=>b.addEventListener("click",()=>{const [v,t,i]=b.dataset.goview.split("|");gvOpen(t,i)}));
+  // D6 製作樓層 (spec v7 §5.8): replace the one entry on the right, no new history; focus back on the drop-down
+  pBody.querySelectorAll("select.rcfl").forEach(s=>s.addEventListener("change",()=>{const j=recPick(+s.dataset.rcfl,+s.value);if(j==null)return;
+    stack[stack.length-1]={type:"r",id:String(j)};renderP();markSel();const ns=pBody.querySelector("select.rcfl");if(ns)ns.focus()}));
   pBody.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{const [f,x,z]=b.dataset.rep.split("|").map(Number);
     // a quest step: the whole route in the floating window, zoomed to this step
     const rt=b.closest(".mqs")&&pBody.querySelector("[data-route]");
-    // phones: no floating window, the step is marked on the route minimap in the panel
-    if(rt&&matchMedia("(max-width:820px)").matches){const g=pBody.querySelector(`.qmap g[data-xz~="${x},${z}"]`);if(g){pBody.querySelectorAll(".qmap g.hl").forEach(e=>e.classList.remove("hl"));g.classList.add("hl");g.parentNode.appendChild(g);
-      pBody.querySelectorAll(".mqs .linkbtn.on").forEach(e=>e.classList.remove("on"));b.classList.add("on");g.closest(".qmap").scrollIntoView({block:"center",behavior:"smooth"});return}}
-    if(rt&&view!=="map"){const Q=questById(rt.dataset.route);if(Q){openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f);rwFocus(x,z);return}}
+    // 任務步驟（電腦和手機同一套）：不在地圖分頁、或步驟在別層（按鈕的樓層）→ 這個任務的浮動地圖（樓層和路線用任務自己的 Q.f／Q.steps），選取並移到被點的那一步；地圖分頁同層 → 下面的一般處理（移動大地圖）
+    if(rt){const Q=questById(rt.dataset.route);if(Q&&!(view==="map"&&f===FL)){const li=b.closest("li"),k=[...li.parentNode.children].indexOf(li);
+      openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f);if(k>=0)RW.sel=k+1;rwFocus(x,z);return}}
     // outside the map tab, coordinates open in the floating map window (all coordinates listed next to this one, numbered)
     const par=b.parentElement,grp=par===pBody||!par?[]:[...par.querySelectorAll("[data-rep]")].map(e=>e.dataset.rep.split("|").map(Number)).filter(p=>p[0]===f);
     const pts=grp.length>1?grp.map(p=>[p[1],p[2]]):[[x,z]];
     showPoints(f,pts,($("pCrumb").textContent.split(" › ").pop()||"位置"),()=>repPin(x,z),pts.findIndex(p=>p[0]===x&&p[1]===z))}));
   pBody.querySelectorAll("[data-eqcls]").forEach(b=>b.addEventListener("click",()=>openClassEquip(b.dataset.eqcls)));
-  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=itemMap(b.dataset.imap);openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)}));
-  pBody.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{const Q=questById(b.dataset.route);if(Q)openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)}));
+  pBody.querySelectorAll("[data-imap]").forEach(b=>b.addEventListener("click",()=>{const im=imapOf(b);
+    if(view==="map"&&im.f===FL){showRoute({t:"取得地點",s:im.steps},zhI(b.dataset.imap)||b.dataset.imap,true);return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
+    openRouteWin(imapTitle(b,im),im.steps,im.f,true)}));
+  pBody.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{const Q=questById(b.dataset.route);if(!Q)return;
+    if(view==="map"&&Q.f===FL){showRoute({t:Q.title,s:Q.steps},Q.main?mqLabel(Q.q):"支線");return}   // 地圖分頁、同一層：畫在大地圖上（站長 2026-12-09）
+    openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)}));
   pBody.querySelectorAll("[data-spot]").forEach(b=>b.addEventListener("click",()=>{const sp=spotById(b.dataset.spot);showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))}));
   pBody.querySelectorAll("[data-town]").forEach(b=>b.addEventListener("click",()=>{const t=townById[b.dataset.town];showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))}));
 }
-$("pBack").onclick=()=>{stack.pop();renderP();markSel()};
 $("pClose").onclick=closeP;
 function closeP(){panel.hidden=true;stack=[];document.body.classList.remove("panel-open","cls-inline");markSel();fixCols()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden&&!document.body.classList.contains("cls-inline"))closeP()});
@@ -1262,7 +1324,7 @@ function monDetail(id){const m=monById[id];const Fx=FLOORS[m.floor];const z=Fx.z
   ${(()=>{const C=((window.SAO_CODEX||{})[m.floor]||{})[m.num];return C?`<div class="hint cdx"><span class="hk">遊戲圖鑑說明</span><span class="muted">#${esc(m.num)}${C.reg?"・"+esc(C.reg):""}${C.n!==m.name?"・圖鑑名稱 "+esc(C.n):""}</span><span>${esc(C.desc)}</span></div>`:""})()}
   ${m.codexDesc?`<p class="lore">${esc(m.codexDesc)}</p>`:""}
   ${photoNote(m)}
-  ${renderOf(m)?`<div class="note srcn">頭像取自站長的遊戲圖鑑截圖（去掉背景）。</div>`:""}
+  ${renderOf(m)?`<div class="note srcn">頭像是用遊戲圖鑑的模型重畫的圖示。</div>`:""}
   ${repBlock(m)}
   <div class="note srcn">${esc(st.d)}${p.spot&&p.spot.note?"<br>"+esc(p.spot.note):""}${z.note?"<br>"+esc(z.note):""}</div>`}
 // ---- player reports ----
@@ -1285,12 +1347,19 @@ function repBlock(m){const r=repsOf(m);if(!r.length)return"";const a=r[0];
 const killText=qq=>`擊殺 ${qq.kill[0].join(" / ")} ${qq.kill[2]?"各 ":""}${qq.kill[1]} 隻`;
 
 // where an item can be obtained, as numbered map points (monster areas / boss spawns / gathering spots) on one floor
-function itemMap(id){const pts=[];let f=null;const add=(fl,label,xs)=>{if(!FLOORS[fl].map||!xs.length)return null;if(f==null)f=fl;if(fl!==f)return null;const n=pts.length?Math.max(...pts.map(p=>p.n))+1:1;xs.forEach(([x,z])=>pts.push({n,label,x,z}));return n};
+function itemMap(id,want){const pts=[];let f=want??null;const add=(fl,label,xs)=>{if(!FLOORS[fl].map||!xs.length)return null;if(f==null)f=fl;if(fl!==f)return null;const n=pts.length?Math.max(...pts.map(p=>p.n))+1:1;xs.forEach(([x,z])=>pts.push({n,label,x,z}));return n};
   const num={};(SOURCES[id]||[]).forEach(({m})=>{const zp=monPos(m);const xs=zp.spot?[[zp.x,zp.z]]:zp.spawns?zp.spawns.map(w=>[w.x,w.z]):[];num["m"+m.id]=add(m.floor,m.name,xs)});
   (GATHER[id]||[]).forEach(sp=>{num["s"+sp.id]=add(sp.floor,sp.n,[[sp.x,sp.z]])});
-  const steps=pts.map(p=>[p.label,p.x,p.z,0,p.n]);return{f,steps,num}}
+  const steps=pts.map(p=>[p.label,p.x,p.z,0,p.n]);return{f:pts.length?f:null,steps,num}}
+// 有座標的樓層（照來源順序）：取得地點在兩層以上都有座標時，面板每一層各畫一張小地圖（站長 2026-12-10 選 A；目前只有小錢袋）
+function itemMapFloors(id){const fs=[];const ok=(fl,xs)=>{if(FLOORS[fl].map&&xs.length&&!fs.includes(fl))fs.push(fl)};
+  (SOURCES[id]||[]).forEach(({m})=>{const zp=monPos(m);ok(m.floor,zp.spot?[[zp.x,zp.z]]:zp.spawns?zp.spawns.map(w=>[w.x,w.z]):[])});
+  (GATHER[id]||[]).forEach(sp=>ok(sp.floor,[[sp.x,sp.z]]));return fs}
+// 按鈕帶的樓層（data-imapf）；沒有就照舊用第一個有座標的樓層
+const imapOf=b=>itemMap(b.dataset.imap,b.dataset.imapf!=null?+b.dataset.imapf:undefined);
+const imapTitle=(b,im)=>(zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點"+(b.dataset.imapf!=null?`（${FLN(im.f)}）`:"");
 // 取得方式／用途／可以拿去製作 of a site item: shared by the 素材 panel and the equipment / prop panels (four-tab codex, 2026-11-04)
-function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id],gat=GATHER[id];const IM=itemMap(id);const rn=k=>IM.num[k]?`<span class="rnum">${IM.num[k]}</span>`:"";
+function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id],gat=GATHER[id];const IMS=itemMapFloors(id).map(f=>itemMap(id,f));const IM=IMS[0]||itemMap(id);const NUM=Object.assign({},...IMS.map(x=>Object.fromEntries(Object.entries(x.num).filter(([,v])=>v!=null))));const rn=k=>NUM[k]?`<span class="rnum">${NUM[k]}</span>`:"";
   let lastF=0;const fh=f=>{if(f===lastF)return"";lastF=f;return`<li class="fsep">${flBadge(f)} ${FLN(f)}</li>`};
   const multi=itemFloors(id).length>1;
   const srcRows=src.map(({m,p,w})=>{const zp=monPos(m);return(multi?fh(m.floor):"")+`<li><button class="lrow" data-go="m|${m.id}">${thHTML(m,"sm")}<span class="t"><b>${rn("m"+m.id)}${esc(mN(m))}</b><span>${dropTag(w)}${esc(zp.spot?zp.spot.zh:FLOORS[m.floor].zones[m.zone].zh)}・${STATUS[zp.s].t}</span></span><span class="v">${pct(p)}</span></button></li>`}).join("")
@@ -1300,7 +1369,7 @@ function itemObtainHTML(id){const it=ITEMS[id];const src=SOURCES[id],use=USES[id
   const gi=GI_SITE[id]||(offOf(id)&&GI_OID[offOf(id).e.oid]);
   return`${giHTML(gi)}  <h3 class="sec">取得方式</h3>
   ${srcRows?`<ul class="rows">${srcRows}</ul>`:""}${it.src?`<div class="note">${esc(it.src)}</div>`:""}${!srcRows&&!it.src?`<div class="note">目前沒有已知的取得方式。</div>`:""}
-  ${IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">放大查看取得地點（另開視窗，可縮放）</button>`:""}
+  ${IMS.length>1?IMS.map(x=>`<div class="imaph">${flBadge(x.f)} ${FLN(x.f)}</div>${routeMini(x.steps,x.f,true)}<button class="btn" data-imap="${esc(id)}" data-imapf="${x.f}">查看${FLN(x.f)}取得地點</button>`).join(""):IM.steps.length?`${routeMini(IM.steps,IM.f,true)}<button class="btn" data-imap="${esc(id)}">查看取得地點</button>`:""}
   <h3 class="sec">用途 <span class="c">${use.length?use.length+" 個任務，共 "+needTotal(id)+" 個":""}</span></h3>
   ${use.length?`<ul class="rows">${useRows}</ul>`:""}
   ${RECIPE_BY_MAT[id]?`<h3 class="sec">可以拿去製作 <span class="c">${RECIPE_BY_MAT[id].length}</span></h3>${recipeTable(RECIPE_BY_MAT[id])}`:""}
@@ -1421,7 +1490,7 @@ Object.values(window.SAO_MAINQ||{}).forEach(L=>L.forEach(q=>{if(!q.rw)return;con
 // ================= shared filter chips =================
 const chipsInto=(el,opts,get,set,cb)=>{el.innerHTML=opts.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${get()===v}">${l}</button>`).join("");
   el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{set(c.dataset.v);el.querySelectorAll(".chip").forEach(o=>o.setAttribute("aria-pressed",o===c));cb()})};
-function bindGo(root){root.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");openP(t,i,"new")});
+function bindGo(root){root.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");openP(t,i)});
   root.querySelectorAll("[data-goview]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [v,t,i]=b.dataset.goview.split("|");gvOpen(t,i)})}
 // 查看配方／查看圖鑑 open the entry in a pop-up in the middle of the screen; the tab and the side panel stay as they are
 // (user 2026-11-05: 不要跳轉，在中間開啟彈出視窗). Inside a pop-up:
@@ -1440,7 +1509,7 @@ function gvGo(w,t,i){const n=gvNorm(t,i),k=w.hist.findIndex(x=>gvSame(x,n));if(k
 function gvNew(t,i){const n=gvNorm(t,i);
   const k=GVW.findIndex(w=>gvSame(w.hist[w.hist.length-1],n));if(k>=0){while(GVW.length>k+1)gvClose();return}
   const el=document.createElement("div");el.className="gvback";el.style.zIndex=60+GVW.length;el.style.setProperty("--gvn",GVW.length);
-  el.innerHTML=`<div class="gvbox" role="dialog" aria-modal="true"><div class="gvhead"><button class="linkbtn gvprev" hidden>← 上一個</button><b class="gvtitle"></b><button class="iconbtn gvx" aria-label="關閉">✕</button></div><div class="gvbody"></div></div>`;
+  el.innerHTML=`<div class="gvbox" data-ui="popup.window" role="dialog" aria-modal="true"><div class="gvhead"><button class="linkbtn gvprev" hidden>← 上一個</button><b class="gvtitle"></b><button class="iconbtn gvx" aria-label="關閉">✕</button></div><div class="gvbody"></div></div>`;
   const w={el,hist:[n]};GVW.push(w);$("gvLayer").appendChild(el);
   el.querySelector(".gvx").onclick=gvClose;el.querySelector(".gvprev").onclick=()=>{w.hist.pop();gvRender(w)};
   el.addEventListener("click",e=>{if(e.target===el&&!el.__dragged)gvClose();el.__dragged=false});
@@ -1462,19 +1531,23 @@ function gvRender(w){const [t,i]=w.hist[w.hist.length-1],el=w.el,B=el.querySelec
   el.querySelector(".gvtitle").textContent=nameOf({type:t,id:i});el.querySelector(".gvprev").hidden=w.hist.length<2;
   {const sn=[...B.querySelectorAll(".note.srcn")];if(sn.length){const m=srcMerge(sn);m.classList.add("srcend");B.appendChild(m)}}
   B.querySelectorAll("[data-goview]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [,t2,i2]=b.dataset.goview.split("|");gvLink(w,t2,i2)});
+  // D6 製作樓層 (spec v7 §5.8): swap only the top of this pop-up's history (depth unchanged, ← 上一個 still goes to the entry before)
+  B.querySelectorAll("select.rcfl").forEach(s=>s.onchange=e=>{e.stopPropagation();const j=recPick(+s.dataset.rcfl,+s.value);if(j==null)return;
+    w.hist[w.hist.length-1]=gvNorm("r",String(j));gvRender(w);const ns=B.querySelector("select.rcfl");if(ns)ns.focus()});
   B.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t2,i2]=b.dataset.go.split("|");gvLink(w,t2,i2)});
   B.querySelectorAll("[data-eqcls]").forEach(b=>b.onclick=e=>{e.stopPropagation();gvCloseAll();openClassEquip(b.dataset.eqcls)});
   B.querySelectorAll("[data-route]").forEach(b=>b.onclick=e=>{e.stopPropagation();const Q=questById(b.dataset.route);gvCloseAll();if(Q)openRouteWin((Q.main?mqLabel(Q.q)+"・":"支線・")+Q.title,Q.steps,Q.f)});
   B.querySelectorAll("[data-repgo]").forEach(b=>b.addEventListener("click",()=>gvCloseAll()));
   const ttl=el.querySelector(".gvtitle").textContent||"位置";
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);gvCloseAll();showPoints(f,[[x,z]],ttl,()=>repPin(x,z),0)});
-  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=itemMap(b.dataset.imap);gvCloseAll();openRouteWin((zhI(b.dataset.imap)||b.dataset.imap)+"・取得地點",im.steps,im.f,true)});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);gvCloseAll();openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
   B.querySelectorAll("[data-spot]").forEach(b=>b.onclick=e=>{e.stopPropagation();const sp=spotById(b.dataset.spot);gvCloseAll();showPoints(sp.floor,[[sp.x,sp.z]],sp.n,()=>focusSpot(sp.id))});
+  B.querySelectorAll("[data-town]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=townById[b.dataset.town];gvCloseAll();showPoints(t.floor,[[t.x,t.z]],t.n,()=>centerOn(t.x,t.z,2.6))});   // W3 A-R3
   B.scrollTop=0}
 function gvOpen(t,i){gvCloseAll();gvNew(t,i)}
 function gvClose(){const w=GVW.pop();if(w)w.el.remove();const top=GVW[GVW.length-1];if(top)top.el.querySelector(".gvx").focus()}
 function gvCloseAll(){while(GVW.length)gvClose()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length){e.stopImmediatePropagation();gvClose()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GVW.length&&!document.querySelector(".imgzoom")){e.stopImmediatePropagation();gvClose()}},true);   // 看圖視窗開著時先關它（W3 A-R5）
 window.__gv=()=>{const w=GVW[GVW.length-1];return{open:GVW.length>0,count:GVW.length,title:w?w.el.querySelector(".gvtitle").textContent:"",depth:w?w.hist.length:0}};
 // switch to another tab and open an entry there (查看圖鑑 / 查看配方); the card is scrolled into view
 let viewPending=null;
@@ -1485,7 +1558,7 @@ function goView(v,t,i){if(t==="i"){const r=redirI(i);if(r){[t,i]=r;v=t==="e"?"eq
       sec.querySelectorAll(".chips").forEach(g=>{const a=g.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")a.click()});
       sec.querySelectorAll(".lvrange input").forEach(x=>{if(x.value){x.value="";x.dispatchEvent(new Event("input"))}});
       sec.querySelectorAll("select").forEach(x=>{if([...x.options].some(o=>o.value==="all")&&x.value!=="all"){x.value="all";x.dispatchEvent(new Event("change"))}})}
-    openP(t,i,"new");requestAnimationFrame(()=>{const c=card();if(c)c.scrollIntoView({block:"center"})})};
+    openP(t,i);requestAnimationFrame(()=>{const c=card();if(c)c.scrollIntoView({block:"center"})})};
   if(view===v){fn();return}viewPending=fn;go(v)}
 
 // ================= monsters tab =================
@@ -1699,14 +1772,23 @@ const matRef=m=>{const k=ikey(m);if(ITEMS[k])return{go:"i|"+k,ic:s=>slot(k,s),nm
   return{go:null,ic:s=>GICON[m]?recicImg(GICON[m],s):"",nm:m}};
 const matText=mats=>mats.map(([m,q])=>{const r=matRef(m);return`<span class="mat">${r.ic(22)}<span>${esc(r.nm)} ×${q}</span></span>`}).join("<span class=\"msep\">・</span>");   // icon + name never split across lines (user 2026-11-13)
 const costText=c=>c==="Free"||c==="0"?"免費":c==null?"費用未知":esc(c)+" 珂爾";
-// 查看配方 buttons under 製作方式 in the codex panels (one per NPC when several can make it)
-const recGoBtns=rows=>{const b=rows.map(x=>[x,ALLREC.findIndex(y=>y.npc===x.npc&&y.en===x.en)]).filter(([,ri])=>ri>=0);
-  return b.length?`<div class="gobtns">${b.map(([x,ri])=>`<button class="btn" data-goview="recipes|r|${ri}">查看配方${b.length>1?"："+esc(x.npc):""}</button>`).join("")}</div>`:""};
-function recipeTable(rows,showNpc){return`<ul class="rows recipes">${rows.map(r=>{const e=eqById[String(r.oid)];const n=npcByName(r.f,r.npc);
-  const ri=r.i!=null?r.i:ALLREC.findIndex(x=>x.npc===r.npc&&x.en===r.en);
+// D6 (W3 spec v7 §5.2, §5.3; 站長 2026-12-12 P-2 A): one button per product. 查看配方 for crafted rows, 查看販售地點 for sold rows.
+// ids = ALLREC indices in panel order; the target is recDefault (current floor first, else the lowest floor). Replaces the per-NPC buttons
+// and their「（第 N 層）」labels (PR #5); the floor is now picked in the recipe pop-up's 製作樓層 drop-down.
+const prodBtns=(ids,cur,lab)=>{const g=new Map();ids.forEach(j=>{const k=rgKey(j);if(!g.has(k))g.set(k,j)});
+  return g.size?`<div class="gobtns">${[...g.values()].map(j=>{const pe=recPeers(j).filter(x=>isShop(ALLREC[x])===isShop(ALLREC[j]));return`<button class="btn" data-goview="recipes|r|${recDefault(pe,cur)}">${lab}${g.size>1?"："+esc(ALLREC[j].en):""}</button>`}).join("")}</div>`:""};
+const recGoBtns=(ids,cur)=>prodBtns(ids.filter(j=>!isShop(ALLREC[j])),cur,"查看配方");
+const shopGoBtns=(ids,cur)=>prodBtns(ids.filter(j=>isShop(ALLREC[j])),cur,"查看販售地點");
+// f0 (D6, W3 spec v7 §5.4): when given, this list is one D6 section: rows carry data-ri, a floor tag (mode list: every row when the
+// section mixes floors or has a row off f0; all: every row; off: rows off f0; none: never) and an English-name tag when the section
+// mixes names; a row whose NPC name has 2+ NPCs on that floor lists every candidate after the first, then one 位置未確認 line.
+function recipeTable(rows,showNpc,f0,mode){const d6=f0!=null,M=mode||"list",fls=new Set(rows.map(rf)),ens=new Set(rows.map(r=>r.en)),secTag=fls.size>1||rows.some(r=>rf(r)!==f0);
+  return`<ul class="rows recipes">${rows.map(r=>{const e=eqById[String(r.oid)];const n=npcByName(r.f,r.npc);
+  const ri=r.i!=null?r.i:ALLREC.findIndex(x=>x.npc===r.npc&&x.en===r.en&&+(x.f||1)===+(r.f||1));
+  const ftag=d6&&(M==="all"||M==="list"&&secTag||M==="off"&&rf(r)!==f0),etag=d6&&ens.size>1,cs=d6&&showNpc?npcCands(r):[];
   const go=showNpc?(n?"n|"+n.id:""):(e?"e|"+r.oid:prById[String(r.oid)]?"p|"+r.oid:ri>=0?"r|"+ri:"");const rar=e?e.r:r.r;const tag=go?"button":"div";
-  return`<li><${tag} class="lrow"${go?` data-go="${go}"`:""}>${showNpc?`<span class="th sm" style="--ring:var(--ref)" aria-hidden="true">${NGRP[npcGrp(n?n.c:"accessoriesBlacksmith")][1]}</span>`:recIcon(r,34)}
-    <span class="t"><b>${showNpc?esc(npcN(r.npc)):esc(recZh(r,e||prById[String(r.oid)])||recEnD(r))}</b><span>${(showNpc?[npcN(r.npc)!==npcEn(r.npc)?esc(npcEn(r.npc)):""]:recZh(r,e||prById[String(r.oid)])?[esc(recEnD(r))]:[e?esc(dn(e)):"",RAR[rar]?RAR[rar][0]:""]).filter(Boolean).join("・")}${(r.mats||[]).length?`<span class="mats mblk">${matText(r.mats)}</span>`:""}</span></span><span class="v">${isShop(r)?`<span class="shopt">販售</span><br>`:r.sec?r.sec+" 秒<br>":""}<span class="muted">${costText(r.cost)}</span></span></${tag}>${showNpc&&n?`<div class="npcw-row">${npcWhere(n)}</div>`:""}</li>`}).join("")}</ul>`}
+  return`<li${d6&&ri>=0?` data-ri="${ri}"`:""}><${tag} class="lrow"${go?` data-go="${go}"`:""}>${showNpc?`<span class="th sm" style="--ring:var(--ref)" aria-hidden="true">${NGRP[npcGrp(n?n.c:"accessoriesBlacksmith")][1]}</span>`:recIcon(r,34)}
+    <span class="t"><b>${showNpc?esc(npcN(r.npc)):esc(recZh(r,e||prById[String(r.oid)])||recEnD(r))}</b><span>${(showNpc?[npcN(r.npc)!==npcEn(r.npc)?esc(npcEn(r.npc)):"",ftag?`<span class="fltag">第 ${rf(r)} 層</span>`:"",etag?`<span class="entag">${esc(r.en)}</span>`:""]:recZh(r,e||prById[String(r.oid)])?[esc(recEnD(r))]:[e?esc(dn(e)):"",RAR[rar]?RAR[rar][0]:""]).filter(Boolean).join("・")}${(r.mats||[]).length?`<span class="mats mblk">${matText(r.mats)}</span>`:""}</span></span><span class="v">${isShop(r)?`<span class="shopt">販售</span><br>`:r.sec?r.sec+" 秒<br>":""}<span class="muted">${costText(r.cost)}</span></span></${tag}>${showNpc&&n?`<div class="npcw-row">${npcWhere(n)}</div>`:""}${cs.length>1?`<div class="npccands">${cs.slice(1).map(c=>npcCandOne(c,false)).join("")}${npcCandNote(cs.length,"row")}</div>`:""}</li>`}).join("")}</ul>`}
 // NPCs whose menus are not recipes (owner's screenshots 2026-11-03): recycling = give one item, get Recycling Coins
 // recycling lists (user 2026-11-08 screenshot of 飾品回收): official Chinese name + icon + link like the other lists; English name underneath
 const recyTable=(rows,more)=>`<ul class="rows">${rows.map(([it,c,sec])=>{const r=matRef(it),nm=/[\u4e00-\u9fff]/.test(r.nm)?r.nm:it;
@@ -1738,10 +1820,39 @@ const SHOP_CATS=new Set(["lootBuyers","toolMerchants"]);
 // a row is "sold" when its NPC is a shop, or (screenshot rows) it has no materials and no crafting time but a Col price,
 // e.g. the Alchemist both crafts Quality potions and sells Potion I-III on its Buy tab
 const isShop=r=>{const n=npcByName(r.f,r.npc);return!!n&&SHOP_CATS.has(n.c)&&!(r.mats||[]).length||r.src==="shot"&&!(r.mats||[]).length&&r.sec==null&&!!r.cost&&r.cost!=="Free"};
-const howTitle=rs=>{const sh=rs.filter(x=>isShop(x)).length;return!sh?"製作方式":sh===rs.length?"NPC 販售":"製作或購買"};
 const RC_CAT={weapon:["武器","⚔️"],armor:["防具","🛡️"],acc:["飾品","💍"],potion:["藥水","🧪"],key:["鑰匙","🗝️"],other:["其他","📦"]};
 const recEnD=r=>r.en.replace(/ \(2\)$/,"");   // display name: the "(2)" only tells two same-named rows apart inside the site
 const ALLREC=Object.entries(RECIPES).flatMap(([k,r])=>r.items.map(it=>recRow(rSplit(k)[0],r.floor,it)));ALLREC.forEach((r,i)=>r.i=i);
+// D6 product identity (W3 spec v7 §5.1): a product = a codex panel's recipe list (RECIPE_BY_EQ key) + English name. No new identity rule.
+// RPK is built on first use: RECIPE_BY_EQ gets more lists later in this script (EQX / PR placeholder items). A row listed under 0 or
+// 2+ panels stands alone (recPK null, grouping key "r|"+i), so unrelated rows never merge.
+const rf=r=>+(r.f||1);
+const rid=x=>x.i!=null?x.i:ALLREC.findIndex(y=>y.npc===x.npc&&y.en===x.en&&+(y.f||1)===+(x.f||1));   // P1-B match (W3 B-R2), unchanged
+let RPK=null,RPEERS=null;
+function rpkInit(){if(RPK)return;const m=new Map();Object.entries(RECIPE_BY_EQ).forEach(([k,v])=>v.forEach(x=>{const i=rid(x);if(i<0)return;if(!m.has(i))m.set(i,new Set());m.get(i).add(k+"|"+ALLREC[i].en)}));
+  const pk=new Map(),pe=new Map();ALLREC.forEach((r,i)=>{const s=m.get(i);if(s&&s.size===1){const k=[...s][0];pk.set(i,k);if(!pe.has(k))pe.set(k,[]);pe.get(k).push(i)}});RPEERS=pe;RPK=pk}
+const recPK=i=>{rpkInit();return RPK.has(+i)?RPK.get(+i):null};
+const rgKey=i=>{const k=recPK(i);return k==null?"r|"+i:k};
+const recPeers=i=>{const k=recPK(i);return k==null?[+i]:RPEERS.get(k)};   // ALLREC indices, data order
+const recCraftFloors=i=>[...new Set(recPeers(i).filter(j=>!isShop(ALLREC[j])).map(j=>rf(ALLREC[j])))].sort((a,b)=>a-b);
+const recPick=(i,f)=>{const c=recPeers(i).filter(j=>!isShop(ALLREC[j])&&rf(ALLREC[j])===f);const s=c.find(j=>ALLREC[j].npc===ALLREC[i].npc);return s!=null?s:c[0]};   // D6-1a
+const recDefault=(ids,cur)=>{if(!ids.length)return null;const fl=[...new Set(ids.map(j=>rf(ALLREC[j])))].sort((a,b)=>a-b),f=fl.includes(cur)?cur:fl[0];return ids.find(j=>rf(ALLREC[j])===f)};   // D6-3, D6-1b
+const flSort=(ids,cur)=>ids.map((j,k)=>[j,k]).sort((a,b)=>{const x=rf(ALLREC[a[0]]),y=rf(ALLREC[b[0]]);return((x===cur?0:1)-(y===cur?0:1))||(x-y)||(a[1]-b[1])}).map(a=>a[0]);   // D6-1b, stable
+const npcCands=r=>NPCS(rf(r)).filter(n=>n.n===r.npc);
+const npcCandOne=(n,self)=>`<div class="npccand1"><button class="linkbtn" data-go="n|${n.id}">${esc(npcN(n.n))}</button>${self?'<span class="pill selfp">這一位</span>':""}<br>${npcWhere(n)}</div>`;
+const npcCandNote=(N,kind)=>`<div class="note npcnote">位置未確認：同一層有 ${N} 位同名 NPC，${kind==="npc"?"這些商品還不知道是哪一位販售":"還不知道是哪一位販售"}</div>`;
+// codex item / equipment panels: 製作方式 and NPC 販售 as two sections (D6, spec v7 §5.5); every floor's sources, current floor first
+const srcSecs=(rows0,cur)=>{const ids=[...new Set(rows0.map(rid).filter(j=>j>=0))],mk=ids.filter(j=>!isShop(ALLREC[j])),sl=ids.filter(j=>isShop(ALLREC[j]));
+  return(mk.length?`<div data-d6="craft"><h3 class="sec">製作方式</h3>${recipeTable(flSort(mk,cur).map(j=>ALLREC[j]),true,cur)}${recGoBtns(mk,cur)}</div>`:"")
+    +(sl.length?`<div data-d6="sell"><h3 class="sec">NPC 販售</h3>${recipeTable(flSort(sl,cur).map(j=>ALLREC[j]),true,cur)}${shopGoBtns(sl,cur)}</div>`:"")};
+// recipe pop-up sources (spec v7 §5.6): sorted and tagged against the row's own floor r.f
+function recSrcHTML(r){const i=r.i,f=rf(r),pe=recPeers(i),mk=pe.filter(j=>!isShop(ALLREC[j])),sl=pe.filter(j=>isShop(ALLREC[j])),T=ids=>ids.map(j=>ALLREC[j]);
+  const sec=(k,t,h)=>`<div data-d6="${k}"><h3 class="sec">${t}</h3>${h}</div>`;let h="";
+  if(!isShop(r)){const s=mk.filter(j=>j!==i&&rf(ALLREC[j])===f);if(s.length)h+=sec("samefl","同一層的其他製作來源",recipeTable(T(s),true,f,"none"));
+    if(sl.length)h+=sec("alsobuy","也可以在這些地方購買",recipeTable(T(flSort(sl,f)),true,f,"all"))}
+  else{const o=sl.filter(j=>j!==i);if(o.length)h+=sec("othbuy","其他購買地點",recipeTable(T(flSort(o,f)),true,f,"off"));
+    if(mk.length)h+=sec("alsocraft","也可以製作",recipeTable(T(flSort(mk,f)),true,f,"list")+`<div class="gobtns"><button class="btn" data-goview="recipes|r|${recDefault(mk,f)}">查看配方</button></div>`)}
+  return h}
 // recipe level: game screen > official catalogue > reference map (user 2026-11-04 rule 遊戲畫面 → wiki → 參考互動地圖; 2026-11-05 asked
 // why the catalogue ranked above the game). Game = the item's Specifications popup (gamestats.js); the catalogue (2026-10-31) is often
 // older than the game, so it only replaces the reference map's level when there is no game value, and never fills a missing level.
@@ -1896,7 +2007,12 @@ function openClassEquip(cid,part){const c=CLS.find(x=>x.id===cid);if(!c)return;C
   $("cwin").hidden=false;$("cwBody").scrollTop=CW.scroll||0}
 // item detail inside the floating window: the right panel (the class) stays as it is
 function showCWItem(oid){CW.scroll=$("cwBody").scrollTop;$("cwBody").innerHTML=`<button class="linkbtn" id="cwBack">← 回到裝備清單</button>${equipDetail(oid)}`;
-  $("cwBack").onclick=()=>openClassEquip(CW.cid,CW.part);bindGo($("cwBody"));$("cwBody").scrollTop=0}
+  $("cwBack").onclick=()=>openClassEquip(CW.cid,CW.part);bindGo($("cwBody"));const B=$("cwBody");
+  // W3 A-R3：其他資料開彈出視窗（右側職業頁不換）；座標、放大查看取得地點開浮動地圖
+  B.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [t,i]=b.dataset.go.split("|");gvOpen(t,i)});
+  B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);showPoints(f,[[x,z]],nameOf({type:"e",id:oid}),()=>repPin(x,z))});
+  B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
+  B.scrollTop=0}
 const closeCW=()=>{$("cwin").hidden=true;$("cwBody").innerHTML="";CW=null};
 $("cwX").onclick=closeCW;
 {let d=null;const w=$("cwin"),h=$("cwHead");h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=w.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
@@ -1942,7 +2058,7 @@ function renderAbout(){const iss=GH_ISSUES;
   <div class="agrid"><div class="rcol">
   <article class="bcard" id="aboutSite"><h4 class="sec">本站介紹</h4>
     <p>阿爾戈的攻略本：把 SAO Minecraft 艾恩葛朗特（Aincrad）的地圖、怪物、裝備、配方、任務、職業技能、世界王互相連結，點任何名稱都能跳到相關資料。</p>
-    <p>此攻略由中文玩家社群協力製作，提供中文玩家使用。資料有錯或缺漏，歡迎到<a href="#report">協作區</a>回報。</p>
+    <p>此攻略由中文玩家社群協力製作，提供中文玩家使用。資料有錯或缺漏，歡迎到<a href="#${hashFor("report",FL)}">協作區</a>回報。</p>
     <h4 class="sec">遊戲官方連結</h4>
     <div class="olinks"><a class="repbtn ghost" href="https://saominecraft.com/" target="_blank" rel="noopener">🌐 遊戲官網 ↗</a><a class="repbtn ghost" href="https://discord.gg/HdHba5awgn" target="_blank" rel="noopener">💬 官方 Discord ↗</a><a class="repbtn ghost" href="https://support.triggersstudio.com/" target="_blank" rel="noopener">📝 官方客服 ↗</a></div>
     <div class="note">開放時段異動、維護等公告會發在官方 Discord 和遊戲內。遊戲問題（帳號、錯誤、檢舉等）可以到官方客服開單，用玩 Minecraft 的 Microsoft 帳號登入，有繁體中文介面。本站的原始碼在 <a href="https://github.com/Cheng-1001/ArgoStrategyGuide" target="_blank" rel="noopener">GitHub</a>。</div>
@@ -1969,26 +2085,25 @@ function renderAbout(){const iss=GH_ISSUES;
 // the crafted item's own data, shown right in the recipe panel (no extra click; 使用者 2026-11-02)
 function recItemInfo(r,e,isE){const en=FR2ID[e.name],cl=isE?eqClasses(e):[];
   const pg=!isE&&[e.gen,en,r.en].some(n=>n&&POT_BY[norm(n)]);   // game effect lines replace the catalogue numbers (same as the item panel; 2026-11-07: Quality Health Potion I showed the catalogue's "回復耐力 +10")
-  const other=(RECIPE_BY_EQ[e.oid]||[]).filter(x=>x.npc!==r.npc);
   return`<h3 class="sec">${isE?"裝備":"道具"}資料 <span class="c">${e.extra?(e.dmg||Object.keys(e.st).length?"官網圖鑑沒有收錄，取自遊戲截圖":"官網圖鑑沒有收錄，還沒有物品提示截圖"):"官方圖鑑 #"+e.oid}</span></h3>
   <div class="muted" style="font-size:12.5px">${esc(isE?eqCat(e):PR_CAT[e.cat]||e.cat)}${e.lv>1?"・等級 "+e.lv:""}${cl.length?"・"+cl.map(c=>CLASS_ZH[c]).join("、"):""}</div>
   ${e.extra?"":loreHTML(e,pg)}
   ${en?`<ul class="rows"><li><button class="lrow" data-go="i|${esc(en)}">${slot(en,34)}<span class="t"><b>${esc(en)}</b><span>${isE?"掉落來源、任務需求":"掉落來源、掉落率、任務需求"}</span></span><span class="v">›</span></button></li></ul>`:""}
-  ${other.length?`<h3 class="sec">${other.some(x=>isShop(x))?"其他製作或購買地點":"其他製作地點"}</h3>${recipeTable(other,true)}`:""}
   <div class="gobtns"><button class="btn" data-goview="${isE?"equip|e":"props|p"}|${e.oid}">查看圖鑑</button></div>`}
 function recipeDetail(id){const r=ALLREC[+id];if(!r)return`<div class="note">找不到這個配方。</div>`;
   const eX=r.oid==null&&EQX_BY[r.en]?eqById[EQX_BY[r.en]]:null;   // game-only equipment (Elite Treant set…): no catalogue id, matched by English name
   const e=eX||eqById[String(r.oid)]||prById[String(r.oid)],go=recGo(r),n=npcByName(r.f,r.npc),shop=isShop(r),rar=e?e.r:r.r,isE=!!(eX||eqById[String(r.oid)]);
   return`<div class="phead">${recIcon(r,52)}<div class="ttl"><div class="num">${flBadge(r.f)} ${shop?"NPC 販售":"配方"}・${RC_CAT[r.cat][0]}</div><h2>${esc(recZh(r,e)||recEnD(r))}</h2>${e||potZh(r.en)||recZh(r,e)?`<div class="sub">${[...new Set((recZh(r,e)?[r.en,e&&!e.extra&&e.name]:[potZh(r.en),e&&!e.extra&&e.name]).filter(Boolean))].map(esc).join("・")}</div>`:""}</div></div>
-  <dl class="facts"><dt>${shop?"在哪裡買":"在哪裡做"}</dt><dd>${n?`<button class="linkbtn" data-go="n|${n.id}">${esc(npcN(r.npc))}</button><br>${npcWhere(n)}`:esc(npcN(r.npc))}</dd>${r.lv?`<dt>等級</dt><dd>${r.lv}${r.lvSrc==="game"?` <span class="muted" style="font-size:12px">（遊戲物品說明${r.lvRef?`；${esc(r.lvRefSrc)}寫 ${r.lvRef}`:""}）</span>`:r.lvRef?` <span class="muted" style="font-size:12px">（${esc(r.lvRefSrc)}寫 ${r.lvRef}，遊戲截圖還沒有這件，暫用官網圖鑑）</span>`:""}</dd>`:""}${r.cat==="key"?(()=>{const d=spotsOf(r.f).filter(x=>x.kind==="dungeon"&&dgKeys(x).hit.includes(r));return d.length?`<dt>用途</dt><dd>進入 ${d.map(x=>`<button class="linkbtn" data-go="s|${x.id}">${esc(pN(x))}</button>`).join("、")}</dd>`:""})():""}<dt>費用</dt><dd>${costText(r.cost)}</dd>${r.sec?`<dt>製作時間</dt><dd>${r.sec} 秒</dd>`:""}${RQTY[rKey(r.f,r.npc)+"|"+r.en]?`<dt>產量</dt><dd>每次做 ${RQTY[rKey(r.f,r.npc)+"|"+r.en]} 個</dd>`:""}${RAR[rar]?`<dt>稀有度</dt><dd>${RAR[rar][0]}</dd>`:""}</dl>
+  <dl class="facts"><dt>${shop?"在哪裡買":"在哪裡做"}</dt><dd><div data-d6="where">${n?`<button class="linkbtn" data-go="n|${n.id}">${esc(npcN(r.npc))}</button><br>${npcWhere(n)}`:esc(npcN(r.npc))}${(cs=>cs.length>1?cs.slice(1).map(c=>npcCandOne(c,false)).join("")+npcCandNote(cs.length,"row"):"")(npcCands(r))}</div></dd>${r.lv?`<dt>等級</dt><dd>${r.lv}${r.lvSrc==="game"?` <span class="muted" style="font-size:12px">（遊戲物品說明${r.lvRef?`；${esc(r.lvRefSrc)}寫 ${r.lvRef}`:""}）</span>`:r.lvRef?` <span class="muted" style="font-size:12px">（${esc(r.lvRefSrc)}寫 ${r.lvRef}，遊戲截圖還沒有這件，暫用官網圖鑑）</span>`:""}</dd>`:""}${r.cat==="key"?(()=>{const d=spotsOf(r.f).filter(x=>x.kind==="dungeon"&&dgKeys(x).hit.includes(r));return d.length?`<dt>用途</dt><dd>進入 ${d.map(x=>`<button class="linkbtn" data-go="s|${x.id}">${esc(pN(x))}</button>`).join("、")}</dd>`:""})():""}<dt>費用</dt><dd>${costText(r.cost)}</dd>${r.sec?`<dt>製作時間</dt><dd>${r.sec} 秒</dd>`:""}${RQTY[rKey(r.f,r.npc)+"|"+r.en]?`<dt>產量</dt><dd>每次做 ${RQTY[rKey(r.f,r.npc)+"|"+r.en]} 個</dd>`:""}${RAR[rar]?`<dt>稀有度</dt><dd>${RAR[rar][0]}</dd>`:""}${!shop&&recCraftFloors(r.i).length>1?`<dt>製作樓層</dt><dd><select class="rcfl" data-rcfl="${r.i}" aria-label="製作樓層">${recCraftFloors(r.i).map(f=>`<option value="${f}"${f===rf(r)?" selected":""}>第 ${f} 層</option>`).join("")}</select></dd>`:""}</dl>
   <h3 class="sec">材料</h3>${r.mats.length?`<ul class="rows">${r.mats.map(([m0,q])=>{const m=ikey(m0),R=matRef(m0);return R.go?`<li><button class="lrow" data-go="${esc(R.go)}">${R.ic(32)}<span class="t"><b>${esc(R.nm)}</b>${R.nm!==m0?`<span>${esc(m0)}</span>`:""}<span class="mhint">點了看哪裡拿得到</span></span><span class="v">× ${q}<span class="mgo" aria-hidden="true"> ›</span></span></button></li>`:`<li><div class="lrow">${GICON[m]?recicImg(GICON[m],32):""}<span class="t"><b>${esc(m)}</b><span>本站還沒有這個物品的資料</span></span><span class="v">× ${q}</span></div></li>`}).join("")}${Array.from({length:missOf(r)},()=>missNm(r)?`<li><div class="lrow"><span class="t"><b>${esc(missNm(r)[0])}</b><span>遊戲視窗寫的材料名；網站還沒有確定是哪一件物品</span></span><span class="v">× ${esc(missNm(r)[1]||"?")}</span></div></li>`:`<li><div class="lrow"><span class="t"><b>???</b><span>遊戲視窗的材料比截圖看得到的多，這一項沒有截到</span></span><span class="v">× ?</span></div></li>`).join("")}</ul>`:shop?'<div class="muted">NPC 販售：在商店的 Buy 分頁直接用珂爾購買，不用材料。</div>':'<div class="muted">只要珂爾，不用材料。</div>'}
   ${e?recItemInfo(r,e,isE):""}
+  ${recSrcHTML(r)}
   ${r.oid?"":giHTML(GI_EN[norm(r.en)])+gachaHTML(r.en)}<div class="note srcn">${shop?"販售資料":"配方"}來源：${r.src==="ref"?"參考互動地圖（Current Data）的材料清單":r.src==="rep"?`核准的玩家回報（${repLink(r.rep)}）`:"玩家的遊戲截圖"}。</div>`}
 function npcDetail(id){const n=npcById(id);if(!n)return`<div class="note">找不到這個 NPC。</div>`;const g=NGRP[npcGrp(n.c)],c=[g[0],g[1]],ty=NPCCAT[n.c];
   return`<div class="phead"><span class="th" style="--ring:var(--ref)" aria-hidden="true">${c[1]}</span><div class="ttl"><div class="num mono">${flBadge(n.floor)} ${hasPos(n)?`X ${n.x} · Z ${n.z}`:"位置還沒放上地圖"}</div><h2>${esc(npcN(n.n))}</h2><div class="sub">${npcN(n.n)!==npcEn(n.n)?esc(npcEn(n.n))+"・":""}${c[0]}${n.u===2?"・在地下室":n.u?"・在地下":""}</div></div></div>
   ${ty&&ty[0]!==g[0]?`<dl class="facts"><dt>類型</dt><dd>${esc(ty[0])}<span class="muted">（參考互動地圖的分類）</span></dd></dl>`:""}
   ${hasPos(n)?`<button class="linkbtn" data-rep="${n.floor}|${n.x}|${n.z}">在地圖上查看</button>`:`<div class="note">這位 NPC 在遊戲裡看過，但位置還沒放上地圖，所以地圖上找不到他。</div>`}
-  ${RCP(n.floor,n.n)?`${(()=>{const rs=RCP(n.floor,n.n).items.map(it=>recRow(n.n,n.floor,it)),mk=rs.filter(r=>!isShop(r)),sl=rs.filter(isShop);return(mk.length?`<h3 class="sec">可以製作 <span class="c">${mk.length}</span></h3>${recipeTable(mk)}`:"")+(sl.length?`<h3 class="sec">販售 <span class="c">${sl.length}</span></h3>${recipeTable(sl)}`:"")})()}<div class="muted" style="font-size:12px">配方來源：${[...new Set(RCP(n.floor,n.n).items.map(it=>it[8]==="ref"?"參考互動地圖":it[8]==="rep"?"玩家回報":"玩家的遊戲截圖"))].join("、")}</div>`
+  ${RCP(n.floor,n.n)?`${(cs=>cs.length>1?`<div data-d6="npccand">${cs.map(c=>npcCandOne(c,c.id===n.id)).join("")}${npcCandNote(cs.length,"npc")}</div>`:"")(NPCS(n.floor).filter(x=>x.n===n.n))}${(()=>{const rs=RCP(n.floor,n.n).items.map(it=>recRow(n.n,n.floor,it)),mk=rs.filter(r=>!isShop(r)),sl=rs.filter(isShop);return(mk.length?`<h3 class="sec">可以製作 <span class="c">${mk.length}</span></h3>${recipeTable(mk)}`:"")+(sl.length?`<h3 class="sec">販售 <span class="c">${sl.length}</span></h3>${recipeTable(sl)}`:"")})()}<div class="muted" style="font-size:12px">配方來源：${[...new Set(RCP(n.floor,n.n).items.map(it=>it[8]==="ref"?"參考互動地圖":it[8]==="rep"?"玩家回報":"玩家的遊戲截圖"))].join("、")}</div>`
     :/Blacksmith|Accessories|smith/i.test(n.c)||n.c.endsWith("Blacksmith")?`<div class="note">這位工匠的配方還沒有資料。在遊戲裡打開他的製作選單，每個物品按 F2 截圖，用「協作區」回報就能補上。</div>`:""}
   ${buybackHTML(n)}
   ${n.floor===1&&NPC_NOTE[n.n]||""}
@@ -2005,7 +2120,7 @@ function questDetail(id){const Q=questById(id);if(!Q)return`<div class="note">�
   ${!Q.main&&qq.raw?`<div class="note">任務原文：${esc(qq.raw)}${qq.tnote?"<br>"+esc(qq.tnote):""}</div>`:""}
   <div class="note srcn">${Z.zh&&!Z.cont?"任務名稱"+(Z.d?"和說明":"")+"取自遊戲中文版的任務日誌（站長 2026-11-07 截圖）。":""}${Q.main?(FL>1&&qq.tip?"任務名稱、說明和獎勵取自遊戲中文版的任務日誌或任務追蹤（站長截圖），沒有截到的部分寫在上面的提示。"+(qq.wrev?"NPC 和英文任務名取自 wiki 主線表（2026-11-17 版）。":""):FL>1&&qq.wrev?"任務名稱、NPC、編號和獎勵取自 wiki 主線表（2026-11-17 版，寫的人依實際遊玩），說明是本站依 wiki 改寫；還沒有遊戲截圖。":FL>1?"說明、NPC、等級和獎勵取自 wiki 主線表（2026-11-10 新增，寫的人依實際遊玩），步驟和說明是本站改寫；還沒有遊戲截圖，任務追蹤的編號未知。":(Z.d?"":"說明取自 wiki 主線表，")+"步驟順序和座標取自參考互動地圖，文字是本站改寫。")+(qq.img?"步驟圖片是站長的遊戲截圖。":""):qq.src==="ref"?"任務、NPC、座標、數量和獎勵取自參考互動地圖，文字是本站改寫。":qq.src==="shot"?(qq.d?`任務名稱、說明、目標和獎勵取自站長的遊戲任務日誌截圖（${esc(qq.date||"")}，法文介面；名稱照遊戲顯示）。步驟是本站依目標改寫，標「任務說明」的是說明裡寫的做法。NPC 和位置還沒有截圖。`:`任務名稱和目標取自站長的任務追蹤截圖（${esc(qq.date||"")}；名稱照遊戲顯示），任務日誌還沒有截圖，說明和獎勵不知道。步驟是本站依目標改寫。NPC 和位置還沒有截圖。`):"任務需求和座標取自 wiki 支線表。物品產地是本站依怪物掉落和採集點推算的建議地點。"}</div>
   ${(qq.reps||[]).length?`<h3 class="sec">玩家回報 <span class="c">${qq.reps.length}</span></h3><ul class="rows">${qq.reps.map(r=>`<li><div class="lrow"><span class="th sm" style="--ring:var(--ok)" aria-hidden="true">📜</span><span class="t"><b>${r.qno?"#"+r.qno+" ":""}${esc(r.name)}</b><span>${r.step?"目前步驟："+esc(r.step):""}${r.x!=null?`・X ${r.x} · Z ${r.z}`:""}${r.reward?"・獎勵："+esc(r.reward):""}</span></span><span class="v">${repLink(r.id)}${r.by?`<br><span class="repby">${esc(r.by)}</span>`:""}</span></div></li>`).join("")}</ul>${qq.nRep?`<div class="muted" style="font-size:12px">任務編號 #${qq.n} 來自玩家回報 ${esc(qq.nRep)} 的任務追蹤截圖。</div>`:""}`:""}
-  ${FLOORS[f].map&&Q.steps.some(x=>x[1]!=null)?`<h3 class="sec">路線</h3>${routeMini(Q.steps,f)}<button class="btn" data-route="${esc(id)}">放大查看路線（另開視窗，可縮放）</button>`:""}`}
+  ${FLOORS[f].map&&Q.steps.some(x=>x[1]!=null)?`<h3 class="sec">路線</h3>${routeMini(Q.steps,f)}<button class="btn" data-route="${esc(id)}">查看路線</button>`:""}`}
 function mqCard(qq,i){const Z=qZ(qq)||{},meta=[qT(qq)!==qq.t&&qq.t,qq.npc&&("NPC "+qNpc(qq.npc)),qq.lv&&("等級 "+qq.lv)].filter(Boolean).map(esc).join("・");const id="mq"+FL+"_"+i;
   return`<button class="card qcard" data-key="q|${id}" data-go="q|${id}"><div class="mqh"><span class="mqn${qq.n?"":" nonum"}${qq.nEst?" est":""}" title="${qq.n?(qq.nEst?"遊戲任務編號（依順序推算）":"遊戲任務編號"):"遊戲編號未確認"}">${qq.n?qq.n:"·"}</span><div class="mqt"><b>${esc(qT(qq))}</b>${meta?`<span>${meta}</span>`:""}</div><div class="reward">${rewardText(qq)}</div></div>
   ${Z.d||qq.d?`<p class="qd">${esc(Z.d||qq.d)}</p>`:""}${qq.s.length?`<span class="muted" style="font-size:12px">${qq.s.length} 個步驟${qq.s.some(x=>x[1]!=null)?"・有路線圖":""}</span>`:""}</button>`}
@@ -2277,7 +2392,7 @@ function equipDetail0(id){const e=eqById[id];const cl=eqClasses(e);
   <dl class="stats">${e.dmg?`<dt>${effIc("damage")}傷害</dt><dd class="mono">${esc(e.dmg)}</dd>`:""}${rows}</dl>
   ${e.patch?patchNote(e):""}${e.gst?gstNote(e):""}${e.gstLv?`<div class="note">🎮 等級（和稀有度）取自遊戲裡的物品說明（站長截圖 ${esc(e.gstLv)}）${e.lv0!=null?`，官網圖鑑寫等級 ${e.lv0}`:""}；數值還沒有遊戲截圖，暫用官網圖鑑。</div>`:""}${setPotHTML(e.gen,en,e.name)}
   ${e.extra?((SOURCES[en]||[]).length||(GATHER[en]||[]).length||(USES[en]||[]).length?itemObtainHTML(en):"")+giHTML(GI_EN[norm(e.gen||"")]):en&&ITEMS[en]?itemObtainHTML(en):giHTML(GI_OID[e.oid])}${giChest(GI_OID[e.oid])?"":dgSrcHTML("e|"+e.oid)}${gachaHTML("e|"+e.oid,e.gen,en)}
-  ${RECIPE_BY_EQ[e.oid]?`<h3 class="sec">${howTitle(RECIPE_BY_EQ[e.oid])}</h3>${recipeTable(RECIPE_BY_EQ[e.oid],true)}${recGoBtns(RECIPE_BY_EQ[e.oid])}`:""}
+  ${RECIPE_BY_EQ[e.oid]?srcSecs(RECIPE_BY_EQ[e.oid],FL):""}
   ${e.extra&&ITEMS[en]&&ITEMS[en].note?`<div class="note">${esc(ITEMS[en].note)}</div>`:""}
   <div class="note srcn">${e.extra?(ITEMS[en]&&ITEMS[en].note?"官網物品圖鑑沒有收錄這件裝備。":"官網物品圖鑑沒有收錄這件裝備；名稱和數值取自遊戲截圖或 wiki，掉落取自本站怪物資料。"):`官方圖鑑 #${e.oid}。${RECIPE_BY_EQ[e.oid]||GI_OID[e.oid]||dgSrcHTML("e|"+e.oid)?"":"取得方式和合成材料還沒有資料，歡迎用「協作區」補充。"}`}</div>`}
 
@@ -2418,7 +2533,7 @@ function propDetail0(id){const e=prById[id];const en=FR2ID[e.name];
     <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${RAR[e.r]?`<span class="pill ${RAR[e.r][1]}">${RAR[e.r][0]}</span>`:""}${e.lv>1?`<span class="muted" style="font-size:12px">等級 ${e.lv}</span>`:""}</div></div></div>
   ${loreHTML(e,potGame&&/^potion_/.test(e.cat))}${rows?`<dl class="stats">${rows}</dl>`:""}${e.gst&&!potGame?gstNote(e):""}${setPotHTML(e.gen,en)}
   ${en&&ITEMS[en]?itemObtainHTML(en):giHTML(GI_OID[e.oid]||(e.extra?GI_EN[norm(e.gen)]:null))}${giChest(GI_OID[e.oid])?"":dgSrcHTML("p|"+e.oid)}${gachaHTML("p|"+e.oid,e.gen,en)}
-  ${RECIPE_BY_EQ[e.oid]?`<h3 class="sec">${howTitle(RECIPE_BY_EQ[e.oid])}</h3>${recipeTable(RECIPE_BY_EQ[e.oid],true)}${recGoBtns(RECIPE_BY_EQ[e.oid])}`:""}
+  ${RECIPE_BY_EQ[e.oid]?srcSecs(RECIPE_BY_EQ[e.oid],FL):""}
   <div class="note srcn">${e.extra?"官網物品圖鑑沒有收錄這個物品，名稱和效果取自遊戲截圖。":`官方圖鑑 #${e.oid}。`}${PR_GROUP[e.cat]==="活動"?(PR_EVYEAR[e.cat]?`活動年份 ${PR_EVYEAR[e.cat]} 取自官網圖鑑的分類名稱。`:"官網圖鑑的這個活動分類沒有寫年份，所以不標年份。"):""}${RECIPE_BY_EQ[e.oid]||GI_OID[e.oid]?"":"取得方式還沒有資料，歡迎用「協作區」補充。"}</div>`}
 
 // ================= bosses tab =================
@@ -3207,7 +3322,8 @@ const JMS_TXT={work:"正在處理這份 mp：請不要關閉或重新整理這�
 const jmFixBusy=()=>JMS.phase==="work"||JMS.phase==="zip";
 function jmFixPhase(p){JMS.phase=p;const busy=jmFixBusy(),inp=$("jmFixDir"),lab=document.querySelector('label[for="jmFixDir"]'),st=$("jmFixState");
   if(inp)inp.disabled=busy;if(lab){lab.setAttribute("aria-disabled",busy?"true":"false");lab.style.pointerEvents=busy?"none":"";lab.style.opacity=busy?".5":""}
-  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||""}
+  document.querySelectorAll("#jmFixDl [data-jmfix],#jmFixDl [data-jmaudit],#jmFixOut [data-jmc],#jmFixOut [data-jmrefretry]").forEach(b=>b.disabled=busy);if(st)st.textContent=JMS_TXT[p]||"";
+  if(typeof jfSync==="function")jfSync(p)}   // #jmfix step cards follow every phase change (display only)
 // one step of session tok (a pick, or a button that starts a run): refused unless that session is the current one and
 // nothing is running; it ends in the phase its result shows, and an error ends in a message with everything usable again
 async function jmFixGate(tok,f){if(tok!==JMS.tok||jmFixBusy())return false;jmFixPhase("work");JMS.error=null;
@@ -3257,7 +3373,7 @@ async function jmFixPick(files,tok){const O=$("jmFixOut"),note=$("jmFixNote");wi
   return packsView()}
 // v15.1.1 (GPT 2026-12-03): a list for the player, built from the actual output (not the audit JSON): per folder the squares,
 // world coordinates and map modes written, and the folders whose waypoint file is written, listed apart
-const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h};   // the node harnesses stub only the older elements
+const jmFixListSet=h=>{const L=$("jmFixList");if(L)L.innerHTML=h;if(typeof jfList==="function")jfList(h)};   // the node harnesses stub only the older elements
 const JMFIX_LAYER=d=>({day:"地面",night:"夜晚",topo:"等高線",biome:"生態域"})[d]||`室內・洞穴（${d}）`;
 const jmFixHms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(":");
 function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const i=["day","night","topo","biome"].indexOf(d);return i<0?4+(+d||0):i};
@@ -3267,7 +3383,7 @@ function jmFixChecklist(out){const by=new Map(),wp=[],fl=new Map(),ord=d=>{const
   const nsq=[...by.values()].reduce((n,m)=>n+m.size,0),xy=c=>c.split(",").map(Number),srt=(a,b)=>(fl.get(a)-fl.get(b))||(a<b?-1:1);
   const ls=[...new Set([...by.keys(),...wp.map(w=>w.l)])].sort(srt);
   return`<details class="jmcheck jmfold"><summary>驗收清單：${ls.length} 個資料夾${nsq?`、${nsq} 格地圖`:""}${wp.length?`、${wp.length} 個資料夾的路標`:""}（放進去之後，照這張表進遊戲看）</summary>
-    <div class="jmckhow">怎麼看：到表上資料夾所屬的分流，打開 JourneyMap 全螢幕地圖，移到列出的世界座標，切換到列出的每一種模式。<b>正常</b>：原本空白的地方補上了地圖；沒有錯位、沒有不自然的接縫、不是別層的地形、沒有變成空白；這一格原本已經畫好的地方和放進去之前一樣。路標：打開路標清單，原本的路標都還在，並多了同一層其他分流的路標。<b>異常</b>：照上面「還原」的做法處理。表上沒有的資料夾和格子，這次沒有收到修復檔，不代表那裡已經完整。</div>
+    <div class="jmckhow">怎麼看：到表上資料夾所屬的分流，打開 JourneyMap 全螢幕地圖，移到列出的世界座標，切換到列出的每一種模式。<b>正常</b>：原本空白的地方補上了地圖；沒有錯位、沒有不自然的接縫、不是別層的地形、沒有變成空白；這一格原本已經畫好的地方和放進去之前一樣。路標：打開路標清單，原本的路標都還在，並多了同一層其他分流的路標。<b>異常</b>：看「開始前先了解」中的「修壞了怎麼回復？」。表上沒有的資料夾和格子，這次沒有收到修復檔，不代表那裡已經完整。</div>
     ${ls.map(l=>{const m=by.get(l),w=wp.find(v=>v.l===l);return`<div class="jmckf"><b>第 ${fl.get(l)} 層・${esc(l)}</b><ul>${m?[...m].sort((a,b)=>{const p=xy(a[0]),q=xy(b[0]);return p[0]-q[0]||p[1]-q[1]}).map(([c,a])=>{const [x,z]=xy(c);a.sort((u,v)=>ord(u.d)-ord(v.d));
       return`<li data-jmnames="${esc(a.map(o=>o.name).join("|"))}">格 ${esc(c)}（世界座標 x ${x*512}～${x*512+511}、z ${z*512}～${z*512+511}）：${a.map(o=>esc(JMFIX_LAYER(o.d))).join("、")}</li>`}).join(""):""}${w?`<li data-jmnames="${esc(l)}/waypoints/WaypointData.dat">路標：補 ${w.n} 個（打開路標清單確認）</li>`:""}</ul></div>`}).join("")}</details>`}
 const JMFIX_HEAD=n=>30+46+2*new TextEncoder().encode(n).length;   // zip local + central header and the name twice (jmZip)
@@ -3573,7 +3689,7 @@ async function jmDgPreview(d){const tk=++JMPV;
 // quest step pictures open in a viewer on the page, not in a new tab (user 2026-11-07); ←/→ between pictures of the same quest, Esc / ✕ / backdrop closes
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a[data-imgzoom]");if(!a)return;ev.preventDefault();ev.stopPropagation();
   const all=[...a.closest(".mqs,#pBody,.gvbody,body").querySelectorAll("a[data-imgzoom]")];let i=all.indexOf(a);
-  const z=document.createElement("div");z.className="imgzoom";z.setAttribute("role","dialog");z.setAttribute("aria-label","圖片");
+  const z=document.createElement("div");z.className="imgzoom";z.setAttribute("data-ui","imgzoom.viewer");z.setAttribute("role","dialog");z.setAttribute("aria-label","圖片");
   const show=()=>{const b=all[i];z.innerHTML=`<button class="imx" aria-label="關閉">✕</button>${all.length>1?`<button class="imnav imp" aria-label="上一張">‹</button><button class="imnav imn" aria-label="下一張">›</button>`:""}<img src="${esc(b.getAttribute("href"))}" alt="${esc(b.dataset.imgzoom)}"><span>${esc(b.dataset.imgzoom)}${all.length>1?`（${i+1}／${all.length}）`:""}</span>`};
   const close=()=>{z.remove();document.removeEventListener("keydown",key,true)};
   const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}else if(all.length>1&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();i=(i+(e.key==="ArrowRight"?1:all.length-1))%all.length;show()}};
@@ -3762,6 +3878,17 @@ function showCollab(){const w=$("rWrap");if(!w.querySelector(".csub"))return;
     $("fbC").textContent=list.length+" 則";
     L.innerHTML=list.length?`<ul class="rows">${list.map(x=>`<li class="lrowx"><span class="t"><b><a href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span>#${x.number}・${new Date(x.created_at).toLocaleDateString("zh-TW")}${x.comments?"・"+x.comments+" 則回覆":""}</span></span></li>`).join("")}</ul>`:"目前沒有處理中的問題或建議。";
     L.classList.remove("muted")})}
+// game folder paths with a copy button (user 2026-12-04「路徑做成可按鈕複製」); the copy is always the full path
+const JM_DATA_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data",
+  SHOT_PATH="%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots";
+function cpPath(p){const i1=p.lastIndexOf("\\"),i2=p.lastIndexOf("\\",i1-1),i=p.length-i2-1<=18?i2:i1;   // keep the last 2 folders visible, or the last one if 2 are too long for a phone
+  return `<span class="cppath"><code class="cpv" title="${esc(p)}"><span class="cph" style="--tw:${p.length-i-1}ch">${esc(p.slice(0,i+1))}</span><span class="cpt">${esc(p.slice(i+1))}</span></code><button type="button" class="cpbtn" data-cp="${esc(p)}">複製</button></span>`}
+// the browser may refuse the clipboard: then show the path as one plain text (the two spans would be copied with a line break),
+// select it and ask for Ctrl+C (as exportBtn does)
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cpbtn");if(!b)return;
+  let ok=true;try{await navigator.clipboard.writeText(b.dataset.cp)}catch(err){ok=false}
+  if(!ok){const c=b.previousElementSibling;c.textContent=b.dataset.cp;c.classList.add("full");const r=document.createRange();r.selectNodeContents(c);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+  b.textContent=ok?"已複製":"請按 Ctrl+C";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent="複製",ok?2000:4000)});
 function buildFormReport(){
   $("rWrap").innerHTML=collabHead()+`<div id="rFeedW" hidden>${feedbackHTML()}</div>
   <div id="rData">
@@ -3777,8 +3904,8 @@ function buildFormReport(){
           <li><b>拍配方</b>：打開 NPC 的製作或購買選單，點到那個物品再按 F2，材料、數量、費用、時間都要看得到。</li>
           <li><b>拍任務追蹤</b>：畫面右側的任務追蹤（Tracked quest）有任務編號和目前步驟，直接按 F2。</li>
           <li><b>拍技能</b>：打開技能選單，點到那個技能再按 F2，名稱、解鎖等級、說明都要看得到。</li>
-          <li class="pconly"><b>上傳探索地圖（JourneyMap）</b>：不用截圖，用中間的「打包探索地圖」產生壓縮檔，回報種類選「探索地圖」上傳。送出後自動檢查、合併，目前只合併第 1 層（地面和室內・洞穴高度層）。</li>
-          <li><b>檔案位置</b>：<code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots</code><br>按 <kbd>Win</kbd>＋<kbd>R</kbd>，貼上這一行按 Enter，就會直接打開資料夾。檔名就是拍攝時間，最新的排在最後面。</li>
+          <li class="pconly"><b>上傳探索地圖（JourneyMap）</b>：不用截圖，用中間的「打包探索地圖」產生壓縮檔，回報種類選「探索地圖」上傳。送出後網站會先保留，目前暫停自動合併，等修正和驗證完成後再處理。</li>
+          <li><b>檔案位置</b>：${cpPath(SHOT_PATH)}<br>按 <kbd>Win</kbd>＋<kbd>R</kbd>，貼上這一行按 Enter，就會直接打開資料夾。檔名就是拍攝時間，最新的排在最後面。</li>
           <li><b>上傳</b>：表單最後一頁按「新增檔案」→「瀏覽」→ 到上面的資料夾選檔。按住 <kbd>Ctrl</kbd> 可以一次選多張（最多 5 張，每張 10 MB 以內，F2 的截圖都在範圍內）。</li>
           <li>不用裁切，也不用另外壓縮，原圖直接上傳。審核通過後網站會自動縮小。</li>
         </ul></details></li>
@@ -3792,36 +3919,19 @@ function buildFormReport(){
     <ol class="steps"><li><b>待審核</b>：送出後進到審核用的試算表，幾分鐘內會出現在右邊的「處理中的回報」。</li><li><b>核准</b>：審核員確認截圖和填寫的內容一致，網站自動更新，截圖也會存一份在網站裡。</li><li><b>退回</b>：截圖看不出內容或資料不符，不會上線；「處理中的回報」會標「退回」。想補截圖可以重新回報一次。</li></ol>
     <div class="muted" style="font-size:12.5px">想當審核員？請聯絡網站管理者。</div></article>
   </div><div class="rcol rc-jm pconly">
-  <article class="bcard pconly" id="jmPack"><h4 class="sec">🗺️ 打包探索地圖（JourneyMap）</h4>
+  <article class="bcard pconly" id="jmPack" data-ui="report.jmpack.card"><h4 class="sec">🗺️ 打包探索地圖（JourneyMap）</h4>
     <p class="jmlead">把你的 JourneyMap 地圖打包成壓縮檔，上傳後會合併進網站的「探索地圖」。<b>檔案只在你的瀏覽器裡處理</b>，你自己上傳到表單之前不會送到任何地方。</p>
     <details class="jmhow" id="jmHow" open><summary>怎麼用（4 步）</summary>
     <ol class="steps">
-      <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
+      <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 ${cpPath(JM_DATA_PATH)} 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
       <li><b>選打包方式</b>：「更新打包」只打包網站還沒有的地方（每張都比對，比較久）；「全地圖打包」第 1 層的地圖全部打包、不用挑（比較快）。工具自動找出第 1 層的地圖和地下城，不用自己挑資料夾。</li>
       <li><b>挑要上傳的</b>（更新打包）：在小地圖上點方格、點地下城的圖選取（或按各段的「全選」）。滑鼠指著會在右下角的預覽視窗先看那一塊的地圖。全地圖打包跳過這一步。</li>
-      <li><b>上傳</b>：按「下載壓縮檔」（或「全地圖打包」），再按左邊的「填寫回報表單」，回報種類選 <b>探索地圖</b>、上傳壓縮檔後送出。不用截圖，送出後自動檢查、合併，結果顯示在右邊的「已收錄」。</li></ol>
+      <li><b>上傳</b>：按「下載壓縮檔」（或「全地圖打包」），再按左邊的「填寫回報表單」，回報種類選 <b>探索地圖</b>、上傳壓縮檔後送出。不用截圖，送出後網站會先保留，目前暫停自動合併，等修正和驗證完成後再處理，結果顯示在右邊的「已收錄」。</li></ol>
     <div class="jmscope"><span><b>會收</b>：第 1 層的地面、室內・洞穴（洞穴、地下室、建築內）和地下城（Geldorack Dungeon、Labyrinth of the Fallen、Sanctuary of Xal'Zirith、Kobold Tower）；第 2、3 層的地面；網站還沒有地圖的新樓層的地面（勾選後一起上傳，網站自動判斷是第幾層）</span><span><b>不收</b>：第 2 層以後的室內・洞穴和地下城（之後再加）、破碎的地下世界、限時活動的場地</span></div>
     </details>
     <div class="jmtools"><label class="repbtn" for="jmDir" id="jmPick">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmDir" webkitdirectory multiple hidden><span id="jmDl"></span></div>
     <div class="muted jmdlnote" id="jmDlNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
     <div id="jmOut" class="jmout" aria-live="polite"></div>
-  </article>
-  <article class="bcard pconly" id="jmFix"><h4 class="sec">🧩 修復分流地圖（JourneyMap）</h4>
-    <p class="jmlead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖，連到新的一台時遊戲裡的地圖只剩一小塊。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，<b>已經畫好的地方不會改</b>。檔案只在你的瀏覽器裡處理，不會上傳。</p>
-    <details class="jmhow" open><summary>怎麼用（6 步）</summary>
-    <ol class="steps">
-      <li><b>完全關閉遊戲</b>：關掉遊戲視窗和啟動器。JourneyMap 退出時會用記憶體裡的地圖蓋回檔案，遊戲開著時放進去的檔案會被蓋掉。</li>
-      <li><b>選資料夾</b>：按下面的按鈕，在路徑列貼上 <code>%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\journeymap\\data</code> 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」。這只是讓網頁讀取。這是官方啟動器的預設位置，遊戲裝在別的地方的話，請找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。</li>
-      <li><b>先備份</b>：先在桌面按右鍵「新增 → 資料夾」，命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>。<b>一定要是新的空資料夾</b>：這個名稱已經有的話，換成現在的時間，不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。再回到 <code>data</code> 資料夾，對 <b>mp</b> 按右鍵選「複製」，打開剛建立的資料夾貼上，裡面會是一個 <b>mp</b>。<b>要用複製，不要剪下或拖曳搬移</b>，<code>data</code> 裡的 <b>mp</b> 要留在原位。等複製完成、沒有出現錯誤，再分別對 <code>data</code> 裡的 <b>mp</b> 和 <code>JM_修復前_…</code> 裡的 <b>mp</b> 按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣（這是基本檢查，不等於逐檔比對）。</li>
-      <li><b>下載修復檔</b>：看下面的結果，標「補 N 張」的樓層才會修。按「下載修復檔」（分成好幾個時每個都要下載）。</li>
-      <li><b>放進去</b>：先確認第 3 步的備份已經做好。修復檔會<b>整張取代</b>同名的 png 和路標檔；分析完如果又進過遊戲，或 <b>mp</b> 有任何變動，這批修復檔就過期了，請關掉遊戲，從第 2 步重新分析，不要放舊的修復檔（網站沒辦法知道你電腦上後來的變動）。打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，名稱和你 <b>mp</b> 裡的一樣。全選、複製，打開 <b>mp</b> 資料夾（看得到同名的 <code>Triggers_</code> 資料夾）貼上，問到同名檔案時選「取代目的地中的檔案」。不要貼到 <b>mp</b> 以外的地方，也不要在 <b>mp</b> 裡面再放一個 <b>mp</b>。<b>下載後、放進去之前不要開遊戲</b>。放好後回到這裡再選一次 mp：網站會檢查每一包是否都放好，還有下一批的話會接著產生。</li>
-      <li><b>進遊戲確認</b>：照結果下面的「驗收清單」，到清單上的資料夾所屬的分流、列出的座標，用列出的模式看；有補路標的資料夾，另外打開路標清單確認。清單上沒有的資料夾和格子，這次沒有收到修復檔。下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。不對的話，照下面「還原」的做法。</li></ol>
-    <div class="jmrestore"><b>還原</b>：只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）。關掉遊戲 → 確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在 → 把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同） → 對 <b>JM_修復前_…</b> 裡的 <b>mp</b> 按右鍵「複製」，到 <code>data</code> 貼上（貼上後就叫 <b>mp</b>，不用改名）。<b>把 mp 剪下、搬走或改名，只是把修復後的資料移開，不是還原。</b>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪由你決定。</div>
-    <div class="jmscope"><span><b>會補</b>：地面、夜晚、等高線、生態域和室內・洞穴各層的地圖；路標（waypoint）：同一層各分流的路標合併，每個分流都有全部的路標（死亡和暫存的不共用）</span><span><b>路標</b>：只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉</span><span><b>不動</b>：已經畫好的地方；各分流原本就有的路標；認不出樓層或同時像好幾層的資料夾；和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）；無法確認是這一層、也沒有和已確認的地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）；讀不到的圖</span><span><b>檢查的限制</b>：每次產生修復檔，網站會在這個瀏覽器記下每個檔案的內容（最多記 5 次），再選一次 mp 時用來檢查有沒有放好。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</span><span>從來沒走過的地方合併不出來。每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</span></div>
-    </details>
-    <div class="jmtools"><label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden><span id="jmFixDl"></span></div>
-    <div class="muted jmdlnote" id="jmFixState" aria-live="polite"></div><div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
-    <div id="jmFixOut" class="jmout" aria-live="polite"></div><div id="jmFixList"></div>
   </article>
   </div><div class="rcol rc-q">
   <article class="bcard" id="qCard"><h4 class="sec">處理中的回報 <span class="c" id="qC"></span></h4><div id="qL" class="muted">讀取中…</div>
@@ -3829,8 +3939,151 @@ function buildFormReport(){
   <article class="bcard"><h4 class="sec">已收錄 <span class="c" id="doneC"></span></h4><div id="doneL"></div></article></div></div></div>`;
   if(COLLAB_PAUSE){$("jmDir").disabled=true;pauseBtn($("jmPick"));$("jmPick").removeAttribute("for");$("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 下載壓縮檔</button>`;$("jmDlNote").textContent="暫停中，見上方說明。";$("jmPick").closest(".jmtools").insertAdjacentHTML("beforebegin",`<div class="note warn pausenote">${PAUSE_MSG}</div>`)}
   $("jmDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmChoose(fs)};
-  $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
   rBuilt=true}
+// ---- 修復分流地圖 step cards (plan v2 §4, impl plan v3 C4). Everything here only shows what the repair tool did; it keeps a
+// small record in this page's memory (never JMFIX_JOBS or localStorage): ticks for steps 1 and 3, the batch waiting to be
+// put in, and the verification lists of batches whose check passed. Picking another mp or reloading starts it again.
+const JF={self:{1:false,3:false},busy:false,checking:false,zipping:false,err:0,pending:null,batches:[],last:"",result:null,
+  zipFail:new Set(),seenZipErr:0,click:null,open:new Set(),cur:0};
+function jfStep(n,name,o){const L=(a)=>a.map(x=>`<li>${x}</li>`).join("");
+  return`<section class="jfstep" id="jfS${n}" data-jfs="${n}"><div class="jfhd"><button type="button" class="jftog" aria-expanded="false" aria-controls="jfB${n}">
+    <span class="jfn" aria-hidden="true">${n}</span><span class="jfname">${name}</span><span class="jfstat" id="jfT${n}"></span></button>${o.btns?`<span class="jfbtns">${o.btns}</span>`:""}</div>
+  <div class="jfbody" id="jfB${n}" hidden>${o.warn?`<div class="jfwarnbox">${o.warn}</div>`:""}${o.pre?`<p class="jfpre">${o.pre}</p>`:""}
+    <ul class="jfacts">${L(o.acts)}</ul>${o.done?`<p class="jfdone">${o.done}</p>`:""}<div class="jfslot" id="jfSlot${n}"></div>${o.after||""}
+    ${o.why?`<details class="jfwhy"><summary>為什麼要這樣做</summary><ul>${L(o.why)}</ul></details>`:""}</div></section>`}
+function JF_STEPS(){return[
+  jfStep(1,"完全關閉遊戲",{btns:`<button type="button" class="jfself" data-jfself="1">遊戲已關閉</button>`,
+    acts:["關掉遊戲視窗","關掉啟動器"],done:"完成後按「遊戲已關閉」，自己勾選。",
+    why:["JourneyMap 退出時，會用記憶體裡的地圖蓋回檔案。遊戲開著時放進去的檔案會被蓋掉。"]}),
+  jfStep(2,"選資料夾",{btns:`<label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden>`,
+    acts:["按「📂 選擇 JourneyMap 的 mp 資料夾」",`在路徑列貼上 ${cpPath(JM_DATA_PATH)}`,"按 Enter，點一下 <b>mp</b>","按「上傳」"],
+    done:"分析成功完成時，網站會自動確認。",
+    why:["「上傳」只是讓網頁讀取，檔案不會離開你的電腦。","這是官方啟動器的預設位置；遊戲裝在別的地方的話，找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。","要在電腦上用 Chrome 或 Edge 開本站。"]}),
+  jfStep(3,"先備份 mp",{btns:`<button type="button" class="jfself" data-jfself="3">我已完成備份</button>`,
+    warn:"用「複製」，不要剪下或拖曳；一定要放進新的空資料夾。",
+    acts:["在桌面按右鍵「新增 → 資料夾」","命名 <b>JM_修復前_年月日_時分秒</b>，例如 <code>JM_修復前_20261203_143005</code>","回到 <code>data</code>，對 <b>mp</b> 按右鍵「複製」",
+      "打開剛建立的資料夾，貼上（裡面會是一個 <b>mp</b>）","等複製完成，確認沒有出現錯誤","對兩個 <b>mp</b> 各按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣"],
+    done:"完成後按「我已完成備份」，自己勾選。",
+    why:["這份備份是唯一能還原的方法。","這個名稱已經有的話，換成現在的時間；不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。","<code>data</code> 裡的 <b>mp</b> 要留在原位。","檔案數和大小一樣只是基本檢查，不等於逐檔比對。"]}),
+  jfStep(4,"下載修復檔",{btns:`<span id="jmFixDl"></span>`,pre:"分析結果和下載按鈕都顯示在這一步的卡片裡。",
+    acts:["看分析結果，標「補 N 張」的樓層才會修","按「下載修復檔」；分成好幾包時，每一包都要下載","在瀏覽器的下載清單確認全部下載完成"],
+    done:"網站只知道檔案已交給瀏覽器，不能確認已經存好。修復檔分成好幾批時，這裡只顯示目前這一批。",
+    after:`<div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div><div id="jmFixOut" class="jmout" aria-live="polite"></div>`}),
+  jfStep(5,"放進 mp",{btns:`<label class="repbtn jfre" for="jmFixDir">再選一次 mp 檢查</label>`,
+    warn:"放入前不要開遊戲；分析後進過遊戲或 mp 有變動，就關閉遊戲並從第 2 步重來。<br>只貼進 <code>data\\mp</code>，不要貼到其他位置，也不要在 mp 裡再放一個 mp。",
+    acts:["確認第 3 步的備份已經做好","打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，全選、複製","打開 <code>data</code> 裡的 <b>mp</b>（看得到同名的 <code>Triggers_</code> 資料夾），貼上",
+      "問到同名檔案時，選「取代目的地中的檔案」","回到這裡，按「再選一次 mp 檢查」"],
+    done:"網站檢查這一批每一包都放好才打勾；還有下一批時，會接著產生，回到第 4 步。",
+    why:["修復檔會整張取代同名的 png 和路標檔。","網站沒辦法知道你電腦上後來的變動，所以不要放舊的修復檔。"]}),
+  jfStep(6,"進遊戲確認",{acts:["打開這一步的「驗收清單」","到清單上的資料夾所屬的分流、列出的座標，用列出的模式看","有補路標的資料夾，另外打開路標清單確認","每確認一項就點一下那一項，打勾"],
+    done:"照驗收清單逐項自己勾選。",after:`<div class="note warn jfleft" id="jfLeft" hidden></div><div id="jmFixList"></div><div id="jfKept"></div>`,
+    why:["清單上沒有的資料夾和格子，這次沒有收到修復檔。","下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。","不對的話，看左欄「修壞了怎麼回復？」。"]})].join("")}
+// the list the repair tool just built (jmFixListSet); it belongs to the batch the analysis is about to report
+function jfList(h){if(h)JF.last=h}
+function jfSync(p){if(!jfBuilt)return;const J=window.__jmFix,C=window.__jmFixCheck;
+  if(p==="work"){if(!JF.busy){JF.busy=true;JF.checking=!!JF.pending;JF.err=0}}
+  else if(p==="zip")JF.zipping=true;
+  else{JF.busy=false;
+    if(p==="error")JF.err=JF.checking?5:2;
+    else if(JF.zipping){JF.zipping=false;   // a download button finished (ready again): a failed pack turns red, a later success clears it
+      if(J&&J.zipErrors>JF.seenZipErr){JF.seenZipErr=J.zipErrors;if(JF.click!=null)JF.zipFail.add(JF.click)}
+      else if(J&&JF.click!=null&&(J.started||[]).includes(JF.click))JF.zipFail.delete(JF.click)}
+    else if(J&&J!==JF.seen){JF.seen=J;const how=J.how||{};
+      if(!how.from||how.why==="new"){JF.batches=[];JF.pending=null}             // another mp, or a new repair: start again
+      if(how.why==="done"&&JF.pending)JF.batches.push(JF.pending);              // every pack of the waiting batch was found in place
+      JF.pending=J.result==="zips"?{job:J.job,n:J.zips.length,list:JF.last}:null;JF.result=J.result;JF.zipFail=new Set();JF.seenZipErr=0}
+    JF.checking=JF.busy&&JF.checking;JF.last=""}
+  jfRender(p)}
+function jfRender(p){const J=window.__jmFix,C=window.__jmFixCheck,st={},T=(n,c,t)=>{st[n]={c,t}};
+  const view=p==="ask"&&C?C.view:null,bad5=view==="missing"||view==="changed";let cur=0,home=4;
+  T(1,JF.self[1]?"self":"todo",JF.self[1]?"你已勾選":"");T(3,JF.self[3]?"self":"todo",JF.self[3]?"你已勾選":"");
+  T(2,"todo","");T(4,"off","");T(5,"off","");T(6,"off","");
+  const verified=JF.batches.length,res=JF.result,left=res==="done_left"||res==="big";
+  if(JF.err===2){T(2,"bad","處理失敗，見下方說明");cur=2;home=2}
+  else if(JF.busy&&!JF.checking){T(2,"cur","正在分析…");cur=2;home=2}
+  else if(JF.busy&&JF.checking||view||JF.err===5){T(2,"ok","已分析");if(JF.pending)T(4,"sent","這一批已交給瀏覽器");home=5;cur=5;
+    T(5,JF.err===5?"bad":bad5?"bad":"cur",JF.err===5?"檢查時發生錯誤，見下方說明":JF.busy?"正在檢查放好了沒有…":bad5?"沒有完整放好，見下方說明":"請在下方選擇下一步")}
+  else if(JF.pending){const x=new Set((J&&J.started)||[]).size,y=JF.pending.n;T(2,"ok","已分析");
+    T(4,JF.zipFail.size?"bad":x?"sent":"cur",(JF.zipFail.size?`第 ${[...JF.zipFail].sort((a,b)=>a-b).map(i=>i+1).join("、")} 包產生失敗，可以再按一次下載。`:"")+`已交給瀏覽器下載 ${x}／${y} 包；請在瀏覽器確認全部下載完成。`);
+    T(5,x>=y&&!JF.zipFail.size?"cur":"todo",verified?`前 ${verified} 批已放好；這是下一批`:"");cur=x>=y&&!JF.zipFail.size?5:4;home=4}
+  else if(res&&verified){T(2,"ok","已分析");T(4,"sent","已交給瀏覽器");home=5;
+    T(5,left?"part":"ok",left?"本批修復包已放好；仍有未處理項目，見分析結果。":`${verified} 批都已放好，網站已核對`);T(6,"cur","照驗收清單進遊戲確認");cur=6}
+  else if(res){T(2,"ok",{none:"分析完成：不用修復",complete:"分析完成：各分流的地圖已經完整",done_left:"分析完成：有未處理的項目",big:"分析完成：有資料夾無法修復"}[res]||"分析完成");home=2;cur=2}
+  if(!cur)cur=JF.self[1]?2:1;
+  for(let n=1;n<=6;n++){const S=$("jfS"+n);S.className="jfstep "+st[n].c+(n===cur?" now":"");$("jfT"+n).textContent=st[n].t}
+  // the result area and the batch note go to the card they belong to (the same nodes: ids and buttons stay as they are)
+  const slot=$("jfSlot"+home);for(const id of["jmFixNote","jmFixOut"])if($(id).parentNode!==slot)slot.appendChild($(id));
+  if(cur!==JF.cur||p==="ask"||p==="error"){JF.cur=cur;jfOpen(cur,true);if(home!==cur&&$("jmFixOut").innerHTML)jfOpen(home,true)}
+  if(bad5||view==="restore")$("jfRestore").open=true;
+  // the checklist is rebuilt only when the batches change; ticks the player made stay (kept in page memory, a reload clears them)
+  const kept=JF.batches,lf=$("jfLeft"),K=$("jfKept"),html=kept.length&&!JF.pending?kept.map((b,i)=>`<div class="jfbatch" data-jfjob="${esc(b.job)}"><div class="jfbh">第 ${i+1} 批（作業代號 <code>${esc(b.job)}</code>）：已放好，網站已核對</div>${b.list||""}</div>`).join(""):"";
+  if(html!==JF.keptHtml){const lis=()=>[...K.querySelectorAll(".jfbatch")].flatMap(d=>[...d.querySelectorAll(".jmcheck li[data-jmnames]")].map((li,j)=>[d.dataset.jfjob+"|"+j,li])),
+    on=new Set(lis().filter(([,li])=>li.classList.contains("jfok")).map(([k])=>k));
+    K.innerHTML=html;JF.keptHtml=html;for(const[k,li]of lis())if(on.has(k))li.classList.add("jfok")}
+  lf.hidden=!(kept.length&&!JF.pending&&left);lf.textContent="仍有未處理項目：上面的分析結果有說明。這次沒有處理的地方不在驗收清單上。"}
+function jfOpen(n,on){const b=$("jfB"+n),t=document.querySelector(`#jfS${n} .jftog`);b.hidden=!on;t.setAttribute("aria-expanded",on?"true":"false")}
+function jfWire(){const P=$("jmFix");
+  P.addEventListener("click",e=>{const t=e.target.closest(".jftog");if(t){const n=+t.closest(".jfstep").dataset.jfs;jfOpen(n,$("jfB"+n).hidden);return}
+    const s=e.target.closest("[data-jfself]");if(s){const n=+s.dataset.jfself;JF.self[n]=!JF.self[n];s.textContent=JF.self[n]?"✓ 你已勾選":(n===1?"遊戲已關閉":"我已完成備份");s.setAttribute("aria-pressed",JF.self[n]);jfRender(JMS.phase);return}
+    const d=e.target.closest("#jmFixDl [data-jmfix]");if(d)JF.click=+d.dataset.jmfix;
+    const li=e.target.closest(".jmcheck li[data-jmnames]");if(li)li.classList.toggle("jfok")},true);
+  const jobs=jmFixJobsRead();if(jobs&&jobs.length)$("jfReset").hidden=false;   // a reload starts the steps again; the check records stay
+  jfRender(JMS.phase)}
+// 修復分流地圖 has its own page (#jmfix). It is built and bound once: leaving the page and coming back keeps a running analysis,
+// its results and the download buttons as they are.
+let jfBuilt=false;
+function buildJmFix(){
+  $("jfWrap").innerHTML=`<div class="note mbonly">🔧 修復分流地圖要在電腦上用 Chrome 或 Edge 開本站。</div>
+  <div class="jfpage pconly" id="jmFix">
+  <aside class="jfside" id="jfSide"><div class="jfst">開始前先了解</div>
+    <details class="jfq"><summary>它會改我的哪些東西？</summary><ul class="jfa">
+      <li>只補其他分流畫過、這個資料夾還沒畫的地方：地面、夜晚、等高線、生態域，以及室內・洞穴的各層地圖。</li>
+      <li>路標（waypoint）：同一層各分流的路標合併，每個分流都會有全部的路標。死亡和暫存的路標不共用。</li>
+      <li>路標只會增加，不會刪除。在一個分流刪掉的路標，其他分流還有的話，下次修復會再加回來。</li>
+      <li>修復檔要下載後馬上放進去：之後才新增的路標，會被修復檔裡的舊路標檔蓋掉。</li></ul></details>
+    <details class="jfq"><summary>哪些不會被改？</summary><ul class="jfa">
+      <li>已經畫好的地方。</li>
+      <li>各分流原本就有的路標。</li>
+      <li>認不出樓層，或同時像好幾層的資料夾。</li>
+      <li>和網站地圖明顯不一致的格子（可能是網站地圖本身的問題）。</li>
+      <li>無法確認是這一層、也沒有和已確認地圖相連的部分（例如座標 0,-1 那一格裡登入畫面的世界）。</li>
+      <li>讀不到的圖。</li></ul></details>
+    <details class="jfq"><summary>什麼時候要再跑？</summary><ul class="jfa">
+      <li>每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</li>
+      <li>從來沒走過的地方合併不出來。</li>
+      <li>檢查的限制：每次產生修復檔，網站會在這個瀏覽器保留核對紀錄（最多 5 次作業），再選一次 mp 時用來檢查有沒有放好。這些紀錄不是備份，不能用來還原檔案。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</li></ul></details>
+    <details class="jfq jfwarn" id="jfRestore"><summary>修壞了怎麼回復？</summary><div class="jfa jmrestore">
+      <p>只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）：</p>
+      <ol><li>關掉遊戲。</li><li>確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在。</li>
+        <li>把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同）。</li>
+        <li>對 <b>JM_修復前_…</b> 裡的 <b>mp</b> 按右鍵「複製」，到 <code>data</code> 貼上（貼上後就叫 <b>mp</b>，不用改名）。</li></ol>
+      <p><b>把 mp 剪下、搬走或改名，只是把修復後的資料移開，不是還原。</b></p>
+      <p>沒有修復前備份的話，無法用這個方法恢復原狀，請不要刪除或搬走現在的 <b>mp</b>。</p>
+      <p>進遊戲確認恢復後，<b>mp_修復後_…</b> 和備份要不要刪，由你決定。</p></div></details>
+  </aside>
+  <div class="jfmain"><h2 class="jftitle">🔧 修復分流地圖（JourneyMap）</h2>
+    <p class="jflead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，已經畫好的地方不會改。檔案只在你的瀏覽器裡處理，不會上傳。</p>
+  <div class="muted jmdlnote jfphase" id="jmFixState" aria-live="polite"></div>
+  <div class="note jfreset" id="jfReset" hidden>本頁步驟已重設，請重新選取 mp 核對目前狀態。</div>
+  <div class="jmhow jfsteps">${JF_STEPS()}</div>
+  </div></div>
+`;
+  $("jmFixDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmFixStart(fs)};
+  const side=$("jfSide"),fit=()=>{const v=$("view-jmfix");side.classList.toggle("jftall",side.scrollHeight>v.clientHeight-24)};
+  side.addEventListener("toggle",fit,true);addEventListener("resize",fit);
+  jfBuilt=true;jfWire();requestAnimationFrame(fit)}
+// 修復分流地圖 page: every text 2px larger than the same element elsewhere (cheng 2026-12-05「全部字放大2px」). Each style rule
+// with a px font-size gets a copy scoped to #view-jmfix with 2px more, so whatever the page shows (also the results and
+// the checklist made later) follows it; text without its own size inherits .jfpage (14px -> 16px). Built once.
+function jfFontUp(){if($("jfFontUp"))return;const out=[],split=t=>{const r=[];let d=0,b="";for(const c of t){if(c==="("||c==="[")d++;if(c===")"||c==="]")d--;
+    if(c===","&&!d){r.push(b.trim());b=""}else b+=c}if(b.trim())r.push(b.trim());return r};
+  const walk=(rules,media)=>{for(const r of rules){if(r.media&&r.cssRules){walk(r.cssRules,r.media.mediaText);continue}
+    const m=r.selectorText&&/^([\d.]+)px$/.exec(r.style.fontSize);if(!m)continue;
+    for(const sel of split(r.selectorText)){const pe=/(::?(?:before|after|marker|placeholder|first-line|first-letter))$/.exec(sel),base=pe?sel.slice(0,-pe[1].length):sel;
+      const css=`#view-jmfix :is(${base})${pe?pe[1]:""}{font-size:${+m[1]+2}px}`;out.push(media?`@media ${media}{${css}}`:css)}}};
+  for(const sh of document.styleSheets){try{walk(sh.cssRules,"")}catch(e){}}   // a cross-origin sheet (web fonts) cannot be read
+  const st=document.createElement("style");st.id="jfFontUp";st.textContent=out.join("\n");document.head.appendChild(st)}
+function renderJmFix(){if(!jfBuilt){jfFontUp();buildJmFix()}}
 function renderReport(){
   if(FORM_PREFILL){if(!rBuilt)buildFormReport();if(!COLLAB_PAUSE)$("formGo").href=formUrl(FL);pauseBtn($("formGo"));showCollab()}
   else{if(!rBuilt)buildReport();if(rFloorShown!==FL){$("rf_floor").value=FL;rFloorShown=FL;if(RF[rType].list==="monster")rDrawFields()}}
@@ -4009,7 +4262,7 @@ $("fpanel").addEventListener("pointerdown",ev=>ev.stopPropagation());$("fpanel")
 const SRC_COL={label:"var(--ok)",npc:"var(--ok)",player:"var(--ok)",quest:"var(--ok)",est:"var(--warn)",user:"var(--accent)",ref:"var(--ref)"};
 function mapThumb(m){const b=document.createElement("button");b.className=`th mapth ${cls(m.type)}`;b.dataset.id=m.id;b.dataset.key="m|"+m.id;
   b.setAttribute("aria-label",mN(m)+"，"+TYPE_ZH[m.type]);b.title=mN(m)+(mN(m)!==m.name?"（"+m.name+"）":"");b.innerHTML=face(m)+`<i class="beh beh-${m.beh}"></i>`;
-  b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id,"new")});return b}
+  b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id)});return b}
 // monster-area outlines: smooth closed Catmull-Rom curve through the traced points; the stroke keeps the
 // same on-screen width at every zoom (vector-effect), only the area grows
 const AREA_COL=["#e8a23a","#5fb8e8","#7bd37b","#e0709a","#b48cf0","#f0d050","#62d6c4"];
@@ -4056,18 +4309,18 @@ function renderMap(){world.querySelectorAll(".zone,.town,.rpin,.bsp").forEach(n=
   renderFilter();SRCH_ALL=!!Sq();
   F().towns.forEach(t=>{if(!catOn(townCat(t)))return;const b=document.createElement("button");b.className="town";b.dataset.t=t.id;b.style.left=toPxX(t.x)+"px";b.style.top=toPxZ(t.z)+"px";
     b.classList.add(t.tp?"tp":"land");b.innerHTML=`<span class="pin"></span><span class="tname">${esc(pN(t))}</span>`;b.setAttribute("aria-label",(t.tp?"可傳送的村鎮 ":"村鎮 ")+t.n);if(t.tp)b.title="傳送點："+t.tp;
-    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("t",t.id,"new")});world.appendChild(b)});
+    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("t",t.id)});world.appendChild(b)});
   const rank={"Boss":0,"Mini-Boss":1,"Monster":2,"Minion":3};
   spotsOf(FL).forEach(sp=>{if(!spotVisible(sp))return;const own=catOn(spotCat(sp));const vm=(sp.kind==="dungeon"&&!own)||(sp.tp&&sp.kind!=="mob"&&!own)?[]:sp.mons.map(n=>F().monByName[n]).filter(m=>m&&showMon(m));
     if(sp.kind==="mob"&&!own&&!vm.length&&!(sp.tp&&catOn("tp")))return;
     const mk=sp.tp?"tp":sp.kind==="poi"?"land":sp.kind==="gather"?"gather":sp.kind==="wboss"?"wboss":sp.kind==="dungeon"?"dungeon":"";
     if(mk){const b=document.createElement("button");b.className="town "+mk;b.dataset.s=sp.id;b.style.left=toPxX(sp.x)+"px";b.style.top=toPxZ(sp.z)+"px";
       b.innerHTML=`<span class="pin">${mk==="dungeon"?"⚔":""}</span><span class="tname">${sp.gt?GT[sp.gt][1]+" ":mk==="wboss"?"🌋 ":""}${esc(pN(sp))}</span>`;b.title=[sp.tp?"傳送點："+sp.tp:"",sp.zh||""].filter(Boolean).join("・");b.setAttribute("aria-label",(KIND[sp.kind]||["地點"])[0]+" "+sp.n);
-      b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id,"new")});world.appendChild(b);zoneEls[sp.id]=b;if(!vm.length)return}
+      b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id)});world.appendChild(b);zoneEls[sp.id]=b;if(!vm.length)return}
     const d=document.createElement("div");d.className="zone"+(sp.src==="est"?" est":"")+(vm.length?"":" poi")+(mk?" under":"")+(sp.kind==="mob"&&!sp.tp?" mobarea":"");d.dataset.s=sp.id;
     d.style.left=toPxX(sp.x)+"px";d.style.top=toPxZ(sp.z)+"px";
     const lb=document.createElement("button");lb.className="zlabel";lb.innerHTML=`<i style="background:${SRC_COL[sp.src]}"></i>${sp.tp?'<span class="tpi" title="傳送點">🌀</span>':""}${vm.length||sp.kind==="mob"?"":(sp.gt?GT[sp.gt][1]:sp.tp?"":KIND[sp.kind][1])+" "}${esc(pN(sp))}`;if(sp.tp)lb.title="傳送點："+sp.tp;if(sp.kind==="shop"){lb.title=sp.n+"（"+sp.zh+"）";lb.setAttribute("aria-label","收購商 "+sp.n)}
-    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id,"new")});if(!mk&&(sp.kind!=="mob"||own))d.appendChild(lb);
+    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("s",sp.id)});if(!mk&&(sp.kind!=="mob"||own))d.appendChild(lb);
     if(vm.length){const tw=document.createElement("div");tw.className="thumbs";
       vm.sort((a,b)=>rank[a.type]-rank[b.type]).forEach(mm=>tw.appendChild(mapThumb(mm)));
       if(vm.length>1){const mo=document.createElement("span");mo.className="more";mo.textContent="+"+(vm.length-1);tw.appendChild(mo)}
@@ -4076,10 +4329,10 @@ function renderMap(){world.querySelectorAll(".zone,.town,.rpin,.bsp").forEach(n=
   drawAreas();
   SPAWNS(FL).filter(w=>catOn(bossCat(w.m))).forEach(w=>{const m=w.m;const b=document.createElement("button");b.className="bsp "+cls(m.type)+(w.u?" ug":"");b.dataset.id=m.id;b.dataset.key="m|"+m.id;
     b.style.left=toPxX(w.x)+"px";b.style.top=toPxZ(w.z)+"px";b.innerHTML=face(m);b.title=`${mN(m)}${mN(m)!==m.name?"（"+m.name+"）":""}・重生點 X ${w.x} · Z ${w.z}${w.u?"（地下）":""}`;b.setAttribute("aria-label",b.title);
-    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id,"new")});world.appendChild(b)});
+    b.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("m",m.id)});world.appendChild(b)});
   NPCM(FL).forEach(n=>{if(!npcVisible(n))return;const d=document.createElement("div");d.className="zone poi shop npc";d.dataset.n=n.id;d.style.left=toPxX(n.x)+"px";d.style.top=toPxZ(n.z)+"px";
     const lb=document.createElement("button");lb.className="zlabel";lb.textContent=NGRP[npcGrp(n.c)][1];lb.title=`${NGRP[npcGrp(n.c)][0]}：${n.n}${n.u===2?"（地下室）":n.u?"（地下）":""}`;lb.setAttribute("aria-label",lb.title);
-    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("n",n.id,"new")});d.appendChild(lb);world.appendChild(d)});
+    lb.addEventListener("click",ev=>{if(moved>4)return;ev.stopPropagation();openP("n",n.id)});d.appendChild(lb);world.appendChild(d)});
   SRCH_ALL=false;drawRoute();filterMap();markSel();requestAnimationFrame(declutter)}
 // label collision: teleport / dungeon names stay put; other names try nearby free spots (screen px), monster-area
 // names that find none are hidden at this zoom. Re-run after rendering and when zooming settles.
@@ -4117,12 +4370,12 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   const sec=(title,n)=>{const h=document.createElement("div");h.className="zsec";h.dataset.k=title;h.innerHTML=`${title} <span class="mono">${n}</span><span class="zcv" aria-hidden="true"></span>`;
     h.onclick=()=>{if(ZOPEN.has(title))ZOPEN.delete(title);else ZOPEN.add(title);zfoldSync()};zl.appendChild(h)};
   const coord=(x,z)=>`<span class="mono muted" style="font-size:11px;margin-left:auto">X ${x} · Z ${z}</span>`;
-  const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
+  const townRow=t=>{const row=document.createElement("div");row.className="zrow";row.dataset.tp=pN(t)+" "+t.n+" "+(t.tp||"")+" "+(t.zh||"")+" "+(t.en||"")+" "+(t.old||"");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(pN(t))}</button><span class="zzh">${pN(t)!==t.n?esc(t.n)+"・":""}${t.tp?"傳送選單："+esc(t.tp):FL===1?"村鎮・無法傳送":"村鎮・傳送未知"}${t.zh&&pN(t)===t.n?"・"+esc(t.zh):""}</span>${coord(t.x,t.z)}</div>`;
-    row.querySelector(".zn").onclick=()=>{centerOn(t.x,t.z,2.6);openP("t",t.id,"new")};zl.appendChild(row)};
+    row.querySelector(".zn").onclick=()=>{centerOn(t.x,t.z,2.6);openP("t",t.id)};zl.appendChild(row)};
   const spotRow=(x,noMons)=>{const st=STATUS[x.src];const row=document.createElement("div");row.className="zrow";row.dataset.s=x.id;
     row.innerHTML=`<div class="zhead"><button class="zn">${x.gt?GT[x.gt][1]+" ":""}${esc(pN(x))}</button><span class="zzh">${[pN(x)!==x.n?esc(x.n):"",x.tp?"傳送選單："+esc(x.tp):"",pN(x)!==x.n?"":esc(x.zh||"")].filter(Boolean).join("・")}</span>${x.gt?`<span class="pill">${GT[x.gt][0]}</span>`:""}<span class="pill ${st.c}">${st.t}</span>${coord(x.x,x.z)}</div>`;
-    row.querySelector(".zn").onclick=()=>{focusSpot(x.id);openP("s",x.id,"new")};
+    row.querySelector(".zn").onclick=()=>{focusSpot(x.id);openP("s",x.id)};
     if(x.mons.length&&!noMons){const tw=document.createElement("div");tw.className="thumbs";x.mons.forEach(n=>{const mm=F().monByName[n];if(!mm)return;const b=mapThumb(mm);b.classList.remove("mapth");tw.appendChild(b)});row.appendChild(tw)}
     zl.appendChild(row)};
   const tpT=F().towns.filter(t=>t.tp),tpS=sp.filter(x=>x.tp);
@@ -4131,13 +4384,13 @@ function renderZoneList0(){const zl=$("zlist");zl.innerHTML="";const sp=spotsOf(
   if(catOn("land")&&lT.length+lS.length){sec(FL===1?"📍 地標（無法傳送）":"📍 地標（傳送選單還沒有資料）",lT.length+lS.length);lT.forEach(townRow);lS.forEach(x=>spotRow(x))}
   [["gather","⛏️ 採集點"],["wboss","🌋 世界王"],["dungeon","⚔️ 地下城"],["mob","🐾 怪物區"]].forEach(([k,title])=>{if(!catOn(k==="mob"?"area":k))return;const g=sp.filter(x=>x.kind===k);if(!g.length)return;sec(title,g.length);g.forEach(x=>spotRow(x))});
   const bossM=[...new Set(SPAWNS(FL).map(w=>w.m))];
-  [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=m.name+" "+(m.aka||[]).join(" ");
+  [["boss","👑 首領"],["mini","🎖️ 小首領"]].forEach(([k,title])=>{const g=bossM.filter(m=>bossCat(m)===k);if(!catOn(k)||!g.length)return;sec(title,g.length);g.forEach(m=>{const ws=SPAWN_OF[m.id];const row=document.createElement("div");row.className="zrow";row.dataset.tp=mN(m)+" "+m.name+" "+(m.aka||[]).join(" ");
     row.innerHTML=`<div class="zhead"><button class="zn">${esc(mN(m))}</button><span class="zzh">${TYPE_ZH[m.type]}・${ws.length} 個重生點${ws.some(w=>w.u)?"・地下":""}</span></div><div class="spawnl">${ws.map(w=>`<button class="linkbtn mono" data-x="${w.x}" data-z="${w.z}">X ${w.x} · Z ${w.z}</button>`).join("")}</div>`;
-    row.querySelector(".zn").onclick=()=>{centerOn(ws[0].x,ws[0].z,2.6);openP("m",m.id,"new")};row.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>repPin(+b.dataset.x,+b.dataset.z));zl.appendChild(row)})});
+    row.querySelector(".zn").onclick=()=>{centerOn(ws[0].x,ws[0].z,2.6);openP("m",m.id)};row.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>repPin(+b.dataset.x,+b.dataset.z));zl.appendChild(row)})});
   const np=NPCM(FL).filter(npcVisible);
-  if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
+  if(np.length){sec("🧑 NPC",np.length);Object.keys(NGRP).forEach(c=>{np.filter(n=>npcGrp(n.c)===c).forEach(n=>{const row=document.createElement("div");row.className="zrow npcrow";row.dataset.tp=npcN(n.n)+" "+npcEn(n.n)+" "+n.n+" "+NGRP[c][0]+" "+(NPCCAT[n.c]||[""])[0];
     row.innerHTML=`<div class="zhead"><button class="zn">${NGRP[c][1]} ${esc(npcN(n.n))}</button><span class="zzh">${npcN(n.n)!==npcEn(n.n)?esc(npcEn(n.n))+"・":""}${NGRP[c][0]}${n.u===2?"・地下室":n.u?"・地下":""}${n.src==="beta"?"・測試版資料":""}</span>${coord(n.x,n.z)}</div>`;
-    row.querySelector(".zn").onclick=()=>{centerOn(n.x,n.z,2.8);openP("n",n.id,"new")};zl.appendChild(row)})})}
+    row.querySelector(".zn").onclick=()=>{centerOn(n.x,n.z,2.8);openP("n",n.id)};zl.appendChild(row)})})}
   const uz=unknownZones(FL).filter(z=>!userPos[FL][z]);
   if(uz.length){sec("位置未知",uz.length);
     uz.forEach(z=>{const row=document.createElement("div");row.className="zrow";row.dataset.z=z;
@@ -4151,14 +4404,15 @@ let ROUTE=null;
 function clearRoute(){ROUTE=null;world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());$("routeBar").hidden=true}
 $("routeX").onclick=e=>{e.stopPropagation();clearRoute()};
 function drawRoute(){world.querySelectorAll(".route,.rstep").forEach(n=>n.remove());if(!ROUTE||!MP())return;
-  const pts=ROUTE.q.s.map((x,k)=>[k+1,x[1],x[2]]).filter(p=>p[1]!=null);if(!pts.length)return;
+  const pts=ROUTE.q.s.map((x,k)=>[ROUTE.noLine?(x[4]??(k+1)):k+1,x[1],x[2],x[0]]).filter(p=>p[1]!=null);if(!pts.length)return;   // 任務：步驟編號；取得地點（noLine）：itemMap 第 5 欄的來源編號
   const ns="http://www.w3.org/2000/svg";const sv=document.createElementNS(ns,"svg");sv.setAttribute("class","route");sv.setAttribute("viewBox","0 0 1000 1000");
   const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts.map(p=>toPxX(p[1]).toFixed(1)+","+toPxZ(p[2]).toFixed(1)).join(" "));
   pl.setAttribute("fill","none");pl.setAttribute("stroke","#e8a23a");pl.setAttribute("stroke-width","3");pl.setAttribute("stroke-dasharray","8 6");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("stroke-linejoin","round");
-  sv.appendChild(pl);world.appendChild(sv);
-  const grp=new Map();pts.forEach(p=>{const k=p[1]+","+p[2];grp.set(k,(grp.get(k)||[]).concat(p[0]))});
-  grp.forEach((ns_,k)=>{const [x,z]=k.split(",").map(Number);const d=document.createElement("div");d.className="rstep";d.style.left=toPxX(x)+"px";d.style.top=toPxZ(z)+"px";d.textContent=ns_.join("・");d.title="步驟 "+ns_.join("、")+"："+ns_.map(n=>ROUTE.q.s[n-1][0]).join("／");world.appendChild(d)})}
-function showRoute(qq,i){ROUTE={q:qq,i};if(matchMedia("(max-width:820px)").matches)stage.scrollIntoView({block:"center"});$("routeName").textContent=`${typeof i==="number"?"主線 "+(i+1):i}・${qT(qq)}`;$("routeBar").hidden=false;drawRoute();
+  if(!ROUTE.noLine)sv.appendChild(pl);world.appendChild(sv);
+  const grp=new Map();pts.forEach(p=>{const k=p[1]+","+p[2];const g=grp.get(k)||[];if(!g.some(e=>e[0]===p[0]))g.push([p[0],p[3]]);grp.set(k,g)});
+  grp.forEach((g,k)=>{const [x,z]=k.split(",").map(Number);const d=document.createElement("div");d.className="rstep";d.style.left=toPxX(x)+"px";d.style.top=toPxZ(z)+"px";d.textContent=g.map(e=>e[0]).join("・");
+    d.title=ROUTE.noLine?g.map(e=>e[0]+". "+e[1]).join("\n"):"步驟 "+g.map(e=>e[0]).join("、")+"："+g.map(e=>e[1]).join("／");world.appendChild(d)})}
+function showRoute(qq,i,noLine){ROUTE={q:qq,i,noLine:!!noLine};if(matchMedia("(max-width:820px)").matches)stage.scrollIntoView({block:"center"});$("routeName").textContent=`${typeof i==="number"?"主線 "+(i+1):i}・${qT(qq)}`;$("routeBar").hidden=false;drawRoute();
   const pts=qq.s.filter(x=>x[1]!=null);if(!pts.length)return;const xs=pts.map(p=>p[1]),zs=pts.map(p=>p[2]);
   const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);if(!fitted)fit();const r=stage.getBoundingClientRect();
   const span=Math.max(x1-x0,z1-z0,250)/MP().size*1000;sc=Math.min(fitSc()*3.2,Math.max(fitSc(),Math.min(r.width,r.height)*0.6/span));
@@ -4200,11 +4454,11 @@ $("exportBtn").onclick=async()=>{const out={};Object.entries(userPos[FL]).forEac
 $("resetBtn").onclick=()=>{userPos[FL]={};savePos(FL);renderMap();renderZoneList()};
 
 // ================= floor switch + routing =================
-const VIEWS=["map","monsters","items","npcs","props","recipes","dungeons","quests","equip","classes","bosses","report","about","changelog"];let view="map";
+const VIEWS=["map","monsters","items","npcs","props","recipes","dungeons","quests","equip","classes","bosses","report","jmfix","about","changelog"];let view="map";
 const CODEX=["monsters","equip","items","props","npcs"];let lastCodex="monsters";
 const hashFor=(v,f)=>(f===1?"":"f"+f+"-")+v;
 function go(v,f){location.hash=hashFor(v,f??FL)}
-document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.v==="codex"?lastCodex:a.dataset.v)}));
+document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn,#jmfixBtn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.v==="codex"?lastCodex:a.dataset.v)}));
 // 關於本站 dropdown: 介紹及資訊 (#about) and 更新紀錄 (#changelog)
 {const btn=$("aboutBtn"),menu=$("aboutMenu");const close=()=>{menu.hidden=true;btn.setAttribute("aria-expanded","false");document.body.classList.remove("amenu-open")};
  btn.addEventListener("click",e=>{e.stopPropagation();const op=menu.hidden;menu.hidden=!op;btn.setAttribute("aria-expanded",String(op));document.body.classList.toggle("amenu-open",op);
@@ -4238,7 +4492,7 @@ function setFloor(f){if(f===FL&&flTrig.dataset.ready)return;FL=f;flTrig.dataset.
 // phones: fold bar for every browse tab's filters (hidden on wider screens by CSS)
 function fbarSync(){document.querySelectorAll(".browse .filters").forEach(F=>{const b=F.querySelector(':scope>.fbar [data-t="fopen"]');if(!b)return;
   const gs=[...F.querySelectorAll(":scope>.fbar~.fgroup")].filter(g=>!g.hidden);b.hidden=!gs.length;
-  let n=0;gs.forEach(g=>{g.querySelectorAll(".chips").forEach(c=>{const a=c.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")n++});
+  let n=0;gs.forEach(g=>{g.querySelectorAll(".chips").forEach(c=>{const d=c.dataset.def;if(d){const on=c.querySelector('.chip[aria-pressed="true"]');if(on&&on.dataset.v!==d)n++;return}const a=c.querySelector('.chip[data-v="all"]');if(a&&a.getAttribute("aria-pressed")!=="true")n++});   // 有 data-def 的看預設值（W3 A-R6）
     g.querySelectorAll("select").forEach(x=>{if(x.selectedIndex>0)n++});g.querySelectorAll("input[type=checkbox]").forEach(x=>{if(x.checked)n++});g.querySelectorAll("input[type=number]").forEach(x=>{if(x.value)n++})});
   const op=F.classList.contains("fopen");b.textContent=`更多篩選${n?`（已調整 ${n} 項）`:""} ${op?"▴":"▾"}`;b.classList.toggle("act",!!n);b.setAttribute("aria-expanded",op)})}
 document.querySelectorAll(".browse .filters").forEach(F=>{const gs=F.querySelectorAll(":scope>.fgroup"),ns=F.querySelectorAll(":scope>.note");if(gs.length<2&&!ns.length)return;
@@ -4247,11 +4501,13 @@ document.querySelectorAll(".browse .filters").forEach(F=>{const gs=F.querySelect
   F.insertBefore(bar,gs.length>1?gs[1]:F.firstChild);
   bar.querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{const t=b.dataset.t,op=F.classList.toggle(t);if(t==="nopen"){b.textContent=`ⓘ 說明 ${op?"▴":"▾"}`;b.setAttribute("aria-expanded",op)}else fbarSync()});
   const sy=()=>requestAnimationFrame(fbarSync);F.addEventListener("click",sy);F.addEventListener("change",sy);F.addEventListener("input",sy)});
-function show(){const h=location.hash.replace("#","");const pv=view;const mm=h.match(/^(?:f(\d{1,3})-)?(map|monsters|items|npcs|props|recipes|quests|equip|classes|bosses|report|feedback|about|changelog|dungeons)$/);
-  view=mm?mm[2]:"map";if(view==="feedback"){view="report";rSub="feedback"}else if(view==="report")rSub="data";const want=mm&&mm[1]?+mm[1]:1;setFloor(FLOORS[want]?want:1);
-  VIEWS.forEach(v=>$("view-"+v).hidden=v!==view);document.body.dataset.view=view;if(INL[pv]&&view!==pv&&!panel.hidden&&INL[pv].ok(stack[0])&&innerWidth>820)closeP();fitClsPanel();if(pv!==view&&GVW.length)gvCloseAll();if(RW&&RW.view!==view){$("rwin").hidden=true;RW=null}if(CW&&CW.view!==view)closeCW();if((view==="report"||view==="bosses"||view==="about"||view==="changelog"||(pv!==view&&!viewPending&&matchMedia("(max-width:820px)").matches))&&!panel.hidden)closeP();
+function show(){const h=location.hash.replace("#","");const pv=view;const mm=h.match(/^(?:f(\d{1,3})-)?(map|monsters|items|npcs|props|recipes|quests|equip|classes|bosses|report|jmfix|feedback|about|changelog|dungeons)$/);
+  view=mm?mm[2]:"map";if(view==="feedback"){view="report";rSub="feedback"}else if(view==="report")rSub="data";const want=mm&&mm[1]?+mm[1]:1;const pf=FL;setFloor(FLOORS[want]?want:1);
+  // 換樓層就關掉右側的資料視窗（站長 2026-12-09，電腦和手機都一樣）；電腦的職業／地下城頁是頁面的一部分，由分頁自己換內容
+  if(FL!==pf&&!panel.hidden&&!document.body.classList.contains("cls-inline"))closeP();
+  VIEWS.forEach(v=>$("view-"+v).hidden=v!==view);document.body.dataset.view=view;if(INL[pv]&&view!==pv&&!panel.hidden&&INL[pv].ok(stack[0])&&innerWidth>820)closeP();fitClsPanel();if(pv!==view&&GVW.length)gvCloseAll();if(RW&&RW.view!==view){$("rwin").hidden=true;RW=null}if(CW&&CW.view!==view)closeCW();if((view==="report"||view==="jmfix"||view==="bosses"||view==="about"||view==="changelog"||(pv!==view&&!viewPending&&matchMedia("(max-width:820px)").matches))&&!panel.hidden)closeP();
   if(CODEX.includes(view))lastCodex=view;const inCodex=CODEX.includes(view);$("codexTabs").hidden=!inCodex;
-  document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn").forEach(a=>{const v=a.dataset.v==="codex"?lastCodex:a.dataset.v;a.href="#"+hashFor(v,FL);
+  document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn,#jmfixBtn").forEach(a=>{const v=a.dataset.v==="codex"?lastCodex:a.dataset.v;a.href="#"+hashFor(v,FL);
     if(a.dataset.v===view||(a.dataset.v==="codex"&&inCodex))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   [["aboutInfo","about"],["logBtn","changelog"]].forEach(([b,v])=>{const ab=$(b);ab.href="#"+hashFor(v,FL);if(view===v)ab.setAttribute("aria-current","page");else ab.removeAttribute("aria-current")});
   if(view==="about"||view==="changelog")$("aboutBtn").setAttribute("aria-current","page");else $("aboutBtn").removeAttribute("aria-current");
@@ -4276,7 +4532,8 @@ topMQ.addEventListener("change",()=>{placeTopFilters();renderCurrent()});
 const CODEX_V=["monsters","equip","items","props","npcs"];
 function syncVTabs(){CODEX_V.forEach(v=>{const F=document.querySelector(`#view-${v} .filters`);if(!F)return;let nv=F.querySelector(":scope>.vtabs");
   if(!nv){nv=document.createElement("nav");nv.className="vtabs";nv.setAttribute("aria-label","圖鑑分類");F.insertBefore(nv,F.firstChild)}
-  nv.innerHTML='<div class="vth">圖鑑分類</div>'+[...document.querySelectorAll("#codexTabs a")].map(a=>`<a href="${a.getAttribute("href")}" data-v="${a.dataset.v}"${a.dataset.v===view?' aria-current="page"':""}>${a.innerHTML}</a>`).join("")})}
+  nv.innerHTML='<div class="vth">圖鑑分類</div>'+[...document.querySelectorAll("#codexTabs a")].map(a=>`<a href="${a.getAttribute("href")}" data-v="${a.dataset.v}"${a.dataset.v===view?' aria-current="page"':""}>${a.innerHTML}</a>`).join("");
+  nv.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"))})}   // 複本不帶 id（數字由 #codexTabs 那一份更新，W3 A-R1）
 document.addEventListener("click",e=>{const a=e.target.closest(".vtabs a");if(!a)return;e.preventDefault();go(a.dataset.v)});
 // "已篩選" row: active (non-default) controls of the current tab's left column, each removable
 function actControls(sec){const out=[];sec.querySelectorAll(".filters .fgroup,.topf .fgroup,.rsel .fgroup").forEach(g=>{if(g.hidden)return;if(g.closest(".vtabs"))return;const lab=(g.querySelector(".flabel")||{}).textContent||"";
@@ -4305,7 +4562,7 @@ document.addEventListener("click",e=>{if(e.target.closest(".filters,.topf,.rsel"
 document.addEventListener("change",e=>{if(e.target.closest(".filters,.topf,.rsel"))setTimeout(actSync,0)});
 document.addEventListener("input",e=>{if(e.target.closest(".filters,.topf,.rsel"))setTimeout(actSync,0)});
 placeTopFilters();
-function renderCurrent(){requestAnimationFrame(fixCols);requestAnimationFrame(fbarSync);requestAnimationFrame(syncVTabs);requestAnimationFrame(actSync);if(view==="map")filterMap();else if(view==="monsters")renderMon();else if(view==="items")renderItems();else if(view==="npcs")renderNpcs();else if(view==="bosses")renderBosses();else if(view==="report")renderReport();else if(view==="about")renderAbout();else if(view==="changelog")renderChangelog();else if(view==="equip")renderEquip();else if(view==="props")renderProps();else if(view==="recipes")renderRecipes();else if(view==="dungeons")renderDungeons();else if(view==="classes")renderClasses();else renderQuests()}
+function renderCurrent(){requestAnimationFrame(fixCols);requestAnimationFrame(fbarSync);requestAnimationFrame(syncVTabs);requestAnimationFrame(actSync);if(view==="map")filterMap();else if(view==="monsters")renderMon();else if(view==="items")renderItems();else if(view==="npcs")renderNpcs();else if(view==="bosses")renderBosses();else if(view==="report")renderReport();else if(view==="jmfix")renderJmFix();else if(view==="about")renderAbout();else if(view==="changelog")renderChangelog();else if(view==="equip")renderEquip();else if(view==="props")renderProps();else if(view==="recipes")renderRecipes();else if(view==="dungeons")renderDungeons();else if(view==="classes")renderClasses();else renderQuests()}
 window.addEventListener("hashchange",show);
 q.addEventListener("input",renderCurrent);
 
@@ -4331,7 +4588,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-repgo]");i
  async function updCheck(){if(!mine||location.protocol==="file:"||/githack/.test(location.hostname)||Date.now()-last<60000)return;last=Date.now();
   try{const t=await(await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store",headers:{Range:"bytes=0-2047"}})).text();const m=t.match(/<meta name="sao-build" content="([0-9a-f]+)"/);
    if(!m||m[1]===mine||m[1]===shown)return;shown=m[1];
-   let bar=$("updBar");if(!bar){bar=document.createElement("div");bar.id="updBar";bar.setAttribute("role","status");document.body.appendChild(bar)}
+   let bar=$("updBar");if(!bar){bar=document.createElement("div");bar.id="updBar";bar.setAttribute("data-ui","global.update-bar");bar.setAttribute("role","status");document.body.appendChild(bar)}
    bar.innerHTML='<button type="button" class="ub-go">網站有更新，點這裡載入新版</button><button type="button" class="ub-x" aria-label="關閉">✕</button>';
    bar.querySelector(".ub-go").onclick=()=>{const p=new URLSearchParams(location.search);p.set("u",shown);location.replace(location.pathname+"?"+p.toString()+location.hash)};
    bar.querySelector(".ub-x").onclick=()=>bar.remove()}catch(e){}}
@@ -4351,6 +4608,8 @@ const STEPS=[
  {sel:".gsearch",t:"全站搜尋",b:"依分頁顯示搜尋內容，支援英文、法文、wiki舊版名稱。<br>在地圖上搜尋時，符合的位置會亮起來。"},
  {sel:()=>ph()?"#filterBtn":"#fpanel",go:"map",t:"篩選器",b:()=>(ph()?"使用上方的「篩選 ▾」":"使用左邊的篩選器")+"選要顯示的東西，設定會記在你的瀏覽器裡。"},
  {sel:"#stage",go:"map",pos:"tr",cut:"#fpanel",fit:"#stage img.map",t:"地圖",b:"點選圖示打開詳細資料，物品名稱都可以再連結相關分頁。"},
+ // 修復分流地圖 (2026-12-04, its own page): computers only, the button is not on phones
+ ...(ph()?[]:[{sel:"#jmfixBtn",t:"修復分流地圖",b:"分流後，遊戲裡的 JourneyMap 地圖只剩一小塊時，用這個工具把同一層其他分流畫過的地方補回來。要在電腦上使用。"}]),
  {sel:"#collabBtn",t:"協作區",b:"在遊戲裡發現新資料、錯誤或有建議，到這裡使用表單回報，審核後自動更新到網站。"},
  {sel:"#aboutBtn",t:"關於本站",b:"網站介紹、資料來源、版權聲明，還有「更新紀錄」看最近改了什麼。"},
  {t:"導覽結束",b:"想再看一次導覽，可以從「關於本站 → 網頁導覽」打開。"}

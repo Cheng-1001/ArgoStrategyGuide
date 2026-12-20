@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# W2-A G-A8（規格 v4 §6.4；v4 加 N11：啟動前確認連接埠沒被占用、檢查完確認自己起的伺服器還活著）：基準和候選各自起一個伺服器、各自跑完整全站檢查，再逐位元組比對結果
+# 用法：bash ga8_run.sh <基準 worktree> <候選 worktree> <BASE_SHA> <CANDIDATE_SHA> <輸出資料夾> [--no-git（只給模擬實作用）]
+set -euo pipefail
+BD=$(cd "$1" && pwd); CD=$(cd "$2" && pwd); BS=$3; CS=$4; OUT=$5; NOGIT=${6:-}
+HERE=$(cd "$(dirname "$0")" && pwd); mkdir -p "$OUT"
+gitcheck(){ # $1 目錄 $2 SHA
+  [ "$NOGIT" = "--no-git" ] && return 0
+  [ "$(git -C "$1" rev-parse HEAD)" = "$2" ] || { echo "STOP：$1 的 HEAD 不是 $2" >&2; exit 1; }
+  [ -z "$(git -C "$1" status --porcelain)" ] || { echo "STOP：$1 不乾淨" >&2; exit 1; }
+}
+gitcheck "$BD" "$BS"; gitcheck "$CD" "$CS"
+PIDS=(); trap 'for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done' EXIT
+serve(){ # $1 目錄 $2 連接埠
+  if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$2/"; then echo "STOP：連接埠 $2 已經有別的服務在用" >&2; exit 1; fi
+  python3 -m http.server "$2" --bind 127.0.0.1 --directory "$1" >/dev/null 2>&1 & PIDS+=($!)
+  for i in $(seq 1 50); do curl -sf -o /dev/null "http://127.0.0.1:$2/index.html" && break; sleep 0.2; done
+  # 確認這個連接埠送出的 index.html 就是那個 worktree 的檔案
+  got=$(curl -sf "http://127.0.0.1:$2/index.html" | sha256sum | cut -d' ' -f1); want=$(sha256sum "$1/index.html" | cut -d' ' -f1)
+  [ "$got" = "$want" ] || { echo "STOP：連接埠 $2 送出的 index.html 不是 $1 的檔案" >&2; exit 1; }
+  echo "連接埠 $2 ← $1（index.html sha256 $got）"
+}
+serve "$BD" 8781; serve "$CD" 8782
+[ "$(sha256sum "$BD/index.html"|cut -d' ' -f1)" != "$(sha256sum "$CD/index.html"|cut -d' ' -f1)" ] || { echo "STOP：基準和候選的 index.html 相同，表示候選沒有被正確建置" >&2; exit 1; }
+rc=0; node "$HERE/site_audit_full.js" http://127.0.0.1:8781/ "$OUT/audit_base.json" || rc=$?
+[ "$rc" -eq 0 ] || { echo "FAIL：基準的全站檢查程式出錯（回傳 $rc）" >&2; exit 1; }
+rc=0; node "$HERE/site_audit_full.js" http://127.0.0.1:8782/ "$OUT/audit_cand.json" || rc=$?
+[ "$rc" -eq 0 ] || { echo "FAIL：候選的全站檢查程式出錯（回傳 $rc）" >&2; exit 1; }
+for p in "${PIDS[@]}"; do kill -0 "$p" 2>/dev/null || { echo "STOP：自己起的伺服器（PID $p）在檢查途中停掉了" >&2; exit 1; }; done
+gitcheck "$BD" "$BS"; gitcheck "$CD" "$CS"
+if cmp -s "$OUT/audit_base.json" "$OUT/audit_cand.json"; then echo "G-A8 PASS：完整結果逐位元組相同"; else echo "G-A8 FAIL：完整結果不同" >&2; diff "$OUT/audit_base.json" "$OUT/audit_cand.json" | head -40 >&2; exit 1; fi

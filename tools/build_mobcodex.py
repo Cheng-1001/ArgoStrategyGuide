@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Monster avatars from the owner's in-game codex screenshots (owner 2026-11-18: 「怪物圖片使用截圖，渲染圖先保留」).
+"""SUPERSEDED (owner 2026-12-06): the avatars now come from tools/import_mobicons.py (icons re-rendered from the game's
+codex model data, mapping tools/mobicons_v13.json). Running this would put the old 56 screenshot avatars back over them,
+so it stops unless --legacy-screenshots is given. Kept for the record; the screenshots are in git history (before the
+2026-12-06 change, main e200cb0).
+
+Monster avatars from the owner's in-game codex screenshots (owner 2026-11-18: 「怪物圖片使用截圖，渲染圖先保留」).
 
 Input: the 128 px cut-outs made by tools/codex_thumbs.py (mob_<NNN>.png) from the codex screenshots in inbox/
 (2026-11-04_codex_*, 2026-11-15_codex_*, picked frames of the owner's codex recordings).
@@ -28,6 +33,10 @@ def site_f1(repo):
 
 
 def main():
+    if "--legacy-screenshots" not in sys.argv:
+        raise SystemExit("superseded: use tools/import_mobicons.py (this would overwrite the model icons); "
+                         "add --legacy-screenshots to run it anyway")
+    sys.argv.remove("--legacy-screenshots")
     d1, repo = sys.argv[1], sys.argv[2]
     d3 = sys.argv[3] if len(sys.argv) > 3 else None
     out = os.path.join(repo, "img", "codex")

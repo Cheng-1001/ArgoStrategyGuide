@@ -47,8 +47,10 @@ const CFG = {
 const P = () => PropertiesService.getScriptProperties();
 /** 比對題目／欄位名稱用：忽略空白（手動加題目時常多打空白）和不同寫法的中點。 */
 const hn_ = s => String(s == null ? '' : s).replace(/[\s\u3000]+/g, '').replace(/[·･‧•⋅]/g, '・');
-/** 「處理結果」表示已經完成（上線，或探索地圖已交給 GitHub 合併），不再重做。 */
-const done_ = v => /^(已上線|已送去合併)/.test(String(v || ''));
+/** 「處理結果」表示已經完成，不再重做：已上線；探索地圖的舊紀錄「已送去合併」（2026-12 以前，交給 GitHub 合併）；
+ *  探索地圖的「已接收」（JM-RECEIPT-STOP-01：原始壓縮檔只留在表單的私人 Drive，不再放到公開的 GitHub Release）。 */
+const JMAP_RECEIVED = '已接收';
+const done_ = v => /^(已上線|已送去合併|已接收)/.test(String(v || ''));
 
 /** 表單「截圖」頁的說明：教玩家用遊戲內建的 F2 截圖。upgradeSheet() 會把現有表單的說明換成這段。 */
 const SHOT_HELP = '用遊戲內建截圖就好：在遊戲裡按 F2（有些筆電要按 Fn+F2）。聊天框會出現「Saved screenshot as ….png」，點檔名可以直接打開。\n檔案在：%APPDATA%\\.Triggers Client\\instances\\Sword Art Online\\screenshots（按 Win+R，貼上這一行按 Enter 就會打開資料夾）。\n按「新增檔案」→「瀏覽」選檔，按住 Ctrl 可以一次選多張（最多 5 張）。不用裁切。\n拍怪物時不要按 F1，F1 會把等級和座標一起藏起來。';
@@ -63,6 +65,12 @@ const NEW_TYPES = ['配方', '任務追蹤', '技能', '探索地圖', '建議']
 const NICK_HELP = '選填。填了會顯示在網站上，表示這筆資料是你提供的（上傳探索地圖時也會列在貢獻名單上）；不想公開就留空。請不要填 Google 帳號或真實姓名。';
 const JMAP_OLD_NAME = '探索地圖・貢獻者名稱';   // 2026-11-02 加、2026-11-03 刪（和暱稱重複）；upgradeForm 會刪掉，試算表的舊欄位和資料保留
 const NUM = () => FormApp.createTextValidation().requireWholeNumber().setHelpText('只填數字').build();
+/** 座標題（4 題，題目名稱不變）：只收 X、Z 兩個整數，中間用逗號、頓號或空白隔開（2026-12-12 站長）。
+ *  多填高度 Y、填文字會在送出前擋下。玩家填對的「505,1408」仍會被試算表轉成數字 5051408，由 keepCoordText_ 寫回原文。網站和審核頁都取前兩個數字當 X、Z，這個格式兩邊都讀得對。 */
+const COORD_TITLES = ['怪物・座標 x, z', '物品・座標 x, z', '地點・座標 x, z', '任務・座標 x, z'];
+const COORD_RE = '^\\s*-?\\d+\\s*(?:[,，、]\\s*|\\s+)-?\\d+\\s*$';
+const COORD_VAL = () => FormApp.createTextValidation().requireTextMatchesPattern(COORD_RE)
+  .setHelpText('請填 X 和 Z 兩個數字，中間用逗號隔開，例如 505, 1408（不用填高度 Y）').build();
 const FLOOR_VAL = () => FormApp.createTextValidation().requireNumberBetween(1, 100).setHelpText('請填 1 到 100 的數字').build();
 /** 所有種類頁的樓層、名稱題目（摘要和送到網站的原始欄位都略過它們，因為已經是 floor、name）。 */
 const HEAD_TITLES = Object.keys(CFG.HEAD).reduce((a, k) => a.concat([CFG.HEAD[k].floor, CFG.HEAD[k].name].filter(Boolean).map(x => x[0])), []);
@@ -103,10 +111,10 @@ const PAGE_HELP = {
   '配方': '打開 NPC 的製作或購買選單，點到那個物品按 F2 截圖（要看得到材料、數量、費用、時間）。',
   '任務追蹤': '任務追蹤畫面（右側 Tracked quest）或任務選單按 F2 截圖。',
   '技能': '打開技能選單，點到那個技能按 F2 截圖。技能和樓層無關，不用填樓層。',
-  '探索地圖': '上傳 JourneyMap 記錄的地圖，網站會自動檢查並合併到「探索地圖」，不用截圖、不用等審核。合併後第 1 頁填的暱稱和貢獻比例會列在網站探索地圖的貢獻名單上（沒填暱稱就顯示「未具名玩家」）。\n' +
+  '探索地圖': '上傳 JourneyMap 記錄的地圖，不用截圖、不用等審核。因應第 1 層雪地地圖更新，網站目前暫停探索地圖的自動合併，以避免不同樓層的圖資發生錯誤合併；仍可正常提交，收到的資料會保留，等修正和驗證完成後再處理，目前沒有確定的恢復時間。合併後第 1 頁填的暱稱和貢獻比例會列在網站探索地圖的貢獻名單上（沒填暱稱就顯示「未具名玩家」）。\n' +
     '1. 到查詢工具網站「協作區 → 攻略資料維護」，用「打包探索地圖」選 JourneyMap 的 mp 資料夾，它會自動找出第 1 層、只留網站還沒有的區域，下載壓縮檔。\n' +
     '2. 把壓縮檔上傳到下面的「探索地圖・壓縮檔」，送出。\n' +
-    '結果（合併了多少、或為什麼沒合併）會顯示在網站協作區的「已收錄」。目前只合併第 1 層。',
+    '結果（合併了多少、或為什麼沒合併）會顯示在網站協作區的「已收錄」。',
   '建議': '對查詢工具網站的建議：想要的新功能、版面或操作上的改善、任何讓攻略更好用的想法。不用截圖，填完直接送出。\n' +
     '審核員看過後會公開在網站「協作區 → 問題回報及建議」，你的 Google 帳號不會公開。'
 };
@@ -135,7 +143,7 @@ const PAGE_BUILDERS = {
   form.addTextItem().setTitle('任務・編號').setHelpText('追蹤畫面上任務標題前面的數字，例如「24. The Truth About the Seal」就填 24').setValidation(NUM());
   form.addParagraphTextItem().setTitle('任務・目前步驟').setHelpText('照抄追蹤畫面上的步驟原文，例如 Speak with Catherine to continue the main story');
   form.addTextItem().setTitle('任務・NPC');
-  form.addTextItem().setTitle('任務・座標 x, z').setHelpText('步驟目標的位置（小地圖座標），例如 2382, 2415');
+  form.addTextItem().setTitle('任務・座標 x, z').setHelpText('步驟目標的位置（小地圖座標），例如 2382, 2415').setValidation(COORD_VAL());
   form.addTextItem().setTitle('任務・獎勵');
   form.addParagraphTextItem().setTitle('任務・備註');
   return pg;
@@ -228,6 +236,8 @@ function upgradeForm() {
     if (pb && PAGE_HELP[n] !== undefined) pb.asPageBreakItem().setHelpText(PAGE_HELP[n]);
   });
   [CFG.Q_FLOOR, CFG.Q_NAME, JMAP_OLD_NAME].forEach(t => { const it = byTitle(t, FormApp.ItemType.TEXT); if (it) form.deleteItem(it); });
+  // 座標題加格式檢查（題目名稱不變；重複執行只是再設一次）
+  COORD_TITLES.forEach(t => { const it = byTitle(t, FormApp.ItemType.TEXT); if (it) it.asTextItem().setValidation(COORD_VAL()); });
 
   // 回報種類：保留原本三個選項的跳頁，再加三個新的
   const mc = typeQ.asMultipleChoiceItem();
@@ -261,7 +271,7 @@ function setup() {
     .setChoiceValues(['野外截圖（看得到等級和座標）', '圖鑑截圖（Codex）', '兩種都有']);
   form.addTextItem().setTitle('怪物・等級').setHelpText('只填數字；每隻怪物只有一個等級。圖鑑截圖不用填。')
     .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('只填數字').build());
-  form.addTextItem().setTitle('怪物・座標 x, z').setHelpText('截圖時小地圖上的座標，例如 1340, 3569');
+  form.addTextItem().setTitle('怪物・座標 x, z').setHelpText('截圖時小地圖上的座標，例如 1340, 3569').setValidation(COORD_VAL());
   form.addTextItem().setTitle('怪物・圖鑑編號').setHelpText('圖鑑截圖才填，例如 #012');
   form.addTextItem().setTitle('怪物・圖鑑區域').setHelpText('圖鑑截圖才填，例如 Forêts du 1er Palier');
   form.addListItem().setTitle('怪物・類型').setChoiceValues(['不確定', '一般怪物', '小首領', '首領']);
@@ -275,14 +285,14 @@ function setup() {
   addHead_(form, '物品');
   form.addListItem().setTitle('物品・怎麼拿到的').setRequired(true).setChoiceValues(['怪物掉落', '採集', '任務獎勵', '商店購買', '合成或鍛造', '其他']);
   form.addTextItem().setTitle('物品・來源').setHelpText('怪物名稱、NPC 或地點');
-  form.addTextItem().setTitle('物品・座標 x, z');
+  form.addTextItem().setTitle('物品・座標 x, z').setValidation(COORD_VAL());
   form.addParagraphTextItem().setTitle('物品・備註').setHelpText('例如數值、用途、合成配方、價格');
 
   // 地點
   const pPlace = form.addPageBreakItem().setTitle('地點');
   addHead_(form, '地點');
   form.addListItem().setTitle('地點・種類').setRequired(true).setChoiceValues(PLACE_KINDS);
-  form.addTextItem().setTitle('地點・座標 x, z').setRequired(true).setHelpText('小地圖上的座標，例如 4309, 3697');
+  form.addTextItem().setTitle('地點・座標 x, z').setRequired(true).setHelpText('小地圖上的座標，例如 4309, 3697').setValidation(COORD_VAL());
   addPlaceExtras_(form);
   form.addParagraphTextItem().setTitle('地點・說明');
 
@@ -432,14 +442,37 @@ function onReportSubmit(e) {
   const col = headers_(sh);
   sh.getRange(row, col[CFG.C_ID]).setValue('R' + String(row - 1).padStart(4, '0'));
   sh.getRange(row, col[CFG.C_STATUS]).setValue('待審核');
+  try { keepCoordText_(sh, row); } catch (err) { console.warn('keepCoordText_: ' + err.message); }
   if (col[CFG.C_PREVIEW]) { try { decorateRow_(sh, row); } catch (err) { console.warn('decorateRow_: ' + err.message); } }
-  // 探索地圖不用人工審核：審核員看不出 zip 裡是哪個世界，真正的檢查是 tools/jm_merge.py 和網站地圖的比對
+  // 探索地圖不用人工審核：審核員看不出 zip 裡是哪個世界。暫停自動合併期間只收件（原始壓縮檔留在私人 Drive），由站長之後處理
   if (CFG.TYPES[String(sh.getRange(row, col[CFG.Q_TYPE]).getValue()).trim()] === 'jmap') {
     sh.getRange(row, col[CFG.C_STATUS]).setValue('核准');
-    sh.getRange(row, col[CFG.C_NOTE]).setValue('自動核准：探索地圖由程式比對網站地圖檢查');
+    sh.getRange(row, col[CFG.C_NOTE]).setValue('自動收件：探索地圖目前暫停自動合併，資料保留待處理');
     publishRow_(sh, row);
   }
   syncPending_();
+}
+
+/** 座標題寫回玩家打的原文（2026-12-12 站長）：試算表收到「505,1408」會把逗號當成千位分隔、存成數字 5051408（R0019～R0025）。
+ *  只處理被轉成數字的座標格：依時間戳記（前後 5 秒）找表單裡的回答，把數字以外的字拿掉後和儲存格相同才算同一份；
+ *  找到的回答都寫一樣的原文才寫回（先把那一格設成純文字）。找不到、對不上、有兩種寫法就不動，審核頁仍會推測拆法。 */
+function keepCoordText_(sh, row) {
+  const hdr = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const cols = COORD_TITLES.map(t => [t, hdr.findIndex(h => hn_(h) === hn_(t)) + 1])
+    .filter(x => x[1] > 0 && typeof sh.getRange(row, x[1]).getValue() === 'number');
+  if (!cols.length) return;
+  const ts = sh.getRange(row, 1).getValue();
+  if (Object.prototype.toString.call(ts) !== '[object Date]') return;
+  const dig = v => String(v).replace(/[^\d-]/g, '');
+  const form = FormApp.openById(P().getProperty('FORM_ID'));
+  const ans = form.getResponses(new Date(ts.getTime() - 5000)).filter(r => Math.abs(r.getTimestamp().getTime() - ts.getTime()) <= 5000)
+    .map(r => { const o = {}; r.getItemResponses().forEach(ir => { o[hn_(ir.getItem().getTitle())] = String(ir.getResponse()); }); return o; });
+  cols.forEach(([t, c]) => {
+    const cell = sh.getRange(row, c), d = dig(cell.getValue());
+    const hit = ans.map(o => o[hn_(t)]).filter(a => a != null && dig(a) === d);
+    if (!hit.length || hit.some(a => a !== hit[0])) { console.warn('keepCoordText_：' + t + ' 找不到唯一的表單原文，維持原樣'); return; }
+    cell.setNumberFormat('@').setValue(hit[0].trim());
+  });
 }
 
 function onReviewEdit(e) {
@@ -576,21 +609,27 @@ function enableReviewQueue() {
   const editors = SpreadsheetApp.openById(P().getProperty('SHEET_ID')).getEditors().map(u => u.getEmail()).filter(e => e && e !== me);
   const col = headers_(sh);
   const shots = sh.getRange(2, col[CFG.Q_SHOT], Math.max(1, sh.getLastRow() - 1), 1).getValues().map(r => String(r[0])).join(' ');
+  // JM-RECEIPT-STOP-01 RECEIPT-M3／RS-M03：只分享站長核准的截圖資料夾（指令碼屬性 SHOT_FOLDER_ID），而且它必須真的是截圖檔案所在的資料夾。
+  // 沒設定、對不上、或是探索地圖的資料夾，一律不分享（不再往上找上一層，也不改任何既有的共用設定）。
+  const approved = String(P().getProperty('SHOT_FOLDER_ID') || '').trim();
   const roots = {};
-  (shots.match(/id=([\w-]+)/g) || []).slice(0, 20).forEach(s => {
+  if (approved) (shots.match(/id=([\w-]+)/g) || []).slice(0, 20).forEach(s => {
     try {
-      const q = DriveApp.getFileById(s.slice(3)).getParents();          // 「截圖」題目的資料夾
-      if (!q.hasNext()) return;
-      const qf = q.next(); const up = qf.getParents();                    // 上一層：整份表單的上傳資料夾
-      const root = up.hasNext() ? up.next() : qf;
-      roots[root.getId()] = root;
+      const q = DriveApp.getFileById(s.slice(3)).getParents();          // 截圖檔案的直接上層資料夾
+      while (q.hasNext()) {
+        const qf = q.next();
+        if (qf.getId() !== approved) continue;
+        if (hn_(qf.getName()).indexOf(hn_(CFG.Q_JMAP)) >= 0) continue;   // 設定錯成探索地圖的資料夾也不分享
+        roots[qf.getId()] = qf;
+      }
     } catch (e) { /* 找不到就略過 */ }
   });
   const folders = Object.keys(roots).map(k => roots[k]);
   if (editors.length) folders.forEach(f => f.addViewers(editors));
   Logger.log('每分鐘處理佇列：已啟用。');
-  Logger.log(folders.length ? '截圖資料夾「' + folders.map(f => f.getName()).join('、') + '」已分享給：' + (editors.join('、') || '（目前沒有其他編輯者）')
-                            : '還沒找到截圖資料夾（試算表裡還沒有附截圖的回報）。有回報之後再執行一次。');
+  Logger.log(!approved ? '沒有分享任何資料夾：還沒設定站長核准的截圖資料夾（指令碼屬性 SHOT_FOLDER_ID）。審核員要看截圖，請站長自己確認截圖資料夾後再設定。'
+    : folders.length ? '截圖資料夾「' + folders.map(f => f.getName()).join('、') + '」已分享給：' + (editors.join('、') || '（目前沒有其他編輯者）')
+    : '沒有分享任何資料夾：核准的截圖資料夾和試算表裡截圖檔案所在的資料夾對不上（或還沒有附截圖的回報）。');
 }
 
 /* ===================== 上線 ===================== */
@@ -617,15 +656,27 @@ function publishRow_(sh, row) {
     if ((head.needFloor && !floor) || (head.needName && !name)) throw new Error('樓層或名稱沒填好');
 
     const skip = [CFG.Q_TYPE, CFG.Q_FLOOR, CFG.Q_NAME, CFG.Q_SHOT, CFG.Q_JMAP, CFG.C_ID, CFG.C_STATUS, CFG.C_NOTE, CFG.C_RESULT, CFG.C_PREVIEW, CFG.C_SUMMARY].concat(HEAD_TITLES);
-    const zipIds = type === 'jmap' ? (get(CFG.Q_JMAP).match(/id=([\w-]+)/g) || []).map(s => s.slice(3)) : [];
+    const zipIds = type === 'jmap' ? jmapZipIds_(get(CFG.Q_JMAP)) : [];
     if (type === 'jmap' && !zipIds.length) throw new Error('探索地圖回報沒有附壓縮檔（' + CFG.Q_JMAP + '）');
+    const zipNames = type === 'jmap' ? jmapCheck_(zipIds) : [];   // 先檢查附件（數量、大小、讀得到），任何寫入 GitHub 之前
     const raw = {};
     const skipN = skip.map(hn_);
-    hdr.forEach((h, i) => { if (i === 0 || skipN.includes(hn_(h)) || !h) return; const v = String(val[i]).trim(); if (v && v !== '不確定') raw[String(h).trim()] = v; });
+    // RS-M02：探索地圖只公開白名單欄位（第 1 頁的暱稱；舊的「貢獻者名稱」題目），其他欄位不帶到網站
+    const onlyN = type === 'jmap' ? JMAP_PUBLIC_RAW.map(hn_) : null;
+    hdr.forEach((h, i) => { if (i === 0 || skipN.includes(hn_(h)) || !h || (onlyN && !onlyN.includes(hn_(h)))) return; const v = String(val[i]).trim(); if (v && v !== '不確定') raw[String(h).trim()] = v; });
 
     // 截圖：Google Drive 上的檔案 → 縮成約 1600px 的 JPEG → 存進網站的 reports 資料夾
     const ids = (get(CFG.Q_SHOT).match(/id=([\w-]+)/g) || []).map(s => s.slice(3));
     if (!ids.length && type !== 'idea' && type !== 'jmap') throw new Error('沒有截圖');
+
+    // 公開前檢查放在第一次寫入 GitHub（上傳截圖）之前：審核員名單、審核備註、回報內容、目前的 reports.js，
+    // 看得出來的個資問題都在這裡停下，不會留下已上傳的截圖。寫入 reports.js 時會用最新內容再檢查一次。
+    const rid = reviewerIds_();
+    const review = get(CFG.C_NOTE) ? publicReview_(get(CFG.C_NOTE), rid) : null;
+    const draft = { id: id, type: type, floor: floor, name: name, raw: raw, source: 'form' };
+    if (review) draft.review = review;
+    if (type === 'jmap') jmapPublicCheck_(draft, zipIds, zipNames);
+    buildReports_(readReports_().text, draft, rid);
     const imgs = [];
     ids.forEach((fid, k) => {
       const img = imageBlob_(fid);
@@ -639,11 +690,12 @@ function publishRow_(sh, row) {
       date: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'),
       img: imgs[0] || null, imgs: imgs, raw: raw, source: 'form'
     };
-    if (get(CFG.C_NOTE)) entry.review = get(CFG.C_NOTE);
+    if (review) entry.review = review;
+    if (type === 'jmap') jmapPublicCheck_(entry, zipIds, zipNames);
     const sha = upsertReport_(entry);
     if (type === 'jmap') {
-      publishJmap_(id, zipIds[0]);
-      out.setValue('已送去合併 ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') + '（GitHub 約 3～5 分鐘自動合併；結果會顯示在網站協作區的這筆回報上）');
+      // JM-RECEIPT-STOP-01：只收件。原始壓縮檔留在表單的私人 Drive（這一列的上傳題連結），不上傳到 GitHub
+      out.setValue(JMAP_RECEIVED + '，目前暫停自動合併，等待站長處理');
       return;
     }
     out.setValue('已上線 ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') + '（網站約 1～3 分鐘後更新，' + sha.slice(0, 7) + '）');
@@ -767,30 +819,54 @@ function decorateRow_(sh, row) {
 /* ===================== GitHub ===================== */
 
 /**
- * 探索地圖：把玩家上傳的 zip 放到 GitHub Release「jmap-回報編號」，GitHub Actions（.github/workflows/jm_merge.yml）
- * 會下載、檢查、合併到網站的探索地圖，然後刪掉這個 Release。重試時同一個 Release 不會重複上傳。
+ * 探索地圖的附件檢查（JM-RECEIPT-STOP-01 RECEIPT-M2，原本在 publishJmap_ 裡）：一筆回報只收一個壓縮檔；
+ * 壓縮檔要讀得到，大小用 Drive 的檔案資訊（不要 blob.getBytes()：2026-11-07 R0007 記憶體不足），不超過 CFG.JMAP_MAX_MB。
+ * 只讀 metadata，不讀內容、不上傳。有問題就丟出錯誤：這一列不算收件完成，修好後可以照舊用 retryApproved 重試。
+ */
+function jmapCheck_(zipIds) {
+  if (zipIds.length !== 1) throw new Error('探索地圖回報附了 ' + zipIds.length + ' 個壓縮檔，一筆只收一個（先保留，請站長處理）');
+  const f = DriveApp.getFileById(zipIds[0]);
+  const mb = f.getSize() / 1048576;
+  if (mb > CFG.JMAP_MAX_MB) throw new Error('壓縮檔 ' + mb.toFixed(1) + ' MB，超過 ' + CFG.JMAP_MAX_MB + ' MB。請用網站的「打包探索地圖」產生壓縮檔（會自動分成 40 MB 以內的幾份）');
+  return [String(f.getName() || '')];   // 檔名只用來做公開前檢查（jmapPublicCheck_），不寫到任何地方
+}
+
+/**
+ * RS-M01：探索地圖上傳題的內容要整格都認得。Google 表單的檔案上傳題寫進試算表的格式是
+ * 「https://drive.google.com/open?id=檔案ID」，多個檔案用「, 」隔開。只要有一段不是這個格式（別的連結格式、多餘的文字），
+ * 就整筆停下記為錯誤（不算收件完成），附件都留在 Drive 由站長處理。錯誤訊息不包含格子的內容。
+ */
+function jmapZipIds_(cell) {
+  const v = String(cell || '').trim();
+  if (!v) return [];
+  return v.split(/\s*,\s*/).map(part => {
+    const m = part.match(/^https:\/\/drive\.google\.com\/open\?id=([\w-]+)$/);
+    if (!m) throw new Error('探索地圖上傳題有無法辨識的內容（不是表單上傳的檔案連結），先保留，請站長處理');
+    return m[1];
+  });
+}
+
+/** RS-M02：探索地圖公開的欄位白名單（raw 只帶這些）。 */
+const JMAP_PUBLIC_RAW = [CFG.Q_NICK, JMAP_OLD_NAME];
+
+/**
+ * RS-M02：探索地圖的公開內容（要寫到 reports.js 的這一筆）不能含有這筆附件的私人識別資料：
+ * Drive 檔案 ID、檔名（含去掉副檔名的部分）、任何 Google Drive 連結。有的話整筆停下記為錯誤，不寫入 GitHub。
+ */
+function jmapPublicCheck_(entry, zipIds, zipNames) {
+  const text = JSON.stringify(entry);
+  const names = (zipNames || []).reduce((a, n) => a.concat([n, n.replace(/\.[^.]*$/, '')]), []).filter(n => n.length >= 4);
+  const bad = (zipIds || []).concat(names).some(t => t && text.indexOf(JSON.stringify(t).slice(1, -1)) >= 0)   // 用和 text 相同的 JSON 跳脫寫法比對（RS-M02-R）
+    || /drive\.google\.com|docs\.google\.com|open\?id=|\/file\/d\//i.test(text);
+  if (bad) throw new Error('探索地圖回報的公開內容含有附件的連結、ID 或檔名，不公開，先保留，請站長處理');
+}
+
+/**
+ * 已停用（JM-RECEIPT-STOP-01，2026-12）：以前會把玩家上傳的 zip 放到公開的 GitHub Release「jmap-回報編號」。
+ * 壓縮檔裡有玩家電腦上的資料夾路徑和檔案時間，不能公開，所以這個函式不再呼叫 GitHub，任何地方呼叫都會停下。
  */
 function publishJmap_(id, fileId) {
-  // 大小用 Drive 的檔案資訊，不要 blob.getBytes()：getBytes 會把整個壓縮檔轉成 JavaScript 數字陣列（幾十 MB 的檔案要好幾百 MB 記憶體），
-  // 2026-11-07 R0007 在 retryApproved 出現「記憶體不足，導致發生錯誤」。上傳時也直接傳 blob。
-  const file = DriveApp.getFileById(fileId);
-  const mb = file.getSize() / 1048576;
-  if (mb > CFG.JMAP_MAX_MB) throw new Error('壓縮檔 ' + mb.toFixed(1) + ' MB，超過 ' + CFG.JMAP_MAX_MB + ' MB。請用網站的「打包探索地圖」產生壓縮檔（會自動分成 40 MB 以內的幾份）');
-  const tag = 'jmap-' + id;
-  // 先建「草稿」：Release 一發佈 GitHub Actions 就會開始合併，所以要等壓縮檔上傳完才發佈（2026-11-02 R0002 就是發佈得太早、Actions 找不到檔案）。
-  // 草稿沒有 tag，用 /releases/tags/ 查不到，所以從清單找。
-  let rel = (gh_('GET', '/releases?per_page=100') || []).find(r => r.tag_name === tag);
-  if (rel && !rel.draft && (rel.assets || []).length) return rel;   // 之前已經送出，不重複
-  if (!rel) rel = gh_('POST', '/releases', { tag_name: tag, target_commitish: CFG.BRANCH, name: '探索地圖 ' + id, draft: true, prerelease: true,
-    body: '玩家回報 ' + id + ' 的 JourneyMap 地圖。GitHub Actions 合併完會自動刪除這個 Release。' });
-  if (!(rel.assets || []).length) {
-    const r = UrlFetchApp.fetch(String(rel.upload_url).replace(/\{.*\}$/, '') + '?name=' + encodeURIComponent(id + '.zip'), {
-      method: 'post', contentType: 'application/zip', payload: file.getBlob(), muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + P().getProperty('GITHUB_TOKEN'), Accept: 'application/vnd.github+json' } });
-    if (r.getResponseCode() >= 300) throw new Error('上傳探索地圖到 GitHub 失敗 ' + r.getResponseCode() + '：' + r.getContentText().slice(0, 150));
-  }
-  if (rel.draft !== false) rel = gh_('PATCH', '/releases/' + rel.id, { draft: false });   // 發佈 → GitHub Actions 開始合併
-  return rel;
+  throw new Error('JM-RECEIPT-STOP-01：探索地圖不再上傳到公開的 GitHub Release');
 }
 
 function gh_(method, path, body, allow404) {
@@ -810,9 +886,177 @@ function gh_(method, path, body, allow404) {
   return JSON.parse(r.getContentText() || '{}');
 }
 
+// 站長 2026-12-10「個人資料全部消除」：程式寫入 GitHub 的提交一律用 GitHub 代用信箱，
+// 不讓 GitHub 自動帶入帳號的主要信箱（私人 Gmail）。
+const COMMIT_ID = { name: 'Cheng-1001', email: '333451992+Cheng-1001@users.noreply.github.com' };
+
+/**
+ * 審核員的身分（完整信箱、@ 前面的帳號名稱，一律小寫）：
+ * 試算表的每一位編輯者、擁有者、執行這支程式的帳號，加上指令碼屬性 REVIEWER_IDS_EXTRA（站長自己填的
+ * 以前的審核員，信箱或帳號名稱，用逗號或換行分開；真的帳號不寫進程式或 GitHub）。
+ * 任何一位該讀到的人讀不到（例外或空白）就停下來、不公開；只有「沒有擁有者」（共用雲端硬碟）是合法的。
+ * 審核網頁寫進「審核備註」的開頭是「審核：帳號名稱」（review_server.js 的 apiDecide）。
+ */
+let REVIEWER_IDS_ = null;
+function reviewerIds_() {
+  if (REVIEWER_IDS_) return REVIEWER_IDS_;
+  const emails = [];
+  const need = (u, who) => {
+    let e = '';
+    try { e = u.getEmail(); } catch (err) { throw new Error('讀不到' + who + '的帳號，無法確認審核備註裡有沒有帳號；先不公開'); }
+    e = String(e || '').trim().toLowerCase();
+    if (!e) throw new Error('讀不到' + who + '的帳號（空白），無法確認審核備註裡有沒有帳號；先不公開');
+    emails.push(e);
+  };
+  const ss = SpreadsheetApp.openById(P().getProperty('SHEET_ID'));
+  let editors;
+  try { editors = ss.getEditors(); } catch (err) { throw new Error('讀不到試算表的編輯者；先不公開'); }
+  if (!editors || !editors.length) throw new Error('讀不到試算表的編輯者；先不公開');
+  editors.forEach((u, k) => need(u, '第 ' + (k + 1) + ' 位編輯者'));
+  let owner;
+  try { owner = ss.getOwner(); } catch (err) { throw new Error('讀不到試算表的擁有者；先不公開'); }
+  if (owner) need(owner, '擁有者');                     // null＝共用雲端硬碟，沒有擁有者
+  need(Session.getEffectiveUser(), '執行程式的帳號');
+  const extra = String(P().getProperty('REVIEWER_IDS_EXTRA') || '').split(/[,，\n\r]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+  const all = emails.concat(extra);
+  REVIEWER_IDS_ = {
+    emails: Array.from(new Set(all.filter(x => x.indexOf('@') > 0))),
+    locals: Array.from(new Set(all.map(x => x.split('@')[0]).filter(Boolean)))
+  };
+  return REVIEWER_IDS_;
+}
+
+const EMAIL_RE_ = /[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+/;
+/**
+ * 文字裡有沒有個資。o.emails：審核員的完整信箱；o.anyEmail：任何信箱；o.locals：審核員的帳號名稱
+ * （前後不能是英數字、點、底線、減號，避免 IICHENGII 這種名字誤判）。帳號名稱只拿來檢查審核備註，
+ * 不掃整份檔案（帳號名稱可能剛好是遊戲名稱或欄位名稱）。
+ */
+function privateHit_(text, ids, o) {
+  const t = String(text).toLowerCase();
+  if (o.anyEmail && EMAIL_RE_.test(t)) return '信箱';
+  if (o.emails && ids.emails.some(e => t.indexOf(e) >= 0)) return '審核員信箱';
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (o.locals && ids.locals.some(l => new RegExp('(^|[^a-z0-9._-])' + esc(l) + '($|[^a-z0-9._-])').test(t))) return '審核員帳號';
+  return '';
+}
+
+/**
+ * 公開到 reports.js 的審核備註（試算表裡的原文保留，不公開）：
+ * 開頭「審核：<X>」的 X 完全等於審核員帳號名稱、完整信箱或 ?（審核網頁沒登入）才換成「審核：審核員」，後面的備註原樣保留；
+ * X 是像帳號的一串英數字（例如已經不是編輯者的舊審核員）但認不得 → 停下來給人看，不公開；
+ * 其他寫法（手寫的「審核：已確認座標」、「審核：舊名：X」、「自動核准：…」）原樣公開。
+ * 換完之後只要還看得到審核員的帳號、信箱或任何信箱，就丟出錯誤、不公開（這一列顯示錯誤，改好備註後 retryApproved）。
+ */
+function publicReview_(note, ids) {
+  ids = ids || reviewerIds_();
+  let s = String(note);
+  const m = s.match(/^審核[:：][ \t]*([^｜|]*?)[ \t]*(?:([｜|])([\s\S]*))?$/);
+  if (m) {
+    const who = m[1].toLowerCase();
+    if (who === '?' || ids.locals.indexOf(who) >= 0 || ids.emails.indexOf(who) >= 0) s = '審核：審核員' + (m[2] ? m[2] + m[3] : '');
+    else if (/^[a-z0-9._%+-]+$/.test(who)) throw new Error('審核備註開頭「審核：' + m[1].replace(/[^.]/g, '＊').slice(0, 3) + '…」像帳號但不在審核員名單，不能公開；請站長確認（以前的審核員加進 REVIEWER_IDS_EXTRA，或改寫備註）後執行 retryApproved');
+  }
+  const hit = privateHit_(s, ids, { anyEmail: true, emails: true, locals: true });
+  if (hit) throw new Error('審核備註裡有' + hit + '，不能公開到網站；請改寫「審核備註」後執行 retryApproved');
+  return s;
+}
+
+/**
+ * 這一筆回報除了頂層的審核備註（已經由 publicReview_ 處理）以外的文字（玩家填的內容、欄位名）不能有信箱。
+ * 舊的回報不在這裡檢查：舊回報其他欄位裡的一般信箱不擋整份寫入（站長 2026-12-11 前盤點為 0 筆，
+ * 新的回報都會在這裡擋下，所以不會再增加）；審核員的完整信箱不論在哪裡都由 buildReports_ 擋下。
+ */
+function entryCheck_(entry, ids) {
+  const walk = v => {
+    if (v == null) return;
+    if (typeof v === 'object') { Object.keys(v).forEach(x => { walk(x); walk(v[x]); }); return; }
+    if (privateHit_(v, ids, { anyEmail: true, emails: true })) throw new Error('回報內容裡有信箱，不能公開到網站；請站長確認後改寫或退回');
+  };
+  Object.keys(entry).forEach(k => { if (k !== 'review') { walk(k); walk(entry[k]); } });
+}
+
+/**
+ * 由目前的 reports.js 文字組出新的內容（加入或取代 entry），並做公開前的全部檢查：
+ * 每一筆（含舊的）審核備註都過 publicReview_；這一筆的內容不能有信箱；整份檔案不能有審核員的完整信箱。
+ */
+function buildReports_(text, entry, ids) {
+  const m = text.match(/^([\s\S]*?window\.SAO_REPORTS\s*=\s*)(\[[\s\S]*\])\s*;?\s*$/);
+  if (!m) throw new Error(CFG.REPORTS_FILE + ' 的格式不對，無法自動加入');
+  const list = JSON.parse(m[2]);
+  entryCheck_(entry, ids);
+  const i = list.findIndex(x => x.id === entry.id);
+  if (i >= 0) list[i] = entry; else list.push(entry);
+  list.forEach(x => { if (x && x.review) x.review = publicReview_(x.review, ids); });
+  const next = m[1] + JSON.stringify(list, null, 1) + ';\n';
+  if (privateHit_(next, ids, { emails: true })) throw new Error(CFG.REPORTS_FILE + ' 裡有審核員的信箱，先不寫入；請通知站長檢查');
+  return next;
+}
+
+function readReports_() {
+  const cur = gh_('GET', '/contents/' + CFG.REPORTS_FILE + '?ref=' + CFG.BRANCH);
+  return { sha: cur.sha, text: Utilities.newBlob(Utilities.base64Decode(cur.content.replace(/\n/g, ''))).getDataAsString('UTF-8') };
+}
+
+/**
+ * 切換新版程式後恢復自動處理（站長在編輯器執行；表單「接受回應」要先保持關閉）：
+ * 1. 記下 T0（UTC 時間、main 的提交 SHA）寫進執行記錄，之後的驗收從這裡起算；
+ * 2. 確認讀得到所有審核員帳號、目前的 reports.js 通過公開前檢查（不寫入）；
+ * 3. 補建三個觸發器（送出表單、改狀態、每分鐘處理佇列），已經有的不重建；
+ *    任何一個建立失敗，就把這次建立的全部刪掉（不動原本就有的觸發器），刪不掉的列出來；
+ * 4. 讀回實際的觸發器，三個都要剛好一個，事件類型、對象（這份試算表／時間）都對，否則同樣刪掉這次建立的。
+ * 不改表單、試算表或其他設定。
+ */
+function resumeTriggers() {
+  const sheetId = P().getProperty('SHEET_ID');
+  const head = gh_('GET', '/commits/' + CFG.BRANCH);
+  Logger.log('T0 ' + new Date().toISOString() + ' main ' + head.sha);
+  const ids = reviewerIds_();
+  buildReports_(readReports_().text, { id: '__check__' }, ids);
+  const ss = SpreadsheetApp.openById(sheetId);
+  const E = ScriptApp.EventType;
+  const want = [
+    { fn: 'onReportSubmit', ev: E.ON_FORM_SUBMIT, sheet: true, make: () => ScriptApp.newTrigger('onReportSubmit').forSpreadsheet(ss).onFormSubmit().create() },
+    { fn: 'onReviewEdit', ev: E.ON_EDIT, sheet: true, make: () => ScriptApp.newTrigger('onReviewEdit').forSpreadsheet(ss).onEdit().create() },
+    { fn: 'processQueue', ev: E.CLOCK, sheet: false, make: () => ScriptApp.newTrigger('processQueue').timeBased().everyMinutes(1).create() }
+  ];
+  const created = [];
+  const undo = why => {
+    const left = [];
+    created.forEach(t => { try { ScriptApp.deleteTrigger(t); } catch (e) { left.push(t.getHandlerFunction()); } });
+    throw new Error(why + (left.length
+      ? '；這次建立的觸發器有刪不掉的：' + left.join('、') + '。請保持表單關閉，到「觸發條件」頁面手動刪除，再把執行記錄交給 W1'
+      : '；這次建立的觸發器已全部刪除。請保持表單關閉，把執行記錄交給 W1'));
+  };
+  const before = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+  want.forEach(w => {
+    if (before.indexOf(w.fn) >= 0) return;
+    let t;
+    try { t = w.make(); } catch (e) { undo('建立觸發器 ' + w.fn + ' 失敗'); }
+    created.push(t);
+  });
+  // 讀回本身出錯（API 或 getter 丟例外）也一樣刪掉這次建立的
+  let now, bad;
+  try {
+    now = ScriptApp.getProjectTriggers();
+    bad = want.filter(w => {
+      const mine = now.filter(t => t.getHandlerFunction() === w.fn);
+      if (mine.length !== 1) return true;
+      const t = mine[0];
+      if (t.getEventType() !== w.ev) return true;
+      if (w.sheet) return t.getTriggerSource() !== ScriptApp.TriggerSource.SPREADSHEETS || t.getTriggerSourceId() !== sheetId;
+      return t.getTriggerSource() !== ScriptApp.TriggerSource.CLOCK;
+    }).map(w => w.fn);
+  } catch (e) { undo('讀回觸發器時發生錯誤'); }
+  if (bad.length) undo('讀回的觸發器不對：' + bad.join('、'));
+  let list = '';
+  try { list = now.map(t => t.getHandlerFunction()).join('、'); } catch (e) { undo('讀回觸發器時發生錯誤'); }
+  Logger.log('T1 ' + new Date().toISOString() + ' 公開前檢查通過（審核員 ' + ids.emails.length + ' 個信箱）；觸發器：' + list + '。現在可以打開表單「接受回應」。');
+}
+
 function putFile_(path, base64, message) {
   const cur = gh_('GET', '/contents/' + encodeURI(path) + '?ref=' + CFG.BRANCH, null, true);
-  const body = { message: message, content: base64, branch: CFG.BRANCH };
+  const body = { message: message, content: base64, branch: CFG.BRANCH, author: COMMIT_ID, committer: COMMIT_ID };
   if (cur && cur.sha) body.sha = cur.sha;
   return gh_('PUT', '/contents/' + encodeURI(path), body);
 }
@@ -820,17 +1064,13 @@ function putFile_(path, base64, message) {
 /** 讀 reports.js、加入或取代同編號的回報、寫回。遇到同時寫入的衝突會重試。 */
 function upsertReport_(entry) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const cur = gh_('GET', '/contents/' + CFG.REPORTS_FILE + '?ref=' + CFG.BRANCH);
-    const text = Utilities.newBlob(Utilities.base64Decode(cur.content.replace(/\n/g, ''))).getDataAsString('UTF-8');
-    const m = text.match(/^([\s\S]*?window\.SAO_REPORTS\s*=\s*)(\[[\s\S]*\])\s*;?\s*$/);
-    if (!m) throw new Error(CFG.REPORTS_FILE + ' 的格式不對，無法自動加入');
-    const list = JSON.parse(m[2]);
-    const i = list.findIndex(x => x.id === entry.id);
-    if (i >= 0) list[i] = entry; else list.push(entry);
-    const next = m[1] + JSON.stringify(list, null, 1) + ';\n';
+    const cur = readReports_();
+    // 每次都用最新的 reports.js 重新做公開前檢查（衝突重試時也一樣）
+    const next = buildReports_(cur.text, entry, reviewerIds_());
     try {
       const res = gh_('PUT', '/contents/' + CFG.REPORTS_FILE, {
         message: '收錄回報 ' + entry.id + '：' + entry.name, branch: CFG.BRANCH, sha: cur.sha,
+        author: COMMIT_ID, committer: COMMIT_ID,
         content: Utilities.base64Encode(next, Utilities.Charset.UTF_8)
       });
       return res.commit.sha;

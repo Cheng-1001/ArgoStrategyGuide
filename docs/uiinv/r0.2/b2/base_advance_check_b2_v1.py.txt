@@ -1,0 +1,129 @@
+# W2-A 第二批規格 v1 §6.1：由 base_advance_check_v6.py 修改，只改核准清單和錨點那一段（Git 輸出的取得、驗證、分類一字不改）。
+#   第二批：核准清單是完整清單 142 筆（前 49 筆＝第一批）；新基準上第一批 49 個宣告（錨點＋插入）各要剛好 1 個、
+#   data-ui 總共剛好 49 個；第二批 93 個錨點各要剛好 1 個。不符都要審查（回傳 1）。
+# 以下是 v6 原本的說明：
+# W2-A 規格 v6 §6.1（GPT 複審 M09、M09-1、M09-2、M09-2a、M09-2b）：main 從審定基準前進時，保守判定要不要送 GPT 審查
+# 原則：只有「白名單」裡、而且是一般檔案（模式 100644）的新增／修改／刪除，才可以直接重新鎖定；
+#       其他任何改動（包括 src/index.html 的任何一行）都要審查。位置和字詞比對只當「定位提示」。
+# v5 修正：
+#   M09-1 用 `git diff --raw -z --no-renames` 取得每個路徑的狀態和新舊模式：不合併重新命名，
+#         搬移會拆成「刪除來源」＋「新增目的」，兩個路徑各自分類；狀態不是 A／M／D（例如 T 類型變更、
+#         U、X）、或白名單路徑不是一般檔案（符號連結、子模組、可執行檔）一律要審查。
+#   M09-2 參數、核准清單格式、Git 指令、Git 輸出解析、程式錯誤，一律回傳 2（整個流程包在例外處理裡）。
+# v6 修正（Git raw 輸出驗證，不符一律回傳 2）：
+#   M09-2a 非空的輸出必須以 NUL 結尾（-z 格式），每筆紀錄必須是「標頭 NUL 路徑 NUL」。
+#   M09-2b 用 --no-abbrev 取得完整物件編號；逐筆檢查狀態和新舊模式、新舊物件編號是否一致：
+#          A＝舊模式 000000、舊編號全 0、新的都不是；D＝反過來；M、T＝新舊模式和編號都不是 0；
+#          模式只能是 100644／100755／120000／160000（或該是 0 的地方 000000）；新舊編號長度相同（40 或 64）；
+#          A／M／D／T 不能帶分數；--no-renames 下不該出現 R／C，出現就停止；U／X 照 v5 歸 D 類送審。
+# 用法：python3 -I base_advance_check_b2_v1.py <repo> <審定 BASE_SHA> <新 BASE_SHA> <第二批核准版完整清單.json>
+# 回傳 0＝只有白名單檔案改動，可以記錄後重新鎖定；1＝要送 GPT 審查；2＝停止、不重新鎖定
+import subprocess,sys,json,re,fnmatch,hashlib
+
+class Stop(Exception): pass
+def stop(msg): raise Stop(msg)
+
+ALLOW=['docs/*','*.md','changelog.js','reports/*.jpg']
+DENY_IN_ALLOW=['docs/uiinv/*','CLAUDE.md']
+GATE=['src/build.py','tools/check_refs*','registry/*','tests/*','.github/*','index.html']
+KEY_RE=re.compile(r'^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*){1,4}(@f[0-9]+)?$')
+EXPECT_N=142; B1_N=49
+SHA_RE=re.compile(r'^[0-9a-f]{40}$')
+RAW_RE=re.compile(r'^:([0-7]{6}) ([0-7]{6}) ([0-9a-f]+) ([0-9a-f]+) ([A-Z])([0-9]*)$')
+MODES={'100644','100755','120000','160000'}
+Z='000000'
+def check_raw(om,nm,osha,nsha,st,score):
+    if len(osha)!=len(nsha) or len(osha) not in (40,64): stop('Git 差異輸出的物件編號長度不對：%d／%d'%(len(osha),len(nsha)))
+    o0=set(osha)=={'0'}; n0=set(nsha)=={'0'}
+    if st in 'RC': stop('加了 --no-renames 卻出現狀態 %s'%st)
+    if st in 'UX': return   # 交給分類，歸 D 類送審
+    if st not in 'AMDT': stop('Git 差異輸出的狀態未知：%s'%st)
+    if score: stop('狀態 %s 不該帶分數：%s'%(st,score))
+    want={'A':(True,False),'D':(False,True),'M':(False,False),'T':(False,False)}[st]
+    if (om==Z,nm==Z)!=want or (o0,n0)!=want: stop('狀態 %s 和新舊模式／編號不一致：%s %s %s %s'%(st,om,nm,osha[:12],nsha[:12]))
+    for x in (om,nm):
+        if x!=Z and x not in MODES: stop('Git 差異輸出的檔案模式不對：%s'%x)
+
+def load_manifest(path):
+    raw=open(path,'rb').read()
+    M=json.loads(raw.decode('utf-8'))
+    if not isinstance(M,list): stop('核准清單不是陣列')
+    if len(M)!=EXPECT_N: stop('核准清單應有 %d 筆，實際 %d 筆'%(EXPECT_N,len(M)))
+    keys=set()
+    for i,m in enumerate(M):
+        if not isinstance(m,dict): stop('核准清單第 %d 筆不是物件'%(i+1))
+        for f in ('key','anchor','insert'):
+            if not isinstance(m.get(f),str) or not m[f]: stop('核准清單第 %d 筆缺少欄位 %s 或不是非空字串'%(i+1,f))
+        if not KEY_RE.match(m['key']): stop('核准清單第 %d 筆的 key 格式不符：%s'%(i+1,m['key']))
+        if m['key'] in keys: stop('核准清單的 key 重複：%s'%m['key'])
+        keys.add(m['key'])
+    return M,hashlib.sha256(raw).hexdigest()
+
+def main(argv):
+    if len(argv)!=4: stop('參數要 4 個：<repo> <審定 BASE_SHA> <新 BASE_SHA> <第二批核准版完整清單.json>')
+    R,OLD,NEW,MF=argv
+    M,msha=load_manifest(MF)
+    def git(*a,ok=(0,)):
+        r=subprocess.run(['git','-C',R]+list(a),capture_output=True)
+        if r.returncode not in ok: stop('git %s 失敗（%d）：%s'%(' '.join(a),r.returncode,r.stderr.decode('utf-8','replace').strip()[:200]))
+        return r
+    def full(s):
+        o=git('rev-parse','--verify','--quiet',s+'^{commit}').stdout.decode().strip()
+        if not SHA_RE.match(o): stop('Git 回傳的 commit 編號格式不對：%r'%o)
+        return o
+    OLD,NEW=full(OLD),full(NEW)
+    if git('merge-base','--is-ancestor',OLD,NEW,ok=(0,1)).returncode!=0:
+        stop('新基準不是從審定基準往前走的（不是祖先關係），不能用這個流程')
+    out=git('diff','--raw','-z','--no-abbrev','--no-renames','--no-ext-diff','--no-textconv',OLD,NEW).stdout
+    if out and not out.endswith(b'\0'): stop('Git 差異輸出沒有以 NUL 結尾（輸出不完整）')
+    parts=out.split(b'\0')[:-1] if out else []
+    if len(parts)%2: stop('Git 差異輸出的格式不對（欄位數是奇數）')
+    rows=[]
+    for i in range(0,len(parts),2):
+        h=parts[i].decode('ascii','strict'); m=RAW_RE.match(h)
+        if not m: stop('Git 差異輸出的格式不對：%r'%h[:80])
+        p=parts[i+1].decode('utf-8','strict')
+        if not p or p.startswith('/') or '\0' in p: stop('Git 差異輸出的路徑不對：%r'%p)
+        check_raw(m.group(1),m.group(2),m.group(3),m.group(4),m.group(5),m.group(6))
+        rows.append((m.group(5),m.group(1),m.group(2),p))
+    if NEW!=OLD and not rows and git('diff','--quiet',OLD,NEW,ok=(0,1)).returncode!=0:
+        stop('Git 說有差異，但差異清單是空的')
+    def cls(st,om,nm,f):
+        if st not in 'AMD': return 'D 狀態不是新增／修改／刪除（例如類型變更 T、未合併 U、未知 X）：要審查'
+        if f=='src/index.html': return 'A 網站程式：GPT 只審新舊基準的差異'
+        if any(fnmatch.fnmatch(f,p) for p in GATE): return 'B Gate、測試、建置或引用檢查的依賴：GPT 審查受影響的部分'
+        allowed=any(fnmatch.fnmatch(f,p) for p in ALLOW) and not any(fnmatch.fnmatch(f,p) for p in DENY_IN_ALLOW)
+        if not allowed: return 'C 不在白名單、無法確認是否影響（例如資料檔、圖片、其他工具）：視為要審查'
+        modes={'A':[nm],'D':[om],'M':[om,nm]}[st]
+        if any(x!='100644' for x in modes): return 'E 白名單路徑但不是一般檔案（符號連結、子模組、可執行檔）或模式改變：要審查'
+        return None
+    need={}
+    for st,om,nm,f in rows:
+        c=cls(st,om,nm,f)
+        if c: need.setdefault(c,[]).append('%s %s→%s  %s'%(st,om,nm,f))
+    new=git('show',NEW+':src/index.html').stdout.decode('utf-8','strict')
+    bad=[m['key']+'（第一批宣告不是剛好 1 個）' for m in M[:B1_N] if new.count(m['anchor']+m['insert'])!=1]
+    bad+=[m['key']+'（第二批錨點不是剛好 1 個）' for m in M[B1_N:] if new.count(m['anchor'])!=1]
+    bad+=[m['key']+'（第二批的 data-ui 已經在新基準上）' for m in M[B1_N:] if m['insert'] in new]
+    if new.count('data-ui')!=B1_N: bad.append('新基準的 data-ui 是 %d 個，不是第一批的 %d 個'%(new.count('data-ui'),B1_N))
+    print('審定基準 %s → 新基準 %s；核准清單 sha256 %s'%(OLD,NEW,msha))
+    print('改動路徑 %d 個（不合併重新命名）；白名單內 %d 個'%(len(rows),len(rows)-sum(len(v) for v in need.values())))
+    for c in sorted(need):
+        print(c)
+        for x in need[c]: print('  '+x)
+    for x in bad: print('錨點不唯一或新基準異常（要審查）：',x)
+    if any(f=='src/index.html' for _,_,_,f in rows):
+        body=git('diff','-U0',OLD,NEW,'--','src/index.html').stdout.decode('utf-8','replace')
+        TOK=['data-ui','gvbox','gvback','imgzoom','updBar','jmPack','rBuilt','buildFormReport','renderReport','syncVTabs','codexTabs','data-d6','VIEWS','dataset.ui']+[m['anchor'] for m in M]
+        hint=['第 %s 行起 %s 行'%(h.group(1),h.group(2) or '1') for h in re.finditer(r'^@@ -(\d+)(?:,(\d+))? ',body,re.M)]
+        t=sorted({x for x in TOK for l in body.split('\n') if l[:1] in '+-' and not l.startswith(('+++','---')) and x in l})
+        print('定位提示（不是判定依據）：src/index.html 改動 %d 處：%s%s'%(len(hint),'、'.join(hint[:12]),'；含字詞 '+'、'.join(t) if t else '；沒有命中字詞（仍然要審查）'))
+    r=1 if (need or bad) else 0
+    print('結論：'+('要送 GPT 審查上面列出的部分，通過後才鎖定新基準' if r else '只有白名單檔案改動，記錄這份輸出、經站長確認後重新鎖定基準'))
+    return r
+
+if __name__=='__main__':
+    try: rc=main(sys.argv[1:])
+    except Stop as e: print('STOP：'+str(e)); rc=2
+    except BaseException as e: print('STOP：程式錯誤 %s: %s'%(type(e).__name__,str(e)[:200])); rc=2
+    sys.exit(rc)
