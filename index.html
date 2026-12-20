@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="sao-build" content="2c1dff45b6">
+<meta name="sao-build" content="526cac484b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="阿爾戈的攻略本：SAO Minecraft 艾恩葛朗特（Aincrad）攻略，地圖、怪物、裝備、配方、任務、地下城、職業技能、世界王。">
 <meta property="og:type" content="website">
@@ -2753,14 +2753,14 @@ const FORM_PLAIN=FORM_PREFILL.replace(/\?.*$/,"");   // suggestions have no floo
 let rSub="data";
 const GH_ISSUES="https://github.com/Cheng-1001/ArgoStrategyGuide/issues";
 function collabHead(){return`<div class="rhead"><h2>協作區</h2><span class="count">大家一起維護攻略：補資料、回報問題、提建議</span></div>
-  <nav class="subtabs csub" aria-label="協作區"><a href="#report" data-sub="data">📝 攻略資料維護</a><a href="#feedback" data-sub="feedback">💬 問題回報及建議</a></nav>`}
-function feedbackHTML(){return`<div class="rgrid" id="rFeed"><div class="rcol">
+  <nav class="subtabs csub" aria-label="協作區"><a href="#report" data-sub="data" data-ui="report.subtabs.data">📝 攻略資料維護</a><a href="#feedback" data-sub="feedback" data-ui="report.subtabs.feedback">💬 問題回報及建議</a></nav>`}
+function feedbackHTML(){return`<div class="rgrid" id="rFeed" data-ui="report.feedback.panel.body"><div class="rcol">
   <article class="bcard"><h4 class="sec">回報網站問題、提出建議</h4>
     <p style="margin:0 0 6px">這裡收的是和網站本身有關的事：</p>
     <ul class="uses" style="margin-top:0"><li><b>網站問題</b>：顯示錯誤、按鈕或連結沒反應、手機版跑版、搜尋找不到、地圖點位明顯不對。</li>
       <li><b>功能建議</b>：想要的新功能、版面或操作上的改善。</li><li><b>其他意見</b>：任何想讓攻略更好用的想法。</li></ul>
     <div class="note">有遊戲截圖的資料（怪物、物品、配方、任務、技能、地點、探索地圖）請到「📝 攻略資料維護」用表單回報，審核後會自動更新到網站，比較快。</div>
-    ${COLLAB_PAUSE?`<div class="note warn pausenote">${PAUSE_MSG}網站問題仍可用 GitHub 回報。</div>`:""}<div class="fbbtns"><a class="repbtn" id="ideaGo" target="_blank" rel="noopener">💡 提出建議 ↗</a><a class="repbtn ghost" href="${GH_ISSUES}/new?template=5-bug.yml" target="_blank" rel="noopener">🐞 回報網站問題 ↗</a></div>
+    ${COLLAB_PAUSE?`<div class="note warn pausenote">${PAUSE_MSG}網站問題仍可用 GitHub 回報。</div>`:""}<div class="fbbtns"><a class="repbtn" id="ideaGo" data-ui="report.feedback.idea-button" target="_blank" rel="noopener">💡 提出建議 ↗</a><a class="repbtn ghost" href="${GH_ISSUES}/new?template=5-bug.yml" data-ui="report.feedback.bug-button" target="_blank" rel="noopener">🐞 回報網站問題 ↗</a></div>
     <h4 class="sec">提出建議（用 Google 帳號）</h4>
     <ol class="steps"><li>按「💡 提出建議」，用 Google 帳號登入（你的帳號不會公開）。</li>
       <li>「名稱」填一句話的標題，「回報種類」選 <b>建議</b>，下一頁寫建議內容，按「提交」。不用截圖。</li>
@@ -2770,9 +2770,9 @@ function feedbackHTML(){return`<div class="rgrid" id="rFeed"><div class="rcol">
       <li>寫出在哪一頁、做了什麼、看到什麼，可以貼截圖。送出後所有人都看得到，請不要寫個人資料。處理後會在那一頁回覆並關閉。</li></ol>
     <div class="muted" style="font-size:12.5px">有 GitHub 帳號的話，建議也可以<a href="${GH_ISSUES}/new?template=6-idea.yml" target="_blank" rel="noopener">在 GitHub 提出</a>。</div>
   </article></div><div class="rcol">
-  <article class="bcard qlist" id="ideaQ" hidden></article>
-  <article class="bcard"><h4 class="sec">玩家建議 <span class="c" id="ideaC"></span></h4><div id="ideaL"></div></article>
-  <article class="bcard"><h4 class="sec">處理中的問題與建議（GitHub） <span class="c" id="fbC"></span></h4><div id="fbL" class="muted">讀取中…</div>
+  <article class="bcard qlist" id="ideaQ" data-ui="report.feedback.idea-queue" hidden></article>
+  <article class="bcard"><h4 class="sec">玩家建議 <span class="c" id="ideaC"></span></h4><div id="ideaL" data-ui="report.feedback.ideas"></div></article>
+  <article class="bcard"><h4 class="sec">處理中的問題與建議（GitHub） <span class="c" id="fbC"></span></h4><div id="fbL" data-ui="report.feedback.github-list" class="muted">讀取中…</div>
     <a class="linkbtn" href="${GH_ISSUES}?q=is%3Aissue+%5B%E5%95%8F%E9%A1%8C%5D+OR+%5B%E5%BB%BA%E8%AD%B0%5D" target="_blank" rel="noopener">看全部（含已處理）↗</a></article></div></div>`}
 // 處理中的回報：pending.js 由 Google Apps Script 寫入（只有編號、種類、樓層、送出時間、狀態）。不用瀏覽器快取，每分鐘最多重讀一次
 let queueCache=null,queueAt=0;
@@ -3916,11 +3916,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(!ok){const c=b.previousElementSibling;c.textContent=b.dataset.cp;c.classList.add("full");const r=document.createRange();r.selectNodeContents(c);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
   b.textContent=ok?"已複製":"請按 Ctrl+C";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent="複製",ok?2000:4000)});
 function buildFormReport(){
-  $("rWrap").innerHTML=collabHead()+`<div id="rFeedW" hidden>${feedbackHTML()}</div>
-  <div id="rData">
+  $("rWrap").innerHTML=collabHead()+`<div id="rFeedW" data-ui="report.feedback.panel" hidden>${feedbackHTML()}</div>
+  <div id="rData" data-ui="report.data.panel">
   <div class="cgrid3"><div class="rcol rc-form">
   <article class="bcard rform">
-    <a class="repbtn big" id="formGo" target="_blank" rel="noopener">填寫回報表單 ↗</a>${COLLAB_PAUSE?`<div class="note warn pausenote">${PAUSE_MSG}</div>`:""}
+    <a class="repbtn big" id="formGo" data-ui="report.form.go-button" target="_blank" rel="noopener">填寫回報表單 ↗</a>${COLLAB_PAUSE?`<div class="note warn pausenote">${PAUSE_MSG}</div>`:""}
     <ol class="steps big">
       <li><b>先準備截圖</b>：用遊戲內建的截圖，在遊戲裡按 <kbd>F2</kbd> 就好。怪物要拍到名字上方的等級和小地圖座標；或打開圖鑑（Codex）截整頁。
         <details class="rhow"><summary>怎麼用 F2 截圖、檔案在哪裡</summary><ul>
@@ -3947,7 +3947,7 @@ function buildFormReport(){
   </div><div class="rcol rc-jm pconly">
   <article class="bcard pconly" id="jmPack" data-ui="report.jmpack.card"><h4 class="sec">🗺️ 打包探索地圖（JourneyMap）</h4>
     <p class="jmlead">把你的 JourneyMap 地圖打包成壓縮檔，上傳後會合併進網站的「探索地圖」。<b>檔案只在你的瀏覽器裡處理</b>，你自己上傳到表單之前不會送到任何地方。</p>
-    <details class="jmhow" id="jmHow" open><summary>怎麼用（4 步）</summary>
+    <details class="jmhow" id="jmHow" data-ui="report.jmpack.howto" open><summary>怎麼用（4 步）</summary>
     <ol class="steps">
       <li><b>選資料夾</b>：按下面的按鈕，在選擇視窗上方的路徑列貼上 ${cpPath(JM_DATA_PATH)} 按 Enter，點一下 <b>mp</b> 資料夾，再按「上傳」（或「選擇資料夾」）。瀏覽器問「要將 N 個檔案上傳到這個網站嗎？」也按「上傳」，這只是讓網頁讀取。</li>
       <li><b>選打包方式</b>：「更新打包」只打包網站還沒有的地方（每張都比對，比較久）；「全地圖打包」第 1 層的地圖全部打包、不用挑（比較快）。工具自動找出第 1 層的地圖和地下城，不用自己挑資料夾。</li>
@@ -3955,14 +3955,14 @@ function buildFormReport(){
       <li><b>上傳</b>：按「下載壓縮檔」（或「全地圖打包」），再按左邊的「填寫回報表單」，回報種類選 <b>探索地圖</b>、上傳壓縮檔後送出。不用截圖，送出後網站會先保留，目前暫停自動合併，等修正和驗證完成後再處理，結果顯示在右邊的「已收錄」。</li></ol>
     <div class="jmscope"><span><b>會收</b>：第 1 層的地面、室內・洞穴（洞穴、地下室、建築內）和地下城（Geldorack Dungeon、Labyrinth of the Fallen、Sanctuary of Xal'Zirith、Kobold Tower）；第 2、3 層的地面；網站還沒有地圖的新樓層的地面（勾選後一起上傳，網站自動判斷是第幾層）</span><span><b>不收</b>：第 2 層以後的室內・洞穴和地下城（之後再加）、破碎的地下世界、限時活動的場地</span></div>
     </details>
-    <div class="jmtools"><label class="repbtn" for="jmDir" id="jmPick">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmDir" webkitdirectory multiple hidden><span id="jmDl"></span></div>
-    <div class="muted jmdlnote" id="jmDlNote">要在電腦上用 Chrome 或 Edge 開本站。</div>
-    <div id="jmOut" class="jmout" aria-live="polite"></div>
+    <div class="jmtools"><label class="repbtn" for="jmDir" id="jmPick" data-ui="report.jmpack.folder-picker">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmDir" data-ui="report.jmpack.folder-picker.input" webkitdirectory multiple hidden><span id="jmDl" data-ui="report.jmpack.download"></span></div>
+    <div class="muted jmdlnote" id="jmDlNote" data-ui="report.jmpack.note">要在電腦上用 Chrome 或 Edge 開本站。</div>
+    <div id="jmOut" data-ui="report.jmpack.output" class="jmout" aria-live="polite"></div>
   </article>
   </div><div class="rcol rc-q">
-  <article class="bcard" id="qCard"><h4 class="sec">處理中的回報 <span class="c" id="qC"></span></h4><div id="qL" class="muted">讀取中…</div>
+  <article class="bcard" id="qCard" data-ui="report.queue.list"><h4 class="sec">處理中的回報 <span class="c" id="qC"></span></h4><div id="qL" data-ui="report.queue.list.items" class="muted">讀取中…</div>
     <div class="muted" style="font-size:12.5px">為了不公開還沒審核的內容，這裡只列回報編號、種類、樓層和送出時間，請用送出時間找你的回報。核准後名稱和內容會出現在下面的「已收錄」；退回的回報保留 14 天。</div></article>
-  <article class="bcard"><h4 class="sec">已收錄 <span class="c" id="doneC"></span></h4><div id="doneL"></div></article></div></div></div>`;
+  <article class="bcard"><h4 class="sec">已收錄 <span class="c" id="doneC"></span></h4><div id="doneL" data-ui="report.done.list"></div></article></div></div></div>`;
   if(COLLAB_PAUSE){$("jmDir").disabled=true;pauseBtn($("jmPick"));$("jmPick").removeAttribute("for");$("jmDl").innerHTML=`<button class="repbtn" disabled>⬇ 下載壓縮檔</button>`;$("jmDlNote").textContent="暫停中，見上方說明。";$("jmPick").closest(".jmtools").insertAdjacentHTML("beforebegin",`<div class="note warn pausenote">${PAUSE_MSG}</div>`)}
   $("jmDir").onchange=e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)jmChoose(fs)};
   rBuilt=true}
@@ -3981,7 +3981,7 @@ function JF_STEPS(){return[
   jfStep(1,"完全關閉遊戲",{btns:`<button type="button" class="jfself" data-jfself="1">遊戲已關閉</button>`,
     acts:["關掉遊戲視窗","關掉啟動器"],done:"完成後按「遊戲已關閉」，自己勾選。",
     why:["JourneyMap 退出時，會用記憶體裡的地圖蓋回檔案。遊戲開著時放進去的檔案會被蓋掉。"]}),
-  jfStep(2,"選資料夾",{btns:`<label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" webkitdirectory multiple hidden>`,
+  jfStep(2,"選資料夾",{btns:`<label class="repbtn" for="jmFixDir">📂 選擇 JourneyMap 的 mp 資料夾</label><input type="file" id="jmFixDir" data-ui="jmfix.tool.dir" webkitdirectory multiple hidden>`,
     acts:["按「📂 選擇 JourneyMap 的 mp 資料夾」",`在路徑列貼上 ${cpPath(JM_DATA_PATH)}`,"按 Enter，點一下 <b>mp</b>","按「上傳」"],
     done:"分析成功完成時，網站會自動確認。",
     why:["「上傳」只是讓網頁讀取，檔案不會離開你的電腦。","這是官方啟動器的預設位置；遊戲裝在別的地方的話，找遊戲資料夾裡的 <code>journeymap\\data\\mp</code>。","要在電腦上用 Chrome 或 Edge 開本站。"]}),
@@ -3991,10 +3991,10 @@ function JF_STEPS(){return[
       "打開剛建立的資料夾，貼上（裡面會是一個 <b>mp</b>）","等複製完成，確認沒有出現錯誤","對兩個 <b>mp</b> 各按右鍵「內容」，確認「包含」的檔案數和「大小」都一樣"],
     done:"完成後按「我已完成備份」，自己勾選。",
     why:["這份備份是唯一能還原的方法。","這個名稱已經有的話，換成現在的時間；不要放進已經有的資料夾，以前的備份不要刪、也不要覆蓋。","<code>data</code> 裡的 <b>mp</b> 要留在原位。","檔案數和大小一樣只是基本檢查，不等於逐檔比對。"]}),
-  jfStep(4,"下載修復檔",{btns:`<span id="jmFixDl"></span>`,pre:"分析結果和下載按鈕都顯示在這一步的卡片裡。",
+  jfStep(4,"下載修復檔",{btns:`<span id="jmFixDl" data-ui="jmfix.tool.download"></span>`,pre:"分析結果和下載按鈕都顯示在這一步的卡片裡。",
     acts:["看分析結果，標「補 N 張」的樓層才會修","按「下載修復檔」；分成好幾包時，每一包都要下載","在瀏覽器的下載清單確認全部下載完成"],
     done:"網站只知道檔案已交給瀏覽器，不能確認已經存好。修復檔分成好幾批時，這裡只顯示目前這一批。",
-    after:`<div class="muted jmdlnote" id="jmFixNote">要在電腦上用 Chrome 或 Edge 開本站。</div><div id="jmFixOut" class="jmout" aria-live="polite"></div>`}),
+    after:`<div class="muted jmdlnote" id="jmFixNote" data-ui="jmfix.tool.note">要在電腦上用 Chrome 或 Edge 開本站。</div><div id="jmFixOut" data-ui="jmfix.tool.out" class="jmout" aria-live="polite"></div>`}),
   jfStep(5,"放進 mp",{btns:`<label class="repbtn jfre" for="jmFixDir">再選一次 mp 檢查</label>`,
     warn:"放入前不要開遊戲；分析後進過遊戲或 mp 有變動，就關閉遊戲並從第 2 步重來。<br>只貼進 <code>data\\mp</code>，不要貼到其他位置，也不要在 mp 裡再放一個 mp。",
     acts:["確認第 3 步的備份已經做好","打開壓縮檔，裡面直接就是 <code>Triggers_</code> 開頭的資料夾，全選、複製","打開 <code>data</code> 裡的 <b>mp</b>（看得到同名的 <code>Triggers_</code> 資料夾），貼上",
@@ -4002,7 +4002,7 @@ function JF_STEPS(){return[
     done:"網站檢查這一批每一包都放好才打勾；還有下一批時，會接著產生，回到第 4 步。",
     why:["修復檔會整張取代同名的 png 和路標檔。","網站沒辦法知道你電腦上後來的變動，所以不要放舊的修復檔。"]}),
   jfStep(6,"進遊戲確認",{acts:["打開這一步的「驗收清單」","到清單上的資料夾所屬的分流、列出的座標，用列出的模式看","有補路標的資料夾，另外打開路標清單確認","每確認一項就點一下那一項，打勾"],
-    done:"照驗收清單逐項自己勾選。",after:`<div class="note warn jfleft" id="jfLeft" hidden></div><div id="jmFixList"></div><div id="jfKept"></div>`,
+    done:"照驗收清單逐項自己勾選。",after:`<div class="note warn jfleft" id="jfLeft" data-ui="jmfix.left-note" hidden></div><div id="jmFixList" data-ui="jmfix.tool.list"></div><div id="jfKept" data-ui="jmfix.kept"></div>`,
     why:["清單上沒有的資料夾和格子，這次沒有收到修復檔。","下載並放入修復檔後才會生效；只重新分析不會修改遊戲裡的地圖。","不對的話，看左欄「修壞了怎麼回復？」。"]})].join("")}
 // the list the repair tool just built (jmFixListSet); it belongs to the batch the analysis is about to report
 function jfList(h){if(h)JF.last=h}
@@ -4060,8 +4060,8 @@ function jfWire(){const P=$("jmFix");
 let jfBuilt=false;
 function buildJmFix(){
   $("jfWrap").innerHTML=`<div class="note mbonly">🔧 修復分流地圖要在電腦上用 Chrome 或 Edge 開本站。</div>
-  <div class="jfpage pconly" id="jmFix">
-  <aside class="jfside" id="jfSide"><div class="jfst">開始前先了解</div>
+  <div class="jfpage pconly" id="jmFix" data-ui="jmfix.root">
+  <aside class="jfside" id="jfSide" data-ui="jmfix.layout.side"><div class="jfst">開始前先了解</div>
     <details class="jfq"><summary>它會改我的哪些東西？</summary><ul class="jfa">
       <li>只補其他分流畫過、這個資料夾還沒畫的地方：地面、夜晚、等高線、生態域，以及室內・洞穴的各層地圖。</li>
       <li>路標（waypoint）：同一層各分流的路標合併，每個分流都會有全部的路標。死亡和暫存的路標不共用。</li>
@@ -4078,7 +4078,7 @@ function buildJmFix(){
       <li>每次連到新的分流，都要再跑一次（包括伺服器之後再加開的分流）。</li>
       <li>從來沒走過的地方合併不出來。</li>
       <li>檢查的限制：每次產生修復檔，網站會在這個瀏覽器保留核對紀錄（最多 5 次作業），再選一次 mp 時用來檢查有沒有放好。這些紀錄不是備份，不能用來還原檔案。網站擋不住把過期的修復檔放進去，這種情況只能在事後檢查時顯示為「內容已變更」，只能用備份還原。</li></ul></details>
-    <details class="jfq jfwarn" id="jfRestore"><summary>修壞了怎麼回復？</summary><div class="jfa jmrestore">
+    <details class="jfq jfwarn" id="jfRestore" data-ui="jmfix.restore"><summary>修壞了怎麼回復？</summary><div class="jfa jmrestore">
       <p>只能用第 3 步的修復前備份（桌面的 <b>JM_修復前_…</b> 資料夾）：</p>
       <ol><li>關掉遊戲。</li><li>確認 <b>JM_修復前_…</b> 裡的 <b>mp</b> 還在。</li>
         <li>把 <code>data</code> 裡現在的 <b>mp</b> 改名成 <b>mp_修復後_年月日_時分秒</b>（不要和已經有的名稱相同）。</li>
@@ -4089,8 +4089,8 @@ function buildJmFix(){
   </aside>
   <div class="jfmain"><h2 class="jftitle">🔧 修復分流地圖（JourneyMap）</h2>
     <p class="jflead">同一層的伺服器分成好幾台（分流）後，JourneyMap 每一台各存一份地圖。這個工具把同一層其他分流畫過、這一份還沒有的地方補進每一個資料夾，已經畫好的地方不會改。檔案只在你的瀏覽器裡處理，不會上傳。</p>
-  <div class="muted jmdlnote jfphase" id="jmFixState" aria-live="polite"></div>
-  <div class="note jfreset" id="jfReset" hidden>本頁步驟已重設，請重新選取 mp 核對目前狀態。</div>
+  <div class="muted jmdlnote jfphase" id="jmFixState" data-ui="jmfix.tool.state" aria-live="polite"></div>
+  <div class="note jfreset" id="jfReset" data-ui="jmfix.reset" hidden>本頁步驟已重設，請重新選取 mp 核對目前狀態。</div>
   <div class="jmhow jfsteps">${JF_STEPS()}</div>
   </div></div>
 `;

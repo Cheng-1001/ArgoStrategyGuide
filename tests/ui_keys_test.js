@@ -1,18 +1,22 @@
-// W2-A UI 元件識別（data-ui）的檢查。規格：第一批 docs/uiinv/r0.2/W2A_規格_v6.md §5；第二批 docs/uiinv/r0.2/b2/W2A_第二批_規格_v1.md §5。
-// 清單 tests/ui_keys.json＝核准版完整清單（第一批 49＋第二批 93），由 W2-A 的 Gate G-B2 保證和核准版逐位元組相同。
+// W2-A UI 元件識別（data-ui）的檢查。規格：第一批 docs/uiinv/r0.2/W2A_規格_v6.md §5；第二批 docs/uiinv/r0.2/b2/W2A_第二批_規格_v2.md §5；
+// 第三批 docs/uiinv/r0.2/b3/W2A_第三批_規格_v2.md §5。
+// 清單 tests/ui_keys.json＝核准版完整清單（第一批 49＋第二批 93＋第三批 32），由 W2-A 的 Gate（第三批 G-C2）保證和核准版逐位元組相同。
 //
 // 用法：
 //   node tests/ui_keys_test.js --static              靜態檢查（只用 Node 內建模組，smoke.py 會跑）
 //   node tests/ui_keys_test.js [--mode cand|base] [--root <網站根目錄>]
 //                                                    執行時檢查（Playwright；預設 cand、root＝這支測試上一層）
-//     cand：每個檢查點對清單全部 key 做雙向比對，數量＝狀態表；always 的元素要一直是載入時那個節點
+//     cand：每個檢查點對清單全部 key 做雙向比對，數量＝狀態表；always 的元素要一直是載入時那個節點，
+//           persist 的元素出現後要一直是第一次出現時那個節點（第三批）
 //     base：給上一批的基準網站用；<root>/tests/ui_keys.json 列的 key 照 cand 比對，其他 key 只比選擇器數量、不能有 data-ui
 // 回傳：0＝通過；1＝有項目不符；2＝停止（參數、來源確認失敗或程式出錯）
 'use strict';
-const fs = require('fs'), path = require('path'), crypto = require('crypto'), http = require('http');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), http = require('http'), os = require('os');
 
-const EXPECT_TOTAL = 142, EXPECT_ATTR = 140, EXPECT_SET = 2;   // 寫死，不從清單長度推算（第二批規格 §5.2）
-const EXPECT_CPS = 156;   // 執行時檢查點，兩種寬度合計（第二批規格 §5.3）
+const EXPECT_TOTAL = 174, EXPECT_ATTR = 172, EXPECT_SET = 2;   // 寫死，不從清單長度推算（第三批規格 §5.2）
+const EXPECT_CPS = 172;   // 執行時檢查點，兩種寬度合計（第三批規格 §5.3）
+// 生命週期的寫法（命名規則 v4.1 §9）；persist／transient 的觸發名稱照 key 的寫法
+const PRESENT_RE = /^(always|(persist|transient):[a-z][a-z0-9-]*)$/;
 const KEY_RE = /^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*){1,4}(@f[1-9]\d*(-[1-9]\d*)?(,f[1-9]\d*(-[1-9]\d*)?)*)?$/;
 const SCOPES = new Set(['global', 'panel', 'popup', 'floatmap', 'cwin', 'imgzoom', 'map', 'monsters', 'equip', 'props', 'items',
   'npcs', 'recipes', 'dungeons', 'quests', 'classes', 'bosses', 'report', 'jmfix', 'about', 'changelog']);
@@ -81,6 +85,8 @@ function staticCheck(root, M) {
   // 4. key 驗證、不重複
   if (ks.size !== keys.length) bad.push('清單的 key 有重複');
   for (const k of keys) { const p = keyProblem(k); if (p) bad.push(`${k}：${p}`); }
+  // 5. 生命週期的寫法（第三批）
+  for (const m of M) if (!PRESENT_RE.test(m.present)) bad.push(`${m.key}：present「${m.present}」不是 always／persist:<觸發>／transient:<觸發>`);
   return bad;
 }
 
@@ -118,6 +124,10 @@ async function runtimeCheck(root, M, MODE) {
     }
   }
   let bad = 0, cps = 0;
+  // 第三批 C2、C5 用的暫存資料夾（測試結束刪掉，不放進 repo）：沒有地圖的 mp、圖檔壞掉的 mp
+  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'uikeys-')), DIR = { nomap: path.join(TMP, 'nomap', 'mp'), badpng: path.join(TMP, 'badpng', 'mp') };
+  fs.mkdirSync(path.join(DIR.nomap, 'junk'), { recursive: true }); fs.writeFileSync(path.join(DIR.nomap, 'junk', 'readme.txt'), 'not a map\n');
+  const bd = path.join(DIR.badpng, 'Triggers_uitest', 'overworld', 'day'); fs.mkdirSync(bd, { recursive: true }); fs.writeFileSync(path.join(bd, '0,0.png'), 'not a png\n');
   const b = await chromium.launch();
   for (const [w, h] of [[1280, 900], [390, 844]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: LOCALE, timezoneId: TZ });
@@ -137,6 +147,8 @@ async function runtimeCheck(root, M, MODE) {
     });
     // 狀態表：每個 key 目前應有幾個（always＝1；其他依觸發步驟改，規格 §3.2）
     const S = {}; for (const m of M) S[m.key] = m.present === 'always' ? 1 : 0;
+    // persist:<分頁>：第一次進那個分頁後一直是 1 個（第三批：persist:report、persist:jmfix）
+    const trig = v => { for (const m of M) if (m.present === 'persist:' + v) S[m.key] = 1; };
     const cp = async label => {
       cps++; step = '檢查點「' + label + '」之後';
       const r = await p.evaluate(([M, S, LAB]) => {
@@ -146,6 +158,11 @@ async function runtimeCheck(root, M, MODE) {
           if (bySel.length !== S[m.key]) out.push(`${m.key}: 選擇器 ${bySel.length} 個，狀態表要 ${S[m.key]}`);
           // always 的元素：要一直是載入時記下的那個節點（第二批規格 §5.3「同一個節點」）
           if (m.present === 'always' && bySel.length === 1 && bySel[0] !== window.__uiNode[m.key]) out.push(`${m.key}: 元素被換成另一個節點`);
+          // persist 的元素：觸發後第一次出現時記下，之後要一直是那個節點（第三批規格 §5.3）
+          if (m.present.startsWith('persist:') && S[m.key] === 1 && bySel.length === 1) {
+            if (!window.__uiNode[m.key]) window.__uiNode[m.key] = bySel[0];
+            else if (bySel[0] !== window.__uiNode[m.key]) out.push(`${m.key}: 元素被換成另一個節點`);
+          }
           if (!lab.has(m.key)) { if (byUi.length) out.push(`${m.key}: 還沒標記的 key 不該有 data-ui`); continue; }
           if (byUi.length !== S[m.key]) out.push(`${m.key}: data-ui ${byUi.length} 個，狀態表要 ${S[m.key]}`);
           for (const e of bySel) if (e.getAttribute('data-ui') !== m.key) out.push(`${m.key}: 選擇器找到的元素沒有正確的 data-ui`);
@@ -166,6 +183,8 @@ async function runtimeCheck(root, M, MODE) {
     // 用 element.click()：手機版有些控制項收在「更多篩選」裡，看不到但程式照常反應
     const tap = async sel => { const ok = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel);
       if (!ok) { bad++; console.log(w, '操作失敗 NG（找不到）', sel); } await wait(250); };
+    // 選資料夾（webkitdirectory）：用暫存資料夾，失敗記成不符合
+    const pick = async (sel, dir) => { try { await p.setInputFiles(sel, dir); } catch (e) { bad++; console.log(w, '操作失敗 NG', sel, String(e.message).split('\n')[0]); } };
     const must = async (label, fn, arg) => { if (!(await p.evaluate(fn, arg))) { bad++; console.log(w, label, '操作沒有生效 NG'); } };
     // 樓層和分頁的實際狀態：body 的 data-view、該分頁區塊顯示、其他分頁區塊隱藏、#flNo 是「nF」
     const here = async (fl, v) => must(`第 ${fl} 層 ${v} 狀態`, ([fl, v]) => { const vv = v === 'feedback' ? 'report' : v;
@@ -182,7 +201,7 @@ async function runtimeCheck(root, M, MODE) {
     await p.evaluate(M => { window.__uiNode = {}; for (const m of M) if (m.present === 'always') window.__uiNode[m.key] = document.querySelector(m.selector); }, M);
     // 15 個分頁
     for (const v of VIEWS) { await p.evaluate(x => { location.hash = '#f1-' + x; }, v); await wait(700);
-      if (v === 'report') S['report.jmpack.card'] = 1; await here(1, v); await cp('分頁 ' + v); }
+      trig(v); await here(1, v); await cp('分頁 ' + v); }
     // 更新提示（transient:update）
     await p.evaluate(() => window.__updCheck()); await wait(600); S['global.update-bar'] = 1; await cp('更新提示 出現');
     await p.evaluate(() => window.__updCheck()); await wait(600); await cp('更新提示 同版號再檢查');
@@ -288,6 +307,55 @@ async function runtimeCheck(root, M, MODE) {
     await tap('#pBody [data-dgmap]'); await wait(1200);
     await must('地下城地圖', () => /(^#|-)map$/.test(location.hash) && !document.getElementById('dgBack').hidden); await here(1, 'map'); await cp('地下城地圖');
     await tap('#dgBack'); await wait(800); await must('回到第 1 層', () => document.getElementById('dgBack').hidden); await cp('地下城地圖 回到第 1 層');
+    // ── 第三批（第三批規格 §5.4）──
+    // C1 協作區的兩個子分頁
+    await go('#f1-report', 900); await here(1, 'report');
+    await tap('.csub a[data-sub="feedback"]'); await wait(600);
+    await must('子分頁 問題回報及建議', () => !document.getElementById('rFeedW').hidden && document.getElementById('rData').hidden);
+    await here(1, 'feedback'); await cp('協作區 子分頁 問題回報及建議');
+    await tap('.csub a[data-sub="data"]'); await wait(600);
+    await must('子分頁 攻略資料維護', () => document.getElementById('rFeedW').hidden && !document.getElementById('rData').hidden);
+    await here(1, 'report'); await cp('協作區 子分頁 攻略資料維護');
+    // C2 打包卡片選一個沒有地圖的資料夾：結果區、說明改寫自己的內容
+    await pick('#jmDir', DIR.nomap); await wait(1500);
+    await must('打包卡片 讀資料夾', () => /找不到/.test(document.getElementById('jmOut').textContent) && /找不到/.test(document.getElementById('jmDlNote').textContent));
+    await cp('打包卡片 選資料夾（沒有地圖）');
+    // C3 修復分流地圖「修壞了怎麼回復？」打開、收起
+    await go('#f1-jmfix', 900); await here(1, 'jmfix');
+    await tap('#jfRestore > summary'); await must('打開「修壞了怎麼回復？」', () => document.getElementById('jfRestore').open);
+    await cp('修復分流地圖 打開「修壞了怎麼回復？」');
+    await tap('#jfRestore > summary'); await must('收起「修壞了怎麼回復？」', () => !document.getElementById('jfRestore').open);
+    await cp('修復分流地圖 收起「修壞了怎麼回復？」');
+    // C4 展開第 2 步、第 1 步自己勾選（jfRender 重畫狀態，結果區留在原位）
+    await tap('#jfS2 .jftog'); await must('第 2 步展開', () => !document.getElementById('jfB2').hidden && document.querySelector('#jfS2 .jftog').getAttribute('aria-expanded') === 'true');
+    await tap('[data-jfself="1"]'); await must('第 1 步自己勾選', () => document.querySelector('[data-jfself="1"]').getAttribute('aria-pressed') === 'true' && document.getElementById('jfS1').classList.contains('self'));
+    await cp('修復分流地圖 展開步驟、自己勾選');
+    // C5 選一個圖檔壞掉的資料夾（第三批規格 v2 §5.4 C5）：分析結束時的結果是「有未處理的項目」（認不出樓層的資料夾不處理），
+    // jfRender 把結果區和說明從第 4 步搬到第 2 步（同一個節點）。分析中 jfRender 就會先搬，所以要等分析真的結束再判斷。
+    await must('結果區原本在第 4 步', () => ['jmFixOut', 'jmFixNote'].every(i => document.getElementById(i).parentNode.id === 'jfSlot4'));
+    await pick('#jmFixDir', DIR.badpng);
+    // 分析結束＝狀態回到 idle、資料夾按鈕可以再按、結果是 done_left；等不到就由下一行記成「操作沒有生效」
+    const C5END = () => { const s = window.__jmFixState, d = document.getElementById('jmFixDir'), J = window.__jmFix;
+      return !!s && s.phase === 'idle' && !!d && !d.disabled && !!J && J.result === 'done_left'; };
+    await p.waitForFunction(C5END, null, { timeout: 15000 }).catch(() => {});
+    await must('C5 分析結束', C5END);
+    await must('C5 結果區、說明搬到第 2 步並顯示分析結果', () => {
+      const o = document.getElementById('jmFixOut'), n = document.getElementById('jmFixNote');
+      if (o.parentNode.id !== 'jfSlot2' || n.parentNode.id !== 'jfSlot2') return false;
+      if (document.getElementById('jfT2').textContent !== '分析完成：有未處理的項目') return false;
+      return o.textContent.includes('Triggers_uitest') && o.textContent.includes('認不出是哪一層') && n.textContent.trim() !== ''; });
+    // 記下兩個元素的節點、位置、內容，離開再回來後逐項比對
+    await p.evaluate(() => { const o = document.getElementById('jmFixOut'), n = document.getElementById('jmFixNote');
+      window.__c5 = { o, n, oh: o.innerHTML, nt: n.textContent }; });
+    await cp('修復分流地圖 結果區搬到第 2 步');
+    await go('#f1-map', 900); await here(1, 'map');
+    await must('C5 離開修復分流地圖', () => document.body.dataset.view === 'map' && document.getElementById('view-jmfix').hidden);
+    await go('#f1-jmfix', 900); await here(1, 'jmfix');
+    await must('C5 回來後兩個元素還是同一個節點、都在第 2 步', () => { const c = window.__c5, o = document.getElementById('jmFixOut'), n = document.getElementById('jmFixNote');
+      return !!c && o === c.o && n === c.n && o.parentNode.id === 'jfSlot2' && n.parentNode.id === 'jfSlot2'; });
+    await must('C5 回來後兩個元素的內容和離開前相同', () => { const c = window.__c5, o = document.getElementById('jmFixOut'), n = document.getElementById('jmFixNote');
+      return !!c && o.innerHTML === c.oh && n.textContent === c.nt; });
+    await cp('修復分流地圖 離開再回來');
     // 同一頁改變視窗寬度再改回來（規格 v2 §5.4 B13）：電腦版和手機版的版面會搬動節點
     const other = w === 1280 ? { width: 390, height: 844 } : { width: 1280, height: 900 };
     await p.setViewportSize(other); await wait(900); await go('#f1-map', 900); await here(1, 'map'); await cp(`改成 ${other.width} 寬`);
@@ -301,7 +369,7 @@ async function runtimeCheck(root, M, MODE) {
     }
     console.log(w, '頁面錯誤', errs.length, errs.slice(0, 2)); bad += errs.length; await ctx.close();
   }
-  await b.close(); srv.close();
+  await b.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true });
   return { bad, cps };
 }
 

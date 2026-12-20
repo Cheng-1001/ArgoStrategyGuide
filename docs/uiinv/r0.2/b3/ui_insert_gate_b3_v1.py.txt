@@ -1,0 +1,82 @@
+# G-C2／G-C3：第三批 data-ui 插入契約檢查（W2-A 第三批規格 v1 §6.4；由 ui_insert_gate_b2_v1.py 改：上一批＝第二批核准版 142 筆）
+# 依據是候選 worktree 之外、SHA-256 已鎖定的兩份清單：上一批（第二批）核准版完整清單（142 筆）和第三批核准版完整清單（174 筆）。
+# 用法：python3 -I ui_insert_gate_b3_v1.py --approved <第三批完整清單> --approved-sha256 <hex>
+#         --batch1 <第二批核准版完整清單> --batch1-sha256 <hex> --base-manifest <基準 tests/ui_keys.json>
+#         --cand-root <候選 worktree> --cand-manifest <候選 tests/ui_keys.json>
+#         <基準 src/index.html> <候選 src/index.html> [<基準 index.html> <候選 index.html>]
+# 回傳 0＝PASS；1＝FAIL（逐項列出）；2＝參數或程式錯誤
+import sys,json,re,hashlib,os,argparse
+B1_TOTAL,B1_ATTR,B1_SET=142,140,2      # 上一批（第一批＋第二批，寫死）
+TOTAL,ATTR,SET=174,172,2               # 加上第三批（寫死，不從清單推算）
+B2_N=32                                # 第三批新增，全部是屬性形式、persist:report 或 persist:jmfix、不可重複
+B3_PRESENT={'persist:report':20,'persist:jmfix':12}
+def main():
+    ap=argparse.ArgumentParser()
+    for o in ('--approved','--approved-sha256','--batch1','--batch1-sha256','--base-manifest','--cand-root','--cand-manifest'): ap.add_argument(o,required=True)
+    ap.add_argument('files',nargs='+')
+    try: a=ap.parse_args()
+    except SystemExit: return 2
+    if len(a.files) not in (2,4): print('要 2 個或 4 個檔案'); return 2
+    fails=[]
+    raw=open(a.approved,'rb').read(); b1raw=open(a.batch1,'rb').read()
+    if hashlib.sha256(raw).hexdigest()!=a.approved_sha256.lower(): fails.append('第三批核准版清單的 SHA-256 不符')
+    if hashlib.sha256(b1raw).hexdigest()!=a.batch1_sha256.lower(): fails.append('上一批（第二批）核准版清單的 SHA-256 不符')
+    cr=os.path.realpath(a.cand_root)
+    for nm,p in (('第三批核准版',a.approved),('上一批核准版',a.batch1)):
+        if os.path.commonpath([os.path.realpath(p),cr])==cr: fails.append(nm+'清單放在候選 worktree 裡面，不能當獨立依據')
+    if open(a.base_manifest,'rb').read()!=b1raw: fails.append('基準的 tests/ui_keys.json 不是上一批（第二批）核准版')
+    if open(a.cand_manifest,'rb').read()!=raw: fails.append('候選的 tests/ui_keys.json 和第三批核准版清單不是逐位元組相同')
+    M=json.loads(raw.decode('utf-8')); B1=json.loads(b1raw.decode('utf-8'))
+    def cnt(L): return (len(L),sum(m['form']=='attribute' for m in L),sum(m['form']=='setAttribute' for m in L))
+    if cnt(B1)!=(B1_TOTAL,B1_ATTR,B1_SET): fails.append('上一批清單數量 %d／%d／%d，要 142／140／2'%cnt(B1))
+    if cnt(M)!=(TOTAL,ATTR,SET): fails.append('完整清單數量 %d／%d／%d，要 174／172／2'%cnt(M))
+    if M[:len(B1)]!=B1: fails.append('完整清單的前 142 筆和上一批核准版不同')
+    N=M[len(B1):]
+    if len(N)!=B2_N or any(m['form']!='attribute' or m['present'] not in B3_PRESENT or m.get('multi') for m in N): fails.append('第三批不是 32 筆屬性形式、persist:report／persist:jmfix、不可重複')
+    elif {k:sum(m['present']==k for m in N) for k in B3_PRESENT}!=B3_PRESENT: fails.append('第三批 persist:report／persist:jmfix 不是 20／12 筆')
+    if len({m['key'] for m in M})!=len(M): fails.append('完整清單有重複的 key')
+    if fails: return out(fails)
+    def load(p): return open(p,'rb').read().decode('utf-8')
+    META=re.compile(r'<meta name="sao-build" content="[0-9a-f]+">')
+    def nums(x): return (x.count('data-ui'),len(re.findall(r' data-ui="[^"]*"',x)),len(re.findall(r'\.setAttribute\("data-ui","[^"]*"\);',x)))
+    def check(base,cand,tag):
+        f=[]
+        if nums(base)!=(B1_TOTAL,B1_ATTR,B1_SET): f.append('%s: 基準檔的 data-ui 是 %d／%d／%d，要上一批的 142／140／2'%((tag,)+nums(base)))
+        for m in B1:
+            if base.count(m['anchor']+m['insert'])!=1: f.append('%s: 基準檔的上一批宣告 %s 不是剛好 1 個'%(tag,m['key']))
+        ins=[]
+        for m in N:
+            n=base.count(m['anchor'])
+            if n!=1: f.append('%s: 錨點 %r 在基準檔出現 %d 次（要 1 次）'%(tag,m['anchor'],n)); continue
+            ins.append((base.find(m['anchor'])+len(m['anchor']),m['insert']))
+        if f: return f
+        exp=base
+        for pos,s in sorted(ins,reverse=True): exp=exp[:pos]+s+exp[pos:]
+        if nums(cand)!=(TOTAL,ATTR,SET): f.append('%s: 候選檔的 data-ui 是 %d／%d／%d，要 174／172／2'%((tag,)+nums(cand)))
+        if 'dataset.ui' in cand: f.append(tag+': 出現 dataset.ui')
+        for m in M:
+            if cand.count(m['anchor']+m['insert'])!=1: f.append('%s: %s 的宣告不是剛好 1 個'%(tag,m['key']))
+        if cand!=exp:
+            i=next((k for k in range(min(len(cand),len(exp))) if cand[k]!=exp[k]),min(len(cand),len(exp)))
+            f.append('%s: 候選檔和「基準＋第三批核准插入」不同，第一個差異在第 %d 行'%(tag,cand.count('\n',0,i)+1))
+        rev=cand
+        for m in N: rev=rev.replace(m['anchor']+m['insert'],m['anchor'],1)
+        if rev!=base: f.append('%s: 移除第三批插入後和基準檔不同'%tag)
+        return f
+    fails+=check(load(a.files[0]),load(a.files[1]),'src/index.html')
+    if len(a.files)==4:
+        bi,ci=load(a.files[2]),load(a.files[3])
+        for t,x in (('基準 index.html',bi),('候選 index.html',ci)):
+            n=len(META.findall(x))
+            if n!=1: fails.append('%s: sao-build meta 有 %d 個（要 1 個）'%(t,n))
+        if not fails:
+            P='<meta name="sao-build" content="0000000000">'
+            fails+=check(META.sub(P,bi,1),META.sub(P,ci,1),'index.html')
+    return out(fails)
+def out(fails):
+    for x in fails: print('FAIL',x)
+    print('GATE PASS' if not fails else 'GATE FAIL %d'%len(fails))
+    return 1 if fails else 0
+if __name__=='__main__':
+    try: sys.exit(main())
+    except Exception as e: print('STOP 程式錯誤：',repr(e)); sys.exit(2)
