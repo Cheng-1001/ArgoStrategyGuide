@@ -1297,7 +1297,20 @@ function renderP(){const cur=stack[stack.length-1];if(!cur)return;document.body.
 }
 $("pClose").onclick=closeP;
 function closeP(){panel.hidden=true;stack=[];document.body.classList.remove("panel-open","cls-inline");markSel();fixCols()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden&&!document.body.classList.contains("cls-inline"))closeP()});
+// Esc：一次只關一層（W3_ESC_SPEC_v3；站長 2026-12-22 選 1A／2A／3B）。彈出視窗、看圖、打包工具、效果篩選清單在更早的監聽自己處理；
+// 這裡只管右側資料、路線／職業裝備兩個浮窗、關於本站選單、樓層選單，以及網頁導覽和全站搜尋框。選到一層就結束，不再往下關
+let ABOUT_CLOSE=null,FLOAT_LAST=null;
+function floatTop(){const v=id=>!$(id).hidden;if(FLOAT_LAST&&v(FLOAT_LAST))return FLOAT_LAST;return v("rwin")?"rwin":v("cwin")?"cwin":null}
+function floatActivate(id){FLOAT_LAST=id;$(id).style.zIndex="41";$(id==="rwin"?"cwin":"rwin").style.zIndex=""}
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  if(e.isComposing||e.repeat){e.stopPropagation();return}                       // 組字、長按：不關，也不讓導覽結束
+  if(document.getElementById("tour")){if(document.activeElement===q)e.preventDefault();return}   // 導覽開著：只讓導覽自己結束，同一次不清空搜尋
+  const done=()=>{e.stopPropagation();e.preventDefault()};
+  if(!$("aboutMenu").hidden&&ABOUT_CLOSE){ABOUT_CLOSE();$("aboutBtn").focus();return done()}
+  if(!$("flPop").hidden){openPick(false);$("flTrig").focus();return done()}
+  if(document.activeElement===q){e.stopPropagation();return}                    // 搜尋框有焦點：交給瀏覽器（清空文字），不關窗
+  const w=floatTop();if(w){w==="rwin"?closeRW():closeCW();return done()}
+  if(!panel.hidden&&!document.body.classList.contains("cls-inline")){closeP();return done()}});
 function markSel(){const cur=!panel.hidden&&stack[stack.length-1];
   document.querySelectorAll(".card.sel").forEach(e=>e.classList.remove("sel"));document.querySelectorAll(".th.selm").forEach(e=>e.classList.remove("selm"));
   if(!cur)return;document.querySelectorAll(`[data-key="${cur.type}|${CSS.escape(cur.id)}"]`).forEach(e=>e.classList.add(e.classList.contains("th")?"selm":"sel"))}
@@ -1724,7 +1737,7 @@ function rwRender(){if(!RW)return;const m=FLOORS[RW.f].map;const r=rwSvg.getBoun
   rwSvg.innerHTML=`<image href="${jmOn(m)?m.jm:m.img}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="none"/>${m.jmAlways?(bpp=>miniTiles(m,x+w/2,y+h/2,Math.max(w,h),bpp<=1.5?3:bpp<=3?2:bpp<=6?1:0))(w*m.size/1000/r.width/(window.devicePixelRatio||1)):""}${RW.noLine?"":`<polyline points="${pts.map(p=>X(p[1]).toFixed(1)+","+Z(p[2]).toFixed(1)).join(" ")}" fill="none" stroke="#e8a23a" stroke-width="${3.5*k}" stroke-dasharray="${10*k} ${7*k}" stroke-linejoin="round" stroke-linecap="round"/>`}${refMarks(RW.f,X,Z,x,y,w,h,fs)}${dots}`}
 function rwFocus(x,z){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!RW)return;const m=FLOORS[RW.f].map;const r=rwSvg.getBoundingClientRect();if(!r.width)return;
   const w=160,h=w*r.height/r.width,px=(x-m.x0)/m.size*1000,pz=(z-m.z0)/m.size*1000;RW.vb=[px-w/2,pz-h/2,w,h];rwRender()}))}
-function openRouteWin(title,steps,f,noLine){RW={steps,f,noLine:!!noLine,view,vb:[0,0,1000,1000]};$("rwTitle").textContent=title;$("rwin").hidden=false;requestAnimationFrame(()=>{rwFitBox();rwRender()})}
+function openRouteWin(title,steps,f,noLine){RW={steps,f,noLine:!!noLine,view,vb:[0,0,1000,1000]};$("rwTitle").textContent=title;$("rwin").hidden=false;floatActivate("rwin");requestAnimationFrame(()=>{rwFitBox();rwRender()})}
 function rwZoom(fac,cx,cy){if(!RW)return;const r=rwSvg.getBoundingClientRect();const [x,y,w,h]=RW.vb;const px=x+(cx??r.width/2)/r.width*w,py=y+(cy??r.height/2)/r.height*h;
   const nw=Math.min(1400,Math.max(25,w/fac)),nh=nw*h/w;RW.vb=[px-(px-x)*nw/w,py-(py-y)*nh/h,nw,nh];rwRender()}
 rwSvg.addEventListener("wheel",e=>{e.preventDefault();const r=rwSvg.getBoundingClientRect();rwZoom(e.deltaY<0?1.25:0.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -1734,9 +1747,10 @@ rwSvg.addEventListener("wheel",e=>{e.preventDefault();const r=rwSvg.getBoundingC
 {let d=null;const w=$("rwin");$("rwHead").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=w.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};$("rwHead").setPointerCapture(e.pointerId)});
  $("rwHead").addEventListener("pointermove",e=>{if(!d)return;w.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-d.x))+"px";w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-d.y))+"px"});
  $("rwHead").addEventListener("pointerup",()=>d=null)}
-$("rwIn").onclick=()=>rwZoom(1.4);$("rwOut").onclick=()=>rwZoom(1/1.4);$("rwFit").onclick=()=>{rwFitBox();rwRender()};$("rwX").onclick=()=>{$("rwin").hidden=true;RW=null};
+$("rwIn").onclick=()=>rwZoom(1.4);$("rwOut").onclick=()=>rwZoom(1/1.4);$("rwFit").onclick=()=>{rwFitBox();rwRender()};$("rwX").onclick=closeRW;
 new ResizeObserver(()=>rwRender()).observe($("rwBody"));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("rwin").hidden){$("rwin").hidden=true;RW=null}});
+function closeRW(){$("rwin").hidden=true;RW=null;if(FLOAT_LAST==="rwin")FLOAT_LAST=null}
+["rwin","cwin"].forEach(id=>{const w=$(id);w.addEventListener("pointerdown",()=>floatActivate(id),true);w.addEventListener("focusin",()=>floatActivate(id))});
 const RECIPES=window.SAO_RECIPES||{};
 // recipes.js keys: floor-1 NPC name, or "3|Alchemist" for another floor (2026-11-12: floor 3 also has an "Alchemist")
 const rKey=(f,n)=>+f===1?n:f+"|"+n,rSplit=k=>{const m=/^(\d+)\|(.*)$/.exec(k);return m?[m[2],+m[1]]:[k,1]},RCP=(f,n)=>RECIPES[rKey(f,n)];
@@ -2004,7 +2018,7 @@ function openClassEquip(cid,part){const c=CLS.find(x=>x.id===cid);if(!c)return;C
     <div class="cmeta">${RAR[e.r]?`<span class="pill ${RAR[e.r][1]}">${RAR[e.r][0]}</span>`:""}<span>等級 ${e.lv}</span></div></button>`).join("")}</div>`;
   $("cwBody").querySelectorAll("[data-cwp]").forEach(b=>b.onclick=()=>openClassEquip(cid,b.dataset.cwp));
   $("cwBody").querySelectorAll("[data-cwe]").forEach(b=>b.onclick=()=>showCWItem(b.dataset.cwe));
-  $("cwin").hidden=false;$("cwBody").scrollTop=CW.scroll||0}
+  $("cwin").hidden=false;floatActivate("cwin");$("cwBody").scrollTop=CW.scroll||0}
 // item detail inside the floating window: the right panel (the class) stays as it is
 function showCWItem(oid){CW.scroll=$("cwBody").scrollTop;$("cwBody").innerHTML=`<button class="linkbtn" id="cwBack">← 回到裝備清單</button>${equipDetail(oid)}`;
   $("cwBack").onclick=()=>openClassEquip(CW.cid,CW.part);bindGo($("cwBody"));const B=$("cwBody");
@@ -2013,12 +2027,11 @@ function showCWItem(oid){CW.scroll=$("cwBody").scrollTop;$("cwBody").innerHTML=`
   B.querySelectorAll("[data-rep]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [f,x,z]=b.dataset.rep.split("|").map(Number);showPoints(f,[[x,z]],nameOf({type:"e",id:oid}),()=>repPin(x,z))});
   B.querySelectorAll("[data-imap]").forEach(b=>b.onclick=e=>{e.stopPropagation();const im=imapOf(b);openRouteWin(imapTitle(b,im),im.steps,im.f,true)});
   B.scrollTop=0}
-const closeCW=()=>{$("cwin").hidden=true;$("cwBody").innerHTML="";CW=null};
+const closeCW=()=>{$("cwin").hidden=true;$("cwBody").innerHTML="";CW=null;if(FLOAT_LAST==="cwin")FLOAT_LAST=null};
 $("cwX").onclick=closeCW;
 {let d=null;const w=$("cwin"),h=$("cwHead");h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=w.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
  h.addEventListener("pointermove",e=>{if(!d)return;w.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-d.x))+"px";w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-d.y))+"px"});
  h.addEventListener("pointerup",()=>d=null)}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cwin").hidden)closeCW()});
 // about page: official links, data sources, copyright / non-affiliation notice
 // (notice: owner chose option C on 2026-11-01: keep the content, state the rights and offer removal)
 const ABOUT_SRC=[
@@ -4466,7 +4479,7 @@ document.querySelectorAll("nav.tabs a,#codexTabs a,#collabBtn,#jmfixBtn").forEac
  [["aboutInfo","about"],["logBtn","changelog"]].forEach(([id,v])=>$(id).addEventListener("click",e=>{e.preventDefault();close();if(view===v)$("view-"+v).scrollTop=0;else go(v)}));
  $("tourBtn").addEventListener("click",e=>{e.preventDefault();close();saoTour.start()});
  document.addEventListener("click",e=>{if(!menu.hidden&&!e.target.closest(".amenu-w"))close()});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){close();btn.focus()}})}
+ ABOUT_CLOSE=close}   // Esc 由上面的單一分派處理
 // floor picker: 100 floors; only floors with data can be opened
 const TOTAL=100;const flTrig=$("flTrig"),flPop=$("flPop");
 const flState=f=>FLOORS[f]?(FLOORS[f].status==="soon"?"soon":"open"):"lock";
@@ -4476,7 +4489,6 @@ $("flGrid").innerHTML=Array.from({length:TOTAL},(_,i)=>{const f=i+1,st=flState(f
 function openPick(o){flPop.hidden=!o;flTrig.setAttribute("aria-expanded",o);$("flMsg").textContent="";if(o){$("flJump").value="";setTimeout(()=>$("flJump").focus(),0)}}
 flTrig.onclick=e=>{e.stopPropagation();openPick(flPop.hidden)};
 document.addEventListener("click",e=>{if(!flPop.hidden&&!e.target.closest("#floorPick"))openPick(false)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!flPop.hidden){openPick(false);flTrig.focus()}});
 function pickFloor(f){if(!(f>=1&&f<=TOTAL)){$("flMsg").textContent="請輸入 1 到 100 之間的樓層。";return}
   if(flState(f)==="lock"){$("flMsg").textContent=`第 ${f} 層還沒有開放，也還沒有資料。`;return}
   openPick(false);go(view,f)}
