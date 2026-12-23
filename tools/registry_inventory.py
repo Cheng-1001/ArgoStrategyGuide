@@ -155,8 +155,10 @@ def inventory(data,pins,migrations=None,eqx_cats=None):
             key=q.get('id') or q.get('t') or q.get('title')
             if not key: raise ValueError('E9 quest has no source locator')
             add(file,f'quests:F{f}:'+str(key),q.get('title') or q.get('t') or str(key),'qu',floor=int(f),source_kind='site',name_basis='wiki',collection=f'floor{f}.quests')
+    from check_refs import missing_npc
     for f,entries in data.get('SAO_NPCS',{}).items():
         for n in entries:
+            if missing_npc(data, f, n): continue
             position=[n[2],n[3]] if n[2] is not None and n[3] is not None else ['nopos']
             add('npcs.js',f'npcs:F{f}:'+json.dumps([n[1],*position],ensure_ascii=False,separators=(',',':')),n[1],'np',floor=int(f),
                 x=n[2],z=n[3],role=n[0],source_kind='site',name_basis='wiki',collection=f'SAO_NPCS.{f}')
@@ -276,8 +278,10 @@ def expected_collections(data,pins):
     floors.update(data.get('SAO23',{}).get('floors',{}))
     for f,v in floors.items():
         for section in ('M','towns','spots','zones','quests'): result[f'floor{f}.{section}']=len(v.get(section,[]))
+    from check_refs import missing_npc
     for g in ('SAO_NPCS','SAO_MAINQ'):
-        for f,v in data.get(g,{}).items(): result[g+'.'+f]=len(v)
+        for f,v in data.get(g,{}).items():
+            result[g+'.'+f]=sum(not missing_npc(data,f,n) for n in v) if g=='SAO_NPCS' else len(v)
     for section in ('sets','potions'): result['SAO_SETS.'+section]=len(data.get('SAO_SETS',{}).get(section,[]))
     for section in ('mobs','mobsByName','places','npcs','npcEn','quests','sets'):
         result['SAO_ZHNAMES.'+section]=len(data.get('SAO_ZHNAMES',{}).get(section,{}))
@@ -335,7 +339,7 @@ def coverage_bundle(loaded,pins,root):
     duplicate_rows=[dict(ids=list(k),records=v,conclusion='pending') for k,v in sorted(duplicates.items()) if len(v)>1]
     return dict(records=rows,key_migrations=sorted(migrations,key=lambda r:r['old_key']),references=references,zhnames_duplicate_registrations=duplicate_rows,
                 unresolved_references=[r for r in references if r['destination']=='unresolved_reference'],
-                coverage=dict(scope=scope,by_type=by_type,field_scan_ledger=ledger,exclusions=excluded,
+                coverage=dict(missing_npc_history=loaded["data"].get("SAO_NPC_MISSING", []), scope=scope,by_type=by_type,field_scan_ledger=ledger,exclusions=excluded,
                               exclusion_reasons=dict(sorted(Counter(r['reason'] for r in excluded).items())),
                               field_values=sum(v['n'] for v in ck.sigs.values()),scanned_field_values=len(ledger),excluded_input_values=len(excluded)))
 

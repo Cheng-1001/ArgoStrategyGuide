@@ -447,7 +447,7 @@ with sync_playwright() as p:
           "NPCs on the map; the filter hides them on the map and in the list")
     pg.click('#fpCats .fchip[data-k="npc"]'); pg.wait_for_timeout(200)
     pg.click('#fpNpc .fchip[data-k="npc:loot"]'); pg.wait_for_timeout(300)
-    check(pg.locator(".zone.npc").count() == n - 16, "NPC function filter: 收購商 hides the 16 buyers (14 loot + 2 weapon buyers; 2026-11-08 two reference-map duplicates dropped) only")
+    check(pg.locator(".zone.npc").count() == n - 14, "NPC function filter: 收購商 hides the 14 loot buyers (2026-12-23 two weapon buyers that do not exist in the game hidden; 2026-11-08 two reference-map duplicates dropped) only")
     pg.click("#fpAll"); pg.wait_for_timeout(200)
     pg.click('#fpCats .fchip[data-k="area"]'); pg.click('#fpCats .fchip[data-k="mobs"]'); pg.wait_for_timeout(300)
     check(pg.locator('.zone[data-s="slimes"]').count() == 0 and pg.locator('.town.tp[data-s="wolf"]').count() == 1,

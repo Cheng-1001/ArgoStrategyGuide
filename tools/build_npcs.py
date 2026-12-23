@@ -200,4 +200,30 @@ C={n:{'m':m,'k':k,'d':d} for n,(x,z,m,k,d) in CALC.items()}
 C.update({n:{'m':'player','d':d,**({'t':t} if t else {})} for n,(x,z,d,t) in PLAYER.items()})
 C.update({'%d|%s'%(f,n):{'m':'f3' if x is not None else 'nopos','k':1,'d':d,**({'t':nt} if nt else {})} for (f,n),(x,z,d,nt) in CALC23.items()})
 calc='window.SAO_NPC_CALC='+json.dumps(C,ensure_ascii=False)+';\n'
+# B1: keep the rows and legacy positions. Store owner decisions separately.
+MISSING_B1 = [
+    (1, 'Blacksmith of Copper & Iron Ingots', 2402, 3562, 'beta', 4),
+    (1, 'Level 1 Weapon Buyer', 1789, 4177, 'beta', 12),
+    (1, 'Level 5 Weapon Buyer', 1493, 3418, 'beta', 8),
+    (1, 'Tolbana Armor Blacksmith', 3234, 1472, 'beta', 10),
+    (1, 'Tolbana Weaponsmith', 3236, 1479, 'beta', 11),
+    (2, 'Accessories Blacksmith', 111, -408, 'ref23', 19),
+    (2, 'Refaiter', 0, -355, 'ref23', 7),
+    (2, 'Refauncher', 2, -356, 'ref23', 7),
+]
+def missing_history(floors):
+    history = []
+    for floor, name, x, z, src, card in MISSING_B1:
+        hits = [i for i, r in enumerate(floors[floor])
+                if (r['n'], r['x'], r['z'], r['src']) == (name, x, z, src)]
+        if len(hits) != 1:
+            raise ValueError(f'B1 F{floor} {name} {x},{z} {src}: expected 1, got {len(hits)}')
+        history.append(dict(floor=floor, name=name, x=x, z=z, src=src, card=card,
+                            verdict='2026-12-22', disposition='2026-12-23'))
+    if len({(r['floor'], r['name'], r['x'], r['z'], r['src']) for r in history}) != 8:
+        raise ValueError('B1 expected eight distinct keys')
+    return history
+
+history = missing_history({1:res, **F23})
+calc += 'window.SAO_NPC_MISSING=' + json.dumps(history, ensure_ascii=False) + ';\n'
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'npcs.js'),'w',encoding='utf-8').write(hdr+rows+'\n]'+rows23+'};\n'+calc)
