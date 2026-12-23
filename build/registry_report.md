@@ -91,7 +91,7 @@
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
 | `SAO_MOBCODEX.by{}{key}` | resolved | 123 |
 | `SAO_MOBPHOTO.by{}{key}` | resolved | 133 |
-| `SAO_NPC_CALC{key}` | resolved | 78 |
+| `SAO_NPC_CALC{key}` | resolved | 81 |
 | `SAO_RECICONS{key}` | resolved | 19 |
 | `SAO_RECIPES{key}` | ambiguous | 1 |
 | `SAO_RECIPES{key}` | resolved | 103 |
@@ -307,11 +307,11 @@
 - gamestats 等級：46 件
 - 配方等級：46 件
 
-### W5（95）
+### W5（94）
 
 - 第 1 層 NPC：Lumberjack ↔ Cabinetmaker（3.6 格）
 - 第 1 層 NPC：Cursed Ruins - Loot Buyer ↔ Cursed Ruins - Loot Buyer (2)（223.4 格）
-- 第 1 層 NPC：Geldorak Mine Dungeon - Loot Buyer ↔ Mine Archaeologist（4.0 格）
+- 第 1 層 NPC：Geldorak Mine Dungeon - Loot Buyer ↔ Mine Archaeologist（0.0 格）
 - 第 1 層 NPC：Labyrinth of the Fallen (2) - Loot Buyer ↔ Labyrinth of the Fallen - Loot Buyer（26.9 格）
 - 第 1 層 NPC：Labyrinth of the Fallen (2) - Loot Buyer ↔ Labyrinth Archaeologist（0.0 格）
 - 第 1 層 NPC：Local Miner ↔ Blacksmith of Copper & Iron Ingots（2.8 格）
@@ -351,12 +351,11 @@
 - 第 1 層 NPC：Occult Merchant - Amulet ↔ Occult Merchant - Bracelet（41.8 格）
 - 第 1 層 NPC：Tolbana Weaponsmith ↔ Ice Golem Accessories（2.8 格）
 - 第 1 層 NPC：Tolbana Armor Blacksmith ↔ Deer Accessories（2.8 格）
-- 第 1 層 NPC：Geldorak Dungeon Guard - Starting Town ↔ Mine Archaeologist（2.2 格）
 - 第 1 層 NPC：Copper Accessories ↔ Weapon Recycling（3.0 格）
 - 第 1 層 NPC：Deer Accessories ↔ Spider Accessories（1402.6 格）
 - 第 1 層 NPC：Slime Accessories ↔ Spider Accessories（2780.8 格）
-- 第 1 層 NPC：Slime Accessories ↔ Sylve Accessories（1226.1 格）
-- 第 1 層 NPC：Mine Archaeologist ↔ Web Archaeologist（4242.0 格）
+- 第 1 層 NPC：Slime Accessories ↔ Sylve Accessories（1225.1 格）
+- 第 1 層 NPC：Mine Archaeologist ↔ Web Archaeologist（4239.4 格）
 - 第 2 層 NPC：Necrotic Loot Repreneur ↔ Necrotic Weaponsmith（3.2 格）
 - 第 2 層 NPC：Necrotic Tool Blacksmith ↔ Blacksmith of Necromancer Armor（4.0 格）
 - 第 2 層 NPC：Occult Amulet Merchant ↔ Occult Bracelet Merchant（8.2 格）
@@ -471,7 +470,7 @@
 
 ### W10
 
-- 數量：149
+- 數量：146
 
 ### W11
 

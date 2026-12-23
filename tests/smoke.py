@@ -911,8 +911,8 @@ with sync_playwright() as p:
     done(q)
     # pop-up and 已收錄 coordinates follow the same rule (owner 2026-12-10, §10-8): phone opens the floating map, nothing switches
     q = wp(390, 844, "#f1-equip"); card(q, "e|1288"); q.click('#pBody [data-goview$="|r|139"]'); q.wait_for_timeout(400)
-    q.locator("#gvLayer .gvback:last-child .gvbody [data-rep='1|1538|3525']").first.click(); q.wait_for_timeout(600); g1 = st(q); pts = q.evaluate(RWPTS)
-    check(g1["rwin"] and g1["hash"] == "#f1-equip" and g1["gv"] == 0 and len(pts) == 1 and near(pts[0][2:], F1(1538, 3525)), f"W3 phone: a coordinate in a pop-up opens floor 1's floating map at that point; the equipment tab stays ({g1['hash']}, {pts})")
+    q.locator("#gvLayer .gvback:last-child .gvbody [data-rep='1|1537|3525']").first.click(); q.wait_for_timeout(600); g1 = st(q); pts = q.evaluate(RWPTS)
+    check(g1["rwin"] and g1["hash"] == "#f1-equip" and g1["gv"] == 0 and len(pts) == 1 and near(pts[0][2:], F1(1537, 3525)), f"W3 phone: a coordinate in a pop-up opens floor 1's floating map at that point; the equipment tab stays ({g1['hash']}, {pts})")
     done(q)
     q = wp(390, 844, "#report"); q.wait_for_timeout(800); f0 = st(q)
     has = q.evaluate("()=>{const a=document.querySelector('#doneL [data-rep]');if(!a)return null;a.click();return a.dataset.rep}"); q.wait_for_timeout(600); g2 = st(q)
