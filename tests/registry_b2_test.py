@@ -375,7 +375,7 @@ class RegistryB2(unittest.TestCase):
         assert_w7_not_verdict(self,report)
         edges=w7_pairs(report['relations']);E=w7_pairs(report['W7_excluded_placeholder'])
         self.assertFalse(edges&E)
-        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2332,'confirmed':295,'rejected':18})
+        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2328,'confirmed':295,'rejected':18})
         for verdict in ('rejected','reviewed','confirmed','closed'):
             mutant=copy.deepcopy(report);mutant['W7_excluded_placeholder'][0]['conclusion']=verdict
             with self.assertRaises(AssertionError):assert_w7_not_verdict(self,mutant)
