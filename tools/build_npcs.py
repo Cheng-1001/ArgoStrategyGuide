@@ -52,6 +52,15 @@ CALC={'Accessory Recycling':(1766,4126,'tri',5,'2026-11-03、11-08'),
       'Auction House':(1831,4079,'one',1,'2026-11-07')}   # a row of 4 clerks at X 1831-1832, Z 4072 / 4077 / 4079 / 4085 (NPC_NOTE)
 for r in res:
     if r['n'] in CALC: x,z,m,k,d=CALC[r['n']]; r.update(x=x,z=z,src='calc')
+# NPC positions the owner measured in game (2026-12-22, written in the G2-B batch-1 identity review; owner 2026-12-22/23: the coordinates are
+# where the NPC stands) -> src "player"; the note goes to SAO_NPC_CALC[name].t and is shown on the NPC panel
+PLAYER={'Sylve Accessories':(1537,3525,'2026-12-22',''),     # reference map 1538,3525
+        'Local Lumberjack':(2467,4320,'2026-12-22','名牌「[NPC]當地樵夫」'),   # same as the reference map; owner 2026-12-23: this is the one measured (not the Beta "Lumberjack" row, kept as is)
+        'Mine Archaeologist':(4280,3887,'2026-12-22','和「商店-蓋爾多拉克礦坑」（Geldorak Mine Dungeon - Loot Buyer）是同一位 NPC，站長 2026-12-23 確認那裡只有一位')}   # was site2 4280,3891
+assert all(d=='2026-12-22' for _,_,d,_ in PLAYER.values())   # the panel text names this date (src/index.html); a new date needs a code change
+for r in res:
+    if r['n'] in PLAYER: x,z,d,t=PLAYER[r['n']]; r.update(x=x,z=z,src='player')
+assert all(sum(r['n']==n for r in res)==1 for n in PLAYER), 'each PLAYER name must match exactly one row'
 # underground hideouts the owner reached (2026-11-08): Secret Wolf Gloves = ice room at the bottom of a shaft in Wolf Valley (Y 70)
 for r in res:
     if r['n'] in ('Secret Accessory Blacksmith',): r['u']=True
@@ -66,6 +75,7 @@ hdr='''/* Floor 1 NPCs by role, from DelayedCode's SAO MC Interactive Map (title
    Row: [category, name, x, z, src, underground?] (1 = underground, 2 = in a basement, owner-confirmed); src "ref" = Current Data, "beta" = only in the reference
    map's Beta-test data (may have moved since). Beta rows are used only for roles that Current Data does not list at all.
    "site" = located in game by the site owner (SITE list in tools/build_npcs.py); "site2" = the owner's position when taking the screenshot;
+   "player" = where the NPC stands, measured by the site owner in game (PLAYER in tools/build_npcs.py, 2026-12-22; not a player report, that is "rep");
    "calc" = computed from the owner's screenshots (CALC in tools/build_npcs.py; SAO_NPC_CALC: m tri = several directions, one = one screenshot).
    Floors 2 / 3: src "ref23" = the reference map's floor-2/3 rows, in its own "map-local" coordinates (not yet checked against the game). */
 window.SAO_NPCS={1:[
@@ -187,6 +197,33 @@ miss=[k for k in CALC23 if not any(r['n']==k[1] for r in F23[k[0]])]; assert not
 print({k:len(v) for k,v in F23.items()})
 rows23=''.join(',\n'+str(k)+':[\n'+',\n'.join(' '+json.dumps([r['c'],r['n'],r['x'],r['z'],r['src']]+([1] if r['u'] else []),ensure_ascii=False) for r in v)+'\n]' for k,v in F23.items())
 C={n:{'m':m,'k':k,'d':d} for n,(x,z,m,k,d) in CALC.items()}
+C.update({n:{'m':'player','d':d,**({'t':t} if t else {})} for n,(x,z,d,t) in PLAYER.items()})
 C.update({'%d|%s'%(f,n):{'m':'f3' if x is not None else 'nopos','k':1,'d':d,**({'t':nt} if nt else {})} for (f,n),(x,z,d,nt) in CALC23.items()})
 calc='window.SAO_NPC_CALC='+json.dumps(C,ensure_ascii=False)+';\n'
+# B1: keep the rows and legacy positions. Store owner decisions separately.
+MISSING_B1 = [
+    (1, 'Blacksmith of Copper & Iron Ingots', 2402, 3562, 'beta', 4),
+    (1, 'Level 1 Weapon Buyer', 1789, 4177, 'beta', 12),
+    (1, 'Level 5 Weapon Buyer', 1493, 3418, 'beta', 8),
+    (1, 'Tolbana Armor Blacksmith', 3234, 1472, 'beta', 10),
+    (1, 'Tolbana Weaponsmith', 3236, 1479, 'beta', 11),
+    (2, 'Accessories Blacksmith', 111, -408, 'ref23', 19),
+    (2, 'Refaiter', 0, -355, 'ref23', 7),
+    (2, 'Refauncher', 2, -356, 'ref23', 7),
+]
+def missing_history(floors):
+    history = []
+    for floor, name, x, z, src, card in MISSING_B1:
+        hits = [i for i, r in enumerate(floors[floor])
+                if (r['n'], r['x'], r['z'], r['src']) == (name, x, z, src)]
+        if len(hits) != 1:
+            raise ValueError(f'B1 F{floor} {name} {x},{z} {src}: expected 1, got {len(hits)}')
+        history.append(dict(floor=floor, name=name, x=x, z=z, src=src, card=card,
+                            verdict='2026-12-22', disposition='2026-12-23'))
+    if len({(r['floor'], r['name'], r['x'], r['z'], r['src']) for r in history}) != 8:
+        raise ValueError('B1 expected eight distinct keys')
+    return history
+
+history = missing_history({1:res, **F23})
+calc += 'window.SAO_NPC_MISSING=' + json.dumps(history, ensure_ascii=False) + ';\n'
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'npcs.js'),'w',encoding='utf-8').write(hdr+rows+'\n]'+rows23+'};\n'+calc)

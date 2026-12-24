@@ -635,6 +635,14 @@ SKIP = {
     'SAO_BUYBACK.shops{}': 'R43',
     'SAO_BUYBACK.items{}[][1]': 'R1',
     'SAO_BUYBACK.items{}[][2]': 'R1',
+    'SAO_NPC_MISSING[].floor': 'R1',
+    'SAO_NPC_MISSING[].name': 'R1',
+    'SAO_NPC_MISSING[].x': 'R1',
+    'SAO_NPC_MISSING[].z': 'R1',
+    'SAO_NPC_MISSING[].src': 'R1',
+    'SAO_NPC_MISSING[].card': 'R1',
+    'SAO_NPC_MISSING[].verdict': 'R1',
+    'SAO_NPC_MISSING[].disposition': 'R1',
     'SAO_NPCS{key}': 'R16',
     'SAO_NPCS{}[][0]': 'R1',
     'SAO_NPCS{}[][1]': 'R28',
@@ -1005,6 +1013,7 @@ class Model:
         for f in (1, 2, 3):
             ix = self.npc[f] = Index('npc')
             for i, n in enumerate(D['SAO_NPCS'].get(str(f)) or []):
+                if missing_npc(D, f, n): continue
                 e = 'N%d:%d:%s' % (f, i, n[1])     # one entity per npcs.js row (same-name NPCs stay apart)
                 for name in [n[1]]:
                     ix.add(name, e)
@@ -1666,6 +1675,11 @@ def w7_candidates(ck, name, fr=None):
 RAR = {'c': 1, 'b': 2, 'a': 3, 's': 4, 'splus': 5, 'splusplus': 5, 'ss': 5}
 
 
+def missing_npc(data, floor, row):
+    return any((m['floor'], m['name'], m['x'], m['z'], m['src']) == (int(floor), *row[1:5])
+               for m in data.get('SAO_NPC_MISSING', []))
+
+
 def warnings(ck):
     m, D, W = ck.m, ck.D, collections.OrderedDict()
     # W2: game value != catalogue value, per source and field
@@ -1694,7 +1708,7 @@ def warnings(ck):
     # W5: suspected duplicates
     w5 = []
     for f in ('1', '2', '3'):
-        L = [n for n in D['SAO_NPCS'].get(f) or [] if n[2] is not None]
+        L = [n for n in D['SAO_NPCS'].get(f) or [] if n[2] is not None and not missing_npc(D, f, n)]
         for a in range(len(L)):
             for b in range(a + 1, len(L)):
                 x, y = L[a], L[b]
@@ -1755,6 +1769,7 @@ def warnings(ck):
     w10 = []
     for f in ('1', '2', '3'):
         for n in D['SAO_NPCS'].get(f) or []:
+            if missing_npc(D, f, n): continue
             if n[4] in ('ref', 'ref23', 'site', 'site2'):
                 w10.append('第 %s 層 NPC %s（%s）' % (f, n[1], n[4]))
     for f, x in m.F.items():

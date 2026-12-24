@@ -17,7 +17,7 @@
 
 ## 來源覆蓋（G1，和例外分開統計）
 
-欄位簽名 563 個：掃描 62、排除 501、沒有登記 0（E9）。
+欄位簽名 571 個：掃描 62、排除 509、沒有登記 0（E9）。
 
 | 欄位 | 結論 | 列數 |
 | --- | --- | --- |
@@ -91,7 +91,7 @@
 | `SAO_MAINQ{}[].npc` | quest-npc | 68 |
 | `SAO_MOBCODEX.by{}{key}` | resolved | 123 |
 | `SAO_MOBPHOTO.by{}{key}` | resolved | 133 |
-| `SAO_NPC_CALC{key}` | resolved | 78 |
+| `SAO_NPC_CALC{key}` | resolved | 81 |
 | `SAO_RECICONS{key}` | resolved | 19 |
 | `SAO_RECIPES{key}` | ambiguous | 1 |
 | `SAO_RECIPES{key}` | resolved | 103 |
@@ -128,7 +128,7 @@
 
 - NPC 的遊戲商店名／英法文名（名字索引的一部分，被引用的一方）；—；2 個：`SAO_BUYBACK.shops{}`、`SAO_ZHNAMES.npcEn{}`
 - NPC 紀錄本身（被引用的一方）；—；1 個：`SAO_NPCS{}[][1]`
-- 不是引用（數值、座標、說明文字、日期、旗標）；—；168 個：`SAO.BOSS_SPAWNS[][1]`、`SAO.BOSS_SPAWNS[][2]`、`SAO.BOSS_SPAWNS[][3]`、`SAO.ITEMS{}.cat`、`SAO.ITEMS{}.dmg`、`SAO.ITEMS{}.ic`、`SAO.ITEMS{}.icsrc`、`SAO.ITEMS{}.id`、`SAO.ITEMS{}.locked`、`SAO.ITEMS{}.lore`、`SAO.ITEMS{}.lv`、`SAO.ITEMS{}.note`、`SAO.ITEMS{}.r`、`SAO.ITEMS{}.set.tiers[][0]`、`SAO.ITEMS{}.set.tiers[][1]`、`SAO.ITEMS{}.src`、`SAO.ITEMS{}.st`、`SAO.ITEMS{}.st{key}`、`SAO.ITEMS{}.st{}`、`SAO.ITEMS{}.use[]`、`SAO.ITEMS{}.vanilla`、`SAO.MAP`、`SAO.M[].beh`、`SAO.M[].diff`、`SAO.M[].drops[][1]`、`SAO.M[].icon`、`SAO.M[].id`、`SAO.M[].lvShot`、`SAO.M[].note`、`SAO.M[].type`、`SAO.PHOTO{}`、`SAO.QUESTS[].id`、`SAO.QUESTS[].kill[1]`、`SAO.QUESTS[].money`、`SAO.QUESTS[].need[][1]`、`SAO.QUESTS[].need[][2]`、`SAO.QUESTS[].src`、`SAO.QUESTS[].x`、`SAO.QUESTS[].xp`、`SAO.QUESTS[].z`、`SAO.STATUS.est.c`、`SAO.STATUS.est.d`、`SAO.STATUS.est.t`、`SAO.STATUS.label.c`、`SAO.STATUS.label.d`、`SAO.STATUS.label.t`、`SAO.STATUS.npc.c`、`SAO.STATUS.npc.d`、`SAO.STATUS.npc.t`、`SAO.STATUS.player.c`、`SAO.STATUS.player.d`、`SAO.STATUS.player.t`、`SAO.STATUS.ref.c`、`SAO.STATUS.ref.d`、`SAO.STATUS.ref.t`、`SAO.STATUS.unk.c`、`SAO.STATUS.unk.d`、`SAO.STATUS.unk.t`、`SAO.STATUS.user.c`、`SAO.STATUS.user.d`、`SAO.STATUS.user.t`、`SAO.ZONES{}.fr`、`SAO.ZONES{}.n`、`SAO.ZONES{}.note`、`SAO.ZONES{}.old`、`SAO.ZONES{}.zh`、`SAO.ZONES{}.zl`、`SAO23.extra{}.note`、`SAO23.extra{}.slot`、`SAO23.extra{}.src`、`SAO23.extra{}.use[]`、`SAO23.floors{}.BOSS_SPAWNS[][1]`、`SAO23.floors{}.BOSS_SPAWNS[][2]`、`SAO23.floors{}.BOSS_SPAWNS[][3]`、`SAO23.floors{}.M[].beh`、`SAO23.floors{}.M[].diff`、`SAO23.floors{}.M[].drops[][1]`、`SAO23.floors{}.M[].drops[][2]`、`SAO23.floors{}.M[].gameDrop`、`SAO23.floors{}.M[].icon`、`SAO23.floors{}.M[].id`、`SAO23.floors{}.M[].lvShot`、`SAO23.floors{}.M[].news`、`SAO23.floors{}.M[].note`、`SAO23.floors{}.M[].num`、`SAO23.floors{}.M[].type`、`SAO23.floors{}.boss`、`SAO23.floors{}.lv`、`SAO23.floors{}.map.blank`、`SAO23.floors{}.map.clip.c`、`SAO23.floors{}.map.clip.r`、`SAO23.floors{}.map.img`、`SAO23.floors{}.map.lo`、`SAO23.floors{}.map.note`、`SAO23.floors{}.map.size`、`SAO23.floors{}.map.x0`、`SAO23.floors{}.map.z0`、`SAO23.floors{}.name`、`SAO23.floors{}.opened`、`SAO23.floors{}.quests[].date`、`SAO23.floors{}.quests[].money`、`SAO23.floors{}.quests[].src`、`SAO23.floors{}.quests[].xp`、`SAO23.floors{}.status`、`SAO23.floors{}.zones{}.n`、`SAO23.floors{}.zones{}.news`、`SAO23.floors{}.zones{}.note`、`SAO23.floors{}.zones{}.zh`、`SAO23.floors{}.zones{}.zhKeep`、`SAO23.unknown{}.note`、`SAO23_ITEMS{}[1]`、`SAO23_ITEMS{}[2]`、`SAO23_ITEMS{}[3]`、`SAO23_ITEMS{}[4]`、`SAO23_ITEMS{}[5]`、`SAO23_ITEMS{}[6]`、`SAO23_ITEMS{}[6]{key}`、`SAO23_ITEMS{}[6]{}`、`SAO23_ITEMS{}[7]`、`SAO_BUYBACK.items{}[][1]`、`SAO_BUYBACK.items{}[][2]`、`SAO_GACHA.banners[].n`、`SAO_GACHA.banners[].note`、`SAO_GACHA.src.date`、`SAO_GACHA.src.title`、`SAO_GACHA.src.url`、`SAO_GAMEINFO.date`、`SAO_GAMEINFO.items[].date`、`SAO_GAMEINFO.items[].desc`、`SAO_GAMEINFO.items[].lvl`、`SAO_GAMEINFO.items[].note`、`SAO_GAMESTATS.date`、`SAO_GAMESTATS.items{}.auc`、`SAO_GAMESTATS.items{}.date`、`SAO_GAMESTATS.items{}.dmg`、`SAO_GAMESTATS.items{}.lvl`、`SAO_GAMESTATS.items{}.r`、`SAO_GAMESTATS.items{}.st`、`SAO_GAMESTATS.items{}.st[][0]`、`SAO_GAMESTATS.items{}.st[][1]`、`SAO_HINTS{}{}[0]`、`SAO_HINTS{}{}[1]`、`SAO_HINTS{}{}[2]`、`SAO_MAINQ{}[].wrev`、`SAO_NPCS{}[][0]`、`SAO_NPCS{}[][2]`、`SAO_NPCS{}[][3]`、`SAO_NPCS{}[][4]`、`SAO_NPCS{}[][5]`、`SAO_NPC_CALC{}.d`、`SAO_NPC_CALC{}.k`、`SAO_NPC_CALC{}.m`、`SAO_NPC_CALC{}.t`、`SAO_RECIPES{}.floor`、`SAO_RECIPES{}.items[][2]`、`SAO_RECIPES{}.items[][3][][1]`、`SAO_RECIPES{}.items[][4]`、`SAO_RECIPES{}.items[][5]`、`SAO_RECIPES{}.items[][6]`、`SAO_RECIPES{}.items[][7]`、`SAO_RECIPES{}.items[][8]`、`SAO_RECIPE_MISS{}`、`SAO_RECIPE_QTY{}`、`SAO_SETS.date`、`SAO_SETS.potions[].effects[]`、`SAO_SETS.sets[].tiers[][0]`、`SAO_SETS.sets[].tiers[][1]`、`SAO_SETS.sets[].zh`
+- 不是引用（數值、座標、說明文字、日期、旗標）；—；176 個：`SAO.BOSS_SPAWNS[][1]`、`SAO.BOSS_SPAWNS[][2]`、`SAO.BOSS_SPAWNS[][3]`、`SAO.ITEMS{}.cat`、`SAO.ITEMS{}.dmg`、`SAO.ITEMS{}.ic`、`SAO.ITEMS{}.icsrc`、`SAO.ITEMS{}.id`、`SAO.ITEMS{}.locked`、`SAO.ITEMS{}.lore`、`SAO.ITEMS{}.lv`、`SAO.ITEMS{}.note`、`SAO.ITEMS{}.r`、`SAO.ITEMS{}.set.tiers[][0]`、`SAO.ITEMS{}.set.tiers[][1]`、`SAO.ITEMS{}.src`、`SAO.ITEMS{}.st`、`SAO.ITEMS{}.st{key}`、`SAO.ITEMS{}.st{}`、`SAO.ITEMS{}.use[]`、`SAO.ITEMS{}.vanilla`、`SAO.MAP`、`SAO.M[].beh`、`SAO.M[].diff`、`SAO.M[].drops[][1]`、`SAO.M[].icon`、`SAO.M[].id`、`SAO.M[].lvShot`、`SAO.M[].note`、`SAO.M[].type`、`SAO.PHOTO{}`、`SAO.QUESTS[].id`、`SAO.QUESTS[].kill[1]`、`SAO.QUESTS[].money`、`SAO.QUESTS[].need[][1]`、`SAO.QUESTS[].need[][2]`、`SAO.QUESTS[].src`、`SAO.QUESTS[].x`、`SAO.QUESTS[].xp`、`SAO.QUESTS[].z`、`SAO.STATUS.est.c`、`SAO.STATUS.est.d`、`SAO.STATUS.est.t`、`SAO.STATUS.label.c`、`SAO.STATUS.label.d`、`SAO.STATUS.label.t`、`SAO.STATUS.npc.c`、`SAO.STATUS.npc.d`、`SAO.STATUS.npc.t`、`SAO.STATUS.player.c`、`SAO.STATUS.player.d`、`SAO.STATUS.player.t`、`SAO.STATUS.ref.c`、`SAO.STATUS.ref.d`、`SAO.STATUS.ref.t`、`SAO.STATUS.unk.c`、`SAO.STATUS.unk.d`、`SAO.STATUS.unk.t`、`SAO.STATUS.user.c`、`SAO.STATUS.user.d`、`SAO.STATUS.user.t`、`SAO.ZONES{}.fr`、`SAO.ZONES{}.n`、`SAO.ZONES{}.note`、`SAO.ZONES{}.old`、`SAO.ZONES{}.zh`、`SAO.ZONES{}.zl`、`SAO23.extra{}.note`、`SAO23.extra{}.slot`、`SAO23.extra{}.src`、`SAO23.extra{}.use[]`、`SAO23.floors{}.BOSS_SPAWNS[][1]`、`SAO23.floors{}.BOSS_SPAWNS[][2]`、`SAO23.floors{}.BOSS_SPAWNS[][3]`、`SAO23.floors{}.M[].beh`、`SAO23.floors{}.M[].diff`、`SAO23.floors{}.M[].drops[][1]`、`SAO23.floors{}.M[].drops[][2]`、`SAO23.floors{}.M[].gameDrop`、`SAO23.floors{}.M[].icon`、`SAO23.floors{}.M[].id`、`SAO23.floors{}.M[].lvShot`、`SAO23.floors{}.M[].news`、`SAO23.floors{}.M[].note`、`SAO23.floors{}.M[].num`、`SAO23.floors{}.M[].type`、`SAO23.floors{}.boss`、`SAO23.floors{}.lv`、`SAO23.floors{}.map.blank`、`SAO23.floors{}.map.clip.c`、`SAO23.floors{}.map.clip.r`、`SAO23.floors{}.map.img`、`SAO23.floors{}.map.lo`、`SAO23.floors{}.map.note`、`SAO23.floors{}.map.size`、`SAO23.floors{}.map.x0`、`SAO23.floors{}.map.z0`、`SAO23.floors{}.name`、`SAO23.floors{}.opened`、`SAO23.floors{}.quests[].date`、`SAO23.floors{}.quests[].money`、`SAO23.floors{}.quests[].src`、`SAO23.floors{}.quests[].xp`、`SAO23.floors{}.status`、`SAO23.floors{}.zones{}.n`、`SAO23.floors{}.zones{}.news`、`SAO23.floors{}.zones{}.note`、`SAO23.floors{}.zones{}.zh`、`SAO23.floors{}.zones{}.zhKeep`、`SAO23.unknown{}.note`、`SAO23_ITEMS{}[1]`、`SAO23_ITEMS{}[2]`、`SAO23_ITEMS{}[3]`、`SAO23_ITEMS{}[4]`、`SAO23_ITEMS{}[5]`、`SAO23_ITEMS{}[6]`、`SAO23_ITEMS{}[6]{key}`、`SAO23_ITEMS{}[6]{}`、`SAO23_ITEMS{}[7]`、`SAO_BUYBACK.items{}[][1]`、`SAO_BUYBACK.items{}[][2]`、`SAO_GACHA.banners[].n`、`SAO_GACHA.banners[].note`、`SAO_GACHA.src.date`、`SAO_GACHA.src.title`、`SAO_GACHA.src.url`、`SAO_GAMEINFO.date`、`SAO_GAMEINFO.items[].date`、`SAO_GAMEINFO.items[].desc`、`SAO_GAMEINFO.items[].lvl`、`SAO_GAMEINFO.items[].note`、`SAO_GAMESTATS.date`、`SAO_GAMESTATS.items{}.auc`、`SAO_GAMESTATS.items{}.date`、`SAO_GAMESTATS.items{}.dmg`、`SAO_GAMESTATS.items{}.lvl`、`SAO_GAMESTATS.items{}.r`、`SAO_GAMESTATS.items{}.st`、`SAO_GAMESTATS.items{}.st[][0]`、`SAO_GAMESTATS.items{}.st[][1]`、`SAO_HINTS{}{}[0]`、`SAO_HINTS{}{}[1]`、`SAO_HINTS{}{}[2]`、`SAO_MAINQ{}[].wrev`、`SAO_NPCS{}[][0]`、`SAO_NPCS{}[][2]`、`SAO_NPCS{}[][3]`、`SAO_NPCS{}[][4]`、`SAO_NPCS{}[][5]`、`SAO_NPC_CALC{}.d`、`SAO_NPC_CALC{}.k`、`SAO_NPC_CALC{}.m`、`SAO_NPC_CALC{}.t`、`SAO_NPC_MISSING[].card`、`SAO_NPC_MISSING[].disposition`、`SAO_NPC_MISSING[].floor`、`SAO_NPC_MISSING[].name`、`SAO_NPC_MISSING[].src`、`SAO_NPC_MISSING[].verdict`、`SAO_NPC_MISSING[].x`、`SAO_NPC_MISSING[].z`、`SAO_RECIPES{}.floor`、`SAO_RECIPES{}.items[][2]`、`SAO_RECIPES{}.items[][3][][1]`、`SAO_RECIPES{}.items[][4]`、`SAO_RECIPES{}.items[][5]`、`SAO_RECIPES{}.items[][6]`、`SAO_RECIPES{}.items[][7]`、`SAO_RECIPES{}.items[][8]`、`SAO_RECIPE_MISS{}`、`SAO_RECIPE_QTY{}`、`SAO_SETS.date`、`SAO_SETS.potions[].effects[]`、`SAO_SETS.sets[].tiers[][0]`、`SAO_SETS.sets[].tiers[][1]`、`SAO_SETS.sets[].zh`
 - 世界首領資料（說明、時間、攻擊招式；物品只有輪盤欄位掃描）；階段 2；48 個：`SAO_BOSSES.uniqueRules[]`、`SAO_BOSSES.uniqueWiki[][0]`、`SAO_BOSSES.uniqueWiki[][1]`、`SAO_BOSSES.uniqueWiki[][2]`、`SAO_BOSSES.uniqueWiki[][3]`、`SAO_BOSSES.uniqueWiki[][4]`、`SAO_BOSSES.unique[].attacks[][0]`、`SAO_BOSSES.unique[].attacks[][1]`、`SAO_BOSSES.unique[].available`、`SAO_BOSSES.unique[].floor`、`SAO_BOSSES.unique[].fr`、`SAO_BOSSES.unique[].id`、`SAO_BOSSES.unique[].img`、`SAO_BOSSES.unique[].imgFront`、`SAO_BOSSES.unique[].level`、`SAO_BOSSES.unique[].levelSrc`、`SAO_BOSSES.unique[].name`、`SAO_BOSSES.unique[].note`、`SAO_BOSSES.unique[].phases`、`SAO_BOSSES.unique[].unit`、`SAO_BOSSES.unique[].zh`、`SAO_BOSSES.wikiWorld[][0]`、`SAO_BOSSES.wikiWorld[][1]`、`SAO_BOSSES.wikiWorld[][2]`、`SAO_BOSSES.world[].access`、`SAO_BOSSES.world[].attacks[][0]`、`SAO_BOSSES.world[].attacks[][1]`、`SAO_BOSSES.world[].desc`、`SAO_BOSSES.world[].fr`、`SAO_BOSSES.world[].guaranteed`、`SAO_BOSSES.world[].id`、`SAO_BOSSES.world[].img`、`SAO_BOSSES.world[].imgFront`、`SAO_BOSSES.world[].level`、`SAO_BOSSES.world[].maxPlayers`、`SAO_BOSSES.world[].name`、`SAO_BOSSES.world[].price`、`SAO_BOSSES.world[].queue`、`SAO_BOSSES.world[].rolls`、`SAO_BOSSES.world[].roulette0[][2]`、`SAO_BOSSES.world[].rouletteSrc`、`SAO_BOSSES.world[].roulette[][2]`、`SAO_BOSSES.world[].schedule[].day`、`SAO_BOSSES.world[].schedule[].minutes`、`SAO_BOSSES.world[].schedule[].time`、`SAO_BOSSES.world[].schedule[].zone`、`SAO_BOSSES.world[].weakness`、`SAO_BOSSES.world[].zh`
 - 主線標題（被引用的一方）；—；1 個：`SAO_MAINQ{}[].t`
 - 主線步驟文字、座標、圖片；階段 4；14 個：`SAO_MAINQ{key}`、`SAO_MAINQ{}[].d`、`SAO_MAINQ{}[].en{key}`、`SAO_MAINQ{}[].en{}`、`SAO_MAINQ{}[].img{key}`、`SAO_MAINQ{}[].img{}[][0]`、`SAO_MAINQ{}[].img{}[][1]`、`SAO_MAINQ{}[].lv`、`SAO_MAINQ{}[].n`、`SAO_MAINQ{}[].s[][0]`、`SAO_MAINQ{}[].s[][1]`、`SAO_MAINQ{}[].s[][2]`、`SAO_MAINQ{}[].s[][3]`、`SAO_MAINQ{}[].tip`
@@ -307,17 +307,13 @@
 - gamestats 等級：46 件
 - 配方等級：46 件
 
-### W5（95）
+### W5（85）
 
 - 第 1 層 NPC：Lumberjack ↔ Cabinetmaker（3.6 格）
 - 第 1 層 NPC：Cursed Ruins - Loot Buyer ↔ Cursed Ruins - Loot Buyer (2)（223.4 格）
-- 第 1 層 NPC：Geldorak Mine Dungeon - Loot Buyer ↔ Mine Archaeologist（4.0 格）
+- 第 1 層 NPC：Geldorak Mine Dungeon - Loot Buyer ↔ Mine Archaeologist（0.0 格）
 - 第 1 層 NPC：Labyrinth of the Fallen (2) - Loot Buyer ↔ Labyrinth of the Fallen - Loot Buyer（26.9 格）
 - 第 1 層 NPC：Labyrinth of the Fallen (2) - Loot Buyer ↔ Labyrinth Archaeologist（0.0 格）
-- 第 1 層 NPC：Local Miner ↔ Blacksmith of Copper & Iron Ingots（2.8 格）
-- 第 1 層 NPC：Level 1 Weapon Buyer ↔ Level 5 Weapon Buyer（814.7 格）
-- 第 1 層 NPC：Level 1 Weapon Buyer ↔ Starting Merchant（2.8 格）
-- 第 1 層 NPC：Level 5 Weapon Buyer ↔ Elite Treant Accessories（2.2 格）
 - 第 1 層 NPC：Traveling Merchant ↔ Traveling Merchant（2040.2 格）
 - 第 1 層 NPC：Traveling Merchant ↔ Traveling Merchant（2403.7 格）
 - 第 1 層 NPC：Traveling Merchant ↔ Traveling Merchant（2659.5 格）
@@ -349,20 +345,14 @@
 - 第 1 層 NPC：Equipment Merchant ↔ Equipment Merchant（2518.1 格）
 - 第 1 層 NPC：Accessories Merchant ↔ Accessories Merchant（3185.2 格）
 - 第 1 層 NPC：Occult Merchant - Amulet ↔ Occult Merchant - Bracelet（41.8 格）
-- 第 1 層 NPC：Tolbana Weaponsmith ↔ Ice Golem Accessories（2.8 格）
-- 第 1 層 NPC：Tolbana Armor Blacksmith ↔ Deer Accessories（2.8 格）
-- 第 1 層 NPC：Geldorak Dungeon Guard - Starting Town ↔ Mine Archaeologist（2.2 格）
 - 第 1 層 NPC：Copper Accessories ↔ Weapon Recycling（3.0 格）
 - 第 1 層 NPC：Deer Accessories ↔ Spider Accessories（1402.6 格）
 - 第 1 層 NPC：Slime Accessories ↔ Spider Accessories（2780.8 格）
-- 第 1 層 NPC：Slime Accessories ↔ Sylve Accessories（1226.1 格）
-- 第 1 層 NPC：Mine Archaeologist ↔ Web Archaeologist（4242.0 格）
+- 第 1 層 NPC：Slime Accessories ↔ Sylve Accessories（1225.1 格）
+- 第 1 層 NPC：Mine Archaeologist ↔ Web Archaeologist（4239.4 格）
 - 第 2 層 NPC：Necrotic Loot Repreneur ↔ Necrotic Weaponsmith（3.2 格）
 - 第 2 層 NPC：Necrotic Tool Blacksmith ↔ Blacksmith of Necromancer Armor（4.0 格）
 - 第 2 層 NPC：Occult Amulet Merchant ↔ Occult Bracelet Merchant（8.2 格）
-- 第 2 層 NPC：Refauncher ↔ Refaiter（2.2 格）
-- 第 2 層 NPC：Accessories Blacksmith ↔ Scrap Accessories Blacksmith（742.0 格）
-- 第 2 層 NPC：Accessories Blacksmith ↔ 第 2 層 - 烏爾巴斯鐵匠 (2)（4.5 格）
 - 第 2 層 NPC：Impure Onyx Accessories Blacksmith ↔ Pure Onyx Accessories Blacksmith（858.2 格）
 - 第 2 層 NPC：Manufacturer of the Ring of the Drowned Harpy ↔ Manufacturer of the Ring of the Flaming Harpy（199.9 格）
 - 第 2 層 NPC：第 2 層 - 烏爾巴斯鐵匠 ↔ 第 2 層 - 烏爾巴斯鐵匠 (2)（36.2 格）
@@ -471,7 +461,7 @@
 
 ### W10
 
-- 數量：149
+- 數量：143
 
 ### W11
 

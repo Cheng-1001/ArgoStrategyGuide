@@ -447,7 +447,7 @@ with sync_playwright() as p:
           "NPCs on the map; the filter hides them on the map and in the list")
     pg.click('#fpCats .fchip[data-k="npc"]'); pg.wait_for_timeout(200)
     pg.click('#fpNpc .fchip[data-k="npc:loot"]'); pg.wait_for_timeout(300)
-    check(pg.locator(".zone.npc").count() == n - 16, "NPC function filter: 收購商 hides the 16 buyers (14 loot + 2 weapon buyers; 2026-11-08 two reference-map duplicates dropped) only")
+    check(pg.locator(".zone.npc").count() == n - 14, "NPC function filter: 收購商 hides the 14 loot buyers (2026-12-23 two weapon buyers that do not exist in the game hidden; 2026-11-08 two reference-map duplicates dropped) only")
     pg.click("#fpAll"); pg.wait_for_timeout(200)
     pg.click('#fpCats .fchip[data-k="area"]'); pg.click('#fpCats .fchip[data-k="mobs"]'); pg.wait_for_timeout(300)
     check(pg.locator('.zone[data-s="slimes"]').count() == 0 and pg.locator('.town.tp[data-s="wolf"]').count() == 1,
@@ -911,8 +911,8 @@ with sync_playwright() as p:
     done(q)
     # pop-up and 已收錄 coordinates follow the same rule (owner 2026-12-10, §10-8): phone opens the floating map, nothing switches
     q = wp(390, 844, "#f1-equip"); card(q, "e|1288"); q.click('#pBody [data-goview$="|r|139"]'); q.wait_for_timeout(400)
-    q.locator("#gvLayer .gvback:last-child .gvbody [data-rep='1|1538|3525']").first.click(); q.wait_for_timeout(600); g1 = st(q); pts = q.evaluate(RWPTS)
-    check(g1["rwin"] and g1["hash"] == "#f1-equip" and g1["gv"] == 0 and len(pts) == 1 and near(pts[0][2:], F1(1538, 3525)), f"W3 phone: a coordinate in a pop-up opens floor 1's floating map at that point; the equipment tab stays ({g1['hash']}, {pts})")
+    q.locator("#gvLayer .gvback:last-child .gvbody [data-rep='1|1537|3525']").first.click(); q.wait_for_timeout(600); g1 = st(q); pts = q.evaluate(RWPTS)
+    check(g1["rwin"] and g1["hash"] == "#f1-equip" and g1["gv"] == 0 and len(pts) == 1 and near(pts[0][2:], F1(1537, 3525)), f"W3 phone: a coordinate in a pop-up opens floor 1's floating map at that point; the equipment tab stays ({g1['hash']}, {pts})")
     done(q)
     q = wp(390, 844, "#report"); q.wait_for_timeout(800); f0 = st(q)
     has = q.evaluate("()=>{const a=document.querySelector('#doneL [data-rep]');if(!a)return null;a.click();return a.dataset.rep}"); q.wait_for_timeout(600); g2 = st(q)
