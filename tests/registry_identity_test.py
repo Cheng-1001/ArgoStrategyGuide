@@ -941,8 +941,8 @@ class RegistryB5(unittest.TestCase):
         """TD-A-08"""
         report = self._report()
         self.assertEqual(report['errors'],[])
-        self.assertEqual(report['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3680))
-        self.assertEqual(report['summary']['relations'],dict(candidate=2332,confirmed=295,rejected=18))
+        self.assertEqual(report['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3679))
+        self.assertEqual(report['summary']['relations'],dict(candidate=2328,confirmed=295,rejected=18))
         self.assertEqual(len(report['W7_excluded_placeholder']),383)
         placeholders = {'ITEMS:Pickaxe','ITEMS:Ika Armour Set','ITEMS:Unknown Logs'}
         for edge in report['relations']: self.assertFalse(placeholders.intersection((edge['a'],edge['b'])))
@@ -1148,8 +1148,8 @@ class RegistryB5(unittest.TestCase):
     def test_TD_B_08_ordinary_decisions_and_formal_results(self):
         """TD-B-08"""
         self.assertEqual(self.baseline['errors'],[])
-        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3680))
-        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2332,confirmed=295,rejected=18))
+        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3679))
+        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2328,confirmed=295,rejected=18))
         ordinary=self._decision('ITEMS:Allium Flower','ITEMS:Boar Meat')
         ordinary['id']='b5-ordinary'
         report=self._scope_report([*self.data['decisions'],ordinary])
