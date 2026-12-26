@@ -227,6 +227,12 @@ EXCLUDED_PLACEHOLDER_PAIR_HASH = '9b1ff31439b0b10f6e2087011d62949a178dac4f0493f5
 PLACEHOLDER_PAIR_COUNTS = {'ITEMS:Pickaxe':346,'ITEMS:Ika Armour Set':37,'ITEMS:Unknown Logs':0}
 
 
+# G2 item matching decided these six pairs; they left the W7 ledgers. The
+# historical hashes stay immutable: current ledgers plus these pairs must match.
+G2_DECIDED_LIVE = [dict(a="SAO23_ITEMS:Adoryll's Talons",b='props:2351'),dict(a='potions:Potion of Albal',b='props:1968')]
+G2_DECIDED_SUPPRESSED = [dict(a='ITEMS:Nodachi '+'★'*n,b='equip:2619') for n in (3,4,5)]+[dict(a='ITEMS:Wolf Fur',b='props:2175')]
+
+
 def w7_pairs(seq):
     return {tuple(sorted((r['a'],r['b']))) for r in seq}
 
@@ -272,21 +278,21 @@ def assert_w7_accounting(test,old,new):
     V,S,E=(new[k] for k in ('W7','W7_suppressed','W7_excluded_placeholder'))
     v,s,e=map(w7_pairs,(V,S,E));h=v|s|e;l=s|e
     test.assertFalse(v&s);test.assertFalse(v&e);test.assertFalse(s&e)
-    test.assertEqual((len(h),len(l),len(e),len(s),len(v)),(1855,1853,383,1470,2))
+    test.assertEqual((len(h),len(l),len(e),len(s),len(v)),(1849,1849,383,1466,0))
     test.assertEqual((len(V),len(S),len(E)),(len(v),len(s),len(e)))
-    test.assertEqual(w7_pair_digest(V+S+E),OLD_W7_PAIR_HASH)
-    test.assertEqual(w7_pair_digest(S+E),SUPPRESSED_PAIR_HASH)
+    test.assertEqual(w7_pair_digest(V+S+E+G2_DECIDED_LIVE+G2_DECIDED_SUPPRESSED),OLD_W7_PAIR_HASH)
+    test.assertEqual(w7_pair_digest(S+E+G2_DECIDED_SUPPRESSED),SUPPRESSED_PAIR_HASH)
     test.assertEqual(w7_pair_digest(E),EXCLUDED_PLACEHOLDER_PAIR_HASH)
-    test.assertEqual(len(old['W7']),1472);test.assertEqual(w7_pairs(old['W7']),v|s)
+    test.assertEqual(len(old['W7']),1466);test.assertEqual(w7_pairs(old['W7']),v|s)
     test.assertEqual(w7_pairs(old['W7_excluded_placeholder']),e)
     test.assertEqual(old['W7_excluded_placeholder'],E)
-    test.assertEqual(len({r['a'] for r in S+E}),29)
-    test.assertEqual(len({r['a'] for r in S}),27);test.assertEqual(len({r['a'] for r in E}),2)
+    test.assertEqual(len({r['a'] for r in S+E}),26)
+    test.assertEqual(len({r['a'] for r in S}),24);test.assertEqual(len({r['a'] for r in E}),2)
     counts=Counter(r['source_key'] for r in E)
     test.assertEqual({k:counts[k] for k in PLACEHOLDER_PAIR_COUNTS},PLACEHOLDER_PAIR_COUNTS)
     test.assertEqual({r['source_key']:r['historical_pair_count'] for r in new['W7_placeholder_coverage']},PLACEHOLDER_PAIR_COUNTS)
     assert_w7_placeholder_records(test,E)
-    test.assertEqual({(r['a'],r['b'],r['name_similarity']) for r in V},{("SAO23_ITEMS:Adoryll's Talons",'props:2351',0.969697),('potions:Potion of Albal','props:1968',0.827586)})
+    test.assertEqual({(r['a'],r['b'],r['name_similarity']) for r in V},set())
 
 
 class RegistryB2(unittest.TestCase):
@@ -370,12 +376,12 @@ class RegistryB2(unittest.TestCase):
     def test_B4_W04_suppression_not_verdict(self):
         """B4-W04-suppression-not-verdict: S and E are separate unreviewed ledgers."""
         report=json.loads(registry_fixture_file('registry_identity.json').read_text())
-        self.assertEqual(report['G2'],'not_evaluated');self.assertFalse(report['W7_closed'])
-        self.assertEqual(len(report['W7']),2);self.assertTrue(all(x['conclusion']=='pending' for x in report['W7']))
+        self.assertEqual(report['G2'],'not_evaluated');self.assertTrue(report['W7_closed'])
+        self.assertEqual(report['W7'],[])
         assert_w7_not_verdict(self,report)
         edges=w7_pairs(report['relations']);E=w7_pairs(report['W7_excluded_placeholder'])
         self.assertFalse(edges&E)
-        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2328,'confirmed':295,'rejected':18})
+        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2105,'confirmed':446,'rejected':451})
         for verdict in ('rejected','reviewed','confirmed','closed'):
             mutant=copy.deepcopy(report);mutant['W7_excluded_placeholder'][0]['conclusion']=verdict
             with self.assertRaises(AssertionError):assert_w7_not_verdict(self,mutant)

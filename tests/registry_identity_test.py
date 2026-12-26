@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'tests'))
 from registry_b2_test import registry_build_fixture, registry_fixture_file, copy_registry_inputs
 from registry_schema import validate
-from registry_sources import inventory
+from registry_sources import inventory, norm
 from build_registry import build_report, build_edges, pair
 from jsonschema import ValidationError
 
@@ -546,7 +546,7 @@ class RegistryB4Provisional(unittest.TestCase):
         cls.raw=loaded['data']
         cls.rows=inv.inventory(cls.raw,json.loads((ROOT/'registry/pins.json').read_text()))
         cls.decisions=json.loads((ROOT/'registry/decisions.json').read_text())
-        cls.held=cls.decisions[-1]
+        cls.held=next(d for d in cls.decisions if d['id']=='owner-2026-12-08-f1-held-provisional-review')
 
     def checked(self, rows, decisions):
         from build_registry import check_errors
@@ -560,7 +560,7 @@ class RegistryB4Provisional(unittest.TestCase):
         errors,edges=self.checked(self.rows,[self.held]);self.assertEqual(errors,[])
         index={pair(x['a'],x['b']):x for x in edges}
         for a,b,h in B4_HELD:self.assertEqual(index[pair(a,b)]['status'],'confirmed')
-        self.assertEqual((len(json.loads((ROOT/'registry/ids.json').read_text())),len(json.loads((ROOT/'registry/aliases.json').read_text()))),(117,5))
+        self.assertEqual((len(json.loads((ROOT/'registry/ids.json').read_text())),len(json.loads((ROOT/'registry/aliases.json').read_text()))),(2226,5))
 
     def test_B4_P02_fingerprint_stability(self):
         """B4-P02-fingerprint-stability"""
@@ -643,8 +643,65 @@ class RegistryB4Candidates(unittest.TestCase):
         rows=json.loads(registry_fixture_file('registry_sources.json').read_text());rep=json.loads(registry_fixture_file('registry_identity.json').read_text());ids=json.loads((ROOT/'registry/ids.json').read_text())
         b=self.bundle(rows,rep['relations'],rep['records'],ids)
         actual=[{k:x[k] for k in ('source_key','target','method')} for x in b['source_destinations'] if x['status']=='existing']
-        self.assertEqual(actual,B4_EXISTING184)
+        original={x['source_key'] for x in B4_EXISTING184}
+        self.assertEqual([x for x in actual if x['source_key'] in original],B4_EXISTING184)
+        # G2: every other source is bound by its own key or catalog number, never by name.
+        added=[x for x in actual if x['source_key'] not in original]
+        self.assertEqual((len(added),{x['method'] for x in added}),(2259,{'external'}))
+        external={e['kind']+':'+e['id']:v['id'] for v in ids for e in v.get('external',[])}
+        for x in added:
+            kind=x['source_key'].split(':',1)[0]
+            key=x['source_key'] if kind in ('equip','props') else 'source:'+x['source_key']
+            self.assertEqual(external[key],x['target'])
         for key in ('ITEMS:Allium Flower','ITEMS:Boar Meat','potions:Boar Meat'):self.assertIsNone(next(x for x in b['source_destinations'] if x['source_key']==key)['suggested_id'])
+
+    def test_G2_source_binding(self):
+        """Same-name sources stay separate; stale or shared bindings are errors."""
+        from build_registry import binding_errors, resolve
+        rows=[self.source(k,name='Same') for k in ('npcs:a','npcs:b','npcs:new')]
+        ids=[dict(id='it:same_'+k,name='Same',status='active',external=[dict(kind='source',id='npcs:'+k,sid='fixture')]) for k in 'ab']
+        self.assertEqual([resolve(r,ids,[],[])['target'] for r in rows],['it:same_a','it:same_b',None])
+        self.assertEqual(resolve(rows[2],ids,[],[])['status'],'ambiguous')
+        observation=dict(rows[0],record_class='attribute_observation')
+        self.assertEqual(resolve(observation,ids,[],[])['status'],'ambiguous')
+        self.assertEqual(binding_errors(rows,ids),[])
+        self.assertEqual([e['reason'] for e in binding_errors(rows[1:],ids)],['missing_bound_source'])
+        ids[1]['external'].append(dict(kind='source',id='npcs:a',sid='fixture'))
+        self.assertEqual([e['reason'] for e in binding_errors(rows,ids)],['conflicting_source_binding'])
+
+    def test_G2_contested_observation(self):
+        """M01: an observation must not take another identity through its display name."""
+        from build_registry import contested_names
+        report=json.loads(registry_fixture_file('registry_identity.json').read_text())
+        rows={r['source_key']:r for r in json.loads(registry_fixture_file('registry_sources.json').read_text())}
+        records={r['source_key']:r for r in report['records']}
+        smith='npcs:F2:["第 2 層 - 烏爾巴斯鐵匠'
+        self.assertEqual((records[smith+' (2)",109,-412]']['target'],records[smith+'",76,-427]']['target']),('np:f2_zh_004','np:f2_zh_005'))
+        contested={'zhnames:npcs:name:第 2 層 - 烏爾巴斯鐵匠 (2)':['np:f2_zh_004','np:f2_zh_005'],
+                   'zhnames:npcs:name:Reinforced Tools Merchant':['np:f2_zh_001','np:reinforced_tools_merchant'],
+                   'zhnames:quests:name:The Assault':['qu:f3_zh_013','qu:the_assault'],
+                   'zhnames:sets:name:Water Harpies Set':['st:water_harpies_set','st:zh_015']}
+        self.assertEqual({k:r['id_candidates'] for k,r in records.items() if r['status']=='ambiguous'},contested)
+        for key in contested:self.assertIsNone(records[key]['target'])
+        # Independent sweep by every recorded name, without using report relations.
+        owners={}
+        for key,row in rows.items():
+            if row['record_class']=='entity_source' and records[key]['target']:
+                for name in row['names']:owners.setdefault((row['type'],norm(name)),set()).add(records[key]['target'])
+        for key,row in rows.items():
+            if row['record_class']!='entity_source' and records[key]['status']=='resolved':
+                found=set().union(*(owners.get((row['type'],norm(name)),set()) for name in row['names']))
+                self.assertLessEqual(found,{records[key]['target']},key)
+        # Entities, confirmed and rejected links keep their result; an open link does not.
+        observation=dict(self.source('gamestats:1'),record_class='attribute_observation')
+        items=[observation,self.source('ITEMS:a'),self.source('ITEMS:b')]
+        for status,expected in (('candidate','ambiguous'),('confirmed','ambiguous'),('rejected','resolved')):
+            made=[dict(source_key=k,status='resolved',method='name',target=t,id_candidates=[t]) for k,t in (('gamestats:1','it:a'),('ITEMS:a','it:a'),('ITEMS:b','it:b'))]
+            contested_names(made,items,[self.edge('gamestats:1','ITEMS:b',status)])
+            self.assertEqual([r['status'] for r in made],[expected,'resolved','resolved'],status)
+        made=[dict(source_key=k,status='resolved',method='name',target=t,id_candidates=[t]) for k,t in (('gamestats:1','it:a'),('ITEMS:a','it:a'),('ITEMS:b','it:b'))]
+        contested_names(made,items,[self.edge('gamestats:1','ITEMS:a'),self.edge('gamestats:1','ITEMS:b','candidate')])
+        self.assertEqual(made[0]['status'],'resolved')
 
     def test_B4_I02_direct_group(self):
         """B4-I02-direct-group; held integration completed at D1."""
@@ -941,8 +998,8 @@ class RegistryB5(unittest.TestCase):
         """TD-A-08"""
         report = self._report()
         self.assertEqual(report['errors'],[])
-        self.assertEqual(report['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3679))
-        self.assertEqual(report['summary']['relations'],dict(candidate=2328,confirmed=295,rejected=18))
+        self.assertEqual(report['summary']['resolution'],dict(resolved=2786,ambiguous=4,unresolved=1206))
+        self.assertEqual(report['summary']['relations'],dict(candidate=2105,confirmed=446,rejected=451))
         self.assertEqual(len(report['W7_excluded_placeholder']),383)
         placeholders = {'ITEMS:Pickaxe','ITEMS:Ika Armour Set','ITEMS:Unknown Logs'}
         for edge in report['relations']: self.assertFalse(placeholders.intersection((edge['a'],edge['b'])))
@@ -1148,8 +1205,8 @@ class RegistryB5(unittest.TestCase):
     def test_TD_B_08_ordinary_decisions_and_formal_results(self):
         """TD-B-08"""
         self.assertEqual(self.baseline['errors'],[])
-        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=317,ambiguous=0,unresolved=3679))
-        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2328,confirmed=295,rejected=18))
+        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=2786,ambiguous=4,unresolved=1206))
+        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2105,confirmed=446,rejected=451))
         ordinary=self._decision('ITEMS:Allium Flower','ITEMS:Boar Meat')
         ordinary['id']='b5-ordinary'
         report=self._scope_report([*self.data['decisions'],ordinary])

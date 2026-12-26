@@ -138,6 +138,9 @@ def external_keys(row):
     kind, _, ident = row['source_key'].partition(':')
     if kind in ('equip', 'props') and ident in {str(x) for x in row['external_id']}:
         return {(kind, ident), ('catalog', ident)}
+    # A non-catalog entity is bound by its exact source key, never by its name.
+    if row.get('record_class') == 'entity_source':
+        return {('source', row['source_key'])}
     return set()
 
 
@@ -267,6 +270,58 @@ def check_errors(rows, ids, aliases, decisions, sources, scope_hashes=None):
             for code, reason, refs in sorted(errors)]
 
 
+def contested_names(records, rows, edges):
+    """A display name alone must not pick between different identities.
+
+    An observation resolved only by name becomes ambiguous when a linked,
+    non-rejected entity source has another identity. A confirmed link to the
+    chosen identity keeps the result.
+    """
+    index = {r['source_key']: r for r in rows}
+    targets = {r['source_key']: r['target'] for r in records if r['target']
+               and index[r['source_key']].get('record_class', 'entity_source') == 'entity_source'}
+    linked = defaultdict(set)
+    confirmed = defaultdict(set)
+    for edge in edges:
+        if edge['status'] == 'rejected':
+            continue
+        for a, b in ((edge['a'], edge['b']), (edge['b'], edge['a'])):
+            if b in targets:
+                linked[a].add(targets[b])
+                if edge['status'] == 'confirmed':
+                    confirmed[a].add(targets[b])
+    for record in records:
+        key = record['source_key']
+        if (index[key].get('record_class', 'entity_source') == 'entity_source'
+                or record['status'] != 'resolved' or record['method'] != 'name'
+                or confirmed[key] == {record['target']}):
+            continue
+        found = linked[key] | {record['target']}
+        if len(found) > 1:
+            record.update(status='ambiguous', target=None, id_candidates=sorted(found))
+
+
+def binding_errors(rows, ids):
+    """Full-inventory check: every active source binding points at one existing row.
+
+    Moving or renaming a source changes its key, so the binding must follow.
+    Not part of build_report, which is also run on isolated subsets of rows.
+    """
+    keys = {r['source_key'] for r in rows}
+    bound = defaultdict(set)
+    for r in ids:
+        for e in r.get('external', []):
+            if r['status'] == 'active' and e['kind'] == 'source':
+                bound[e['id']].add(r['id'])
+    result = []
+    for key, targets in sorted(bound.items()):
+        if key not in keys:
+            result.append(dict(code='E9', reason='missing_bound_source', refs=[key, *sorted(targets)]))
+        if len(targets) > 1:
+            result.append(dict(code='E4', reason='conflicting_source_binding', refs=[key, *sorted(targets)]))
+    return result
+
+
 def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_controls=None):
     rows=[dict(r) for r in rows]
     source_kinds = defaultdict(set)
@@ -292,6 +347,7 @@ def build_report(rows, ids, aliases, decisions, sources=(), policy=None, review_
         scoped_row = dict(row, source_kind=row.get('source_kind', next(iter(kinds)) if len(kinds) == 1 else None))
         records.append(dict(source_key=key, source_file=row['source_file'],
                             name=row['name'], **resolve(scoped_row, ids, aliases, same_name)))
+    contested_names(records, rows, edges)
     placeholder_keys = set()
     if review_controls is not None:
         errors.extend(apply_review_controls(rows,review_controls,records,edges))
@@ -332,6 +388,7 @@ def main():
         validate(kind, data[kind])
     data['review_controls']=json.loads((ROOT/'registry/review_controls.json').read_text(encoding='utf-8'))
     report = build_report(rows, **data)
+    report['errors'].extend(binding_errors(rows, data['ids']))
     def optional(name, default):
         p = ROOT / 'build' / name
         return json.loads(p.read_text(encoding='utf-8')) if p.exists() else default

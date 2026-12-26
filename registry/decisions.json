@@ -1720,5 +1720,2970 @@
     ],
     "limitations": "只涵蓋這 27 組；指紋失效就不再成立，須新增決定重新確認。不擴大到其他 gameinfo／zhnames provisional，不做遞移推論。R083 確認同一件，不建立正式 ID（N025 暫緩）。",
     "history": []
+  },
+  {
+    "date": "2026-12-26",
+    "decided_by": "cheng",
+    "history": [],
+    "id": "owner-2026-12-25-g2-review",
+    "scope": "G2 必須逐筆審的配對（W5、W7）",
+    "relations": [
+      {
+        "a": "SAO23_ITEMS:Adoryll's Talons",
+        "b": "props:2351",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Carcass",
+        "b": "SAO23_ITEMS:Yellow Spider Carcass",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Eyes",
+        "b": "SAO23_ITEMS:Red Spider Eyes",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Fragment",
+        "b": "SAO23_ITEMS:Corrupted Fragment (2)",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Fragment",
+        "b": "SAO23_ITEMS:Corrupted Fragment (3)",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Fragment (2)",
+        "b": "SAO23_ITEMS:Corrupted Fragment (3)",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovar Essence",
+        "b": "SAO23_ITEMS:Sylvaer Essence",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovarian Cloth",
+        "b": "SAO23_ITEMS:Sylvaerian Cloth",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovarian Jewel",
+        "b": "SAO23_ITEMS:Sylvaerian Jewel",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovarian Leaves",
+        "b": "SAO23_ITEMS:Sylvaerian Leaves",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Dexterity)",
+        "b": "SAO23_ITEMS:Witch's Potion (Spirit)",
+        "relation": "different"
+      },
+      {
+        "a": "mainq:F1:What No One Will Touch",
+        "b": "mainq:F1:What No One Will Touch（續）",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F1:m30",
+        "b": "mobs:F3:f3m19",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F1:m31",
+        "b": "mobs:F3:f3m17",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F1:m32",
+        "b": "mobs:F3:f3m18",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F2:f2m16",
+        "b": "mobs:F2:f2m19",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m20",
+        "b": "mobs:F3:f3m23",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m21",
+        "b": "mobs:F3:f3m24",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m22",
+        "b": "mobs:F3:f3m25",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m39",
+        "b": "mobs:F3:f3m41",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m68",
+        "b": "mobs:F3:f3m69",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m68",
+        "b": "mobs:F3:f3m71",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m69",
+        "b": "mobs:F3:f3m70",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m69",
+        "b": "mobs:F3:f3m72",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m70",
+        "b": "mobs:F3:f3m73",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m71",
+        "b": "mobs:F3:f3m72",
+        "relation": "different"
+      },
+      {
+        "a": "mobs:F3:f3m72",
+        "b": "mobs:F3:f3m73",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Accessories Merchant\",3322,1610]",
+        "b": "npcs:F1:[\"Accessories Merchant\",485,3058]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Accessories Merchant\",3322,1610]",
+        "b": "npcs:F2:[\"Accessories Merchant\",-568,-287]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Accessories Merchant\",485,3058]",
+        "b": "npcs:F2:[\"Accessories Merchant\",-568,-287]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Alchemist\",1771,4097]",
+        "b": "npcs:F2:[\"Alchemist\",-568,-293]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Alchemist\",1771,4097]",
+        "b": "npcs:F3:[\"Alchemist\",830,659]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Auction House\",1831,4079]",
+        "b": "npcs:F3:[\"Auction House\",826,675]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Cabinetmaker\",2461,4301]",
+        "b": "npcs:F1:[\"Lumberjack\",2464,4299]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Cabinetmaker\",2461,4301]",
+        "b": "npcs:F2:[\"Cabinetmaker\",-575,-293]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Cabinetmaker\",2461,4301]",
+        "b": "npcs:F3:[\"Cabinetmaker\",152,731]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Copper Accessories\",1773,4135]",
+        "b": "npcs:F1:[\"Weapon Recycling\",1773,4132]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Cursed Ruins - Loot Buyer (2)\",2832,4709]",
+        "b": "npcs:F1:[\"Cursed Ruins - Loot Buyer\",2857,4487]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Deer Accessories\",3232,1474]",
+        "b": "npcs:F1:[\"Spider Accessories\",1996,811]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",1509,3411]",
+        "b": "npcs:F1:[\"Equipment Merchant\",3304,1645]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",1509,3411]",
+        "b": "npcs:F2:[\"Equipment Merchant\",-576,-288]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",1509,3411]",
+        "b": "npcs:F3:[\"Equipment Merchant\",544,1320]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",1509,3411]",
+        "b": "npcs:F3:[\"Equipment Merchant\",921,588]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",3304,1645]",
+        "b": "npcs:F2:[\"Equipment Merchant\",-576,-288]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",3304,1645]",
+        "b": "npcs:F3:[\"Equipment Merchant\",544,1320]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Equipment Merchant\",3304,1645]",
+        "b": "npcs:F3:[\"Equipment Merchant\",921,588]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Geldorak Mine Dungeon - Loot Buyer\",4280,3887]",
+        "b": "npcs:F1:[\"Mine Archaeologist\",4280,3887]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Labyrinth Archaeologist\",2389,2408]",
+        "b": "npcs:F1:[\"Labyrinth of the Fallen (2) - Loot Buyer\",2389,2408]",
+        "relation": "same"
+      },
+      {
+        "a": "npcs:F1:[\"Labyrinth of the Fallen (2) - Loot Buyer\",2389,2408]",
+        "b": "npcs:F1:[\"Labyrinth of the Fallen - Loot Buyer\",2403,2385]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Local Lumberjack\",2467,4320]",
+        "b": "npcs:F3:[\"Local lumberjack\",159,716]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Occult Merchant - Amulet\",3320,1665]",
+        "b": "npcs:F1:[\"Occult Merchant - Bracelet\",3348,1634]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Slime Accessories\",394,3084]",
+        "b": "npcs:F1:[\"Sylve Accessories\",1537,3525]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1212,2098]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "b": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1417,2997]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",1457,1160]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "b": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2088,3762]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",2821,4842]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "b": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",3490,1331]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Traveling Merchant\",3602,3402]",
+        "b": "npcs:F1:[\"Traveling Merchant\",590,3188]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F1:[\"Vault\",1825,4091]",
+        "b": "npcs:F3:[\"Vault\",815,675]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Alchemist\",-568,-293]",
+        "b": "npcs:F3:[\"Alchemist\",830,659]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Assistant to the Alchemist\",-574,-299]",
+        "b": "npcs:F3:[\"Assistant to the Alchemist\",828,656]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Blacksmith of Necromancer Armor\",722,264]",
+        "b": "npcs:F2:[\"Necrotic Tool Blacksmith\",722,268]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Cabinetmaker\",-575,-293]",
+        "b": "npcs:F3:[\"Cabinetmaker\",152,731]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Equipment Merchant\",-576,-288]",
+        "b": "npcs:F3:[\"Equipment Merchant\",544,1320]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Equipment Merchant\",-576,-288]",
+        "b": "npcs:F3:[\"Equipment Merchant\",921,588]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Impure Onyx Accessories Blacksmith\",-502,334]",
+        "b": "npcs:F2:[\"Pure Onyx Accessories Blacksmith\",339,505]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Local Farmer\",-581,-273]",
+        "b": "npcs:F3:[\"Local Farmer\",601,1032]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Miner of the Corner\",129,-380]",
+        "b": "npcs:F3:[\"Miner of the Corner\",891,474]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Necrotic Loot Repreneur\",728,268]",
+        "b": "npcs:F2:[\"Necrotic Weaponsmith\",727,265]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Occult Artifact Merchant\",-321,115]",
+        "b": "npcs:F3:[\"Occult Artifact Merchant\",953,519]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"Occult Gloves Merchant\",-345,887]",
+        "b": "npcs:F3:[\"Occult Gloves Merchant\",344,1298]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F2:[\"第 2 層 - 第 2 層鍊金術師\",\"nopos\"]",
+        "b": "npcs:F2:[\"第 2 層 - 第 2 層鍊金術師助手\",131,-316]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"Alchemist\",830,659]",
+        "b": "npcs:F3:[\"Assistant to the Alchemist\",828,656]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"Consumables Merchant\",568,1320]",
+        "b": "npcs:F3:[\"Consumables Merchant\",918,605]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"Equipment Merchant\",544,1320]",
+        "b": "npcs:F3:[\"Equipment Merchant\",921,588]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"Loot Buyer Sylnovar\",824,663]",
+        "b": "npcs:F3:[\"Loot Buyer Sylvaer\",610,1384]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"Occult Rings Merchant\",979,1015]",
+        "b": "npcs:F3:[\"Occult Runes Merchant\",723,166]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"P3 - Craft Artefact Manteau Crocs Bois\",956,999]",
+        "b": "npcs:F3:[\"P3 - Craft Artefact Manteau Crocs Brumeux\",727,801]",
+        "relation": "different"
+      },
+      {
+        "a": "npcs:F3:[\"P3 - Forgeron Bracelet Corrompu (2)\",945,489]",
+        "b": "npcs:F3:[\"P3 - Forgeron Bracelet Corrompu\",890,397]",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:geldorak",
+        "b": "places:F1:spots:geldorakd",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:geldorak",
+        "b": "places:F1:zones:geldorakD",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:geldorakd",
+        "b": "places:F1:zones:geldorak",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:towns:virelune",
+        "b": "places:F1:zones:virelune",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:zones:geldorak",
+        "b": "places:F1:zones:geldorakD",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:zones:none",
+        "b": "places:F2:zones:none",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:zones:none",
+        "b": "places:F3:zones:none",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:zones:none",
+        "b": "places:F3:zones:none",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Health Potion I",
+        "b": "potions:Health Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Health Potion I",
+        "b": "potions:Health Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Health Potion II",
+        "b": "potions:Health Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Mana Potion I",
+        "b": "potions:Mana Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Mana Potion I",
+        "b": "potions:Mana Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Mana Potion II",
+        "b": "potions:Mana Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Potion of Albal",
+        "b": "props:1968",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Endurance Fortifier I",
+        "b": "potions:Quality Endurance Fortifier III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Ferocity Fortifier I",
+        "b": "potions:Quality Ferocity Fortifier III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion I",
+        "b": "potions:Quality Health Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion I",
+        "b": "potions:Quality Health Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion I",
+        "b": "potions:Quality Health Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion I",
+        "b": "potions:Quality Health Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion I",
+        "b": "potions:Quality Health Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion II",
+        "b": "potions:Quality Health Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion II",
+        "b": "potions:Quality Health Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion II",
+        "b": "potions:Quality Health Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion II",
+        "b": "potions:Quality Health Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion III",
+        "b": "potions:Quality Health Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion III",
+        "b": "potions:Quality Health Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion III",
+        "b": "potions:Quality Health Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion IV",
+        "b": "potions:Quality Health Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion IV",
+        "b": "potions:Quality Health Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Health Potion V",
+        "b": "potions:Quality Health Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Knowledge Fortifier I",
+        "b": "potions:Quality Knowledge Fortifier III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion I",
+        "b": "potions:Quality Mana Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion I",
+        "b": "potions:Quality Mana Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion I",
+        "b": "potions:Quality Mana Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion I",
+        "b": "potions:Quality Mana Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion I",
+        "b": "potions:Quality Mana Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion I",
+        "b": "potions:Quality Stamina Potion I",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion II",
+        "b": "potions:Quality Mana Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion II",
+        "b": "potions:Quality Mana Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion II",
+        "b": "potions:Quality Mana Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion II",
+        "b": "potions:Quality Mana Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion II",
+        "b": "potions:Quality Stamina Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion III",
+        "b": "potions:Quality Mana Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion III",
+        "b": "potions:Quality Mana Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion III",
+        "b": "potions:Quality Mana Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion III",
+        "b": "potions:Quality Stamina Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion IV",
+        "b": "potions:Quality Mana Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion IV",
+        "b": "potions:Quality Mana Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion IV",
+        "b": "potions:Quality Stamina Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion V",
+        "b": "potions:Quality Mana Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion V",
+        "b": "potions:Quality Stamina Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Mana Potion VI",
+        "b": "potions:Quality Stamina Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Patience Fortifier I",
+        "b": "potions:Quality Patience Fortifier III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Resistance Fortifier I",
+        "b": "potions:Quality Resistance Fortifier III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion I",
+        "b": "potions:Quality Stamina Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion I",
+        "b": "potions:Quality Stamina Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion I",
+        "b": "potions:Quality Stamina Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion I",
+        "b": "potions:Quality Stamina Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion I",
+        "b": "potions:Quality Stamina Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion II",
+        "b": "potions:Quality Stamina Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion II",
+        "b": "potions:Quality Stamina Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion II",
+        "b": "potions:Quality Stamina Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion II",
+        "b": "potions:Quality Stamina Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion III",
+        "b": "potions:Quality Stamina Potion IV",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion III",
+        "b": "potions:Quality Stamina Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion III",
+        "b": "potions:Quality Stamina Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion IV",
+        "b": "potions:Quality Stamina Potion V",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion IV",
+        "b": "potions:Quality Stamina Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Stamina Potion V",
+        "b": "potions:Quality Stamina Potion VI",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Quality Vitality Fortifier I",
+        "b": "potions:Quality Vitality Fortifier III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Stamina Potion I",
+        "b": "potions:Stamina Potion II",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Stamina Potion I",
+        "b": "potions:Stamina Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Stamina Potion II",
+        "b": "potions:Stamina Potion III",
+        "relation": "different"
+      },
+      {
+        "a": "sets:小部落套裝",
+        "b": "sets:部落套裝",
+        "relation": "different"
+      }
+    ],
+    "origin": "G2_WORKLIST.tsv（bd9d2577… 交付，W1 複審通過）",
+    "evidence": [
+      "第一批、第二批：站長逐張審查",
+      "第三批 140 對：W1 提出、GPT 核對、站長 2026-12-25「同意整批處理」",
+      "地圖點和怪物區各自編號，互相連結、不合併（站長 2026-12-25）"
+    ],
+    "limitations": "只涵蓋列出的配對；不做遞移推論。"
+  },
+  {
+    "date": "2026-12-26",
+    "decided_by": "cheng",
+    "history": [],
+    "id": "owner-2026-12-25-g2-place-links",
+    "scope": "同一地點的地圖點和怪物區：各自編號、互相連結",
+    "relations": [
+      {
+        "a": "places:F1:spots:arakhnol",
+        "b": "places:F1:zones:arakhnol",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:deers",
+        "b": "places:F1:zones:snow",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:fallen",
+        "b": "places:F1:zones:fallen",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:geldorak",
+        "b": "places:F1:zones:geldorak",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:geldorakd",
+        "b": "places:F1:zones:geldorakD",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:icefort",
+        "b": "places:F1:zones:citadel",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:kobold",
+        "b": "places:F1:zones:kobold",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:nephentes",
+        "b": "places:F1:zones:mizunari",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:pumba",
+        "b": "places:F1:zones:boar",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:skeld",
+        "b": "places:F1:zones:skeld",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:swamp",
+        "b": "places:F1:zones:putrid",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:virelune",
+        "b": "places:F1:zones:virelune",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:wolf",
+        "b": "places:F1:zones:wolf",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:spots:xal",
+        "b": "places:F1:zones:xal",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:towns:hanaka",
+        "b": "places:F1:zones:hanaka",
+        "relation": "different"
+      },
+      {
+        "a": "places:F1:towns:vallhat",
+        "b": "places:F1:zones:vallhat",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2bay",
+        "b": "places:F2:zones:bay",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2boss",
+        "b": "places:F2:zones:taurusT",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2bull",
+        "b": "places:F2:zones:bull",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2ember",
+        "b": "places:F2:zones:ember",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2emerald",
+        "b": "places:F2:zones:emerald",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2hive",
+        "b": "places:F2:zones:hive",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2khesun",
+        "b": "places:F2:zones:khesun",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2oasis",
+        "b": "places:F2:zones:oasis",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2silver",
+        "b": "places:F2:zones:silver",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2sweet",
+        "b": "places:F2:zones:sweet",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2tomb",
+        "b": "places:F2:zones:tomb",
+        "relation": "different"
+      },
+      {
+        "a": "places:F2:spots:f2veins",
+        "b": "places:F2:zones:veins",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3adoryllscage",
+        "b": "places:F3:zones:cage",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3banditcamps",
+        "b": "places:F3:zones:banditC",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3caverns",
+        "b": "places:F3:zones:caverns",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3earanforest",
+        "b": "places:F3:zones:earan",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3labyrinth",
+        "b": "places:F3:zones:lab",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3mistcanyon",
+        "b": "places:F3:zones:mist",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3orccamps",
+        "b": "places:F3:zones:orc",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3swamp",
+        "b": "places:F3:zones:swamp",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3weisslum",
+        "b": "places:F3:zones:weiss",
+        "relation": "different"
+      },
+      {
+        "a": "places:F3:spots:f3wolfforest",
+        "b": "places:F3:zones:wolfF",
+        "relation": "different"
+      }
+    ],
+    "origin": "G2_WORKLIST.tsv；站長 2026-12-25「同意整批處理」第 2 點",
+    "evidence": [
+      "這 38 對指同一個地方；地圖點和怪物區是兩種資料，各有自己的編號"
+    ],
+    "limitations": "relation 寫 different 只表示兩筆資料各自編號、不合併，不表示是兩個不同的地方；這份清單就是連結紀錄。"
+  },
+  {
+    "date": "2026-12-26",
+    "decided_by": "cheng",
+    "history": [],
+    "id": "owner-2026-12-26-g2-item-match",
+    "scope": "物品跨資料表配對",
+    "relations": [
+      {
+        "a": "SAO23_ITEMS:Acacia Log",
+        "b": "props:2131",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Plank",
+        "b": "props:2132",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Amethyst Shard",
+        "b": "props:2300",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Ancient Woods Essence",
+        "b": "props:2336",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Asterios's Bracelet",
+        "b": "equip:1610",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Azure Feather",
+        "b": "equip:1479",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bandit Gold Coin",
+        "b": "props:2313",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bauxite Ore",
+        "b": "props:2415",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bear Claw",
+        "b": "props:2239",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bear Fat",
+        "b": "props:2241",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bear Hide",
+        "b": "props:2240",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Beast Fur",
+        "b": "props:2315",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bee Carapace",
+        "b": "props:2251",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Bone Stone",
+        "b": "props:2284",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Boots",
+        "b": "equip:1527",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Carcass",
+        "b": "props:2291",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Mandible",
+        "b": "props:2290",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Powder",
+        "b": "props:2283",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Shield",
+        "b": "equip:1489",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Silk",
+        "b": "props:2289",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Black Spider Venom",
+        "b": "props:2293",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Blazing Feather",
+        "b": "equip:1480",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Carcass",
+        "b": "props:2297",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Eyes",
+        "b": "props:2298",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Mandible",
+        "b": "props:2296",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Silk",
+        "b": "props:2295",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Brown Spider Venom",
+        "b": "props:2299",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Bull Horn",
+        "b": "props:2237",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Coal Ore",
+        "b": "props:2387",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2015",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Feather",
+        "b": "props:2247",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Fragment (3)",
+        "b": "props:2380",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Crumpled Notebook",
+        "b": "props:2271",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Dark Bone",
+        "b": "props:2286",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Dark Branch",
+        "b": "props:2333",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Dark Shard",
+        "b": "props:2352",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Earthen Feather",
+        "b": "props:2245",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Egg Cocoon",
+        "b": "props:2288",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2033",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Flaming Feather",
+        "b": "props:2243",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Flying Spider Wing",
+        "b": "props:2294",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Fragrant Herb",
+        "b": "props:2270",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Fulgurant Scale",
+        "b": "props:2268",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Goblin Armor",
+        "b": "props:2332",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Goblin Blood",
+        "b": "props:2328",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Goblin Essence",
+        "b": "props:2330",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Goblin Eye",
+        "b": "props:2331",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Necklace",
+        "b": "equip:1317",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2014",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Hidden Blade",
+        "b": "props:2312",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Honey",
+        "b": "props:2249",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Honey Residue",
+        "b": "props:2242",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Impure Onyx Ore",
+        "b": "props:2409",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Juvenile Bark",
+        "b": "props:2334",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Juvenile Seed",
+        "b": "props:2335",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2030",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Luminescent Spider Venom",
+        "b": "props:2309",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Majestic Essence",
+        "b": "props:2350",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Marrow Powder",
+        "b": "props:2257",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Medium Pouch",
+        "b": "props:2311",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Misty Claw",
+        "b": "props:2325",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Misty Fur",
+        "b": "props:2326",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Misty Tail",
+        "b": "props:2327",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Mushroom",
+        "b": "props:2279",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Nameless Ring",
+        "b": "props:2273",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Necromancer Powder",
+        "b": "props:2285",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Oak Plank",
+        "b": "props:2120",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Orc Armor",
+        "b": "props:2314",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Orc Blood",
+        "b": "props:2316",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Orc Essence",
+        "b": "props:2320",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Orc Eye",
+        "b": "props:2317",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Orc Heart",
+        "b": "props:2319",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Orc Mask",
+        "b": "props:2318",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Purple Spider Carcass",
+        "b": "props:2302",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Purple Spider Eyes",
+        "b": "props:2303",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Purple Spider Silk",
+        "b": "props:2301",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Ravager Bark",
+        "b": "props:2338",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Ravager Branch",
+        "b": "props:2337",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Ravager Heart",
+        "b": "props:2339",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Red Spider Eyes",
+        "b": "props:2292",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2032",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Rippling Feather",
+        "b": "props:2244",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Rugibœuf's Horn",
+        "b": "props:2287",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Runestone",
+        "b": "props:2254",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Scarlet Feather",
+        "b": "equip:1478",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Scrap Metal Piece",
+        "b": "props:2246",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Skyblue Feather",
+        "b": "props:2349",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Spectral Chain",
+        "b": "props:2255",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Spectral Essence",
+        "b": "props:2304",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Stinger",
+        "b": "props:2250",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovar Essence",
+        "b": "props:2343",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovarian Cloth",
+        "b": "props:2340",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovarian Jewel",
+        "b": "props:2342",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylnovarian Leaves",
+        "b": "props:2341",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylvaer Essence",
+        "b": "props:2347",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylvaerian Cloth",
+        "b": "props:2344",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylvaerian Jewel",
+        "b": "props:2346",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Sylvaerian Leaves",
+        "b": "props:2345",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Tattered Garment",
+        "b": "props:2256",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Thick Hide",
+        "b": "props:2238",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Transparent Spider Venom",
+        "b": "props:2307",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Tribe Essence",
+        "b": "props:2321",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Water Harpy Egg",
+        "b": "props:2248",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:White Spider Powder",
+        "b": "props:2306",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:White Spider Silk",
+        "b": "props:2305",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Defense)",
+        "b": "props:1992",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Dexterity)",
+        "b": "props:1990",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Intelligence)",
+        "b": "props:1988",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Spirit)",
+        "b": "props:1987",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Strength)",
+        "b": "props:1989",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Witch's Potion (Vitality)",
+        "b": "props:1991",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Wolf Fur (2)",
+        "b": "props:2175",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Woodland Claw",
+        "b": "props:2322",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Woodland Fur",
+        "b": "props:2323",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Woodland Tail",
+        "b": "props:2324",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Yellow Spider Carcass",
+        "b": "props:2310",
+        "relation": "same"
+      },
+      {
+        "a": "SAO23_ITEMS:Yellow Spider Silk",
+        "b": "props:2308",
+        "relation": "same"
+      },
+      {
+        "a": "equip:1341",
+        "b": "equip:1348",
+        "relation": "different"
+      },
+      {
+        "a": "equip:1342",
+        "b": "equip:1349",
+        "relation": "different"
+      },
+      {
+        "a": "equip:2573",
+        "b": "equip:2714",
+        "relation": "different"
+      },
+      {
+        "a": "equip:2578",
+        "b": "equip:2716",
+        "relation": "different"
+      },
+      {
+        "a": "equip:2578",
+        "b": "equip:2718",
+        "relation": "different"
+      },
+      {
+        "a": "equip:2581",
+        "b": "equip:2715",
+        "relation": "different"
+      },
+      {
+        "a": "equip:2592",
+        "b": "equip:2717",
+        "relation": "different"
+      },
+      {
+        "a": "equip:2716",
+        "b": "equip:2718",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Birch Log",
+        "b": "props:2119",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Birch Log",
+        "b": "props:2131",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Birch Log",
+        "b": "props:2137",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (2)",
+        "b": "equip:2048",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Christmas Mittens (3)",
+        "b": "equip:2048",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Cursed Skeleton Mage Staff",
+        "b": "equip:2592",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Forgotten Shield",
+        "b": "equip:2546",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2607",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2611",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2612",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2613",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2614",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Halberd of the Warden",
+        "b": "equip:2615",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★★",
+        "b": "equip:2619",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★★★",
+        "b": "equip:2619",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Nodachi ★★★★★",
+        "b": "equip:2619",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Oak Log",
+        "b": "props:2125",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Oak Log",
+        "b": "props:2131",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Oak Log",
+        "b": "props:2137",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Skull of a Wolf",
+        "b": "equip:1469",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Soul of the Herald",
+        "b": "props:2214",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Soul of the Herald",
+        "b": "props:2216",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Soul of the Reaper",
+        "b": "props:2215",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Soul of the Reaper",
+        "b": "props:2216",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Soul of the Warden",
+        "b": "props:2214",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Soul of the Warden",
+        "b": "props:2215",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Violet Broken Fragments",
+        "b": "props:2212",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Violet Broken Fragments",
+        "b": "props:2213",
+        "relation": "different"
+      },
+      {
+        "a": "ITEMS:Wolf Fur",
+        "b": "props:2175",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Log",
+        "b": "props:2119",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Log",
+        "b": "props:2125",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Log",
+        "b": "props:2137",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Plank",
+        "b": "props:2120",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Plank",
+        "b": "props:2126",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Acacia Plank",
+        "b": "props:2138",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2002",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2003",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2004",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2005",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2006",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2007",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2008",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2009",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2010",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2011",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2012",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2013",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2014",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2016",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2017",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2018",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2019",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2020",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2021",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2022",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2023",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2024",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2025",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2026",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2027",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2028",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2029",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2030",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2031",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2032",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2033",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2034",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2035",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Colossus Rune",
+        "b": "props:2036",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Fragment",
+        "b": "props:2380",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Corrupted Fragment (2)",
+        "b": "props:2380",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2002",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2003",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2004",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2005",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2006",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2007",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2008",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2009",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2010",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2011",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2012",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2013",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2014",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2015",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2016",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2017",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2018",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2019",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2020",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2021",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2022",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2023",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2024",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2025",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2026",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2027",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2028",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2029",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2030",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2031",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2032",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2034",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2035",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fierce Rune",
+        "b": "props:2036",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fulgurant Scale",
+        "b": "props:2262",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fulgurant Scale",
+        "b": "props:2263",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Fulgurant Scale",
+        "b": "props:2264",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2002",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2003",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2004",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2005",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2006",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2007",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2008",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2009",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2010",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2011",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2012",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2013",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2015",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2016",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2017",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2018",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2019",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2020",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2021",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2022",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2023",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2024",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2025",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2026",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2027",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2028",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2029",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2030",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2031",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2032",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2033",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2034",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2035",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Guardian's Rune",
+        "b": "props:2036",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2002",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2003",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2004",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2005",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2006",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2007",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2008",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2009",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2010",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2011",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2012",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2013",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2014",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2015",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2016",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2017",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2018",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2019",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2020",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2021",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2022",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2023",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2024",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2025",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2026",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2027",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2028",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2029",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2031",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2032",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2033",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2034",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2035",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Labyrinth Rune",
+        "b": "props:2036",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Oak Plank",
+        "b": "props:2126",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Oak Plank",
+        "b": "props:2132",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Oak Plank",
+        "b": "props:2138",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2002",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2003",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2004",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2005",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2006",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2007",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2008",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2009",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2010",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2011",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2012",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2013",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2014",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2015",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2016",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2017",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2018",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2019",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2020",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2021",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2022",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2023",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2024",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2025",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2026",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2027",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2028",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2029",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2030",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2031",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2033",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2034",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2035",
+        "relation": "different"
+      },
+      {
+        "a": "SAO23_ITEMS:Red-Eyed Rune",
+        "b": "props:2036",
+        "relation": "different"
+      },
+      {
+        "a": "potions:Boar Meat",
+        "b": "props:1957",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Drop of Sap",
+        "b": "props:1967",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Healing Crystal",
+        "b": "props:1747",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Health Potion I",
+        "b": "props:2457",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Health Potion II",
+        "b": "props:2458",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Health Potion III",
+        "b": "props:2459",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Mana Crystal",
+        "b": "props:1749",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Mana Potion III",
+        "b": "props:2470",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Potion of the Martyr",
+        "b": "props:1976",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Endurance Fortifier I",
+        "b": "props:1972",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Endurance Fortifier III",
+        "b": "props:1999",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Ferocity Fortifier I",
+        "b": "props:1970",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Ferocity Fortifier III",
+        "b": "props:1997",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Health Potion I",
+        "b": "props:2463",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Health Potion II",
+        "b": "props:2464",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Health Potion III",
+        "b": "props:2465",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Health Potion IV",
+        "b": "props:2466",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Health Potion V",
+        "b": "props:2467",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Health Potion VI",
+        "b": "props:2468",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Knowledge Fortifier I",
+        "b": "props:1971",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Knowledge Fortifier III",
+        "b": "props:1998",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Patience Fortifier I",
+        "b": "props:1974",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Patience Fortifier III",
+        "b": "props:2001",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Resistance Fortifier I",
+        "b": "props:1973",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Resistance Fortifier III",
+        "b": "props:2000",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Vitality Fortifier I",
+        "b": "props:1969",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Quality Vitality Fortifier III",
+        "b": "props:1996",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Resurrection Crystal",
+        "b": "props:1752",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Stamina Crystal",
+        "b": "props:1750",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Stamina Potion I",
+        "b": "props:2471",
+        "relation": "same"
+      },
+      {
+        "a": "potions:Stamina Potion II",
+        "b": "props:2472",
+        "relation": "same"
+      }
+    ],
+    "origin": "G2_ITEM_MATCH_v1.zip 8bd936cc…；W1 更正 b035b273…",
+    "evidence": [
+      "站長 2026-12-25「同意整批處理」授權 W1、GPT 逐對處理",
+      "ITEM_MATCH_W1.tsv 每列理由：官網編號對照或法文名、類型、稀有度、等級、說明、數值六項相同"
+    ],
+    "limitations": "只涵蓋列出的配對；unconfirmed 不合併；不做遞移推論。"
   }
 ]

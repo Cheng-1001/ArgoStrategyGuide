@@ -4,14 +4,21 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
+from functools import lru_cache
 from itertools import combinations
 from math import hypot, isfinite
 from registry_inventory import norm, TYPES, write_json
 
 
+@lru_cache(maxsize=1<<21)
+def name_ratio(x,y):
+    """Pure function of two names; cached because reports compare the same names often."""
+    return SequenceMatcher(None,x,y).ratio()
+
+
 def similar(a,b):
     """Review heuristic only; never a resolver or confirmation rule."""
-    return max((SequenceMatcher(None,norm(x),norm(y)).ratio()
+    return max((name_ratio(norm(x),norm(y))
                 for x in a.get('names',[a['name']]) for y in b.get('names',[b['name']])),default=0)
 
 
