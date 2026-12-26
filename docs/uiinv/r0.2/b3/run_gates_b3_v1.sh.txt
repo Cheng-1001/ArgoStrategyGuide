@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# W2-A 第三批規格 v1 §6.3～§6.4：正式 Gate G-C1～G-C8。任何一項不符就停止（exit 1），不事後追認。
+# 由第二批 run_gates_b2_v2.sh 改：核准清單換成第三批、上一批換成第二批核准版、數字和允許的資料夾換成第三批；
+# 檢查的種類和 Git 指令的寫法不變。
+# GPT N03：每個 git 指令都先存進變數並檢查回傳值；不在 [ ]、while 的輸入、管線裡直接用 git 的輸出。
+# 用法：bash run_gates_b3_v1.sh <基準 worktree> <候選 worktree> <BASE_SHA> <輸出資料夾>
+set -euo pipefail
+fail(){ echo "FAIL：$*" >&2; exit 1; }
+[ $# -eq 4 ] || fail "參數要 4 個"
+S=/tmp/claude-0/s/909490988093/scratchpad/w2a/b3; T=$S/tools
+BW=$(cd "$1" && pwd) || fail "找不到 $1"; CW=$(cd "$2" && pwd) || fail "找不到 $2"; BASE_SHA=$3; OUT=$4; mkdir -p "$OUT"
+AP=$S/approved/W2A_第三批_附錄B_完整清單_v1.json; AS=07a1faa0fe22693b3406717d6002346d1e40c942bf258502b744162470582d90
+B1=$S/approved/batch2_ui_keys.json;              B1S=4a276ba50bcfb61d55d4316011eb373e86219ba2170c949bff92043efe70b19c
+EXPECT_CPS=172
+head_of(){ local h; h=$(git -C "$1" rev-parse --verify 'HEAD^{commit}') || fail "git rev-parse 在 $1 失敗"; [[ "$h" =~ ^[0-9a-f]{40}$ ]] || fail "HEAD 格式不對：$h"; printf '%s' "$h"; }
+clean(){ local s; s=$(git -C "$1" status --porcelain) || fail "git status 在 $1 失敗"; [ -z "$s" ] || fail "$1 不乾淨"; }
+sha(){ local h; h=$(sha256sum "$1" | cut -d' ' -f1) || fail "算不出 $1 的雜湊"; printf '%s' "$h"; }
+[[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "BASE_SHA 格式不對"
+CANDIDATE_SHA=$(head_of "$CW")
+echo "BASE_SHA=$BASE_SHA"; echo "CANDIDATE_SHA=$CANDIDATE_SHA"
+# §6.3
+BH=$(head_of "$BW"); [ "$BH" = "$BASE_SHA" ] || fail "基準 worktree 的 HEAD 是 $BH"
+git -C "$CW" merge-base --is-ancestor "$BASE_SHA" "$CANDIDATE_SHA" || fail "候選不是基準的後代（或 git merge-base 失敗）"
+[ "$BASE_SHA" != "$CANDIDATE_SHA" ] || fail "候選和基準是同一個 commit"
+clean "$BW"; clean "$CW"
+X=$(sha "$AP"); [ "$X" = "$AS" ] || fail "第三批核准版清單雜湊不符"
+X=$(sha "$B1"); [ "$X" = "$B1S" ] || fail "上一批（第二批）核准版清單雜湊不符"
+echo "== §6.3 PASS"
+
+# G-C1：只改了允許的檔案（不合併重新命名，來源和目的都要在清單裡）
+# GPT N03（v2）：用 -z，檔名以 NUL 分隔，檔名有換行或特殊字元也不會被拆錯
+git -C "$CW" diff --name-only -z --no-renames "$BASE_SHA" "$CANDIDATE_SHA" > "$OUT/GC1_files.z" || fail "G-C1 git diff 失敗"
+[ -s "$OUT/GC1_files.z" ] || fail "G-C1 沒有改動"
+bad=0; nf=0; : > "$OUT/GC1_files.txt"
+while IFS= read -r -d '' f; do nf=$((nf+1)); printf '%s\n' "$f" >> "$OUT/GC1_files.txt"
+  case "$f" in
+    src/index.html|index.html|tests/ui_keys.json|tests/ui_keys_test.js|CLAUDE.md|docs/uiinv/r0.2/b3/*) echo "  允許 $f";;
+    *) echo "  不允許 $f"; bad=1;;
+  esac
+done < "$OUT/GC1_files.z"
+[ $bad -eq 0 ] || fail "G-C1 有不允許的檔案"
+[ $nf -gt 0 ] || fail "G-C1 沒有讀到檔名"
+echo "== G-C1 PASS（$nf 個檔案）"
+
+# G-C2、G-C3：原始碼和 index.html 只多了第三批核准的宣告，第一、二批原封不動
+for p in src/index.html index.html tests/ui_keys.json; do n=$(echo "$p" | tr '/.' '__')
+  git -C "$BW" show "$BASE_SHA:$p" > "$OUT/base_$n" || fail "git show 基準 $p 失敗"
+  git -C "$CW" show "$CANDIDATE_SHA:$p" > "$OUT/cand_$n" || fail "git show 候選 $p 失敗"
+done
+rc=0; python3 -I "$T/ui_insert_gate_b3_v1.py" --approved "$AP" --approved-sha256 "$AS" --batch1 "$B1" --batch1-sha256 "$B1S" \
+  --base-manifest "$OUT/base_tests_ui_keys_json" --cand-root "$CW" --cand-manifest "$OUT/cand_tests_ui_keys_json" \
+  "$OUT/base_src_index_html" "$OUT/cand_src_index_html" "$OUT/base_index_html" "$OUT/cand_index_html" > "$OUT/GC2_GC3.txt" 2>&1 || rc=$?
+cat "$OUT/GC2_GC3.txt"; [ $rc -eq 0 ] || fail "G-C2、G-C3 回傳 $rc"
+echo "== G-C2、G-C3 PASS"
+
+# G-C3b：重新建置後仍然乾淨
+( cd "$CW" && python3 src/build.py ) > "$OUT/GC3b_build.txt" 2>&1 || fail "G-C3b 建置失敗"
+clean "$CW"; echo "== G-C3b PASS"
+
+# G-C4：新測試
+rc=0; ( cd "$CW" && node tests/ui_keys_test.js --static ) > "$OUT/GC4_static.txt" 2>&1 || rc=$?
+cat "$OUT/GC4_static.txt"; [ $rc -eq 0 ] && grep -q "UI KEYS STATIC PASSED（174 個 key" "$OUT/GC4_static.txt" || fail "G-C4 靜態檢查"
+rc=0; ( cd "$CW" && node tests/ui_keys_test.js --mode cand ) > "$OUT/GC4_cand.txt" 2>&1 || rc=$?
+[ $rc -eq 0 ] || fail "G-C4 cand 模式回傳 $rc（見 GC4_cand.txt）"
+grep -q "UI KEYS ALL PASSED" "$OUT/GC4_cand.txt" && grep -q "^檢查點 $EXPECT_CPS$" "$OUT/GC4_cand.txt" || fail "G-C4 cand 輸出不符"
+X=$(mktemp -d "$S/gb4ext.XXXX") || fail "mktemp 失敗"; cp "$CW/tests/ui_keys_test.js" "$CW/tests/ui_keys.json" "$X/"
+case "$X" in "$CW"*|"$BW"*) fail "外部複本放到 worktree 裡了";; esac
+rc=0; ( cd "$X" && node ui_keys_test.js --mode base --root "$BW" ) > "$OUT/GC4_base.txt" 2>&1 || rc=$?
+[ $rc -eq 0 ] || fail "G-C4 base 模式回傳 $rc（見 GC4_base.txt）"
+grep -q "UI KEYS ALL PASSED" "$OUT/GC4_base.txt" && grep -q "^檢查點 $EXPECT_CPS$" "$OUT/GC4_base.txt" && grep -q "基準已標記 142 個，未標記 32 個" "$OUT/GC4_base.txt" || fail "G-C4 base 輸出不符"
+grep '^資料 ' "$OUT/GC4_cand.txt" > "$OUT/GC4_data_cand.txt" || fail "G-C4 cand 沒有資料雜湊"
+grep '^資料 ' "$OUT/GC4_base.txt" > "$OUT/GC4_data_base.txt" || fail "G-C4 base 沒有資料雜湊"
+[ "$(wc -l < "$OUT/GC4_data_cand.txt")" -eq 4 ] || fail "G-C4 cand 資料雜湊不是 4 行"
+cmp -s "$OUT/GC4_data_cand.txt" "$OUT/GC4_data_base.txt" || fail "G-C4 兩次執行的資料雜湊不同"
+for f in reports.js pending.js jmmeta.js formcfg.js; do
+  w=$(sha "$CW/tests/baseline/fixtures/$f"); grep -qx "資料 $f $w" "$OUT/GC4_data_cand.txt" || fail "G-C4 $f 不是 fixtures"
+done
+ic=$(grep '^來源 index.html' "$OUT/GC4_cand.txt" | cut -d' ' -f3) || fail "G-C4 cand 沒有來源雜湊"
+ib=$(grep '^來源 index.html' "$OUT/GC4_base.txt" | cut -d' ' -f3) || fail "G-C4 base 沒有來源雜湊"
+wc_=$(sha "$CW/index.html"); wb=$(sha "$BW/index.html")
+[ "$ic" = "$wc_" ] && [ "$ib" = "$wb" ] && [ "$ic" != "$ib" ] || fail "G-C4 index.html 雜湊不符"
+rm -rf "$X"; clean "$CW"; clean "$BW"
+echo "== G-C4 PASS（cand index $ic；base index $ib）"
+
+# G-C5：smoke
+rc=0; ( cd "$CW" && python3 tests/smoke.py ) > "$OUT/GC5_smoke.txt" 2>&1 || rc=$?
+[ $rc -eq 0 ] || fail "G-C5 smoke 回傳 $rc"
+[ "$(tail -n 1 "$OUT/GC5_smoke.txt")" = "ALL PASSED" ] || fail "G-C5 最後一行不是 ALL PASSED"
+grep -q "UI keys static check" "$OUT/GC5_smoke.txt" || fail "G-C5 沒有跑到 UI keys 靜態檢查"
+clean "$CW"; echo "== G-C5 PASS"
+
+# G-C6：G5 行為基準（不重拍）
+rc=0; ( cd "$BW" && node tests/baseline_compare.js ) > "$OUT/GC6_base.txt" 2>&1 || rc=$?; [ $rc -eq 0 ] || fail "G-C6 基準 worktree 回傳 $rc"
+rc=0; ( cd "$CW" && node tests/baseline_compare.js ) > "$OUT/GC6_cand.txt" 2>&1 || rc=$?; [ $rc -eq 0 ] || fail "G-C6 候選回傳 $rc"
+grep -q "fixed links checked 1521" "$OUT/GC6_cand.txt" || fail "G-C6 不是 1521"
+[ "$(head -n 1 "$OUT/GC6_cand.txt")" = "$(head -n 1 "$OUT/GC6_base.txt")" ] || fail "G-C6 數量和基準不同"
+[ "$(tail -n 1 "$OUT/GC6_cand.txt")" = "IDENTICAL" ] || fail "G-C6 最後一行不是 IDENTICAL"
+clean "$CW"; clean "$BW"; echo "== G-C6 PASS（$(head -n 1 "$OUT/GC6_cand.txt")）"
+
+# G-C7：引用檢查
+for side in base cand; do d=$BW; [ $side = cand ] && d=$CW
+  rc=0; ( cd "$d" && python3 tools/check_refs.py --quiet ) > "$OUT/GC7_$side.txt" 2>&1 || rc=$?
+  [ $rc -eq 0 ] || fail "G-C7 $side 回傳 $rc"; ! grep -q Traceback "$OUT/GC7_$side.txt" || fail "G-C7 $side 有 Traceback"
+  cp "$d/build/registry_report.md" "$OUT/GC7_report_$side.md"
+done
+cmp -s "$OUT/GC7_report_base.md" "$OUT/GC7_report_cand.md" || fail "G-C7 兩邊報告不同"
+clean "$CW"; clean "$BW"; echo "== G-C7 PASS"
+
+# G-C8：全站檢查完整結果（沿用第二批 ga8_run_b2_v1.sh，不改；它的輸出寫「G-B8 PASS」）
+rc=0; bash "$T/ga8_run_b2_v1.sh" "$BW" "$CW" "$BASE_SHA" "$CANDIDATE_SHA" "$OUT/gc8" > "$OUT/GC8.txt" 2>&1 || rc=$?
+[ $rc -eq 0 ] || { cat "$OUT/GC8.txt"; fail "G-C8 回傳 $rc"; }
+grep -q "G-B8 PASS" "$OUT/GC8.txt" || fail "G-C8 輸出沒有 PASS"
+echo "== G-C8 PASS"
+
+# 另外：傳輸量只記錄（不當 Gate）
+# 只記錄：每邊最多 20 分鐘（模擬實作第一次跑時，基準那一次瀏覽器中途關掉、之後一直沒結束）
+( cd "$BW" && timeout 1200 node tests/baseline_compare.js --transfer ) > "$OUT/transfer_base.txt" 2>&1 || echo "（基準傳輸量回傳不是 0，只記錄）"
+( cd "$CW" && timeout 1200 node tests/baseline_compare.js --transfer ) > "$OUT/transfer_cand.txt" 2>&1 || echo "（候選傳輸量回傳不是 0，只記錄）"
+grep -h '^transfer' "$OUT/transfer_base.txt" "$OUT/transfer_cand.txt" || echo "（沒有取得傳輸量，只記錄）"
+clean "$CW"; clean "$BW"
+echo "ALL GATES PASSED  BASE_SHA=$BASE_SHA  CANDIDATE_SHA=$CANDIDATE_SHA"
