@@ -1,0 +1,30 @@
+{
+ "kind": "w2a-b3-integration",
+ "result": "INTEGRATION PASSED",
+ "BASE_SHA": "a3db45617085d62790624cf8586da12ebff7aeda",
+ "CANDIDATE_SHA": "ada515032d6d3e5d4122989339bb41dec11dd209",
+ "MAIN_SHA": "461d81cf0205129fdff4ef5033bcc1028b5d3477",
+ "MB": "461d81cf0205129fdff4ef5033bcc1028b5d3477",
+ "INT": "4fd83630db5a0894756791fdb66ac51487e2445f",
+ "INT_TREE": "f99a837146d9199b284d159cd48e5760fa7eb5f0",
+ "approved_sha256": "07a1faa0fe22693b3406717d6002346d1e40c942bf258502b744162470582d90",
+ "batch2_sha256": "4a276ba50bcfb61d55d4316011eb373e86219ba2170c949bff92043efe70b19c",
+ "tools_sha256": {
+  "run_gates": "34093bb62077b99b98fe2bb521551ba51df82b9b23d71cfe3615b77645708544",
+  "ui_insert_gate": "b58d86820d41e686936beeb58227390351393416378a441be36fb89b34bad252",
+  "ga8_run": "6fd02cf29ae6bb64dcb757de08c2914a74c972c1020a6209578d592b13475a3b",
+  "site_audit_full": "3f1fa5399aa0353f4caa7632d9a61582942b95e7779c32e6922686b62602e58c",
+  "base_advance_check": "8972b584178de2a85df12ccacfd3d823ac468a45f90ceade2fadcf926a22c4d6"
+ },
+ "integrate_script_sha256": "237c330a62536707780edcaf755b1b372fe56f60ce5696509722ce5af179a198",
+ "impl_gate_log_sha256": "89f1a06d2c62a158d3b9eb52d9465059dbc683d94104a5fe7bc78b8f9819e698",
+ "impl_review_record_sha256": "bc025d750efecc78f45a9ba50e58fe10e85f9b88d54e198c2531fb19dbfccbc8",
+ "main_review_record_sha256": "ee5384b3698c14efda74939a2348c4bf732d7c60c9ea82340f1f5cfb2937dfc2",
+ "compare_base": "461d81cf0205129fdff4ef5033bcc1028b5d3477",
+ "build_dep_exceptions": {
+  "tools/check_refs.py": "634cfaf8ede259d17e523523a3b369b29a30bee13317fd49bb86a958685e8fff"
+ },
+ "gm6_rc": 0,
+ "gm6_log_sha256": "0a7aa05a828a1af6a7989606fe477736c8c11592667f0e66c921bd3d63053b09",
+ "gm6_manifest_sha256": "a2626a9d5e7522d900185e9d3261497b5f1c88222c05b18ee58b565e95fd7fd3"
+}

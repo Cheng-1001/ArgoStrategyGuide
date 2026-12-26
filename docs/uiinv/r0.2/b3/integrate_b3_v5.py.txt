@@ -1,0 +1,579 @@
+# W2-A 第三批：合併前整合驗收 G-M1～G-M6（《基準例外與合併驗收決定 v6》）
+# v5：依 GPT 對決定 v5 的審查修正 M01-R1：build_deps_ok 另外直接核對工作目錄的實際檔案（內容、類型、執行權限、檔案集合），
+#     不受 assume-unchanged、skip-worktree、core.filemode 影響。其他條件一字不改，只更新註解的決定版本。
+# v4：站長 2026-12-24 核准的處理決定（GPT M01、M02）：G-M3 的 index.html 改和 G-M2 驗證過的 start 比；
+#     build_deps_ok 只對 DEP_EXCEPTIONS 列的檔案、而且內容等於已審雜湊時用 start，其他仍和 BASE_SHA 比；
+#     暫存區、工作目錄分開查，未追蹤和被忽略的檔案都停止；整合紀錄多記比較基準和例外。
+# v3：只改 load_review（GPT M05-1：審查原文要有逐字的確認行）和例外回傳值（N05：AttributeError 也回傳 2）；G-M2～G-M6 一字不改。
+# v2：依 GPT 對決定 v2 的差異複審修正 M02-1、M02-2、M02-3、M03-1、M04-1（整合紀錄）、M05、N05。
+# 回傳值：0＝整合驗收通過（只有這時才寫 integration_record.json）；1＝停止（條件不符或要送審）；
+#         2＝參數、環境、輸入檔、Git 輸出異常；3＝測試用 --skip-gm6（不寫正式紀錄，不能當驗收通過）。
+import argparse, datetime, hashlib, importlib.util, json, os, re, stat, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+S = '/tmp/claude-0/s/909490988093/scratchpad/w2a/b3'
+BASE = 'a3db45617085d62790624cf8586da12ebff7aeda'                     # 決定 §2.1，固定
+APPROVED = (S + '/approved/W2A_第三批_附錄B_完整清單_v1.json', '07a1faa0fe22693b3406717d6002346d1e40c942bf258502b744162470582d90')
+BATCH2 = (S + '/approved/batch2_ui_keys.json', '4a276ba50bcfb61d55d4316011eb373e86219ba2170c949bff92043efe70b19c')
+TOOLS = {   # G-M2、G-M4、G-M6 實際用到的工具（已審版本），開始時和跑 G-M6 前各核對一次
+    'run_gates': (S + '/gates/run_gates_b3_v1.sh', '34093bb62077b99b98fe2bb521551ba51df82b9b23d71cfe3615b77645708544'),
+    'ui_insert_gate': (S + '/tools/ui_insert_gate_b3_v1.py', 'b58d86820d41e686936beeb58227390351393416378a441be36fb89b34bad252'),
+    'ga8_run': (S + '/tools/ga8_run_b2_v1.sh', '6fd02cf29ae6bb64dcb757de08c2914a74c972c1020a6209578d592b13475a3b'),
+    'site_audit_full': (S + '/tools/site_audit_full.js', '3f1fa5399aa0353f4caa7632d9a61582942b95e7779c32e6922686b62602e58c'),
+    'base_advance_check': (S + '/tools/base_advance_check_b3_v1.py', '8972b584178de2a85df12ccacfd3d823ac468a45f90ceade2fadcf926a22c4d6'),
+}
+REVIEWED_CLAUDE_COMMIT = '821d805d8f186526da1f9b6330a21478c998b6f2'
+REVIEWED_CLAUDE_BLOB = '74847aac6ed73f4c276c02d437f919b2def86b99'
+CAND_FILES = ('src/index.html', 'index.html', 'tests/ui_keys.json', 'tests/ui_keys_test.js', 'CLAUDE.md')   # 規格 v2 §6.2
+CAND_DIR = 'docs/uiinv/r0.2/b3/'
+DEP_EXCEPTIONS = {'tools/check_refs.py': '634cfaf8ede259d17e523523a3b369b29a30bee13317fd49bb86a958685e8fff'}   # 決定 v6：只有這個檔、只有這個內容
+DEP_DIRS = ('src', 'tools')   # build.py、check_refs.py 執行時會先從自己的資料夾找模組：這兩個資料夾也不能有未追蹤或被忽略的檔案
+BUILD_DEPS = ('src/build.py', 'tools/check_refs.py', 'tools/check_refs_load.js', 'tools/check_refs_vocab.json', 'registry')
+REPORT_TYPES = {'monster', 'item', 'place', 'recipe', 'quest', 'skill', 'jmap', 'idea'}
+PENDING_STATUS = {'pending', 'approved', 'error', 'rejected'}
+ENTRY_KEYS = ['id', 'type', 'floor', 'name', 'date', 'img', 'imgs', 'raw', 'source']    # publishRow_ 的 entry 順序；review 選填、在最後
+IMG_MAX_SIDE, IMG_MAX_BYTES = 1600, 2_000_000                                          # 既有 34 張：最長邊 1600、最大 366 KB
+HEX40 = re.compile(r'^[0-9a-f]{40}$')
+
+
+class Stop2(Exception): pass
+
+
+def fail(msg):
+    print('FAIL：' + msg, file=sys.stderr); sys.exit(1)
+
+
+def stop2(msg): raise Stop2(msg)
+
+
+def sha256b(b): return hashlib.sha256(b).hexdigest()
+def sha256f(p): return sha256b(open(p, 'rb').read())
+
+
+def pinned(path, want, what):
+    if not os.path.isfile(path): stop2('%s 不存在：%s' % (what, path))
+    got = sha256f(path)
+    if got != want: fail('%s 的 SHA-256 不是已審版本：%s' % (what, got))
+
+
+def run(args, cwd=None, ok=(0,), binary=False):
+    r = subprocess.run(args, cwd=cwd, capture_output=True)
+    if r.returncode not in ok:
+        stop2('指令失敗（%d）：%s\n%s' % (r.returncode, ' '.join(args), r.stderr.decode('utf-8', 'replace')[:2000]))
+    return r if binary else (r.returncode, r.stdout.decode('utf-8'), r.stderr.decode('utf-8', 'replace'))
+
+
+def git(repo, *a, ok=(0,)): return run(['git', '-C', repo] + list(a), ok=ok)
+
+
+def commit_of(repo, sha, what):
+    if not HEX40.match(sha or ''): stop2('%s 格式不對：%r' % (what, sha))
+    _, o, _ = git(repo, 'rev-parse', '--verify', '--quiet', sha + '^{commit}')
+    if o.strip() != sha: stop2('%s 不是 commit' % what)
+    return sha
+
+
+def is_anc(repo, a, b):
+    rc, _, _ = git(repo, 'merge-base', '--is-ancestor', a, b, ok=(0, 1)); return rc == 0
+
+
+def blob(repo, rev, path): return run(['git', '-C', repo, 'cat-file', 'blob', '%s:%s' % (rev, path)], binary=True).stdout
+
+
+def blob_id(repo, rev, path):
+    rc, o, _ = git(repo, 'rev-parse', '--verify', '-q', '%s:%s' % (rev, path), ok=(0, 1)); return o.strip() if rc == 0 else None
+
+
+# ---------- M02-3：Git raw 輸出解析，直接沿用已審的 base_advance_check_b3_v1.py（check_raw、RAW_RE，解析迴圈照抄） ----------
+def _bac():
+    spec = importlib.util.spec_from_file_location('bac_b3', TOOLS['base_advance_check'][0])
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+BAC = None
+
+
+def parse_raw(out):
+    """out：git diff --raw -z --no-abbrev --no-renames 的原始位元組。回傳 [(st, om, nm, path)]；格式異常丟 Stop2（回傳 2）。"""
+    try:
+        if out and not out.endswith(b'\0'): BAC.stop('Git 差異輸出沒有以 NUL 結尾（輸出不完整）')
+        parts = out.split(b'\0')[:-1] if out else []
+        if len(parts) % 2: BAC.stop('Git 差異輸出的格式不對（欄位數是奇數）')
+        rows = []
+        for i in range(0, len(parts), 2):
+            h = parts[i].decode('ascii', 'strict'); m = BAC.RAW_RE.match(h)
+            if not m: BAC.stop('Git 差異輸出的格式不對：%r' % h[:80])
+            p = parts[i + 1].decode('utf-8', 'strict')
+            if not p or p.startswith('/') or '\0' in p: BAC.stop('Git 差異輸出的路徑不對：%r' % p)
+            BAC.check_raw(m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), m.group(6))
+            rows.append((m.group(5), m.group(1), m.group(2), p))
+        return rows
+    except BAC.Stop as e:
+        stop2(str(e))
+    except UnicodeError as e:
+        stop2('Git 差異輸出的編碼不對：%s' % e)
+
+
+def raw_diff(repo, a, b, *paths):
+    r = run(['git', '-C', repo, 'diff', '--raw', '-z', '--no-abbrev', '--no-renames', '--no-ext-diff', '--no-textconv', a, b, '--'] + list(paths), binary=True)
+    rows = parse_raw(r.stdout)
+    if a != b and not rows and not paths and git(repo, 'diff', '--quiet', a, b, ok=(0, 1))[0] != 0: stop2('Git 說有差異，但差異清單是空的')
+    return rows, r.stdout
+
+
+# ---------- G-M2 的例行檢查 ----------
+def apps_json(header, obj): return header + json.dumps(obj, ensure_ascii=False, indent=1) + ';\n'
+
+
+def parse_js(text, marker, what):
+    i = text.find(marker)
+    if i < 0: return None, None, '%s 找不到「%s」' % (what, marker.strip())
+    head, body = text[:i + len(marker)], text[i + len(marker):]
+    if not body.endswith(';\n'): return None, None, '%s 結尾不是「;」加換行' % what
+    try: obj = json.loads(body[:-2])
+    except ValueError as e: return None, None, '%s 不是合法 JSON：%s' % (what, e)
+    if apps_json(head, obj) != text: return None, None, '%s 的寫法和 Apps Script 的輸出格式（JSON.stringify(…, null, 1)）不同' % what
+    return head, obj, None
+
+
+def canon(x): return json.dumps(x, ensure_ascii=False, indent=1)   # 保留型別（1／true／1.0）和欄位順序
+
+
+def is_int(x): return isinstance(x, int) and not isinstance(x, bool)
+
+
+def check_reports(old, new, added_imgs=None):
+    """added_imgs：{路徑: 檔案位元組}。回傳錯誤或 None。"""
+    added_imgs = added_imgs or {}
+    M = '\nwindow.SAO_REPORTS = '
+    ho, lo, e = parse_js(old, M, '比較起點的 reports.js')
+    if e: return e
+    hn, ln, e = parse_js(new, M, 'MAIN_SHA 的 reports.js')
+    if e: return e
+    if ho != hn: return 'reports.js 開頭的說明被改了'
+    if not isinstance(lo, list) or not isinstance(ln, list): return 'reports.js 的內容不是陣列'
+    # M02-1：原有紀錄逐筆用保留型別和欄位順序的序列化比較；例行放行只收加在最後的新紀錄
+    if len(ln) < len(lo) or any(canon(a) != canon(b) for a, b in zip(lo, ln)):
+        return 'reports.js 原有的紀錄被刪除、修改、改變順序、改變欄位順序或型別（例行放行只收加在最後的新紀錄）'
+    ids = [r.get('id') for r in lo if isinstance(r, dict)]
+    refs = set()
+    for r in ln[len(lo):]:
+        if not isinstance(r, dict): return '新紀錄不是物件'
+        ks = list(r)
+        if ks != ENTRY_KEYS and ks != ENTRY_KEYS + ['review']: return '新紀錄 %s 的欄位或順序不是 publishRow_ 的格式：%s' % (r.get('id'), ks)
+        if not isinstance(r['id'], str) or not re.match(r'^R\d{4}$', r['id']): return '新紀錄的編號格式不對：%r' % r.get('id')
+        if r['id'] in ids: return '新紀錄的編號重複：%s' % r['id']
+        ids.append(r['id'])
+        if r['type'] not in REPORT_TYPES: return '新紀錄 %s 的種類不認得：%r' % (r['id'], r['type'])
+        if r['source'] != 'form': return '新紀錄 %s 的來源不是 form' % r['id']
+        if not (r['floor'] is None or is_int(r['floor'])): return '新紀錄 %s 的樓層格式不對' % r['id']
+        if not isinstance(r['name'], str): return '新紀錄 %s 的名稱不是字串' % r['id']
+        if not valid_date(r['date'], '%Y-%m-%d'): return '新紀錄 %s 的日期格式不對' % r['id']
+        if not isinstance(r['raw'], dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in r['raw'].items()): return '新紀錄 %s 的 raw 格式不對' % r['id']
+        if 'review' in r and not isinstance(r['review'], str): return '新紀錄 %s 的 review 不是字串' % r['id']
+        im = r['imgs']
+        if not isinstance(im, list): return '新紀錄 %s 的 imgs 不是陣列' % r['id']
+        if r['type'] == 'jmap' and im: return '探索地圖回報 %s 不應該有截圖（JM-RECEIPT-STOP-01 只收件）' % r['id']
+        want = ['reports/%s%s.jpg' % (r['id'], '' if k == 0 else '-%d' % (k + 1)) for k in range(len(im))]
+        if im != want: return '新紀錄 %s 的截圖路徑不是 publishRow_ 的命名：%r' % (r['id'], im)
+        if r['img'] != (im[0] if im else None): return '新紀錄 %s 的 img 不是 imgs 的第一張' % r['id']
+        refs.update(im)
+    extra = set(added_imgs) - refs
+    if extra: return 'reports/ 新增的截圖沒有被新紀錄引用：%s' % sorted(extra)
+    missing = refs - set(added_imgs)
+    if missing: return '新紀錄引用的截圖沒有一起加進來：%s' % sorted(missing)
+    for p in sorted(added_imgs):
+        e = check_jpeg(p, added_imgs[p])
+        if e: return e
+    return None
+
+
+def check_jpeg(path, b):
+    """M02-2：截圖內容要是 Apps Script imageBlob_ 縮圖路線產生的 JPEG（既有 34 張都符合）"""
+    if len(b) > IMG_MAX_BYTES: return '%s 太大（%d bytes）' % (path, len(b))
+    if b[:3] != b'\xff\xd8\xff' or b[-2:] != b'\xff\xd9': return '%s 不是完整的 JPEG（開頭或結尾標記不對）' % path
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(b)); fmt, size = im.format, im.size; im.verify()
+        im = Image.open(io.BytesIO(b)); im.load()
+    except Exception as e:
+        return '%s 讀不出圖片：%s' % (path, e)
+    if fmt != 'JPEG': return '%s 的格式是 %s，不是 JPEG' % (path, fmt)
+    if max(size) > IMG_MAX_SIDE or min(size) < 1: return '%s 的尺寸 %s 超出縮圖範圍（最長邊 %d）' % (path, size, IMG_MAX_SIDE)
+    return None
+
+
+def valid_date(s, fmt):
+    if not isinstance(s, str): return False
+    try: return datetime.datetime.strptime(s, fmt).strftime(fmt) == s
+    except ValueError: return False
+
+
+PENDING_TYPES = REPORT_TYPES | {'other'}
+
+
+def check_pending(old, new):
+    M = '\nwindow.SAO_PENDING = '
+    ho, _, e = parse_js(old, M, '比較起點的 pending.js')
+    if e: return e
+    hn, o, e = parse_js(new, M, 'MAIN_SHA 的 pending.js')
+    if e: return e
+    if ho != hn: return 'pending.js 開頭的說明被改了'
+    if not isinstance(o, dict) or list(o) != ['updated', 'list'] or not isinstance(o['list'], list): return 'pending.js 的欄位不是 updated、list'
+    if not valid_date(o['updated'], '%Y-%m-%d %H:%M'): return 'pending.js 的 updated 格式不對'
+    seen = set()
+    for it in o['list']:
+        if not isinstance(it, dict): return 'pending.js 的項目不是物件'
+        rej = it.get('status') == 'rejected'
+        want = ['id', 'type', 'floor', 'date'] + (['rdate', 'status'] if rej else ['status'])
+        if list(it) != want: return 'pending.js 的項目欄位不是 pendingList_ 的格式：%r' % list(it)
+        if not isinstance(it['id'], str) or not re.match(r'^R\d+$', it['id']): return 'pending.js 的編號格式不對：%r' % it['id']
+        if it['id'] in seen: return 'pending.js 的編號重複：%s' % it['id']
+        seen.add(it['id'])
+        if it['type'] not in PENDING_TYPES: return 'pending.js 的種類不認得：%r' % it['type']
+        if not (it['floor'] is None or is_int(it['floor'])): return 'pending.js 的樓層格式不對'
+        if not valid_date(it['date'], '%Y-%m-%d %H:%M'): return 'pending.js %s 的日期格式不對' % it['id']
+        if it['date'] > o['updated']: return 'pending.js %s 的送出時間晚於 updated' % it['id']
+        if it['status'] not in PENDING_STATUS: return 'pending.js 的狀態不認得：%r' % it['status']
+        if rej and (not valid_date(it['rdate'], '%Y-%m-%d') or it['rdate'] < it['date'][:10]): return 'pending.js %s 的退回日期不對' % it['id']
+    return None
+
+
+def routine(repo, a, b, out, tag):
+    """a..b 的改動只能是例行收件；回傳 (路徑清單, 問題清單)"""
+    rows, rawb = raw_diff(repo, a, b)
+    open(os.path.join(out, 'GM2_raw_%s.z' % tag), 'wb').write(rawb)
+    issues, added_imgs = [], {}
+    for st, om, nm, p in rows:
+        if not ((st == 'M' and om == nm == '100644') or (st == 'A' and om == '000000' and nm == '100644')):
+            issues.append('%s：%s %s→%s（刪除、類型或模式改變、不是一般檔案）' % (p, st, om, nm)); continue
+        if p in ('reports.js', 'pending.js') and st == 'M': continue
+        if p == 'CLAUDE.md' and st == 'M':
+            if blob_id(repo, b, 'CLAUDE.md') != REVIEWED_CLAUDE_BLOB: issues.append('CLAUDE.md 和已審查的 %s 版本不同' % REVIEWED_CLAUDE_COMMIT[:8])
+            continue
+        if st == 'A' and re.match(r'^reports/R\d{4}(-\d+)?\.jpg$', p): added_imgs[p] = blob(repo, b, p); continue
+        issues.append('%s（%s）不是可以例行放行的路徑' % (p, st))
+    paths = [r[3] for r in rows]
+    if 'reports.js' in paths:
+        e = check_reports(blob(repo, a, 'reports.js').decode('utf-8'), blob(repo, b, 'reports.js').decode('utf-8'), added_imgs)
+        if e: issues.append(e)
+    elif added_imgs: issues.append('reports/ 有新增截圖，但 reports.js 沒有改動')
+    if 'pending.js' in paths:
+        e = check_pending(blob(repo, a, 'pending.js').decode('utf-8'), blob(repo, b, 'pending.js').decode('utf-8'))
+        if e: issues.append(e)
+    return paths, issues
+
+
+# ---------- 紀錄檔 ----------
+def verdict_line(stage, target):
+    """審查原文裡必須逐字出現的確認行（GPT 在審查結尾照決定 v6 §3.1 寫出）"""
+    return 'W2A-B3-VERDICT: PASS stage=%s %s' % (stage, ' '.join('%s=%s' % (k, target[k]) for k in sorted(target)))
+
+
+def load_review(path, stage, target):
+    """審查紀錄（JSON）：verdict 必須剛好是字串 "PASS"；target 每一欄都要等於預期；gpt_text 的 SHA-256 要相符；
+    M05-1：GPT 原文裡要有一整行逐字等於 verdict_line(stage, target)，轉寫的結論、階段、對象由審查者自己的文字確認"""
+    try: d = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError, UnicodeError) as e: stop2('讀不到審查紀錄 %s：%s' % (path, e))
+    if not isinstance(d, dict) or d.get('kind') != 'w2a-b3-review' or d.get('stage') != stage: fail('審查紀錄的種類或階段不是 %s' % stage)
+    if d.get('verdict') != 'PASS': fail('審查紀錄的結論不是 PASS：%r' % d.get('verdict'))
+    t = d.get('target')
+    if not isinstance(t, dict) or set(t) != set(target) or any(t[k] != v for k, v in target.items()): fail('審查紀錄的對象不符：%r' % t)
+    gt = os.path.join(os.path.dirname(os.path.abspath(path)), str(d.get('gpt_text', '')))
+    if not os.path.isfile(gt) or sha256f(gt) != d.get('gpt_text_sha256'): fail('審查紀錄附的 GPT 原文不存在或雜湊不符')
+    lines = [l.strip() for l in open(gt, encoding='utf-8').read().splitlines()]
+    if verdict_line(stage, target) not in lines: fail('GPT 原文裡沒有逐字相符的確認行「%s」' % verdict_line(stage, target))
+    return sha256f(path)
+
+
+def gate_log_ok(path, base, cand):
+    L = [l.rstrip('\n') for l in open(path, encoding='utf-8')]
+    L2 = [l for l in L if l.strip()]
+    if 'BASE_SHA=%s' % base not in L or 'CANDIDATE_SHA=%s' % cand not in L: return False
+    return L2[-2:] == ['ALL GATES PASSED  BASE_SHA=%s  CANDIDATE_SHA=%s' % (base, cand), 'rc=0']
+
+
+# ---------- 建置 ----------
+SCRIPT_RE = re.compile(r'<script src="([^"?]+\.js)(?:\?v=([0-9a-f]{8}))?"')
+
+
+def local_scripts(html, root):
+    return [(m.group(1), m.group(2)) for m in SCRIPT_RE.finditer(html) if os.path.isfile(os.path.join(root, m.group(1)))]
+
+
+def script_check(html, src, root, label):
+    got = local_scripts(html, root); want = [m.group(1) for m in SCRIPT_RE.finditer(src) if os.path.isfile(os.path.join(root, m.group(1)))]
+    if len(set(want)) != len(want): return '%s src/index.html 的本地 script 有重複' % label
+    if [g[0] for g in got] != want: return '%s index.html 的本地 script 清單和 src/index.html 不同（缺漏、重複或順序不同）' % label
+    for f, v in got:
+        md5 = hashlib.md5(open(os.path.join(root, f), 'rb').read()).hexdigest()[:8]
+        if v != md5: return '%s %s 的快取版本 %s 不等於檔案 MD5 前 8 碼 %s' % (label, f, v, md5)
+    return None
+
+
+def dep_exceptions(repo, start):
+    """決定 v6：回傳這次實際用到的例外 {路徑: SHA-256}。start==BASE_SHA 時沒有例外；start 的內容和 BASE_SHA 不同時，必須等於已審雜湊"""
+    used = {}
+    if start == BASE: return used
+    for p, want in sorted(DEP_EXCEPTIONS.items()):
+        if blob_id(repo, start, p) == blob_id(repo, BASE, p): continue
+        _, o, _ = git(repo, 'ls-tree', start, '--', p)
+        if not o.startswith('100644 blob '): fail('G-M3：%s 在已審的 main 不是一般檔案' % p)
+        got = sha256b(blob(repo, start, p))
+        if got != want: fail('G-M3：%s 的內容不是決定 v6 核准的版本：%s' % (p, got))
+        used[p] = got
+    return used
+
+
+def tree_files(repo, commit, *paths):
+    """commit 裡 paths 底下的檔案 {路徑: (模式, blob)}（遞迴）"""
+    _, o, _ = git(repo, 'ls-tree', '-r', '-z', '--full-tree', commit, '--', *paths)
+    out = {}
+    for e in o.split('\0'):
+        if not e: continue
+        h, p = e.split('\t', 1); mode, _, oid = h.split(' '); out[p] = (mode, oid)
+    return out
+
+
+def disk_files(wt, *paths):
+    """工作目錄裡 paths 底下實際存在的項目（遞迴；符號連結算一個項目、不跟過去）"""
+    def err(e): raise e
+    out = set()
+    for d in paths:
+        top = os.path.join(wt, d)
+        if not os.path.lexists(top): continue
+        if os.path.islink(top) or not os.path.isdir(top): out.add(d); continue
+        for root, dirs, files in os.walk(top, onerror=err):
+            out |= {os.path.relpath(os.path.join(root, x), wt) for x in files + [x for x in dirs if os.path.islink(os.path.join(root, x))]}
+    return out
+
+
+def real_files_ok(repo, wt, label, d, want):
+    """M01-R1：不經過 Git 的暫存區和設定，直接比工作目錄的實際檔案和核准 commit"""
+    tree = tree_files(repo, want, d); disk = disk_files(wt, d)
+    if not tree: fail('%s 的建置工具 %s 在核准基準 %s 不存在' % (label, d, want[:8]))
+    if disk != set(tree): fail('%s 的建置工具 %s 實際檔案集合和核准基準不同：%s' % (label, d, sorted(disk ^ set(tree))[:5]))
+    for p, (mode, oid) in sorted(tree.items()):
+        q = wt
+        for part in p.split('/'):
+            q = os.path.join(q, part)
+            if os.path.islink(q): fail('%s 的建置工具 %s 是符號連結或在符號連結底下' % (label, p))
+        st = os.lstat(q)
+        if mode not in ('100644', '100755') or not stat.S_ISREG(st.st_mode): fail('%s 的建置工具 %s 不是一般檔案' % (label, p))
+        if ('100755' if st.st_mode & 0o111 else '100644') != mode: fail('%s 的建置工具 %s 實際執行權限和核准基準 %s 不同' % (label, p, mode))
+        b = open(q, 'rb').read()
+        if hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest() != oid: fail('%s 的建置工具 %s 實際內容和核准基準 %s 不同' % (label, p, want[:8]))
+
+
+def build_deps_ok(repo, wt, label, start, used):
+    """M03-1、決定 v6：建置和引用檢查前，工具要和核准基準相同（例外的檔案和 start 比，其他和 BASE_SHA 比）。
+    暫存區對基準、工作目錄對基準、工作目錄對暫存區分開查；未追蹤的檔案（含被 .gitignore 排除的）一律停止；最後直接核對實際檔案（M01-R1）"""
+    for d in BUILD_DEPS:
+        want = start if d in used else BASE
+        for a in (['--cached', want], [want], []):
+            rc, _, _ = git(wt, 'diff', '--quiet', '--no-ext-diff', '--no-textconv', *a, '--', d, ok=(0, 1))
+            if rc != 0: fail('%s 的建置工具 %s 和核准基準 %s 不同（或暫存區和工作目錄不同），不執行建置' % (label, d, want[:8]))
+    for p, h in used.items():
+        if os.path.islink(os.path.join(wt, p)) or sha256f(os.path.join(wt, p)) != h: fail('%s 的 %s 實際檔案不是核准的版本' % (label, p))
+    _, u, _ = git(wt, 'ls-files', '--others', '-z', '--', *BUILD_DEPS, *DEP_DIRS)
+    if u: fail('%s 的建置工具範圍有未追蹤或被忽略的檔案：%s，不執行建置' % (label, u.replace('\0', ' ').strip()[:300]))
+    for d in BUILD_DEPS: real_files_ok(repo, wt, label, d, start if d in used else BASE)
+    # src/、tools/ 的檔案集合要等於這個 worktree 的 HEAD（已加進暫存區的新檔，ls-files --others 列不出來）
+    x = disk_files(wt, *DEP_DIRS) ^ set(tree_files(wt, 'HEAD', *DEP_DIRS))
+    if x: fail('%s 的 src/、tools/ 實際檔案集合和 HEAD 不同：%s，不執行建置' % (label, sorted(x)[:5]))
+    print('  %s 建置工具：%s；其他和 BASE_SHA 相同（執行路徑 %s）' % (label, '、'.join('%s＝已審例外 %s' % (p, h[:8]) for p, h in used.items()) or '沒有例外', wt))
+
+
+def check_build(wt, label):
+    run(['python3', 'src/build.py'], cwd=wt)
+    _, s, _ = git(wt, 'status', '--porcelain')
+    if s: fail('%s 重新建置後不乾淨：%s' % (label, s[:300]))
+    e = script_check(open(os.path.join(wt, 'index.html'), encoding='utf-8').read(), open(os.path.join(wt, 'src/index.html'), encoding='utf-8').read(), wt, label)
+    if e: fail(e)
+
+
+def norm_html(h):
+    h = re.sub(r'<meta name="sao-build" content="[0-9a-f]+">', '<meta name="sao-build" content="X">', h)
+    return re.sub(r'(<script src="[^"?]+\.js)\?v=[0-9a-f]{8}"', r'\1?v=X"', h)
+
+
+def mode_contract(repo, a, b, label):
+    """M03-1：a..b 只能動第三批允許的路徑；五個既有檔案只能 M 100644→100644；b3 文件只能新增或修改一般檔案"""
+    rows, _ = raw_diff(repo, a, b)
+    for st, om, nm, p in rows:
+        if p in CAND_FILES:
+            if not (st == 'M' and om == nm == '100644'): fail('%s：%s 的狀態或模式不對（%s %s→%s）' % (label, p, st, om, nm))
+        elif p.startswith(CAND_DIR):
+            if not ((st == 'A' and om == '000000' and nm == '100644') or (st == 'M' and om == nm == '100644')): fail('%s：%s 的狀態或模式不對（%s %s→%s）' % (label, p, st, om, nm))
+        else: fail('%s：改到第三批不允許的路徑 %s' % (label, p))
+    for p in CAND_FILES:
+        _, o, _ = git(repo, 'ls-tree', b, '--', p)
+        if not o.startswith('100644 blob '): fail('%s：%s 在 %s 不是一般檔案（%s）' % (label, p, b[:8], o.strip()))
+
+
+def main():
+    global BAC
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--repo', required=True); ap.add_argument('--cand', required=True); ap.add_argument('--main', required=True)
+    ap.add_argument('--impl-gate-log', required=True, help='實作驗收（G-C1～G-C8）的完整輸出')
+    ap.add_argument('--impl-review', required=True, help='GPT 實作審查紀錄（JSON，stage=impl）')
+    ap.add_argument('--main-review', help='非例行的 main 差異經 GPT 審查後的紀錄（JSON，stage=main-diff）；沒有就不給')
+    ap.add_argument('--work', required=True, help='建 MB、INT worktree 的資料夾（不能已經存在）')
+    ap.add_argument('--out', required=True, help='輸出資料夾（不能已經存在）')
+    ap.add_argument('--skip-gm6', action='store_true', help='只給測試用：不跑 G-M6、不寫正式紀錄，回傳 3')
+    a = ap.parse_args()
+    repo, out, work = (os.path.abspath(x) for x in (a.repo, a.out, a.work))
+    for p, w in ((out, '--out'), (work, '--work')):
+        if os.path.exists(p): stop2('%s 已經存在（每次驗收都要用新的資料夾）：%s' % (w, p))
+    os.makedirs(out)
+    for k, (p, s) in TOOLS.items(): pinned(p, s, '工具 ' + k)
+    pinned(*APPROVED, what='第三批核准清單'); pinned(*BATCH2, what='第二批核准清單')
+    BAC = _bac()
+    base = commit_of(repo, BASE, 'BASE_SHA'); cand = commit_of(repo, a.cand, 'CANDIDATE_SHA'); main_ = commit_of(repo, a.main, 'MAIN_SHA')
+    myself = sha256f(os.path.abspath(__file__))
+
+    # G-M1
+    if not gate_log_ok(a.impl_gate_log, base, cand): fail('G-M1：實作驗收紀錄不是這個 BASE_SHA、CANDIDATE_SHA 的「ALL GATES PASSED」＋「rc=0」結尾')
+    glog_sha = sha256f(a.impl_gate_log)
+    rev_sha = load_review(a.impl_review, 'impl', {'BASE_SHA': base, 'CANDIDATE_SHA': cand, 'impl_gate_log_sha256': glog_sha})
+    if not is_anc(repo, base, cand): fail('G-M1：候選不是基準的後代')
+    mode_contract(repo, base, cand, 'G-M1 候選')
+    print('== G-M1 PASS')
+
+    # G-M2
+    if not is_anc(repo, base, main_): fail('G-M2：MAIN_SHA 不是 BASE_SHA 的後代')
+    start, mrev_sha = base, None
+    if a.main_review:
+        d = json.load(open(a.main_review, encoding='utf-8')); R = commit_of(repo, ((d.get('target') if isinstance(d, dict) else None) or {}).get('REVIEWED_MAIN_SHA', ''), 'REVIEWED_MAIN_SHA')
+        _, rawb = raw_diff(repo, base, R)
+        patch = run(['git', '-C', repo, 'diff', '--binary', '--full-index', '--no-renames', '--no-ext-diff', '--no-textconv', base, R], binary=True).stdout
+        mrev_sha = load_review(a.main_review, 'main-diff', {'BASE_SHA': base, 'REVIEWED_MAIN_SHA': R, 'raw_diff_sha256': sha256b(rawb), 'full_diff_sha256': sha256b(patch)})
+        if not (is_anc(repo, base, R) and is_anc(repo, R, main_)): fail('G-M2：已審查的 main 不在 BASE_SHA 和 MAIN_SHA 之間')
+        start = R
+        print('  G-M2：BASE_SHA..%s 已經 GPT 審查（差異雜湊相符），只對 %s..MAIN_SHA 做例行檢查' % (R[:8], R[:8]))
+    paths, issues = routine(repo, start, main_, out, 'routine')
+    if issues:
+        print('G-M2：下面的改動不是可以例行放行的，要停止並送 GPT 審查：')
+        for s in issues: print('  ' + s)
+        fail('G-M2 停止送審')
+    all_rows, _ = raw_diff(repo, base, main_)
+    main_paths = [r[3] for r in all_rows]
+    print('== G-M2 PASS（例行 %d 個路徑；BASE..MAIN 共 %d 個）' % (len(paths), len(main_paths)))
+
+    # G-M3
+    mbw, intw = os.path.join(work, 'mb'), os.path.join(work, 'int')
+    used = dep_exceptions(repo, start)
+    print('  G-M3：比較基準 %s（%s）' % (start, 'BASE_SHA' if start == base else '已審的 REVIEWED_MAIN_SHA'))
+    git(repo, 'worktree', 'add', '-q', '--detach', mbw, main_)
+    build_deps_ok(repo, mbw, 'MB（建置前）', start, used)
+    run(['python3', 'src/build.py'], cwd=mbw)
+    _, s, _ = git(mbw, 'status', '--porcelain')
+    if s:
+        if s.strip() != 'M index.html': fail('G-M3：MAIN_SHA 重新建置後改到 index.html 以外的檔案：%s' % s)
+        git(mbw, 'add', 'index.html')
+        git(mbw, '-c', 'user.name=W2-A', '-c', 'user.email=w2a@local', 'commit', '-q', '-m', '重新建置：外部資料檔的快取網址（W2-A 第三批整合驗收）')
+    _, mb, _ = git(mbw, 'rev-parse', 'HEAD'); mb = mb.strip()
+    d, _ = raw_diff(repo, main_, mb)
+    if d not in ([], [('M', '100644', '100644', 'index.html')]): fail('G-M3：MB 和 MAIN_SHA 的差異不只 index.html 的內容（%r）' % d)
+    hm, hb = blob(repo, main_, 'index.html').decode('utf-8'), blob(repo, mb, 'index.html').decode('utf-8')
+    if norm_html(hm) != norm_html(hb): fail('G-M5：MB 的 index.html 除了 sao-build 和快取版本外還有其他差異')
+    vm, vb = dict(local_scripts(hm, mbw)), dict(local_scripts(hb, mbw))
+    for f in vb:
+        if vb[f] != vm.get(f) and f not in main_paths: fail('G-M5：%s 的快取版本改了，但它不在 BASE..MAIN 的改動裡' % f)
+    check_build(mbw, 'MB')
+    if norm_html(hb) != norm_html(blob(repo, start, 'index.html').decode('utf-8')): fail('G-M3：MB 的 index.html 除了建置會重寫的行以外和已審的比較基準 %s 不同' % start)
+
+    git(repo, 'worktree', 'add', '-q', '--detach', intw, mb)
+    rc, mo, me = git(intw, '-c', 'user.name=W2-A', '-c', 'user.email=w2a@local', 'merge', '--no-ff', '--no-edit', '-m', 'W2-A 第三批整合：合併已驗收的候選', cand, ok=(0, 1))
+    open(os.path.join(out, 'GM3_merge.txt'), 'w', encoding='utf-8').write('rc=%d\n%s\n%s' % (rc, mo, me))
+    if rc == 1:
+        _, u, _ = git(intw, 'diff', '--name-only', '--diff-filter=U', '-z')
+        un = [x for x in u.split('\0') if x]
+        if un != ['index.html']: fail('G-M3：合併衝突不只 index.html：%s（停止送審）' % un)
+    build_deps_ok(repo, intw, 'INT（建置前）', start, used)
+    run(['python3', 'src/build.py'], cwd=intw)
+    txt = open(os.path.join(intw, 'index.html'), encoding='utf-8').read()
+    if re.search(r'^(<{7}|>{7}|={7})( |$)', txt, re.M): fail('G-M3：重新建置後 index.html 還有衝突標記')
+    _, s, _ = git(intw, 'status', '--porcelain')
+    if rc == 1:
+        git(intw, 'add', 'index.html')
+        _, u2, _ = git(intw, 'diff', '--name-only', '--diff-filter=U')
+        if u2.strip(): fail('G-M3：還有未解決的衝突：%s' % u2)
+        git(intw, '-c', 'user.name=W2-A', '-c', 'user.email=w2a@local', 'commit', '-q', '--no-edit')
+        print('  G-M3：合併衝突只有 index.html（建置產物），已用 src/build.py 重新產生')
+    elif s:
+        if s.strip() != 'M index.html': fail('G-M3：合併後重新建置改到 index.html 以外：%s' % s)
+        git(intw, 'add', 'index.html'); git(intw, '-c', 'user.name=W2-A', '-c', 'user.email=w2a@local', 'commit', '-q', '-m', '重新建置（W2-A 第三批整合）')
+    _, it, _ = git(intw, 'rev-parse', 'HEAD'); it = it.strip()
+    for x, n in ((mb, 'MB'), (cand, 'CANDIDATE_SHA'), (main_, 'MAIN_SHA')):
+        if not is_anc(repo, x, it): fail('G-M3：INT 不是 %s 的後代' % n)
+    excl = [':(exclude)%s' % p for p in CAND_FILES] + [':(exclude)%s' % CAND_DIR]
+    if raw_diff(repo, main_, it, '.', *excl)[0]: fail('G-M3：第三批不允許改的路徑，INT 和 MAIN_SHA 不同')
+    if raw_diff(repo, cand, it, 'tests/ui_keys.json', 'tests/ui_keys_test.js', CAND_DIR)[0]: fail('G-M3：清單、測試或第三批文件和受審候選不同（內容或模式）')
+    mode_contract(repo, mb, it, 'G-M3 INT')
+    import difflib
+    cb, cc, cm, ci = (blob(repo, r, 'CLAUDE.md').decode('utf-8').splitlines(True) for r in (base, cand, main_, it))
+    ch = [l for l in difflib.unified_diff(cb, cc, n=0) if l[:1] in '+-' and not l.startswith(('+++', '---'))]
+    if ch and not (len(ch) == 2 and ch[0][0] == '-' and ch[1][0] == '+' and all('tests/ui_keys.json' in l for l in ch)):
+        fail('G-M3：候選對 CLAUDE.md 的修改不只 tests/ui_keys.json 那一列')
+    exp = list(cm)
+    if ch:
+        if exp.count(ch[0][1:]) != 1: fail('G-M3：MAIN_SHA 的 CLAUDE.md 找不到（或不只一列）要修改的那一列')
+        exp[exp.index(ch[0][1:])] = ch[1][1:]
+    if ''.join(exp) != ''.join(ci): fail('G-M3：INT 的 CLAUDE.md 不等於「MAIN_SHA 的內容＋候選的那一列修改」')
+    print('== G-M3 PASS（MB %s；INT %s）' % (mb, it))
+
+    # G-M4
+    g4 = os.path.join(out, 'GM4'); os.makedirs(g4)
+    o = lambda t, p: os.path.join(g4, '%s_%s' % (t, p.replace('/', '_').replace('.', '_')))
+    for rev, tag in ((mb, 'base'), (it, 'cand')):
+        for p in ('src/index.html', 'index.html', 'tests/ui_keys.json'): open(o(tag, p), 'wb').write(blob(repo, rev, p))
+    r4 = subprocess.run(['python3', '-I', TOOLS['ui_insert_gate'][0], '--approved', APPROVED[0], '--approved-sha256', APPROVED[1], '--batch1', BATCH2[0], '--batch1-sha256', BATCH2[1],
+                         '--base-manifest', o('base', 'tests/ui_keys.json'), '--cand-root', intw, '--cand-manifest', o('cand', 'tests/ui_keys.json'),
+                         o('base', 'src/index.html'), o('cand', 'src/index.html'), o('base', 'index.html'), o('cand', 'index.html')], capture_output=True)
+    open(os.path.join(out, 'GM4.txt'), 'wb').write(r4.stdout + r4.stderr)
+    if r4.returncode != 0: fail('G-M4：插入檢查回傳 %d（見 GM4.txt）' % r4.returncode)
+    print('== G-M4 PASS')
+
+    # G-M5
+    check_build(intw, 'INT')
+    _, t, _ = git(repo, 'rev-parse', it + '^{tree}'); tree = t.strip()
+    print('== G-M5 PASS')
+
+    if a.skip_gm6:
+        json.dump({'TEST_ONLY': '沒有跑 G-M6，不是整合驗收紀錄', 'MB': mb, 'INT': it}, open(os.path.join(out, 'TEST_ONLY_skip_gm6.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+        print('（--skip-gm6：沒有跑 G-M6；沒有寫 integration_record.json；這次結果不能當整合驗收通過）'); sys.exit(3)
+
+    # G-M6
+    for k, (p, s) in TOOLS.items(): pinned(p, s, '工具 ' + k)
+    build_deps_ok(repo, mbw, 'MB（G-M6 前）', start, used); build_deps_ok(repo, intw, 'INT（G-M6 前）', start, used)
+    g6 = os.path.join(out, 'GM6')
+    r6 = subprocess.run(['bash', TOOLS['run_gates'][0], mbw, intw, mb, g6], capture_output=True)
+    log6 = r6.stdout + r6.stderr + ('\nrc=%d\n' % r6.returncode).encode()
+    open(os.path.join(out, 'GM6.txt'), 'wb').write(log6)
+    last = [l for l in r6.stdout.decode('utf-8', 'replace').splitlines() if l.strip()][-1:]
+    if r6.returncode != 0 or last != ['ALL GATES PASSED  BASE_SHA=%s  CANDIDATE_SHA=%s' % (mb, it)]: fail('G-M6：run_gates 回傳 %d（見 GM6.txt）' % r6.returncode)
+    g6files = sorted(os.path.relpath(os.path.join(d, f), g6) for d, _, fs in os.walk(g6) for f in fs)
+    g6man = ''.join('%s  %s\n' % (sha256f(os.path.join(g6, f)), f) for f in g6files)
+    open(os.path.join(out, 'GM6_MANIFEST.sha256'), 'w', encoding='utf-8').write(g6man)
+    print('== G-M6 PASS')
+
+    rec = {'kind': 'w2a-b3-integration', 'result': 'INTEGRATION PASSED',
+           'BASE_SHA': base, 'CANDIDATE_SHA': cand, 'MAIN_SHA': main_, 'MB': mb, 'INT': it, 'INT_TREE': tree,
+           'approved_sha256': APPROVED[1], 'batch2_sha256': BATCH2[1],
+           'tools_sha256': {k: s for k, (p, s) in TOOLS.items()}, 'integrate_script_sha256': myself,
+           'impl_gate_log_sha256': glog_sha, 'impl_review_record_sha256': rev_sha, 'main_review_record_sha256': mrev_sha,
+           'compare_base': start, 'build_dep_exceptions': used,
+           'gm6_rc': 0, 'gm6_log_sha256': sha256b(log6), 'gm6_manifest_sha256': sha256b(g6man.encode())}
+    p = os.path.join(out, 'integration_record.json')
+    with open(p, 'w', encoding='utf-8') as f: json.dump(rec, f, ensure_ascii=False, indent=1); f.write('\n')
+    print('INTEGRATION PASSED  ' + '  '.join('%s=%s' % (k, rec[k]) for k in ('BASE_SHA', 'CANDIDATE_SHA', 'MAIN_SHA', 'MB', 'INT', 'INT_TREE')))
+    print('integration_record.json SHA-256=' + sha256f(p))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Stop2 as e:
+        print('STOP：' + str(e), file=sys.stderr); sys.exit(2)
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as e:   # N05：輸入檔、JSON、編碼、環境錯誤一律 2
+        print('STOP：無法完成檢查（%s：%s）' % (type(e).__name__, e), file=sys.stderr); sys.exit(2)

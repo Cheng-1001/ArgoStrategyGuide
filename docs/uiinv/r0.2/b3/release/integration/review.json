@@ -1,0 +1,11 @@
+{
+ "kind": "w2a-b3-review",
+ "stage": "integration",
+ "verdict": "PASS",
+ "target": {
+  "INT": "4fd83630db5a0894756791fdb66ac51487e2445f",
+  "integration_record_sha256": "d7ecf32890446b52845c6a09e23c256f2c3118033fb1a75463fd9b037b383943"
+ },
+ "gpt_text": "gpt_整合審查_v2.md",
+ "gpt_text_sha256": "7c677c6926e40dfd80ae4d350ecf77f63d9f4bee86d611b814257fe774828464"
+}

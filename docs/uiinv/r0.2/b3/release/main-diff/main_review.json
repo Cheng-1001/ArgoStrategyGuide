@@ -1,0 +1,13 @@
+{
+ "kind": "w2a-b3-review",
+ "stage": "main-diff",
+ "verdict": "PASS",
+ "target": {
+  "BASE_SHA": "a3db45617085d62790624cf8586da12ebff7aeda",
+  "REVIEWED_MAIN_SHA": "461d81cf0205129fdff4ef5033bcc1028b5d3477",
+  "raw_diff_sha256": "916deb467ecd990fed788a15e93848da21c33d4f89f1c0ce6ce7f2fb1951c445",
+  "full_diff_sha256": "e4d2eef9eb9535503dfffd72e822085fe1ef31889b37a5f33fa75ba7898cdb60"
+ },
+ "gpt_text": "gpt_main差異審查_v4.md",
+ "gpt_text_sha256": "33f4784829004eb4147f02da57692858fac0a0fe1a694e9753e48428c430032d"
+}

@@ -1,0 +1,7 @@
+state=published
+push_main_rc=0
+remote_main=4fd83630db5a0894756791fdb66ac51487e2445f
+INT=4fd83630db5a0894756791fdb66ac51487e2445f
+INT_TREE=f99a837146d9199b284d159cd48e5760fa7eb5f0
+branch=w2a/uiinv-r02-batch3-int1
+PR=11

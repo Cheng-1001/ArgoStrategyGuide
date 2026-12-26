@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+# W2-A 第三批：發布 G-M7（《基準例外與合併驗收決定 v6》§5）。
+# v5：決定 v6：固定的整合腳本改成 integrate_b3_v5.py，註解改引用決定 v6。其他不變
+# v4：決定 v5：固定的整合腳本改成 integrate_b3_v4.py；整合紀錄多查 compare_base、build_dep_exceptions。其他不變
+# v3：依 GPT 對決定 v3 的複審修正 M04-1a（固定整合腳本雜湊、G-M6 必要輸出檔集合）、M04-1b（實際的讀取和推送網址）、
+#     M04-2a（推送之後任何錯誤都不回傳「沒有發布」）、M05-1（發布授權要有站長原文和逐字的授權行；整合審查原文要有確認行）。
+# 回傳值：
+#   0＝完成
+#   1＝停止，main 沒有被推送（還沒執行推送 main，或推送被拒絕而且確認遠端 main 不包含 INT）
+#   4＝已經執行推送 main，但無法確認發布狀態，或推送回報失敗但 INT 已在遠端 main：停止回報站長，不重推、不重做
+#   5＝已經確認發布（main 包含 INT），但之後的紀錄、PR 確認或事後確認失敗：保留已發布的事實，停止回報站長，不重推
+# 用法（依序；三份紀錄的格式見決定 v6 §5.1）：
+#   1. CONFIRM_INT=<INT> bash publish_b3_v5.sh branch <repo> <remote> <整合紀錄> <整合紀錄 SHA-256> <整合審查紀錄> <發布授權紀錄> <整合分支> <輸出資料夾>
+#   2. （開 PR：head＝整合分支、base＝main；記下 PR 編號）
+#   3. CONFIRM_INT=<INT> PR=<編號> bash publish_b3_v5.sh main <同上 8 個參數>
+#   4. PR=<編號> bash publish_b3_v5.sh prcheck <同上 8 個參數>
+#   5. bash publish_b3_v5.sh postcheck <同上 8 個參數>
+set -Eeuo pipefail
+MODE=${1:-}; shift || true
+case "$MODE" in branch|main) FAILCODE=1;; prcheck|postcheck) FAILCODE=5;; *) echo "FAIL：第一個參數要是 branch、main、prcheck 或 postcheck" >&2; exit 1;; esac
+PHASE=before_push
+fail(){ echo "FAIL：$*" >&2; [ "$FAILCODE" = 5 ] && echo "main 已經發布；保留已發布的事實，停止回報站長，不重推" >&2; exit "$FAILCODE"; }
+uncertain(){ echo "UNCERTAIN：$*" >&2; echo "推送 main 可能已經發生，停止回報站長；不重推、不重做" >&2; exit 4; }
+on_err(){ local rc=$? ln=$1
+  case "$PHASE" in
+    before_push) echo "FAIL：第 $ln 行的指令失敗（$rc）" >&2; exit "$FAILCODE";;
+    pushed) uncertain "推送 main 之後，第 $ln 行的指令失敗（$rc）";;
+    confirmed) echo "FAIL：已確認發布，但第 $ln 行的紀錄步驟失敗（$rc）" >&2; echo "main 已經發布；保留已發布的事實，停止回報站長，不重推" >&2; exit 5;;
+  esac; }
+trap 'on_err $LINENO' ERR
+hex40(){ [[ "$1" =~ ^[0-9a-f]{40}$ ]] || fail "$2 格式不對：$1"; }
+remote_ref(){ # <ref>：遠端這個 ref 的 SHA；不存在印空字串；讀不到回傳非 0
+  local o; o=$(git -C "$REPO" ls-remote --refs "$RM" "$1") || return 2
+  [ -z "$o" ] && { printf ''; return 0; }
+  [ "$(printf '%s\n' "$o" | wc -l)" -eq 1 ] || return 3
+  local s=${o%%[[:space:]]*}; [[ "$s" =~ ^[0-9a-f]{40}$ ]] || return 3; printf '%s' "$s"; }
+[ $# -eq 8 ] || fail "$MODE 要 8 個參數"
+REPO=$1; RM=$2; IR=$3; IRS=$4; RV=$5; AU=$6; BR=$7; OUT=$8; mkdir -p "$OUT"
+[[ "$BR" =~ ^w2a/uiinv-r02-batch3-int[0-9]+$ ]] || fail "整合分支名稱不對：$BR"
+TARGET_REPO=Cheng-1001/ArgoStrategyGuide
+
+# ---- 1. 三份紀錄互相綁定（M04-1、M04-1a、M05-1）：印出 INT MAIN MB TREE 目標repo 目標網址 ----
+V=$(python3 -I - "$IR" "$IRS" "$RV" "$AU" "$BR" "$TARGET_REPO" <<'PY'
+import hashlib, json, os, re, sys
+ir, irs, rv, au, br, target_repo = sys.argv[1:]
+H = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+def die(m): print(m, file=sys.stderr); sys.exit(1)
+TOOLS = {'run_gates': '34093bb62077b99b98fe2bb521551ba51df82b9b23d71cfe3615b77645708544', 'ui_insert_gate': 'b58d86820d41e686936beeb58227390351393416378a441be36fb89b34bad252',
+         'ga8_run': '6fd02cf29ae6bb64dcb757de08c2914a74c972c1020a6209578d592b13475a3b', 'site_audit_full': '3f1fa5399aa0353f4caa7632d9a61582942b95e7779c32e6922686b62602e58c',
+         'base_advance_check': '8972b584178de2a85df12ccacfd3d823ac468a45f90ceade2fadcf926a22c4d6'}
+INTEGRATE = '237c330a62536707780edcaf755b1b372fe56f60ce5696509722ce5af179a198'   # integrate_b3_v5.py（決定 v6 §1）
+GM6_FILES = sorted(['GC1_files.txt', 'GC1_files.z', 'GC2_GC3.txt', 'GC3b_build.txt', 'GC4_base.txt', 'GC4_cand.txt', 'GC4_data_base.txt', 'GC4_data_cand.txt', 'GC4_static.txt',
+    'GC5_smoke.txt', 'GC6_base.txt', 'GC6_cand.txt', 'GC7_base.txt', 'GC7_cand.txt', 'GC7_report_base.md', 'GC7_report_cand.md', 'GC8.txt', 'base_index_html', 'base_src_index_html',
+    'base_tests_ui_keys_json', 'cand_index_html', 'cand_src_index_html', 'cand_tests_ui_keys_json', 'gc8/audit_base.json', 'gc8/audit_cand.json', 'transfer_base.txt', 'transfer_cand.txt'])
+try:
+    if H(ir) != irs: die('整合紀錄的 SHA-256 不符')
+    r = json.load(open(ir, encoding='utf-8'))
+    need = ['kind', 'result', 'BASE_SHA', 'CANDIDATE_SHA', 'MAIN_SHA', 'MB', 'INT', 'INT_TREE', 'approved_sha256', 'batch2_sha256', 'tools_sha256', 'integrate_script_sha256',
+            'impl_gate_log_sha256', 'impl_review_record_sha256', 'main_review_record_sha256',
+            'compare_base', 'build_dep_exceptions', 'gm6_rc', 'gm6_log_sha256', 'gm6_manifest_sha256']
+    if not isinstance(r, dict) or list(r) != need: die('整合紀錄的欄位不對')
+    if r['kind'] != 'w2a-b3-integration' or r['result'] != 'INTEGRATION PASSED' or r['gm6_rc'] != 0: die('整合紀錄不是成功的整合驗收')
+    if r['BASE_SHA'] != 'a3db45617085d62790624cf8586da12ebff7aeda': die('整合紀錄的 BASE_SHA 不是固定值')
+    if r['approved_sha256'] != '07a1faa0fe22693b3406717d6002346d1e40c942bf258502b744162470582d90' or r['batch2_sha256'] != '4a276ba50bcfb61d55d4316011eb373e86219ba2170c949bff92043efe70b19c': die('整合紀錄的核准清單雜湊不對')
+    if r['tools_sha256'] != TOOLS: die('整合紀錄的工具雜湊不是已審版本')
+    if r['integrate_script_sha256'] != INTEGRATE: die('整合紀錄的整合腳本雜湊不是已審的 integrate_b3_v5.py')
+    ex = r['build_dep_exceptions']
+    if ex not in ({}, {'tools/check_refs.py': '634cfaf8ede259d17e523523a3b369b29a30bee13317fd49bb86a958685e8fff'}): die('整合紀錄的建置工具例外不是決定 v6 核准的')
+    if r['main_review_record_sha256'] is None and (r['compare_base'] != r['BASE_SHA'] or ex): die('整合紀錄沒有 main 差異審查，卻用了別的比較基準或例外')
+    if not re.match('^[0-9a-f]{40}$', r['compare_base']): die('整合紀錄的比較基準格式不對')
+    d = os.path.dirname(os.path.abspath(ir))
+    g6 = os.path.join(d, 'GM6.txt')
+    if not os.path.isfile(g6) or H(g6) != r['gm6_log_sha256']: die('G-M6 紀錄不存在或 SHA-256 和整合紀錄不同')
+    L = [l for l in open(g6, encoding='utf-8').read().splitlines() if l.strip()]
+    if L[-2:] != ['ALL GATES PASSED  BASE_SHA=%s  CANDIDATE_SHA=%s' % (r['MB'], r['INT']), 'rc=0']: die('G-M6 紀錄的結尾不是這個 MB／INT 的 ALL GATES PASSED＋rc=0')
+    m6 = os.path.join(d, 'GM6_MANIFEST.sha256')
+    if not os.path.isfile(m6) or H(m6) != r['gm6_manifest_sha256']: die('G-M6 輸出清單不存在或 SHA-256 不符')
+    rows = [l.split('  ', 1) for l in open(m6, encoding='utf-8').read().splitlines()]
+    if any(len(x) != 2 or len(x[0]) != 64 for x in rows): die('G-M6 輸出清單的格式不對')
+    names = [x[1] for x in rows]
+    if names != GM6_FILES: die('G-M6 輸出清單不是 27 個必要輸出檔（漏列、重複、多列或順序不對）')
+    g6d = os.path.join(d, 'GM6')
+    actual = sorted(os.path.relpath(os.path.join(a, f), g6d) for a, _, fs in os.walk(g6d) for f in fs)
+    if actual != GM6_FILES: die('G-M6 輸出資料夾的檔案和必要輸出檔不同：缺 %s、多 %s' % (sorted(set(GM6_FILES) - set(actual)), sorted(set(actual) - set(GM6_FILES))))
+    for s, f in rows:
+        p = os.path.join(g6d, f)
+        if os.path.islink(p) or not os.path.isfile(p) or H(p) != s: die('G-M6 輸出檔被改過或不是一般檔案：%s' % f)
+    v = json.load(open(rv, encoding='utf-8'))
+    if not isinstance(v, dict) or v.get('kind') != 'w2a-b3-review' or v.get('stage') != 'integration' or v.get('verdict') != 'PASS': die('整合審查紀錄不是 PASS')
+    tv = {'INT': r['INT'], 'integration_record_sha256': irs}
+    if v.get('target') != tv: die('整合審查紀錄的對象不是這個 INT／整合紀錄')
+    gt = os.path.join(os.path.dirname(os.path.abspath(rv)), str(v.get('gpt_text', '')))
+    if not os.path.isfile(gt) or H(gt) != v.get('gpt_text_sha256'): die('整合審查紀錄附的 GPT 原文不存在或雜湊不符')
+    vline = 'W2A-B3-VERDICT: PASS stage=integration %s' % ' '.join('%s=%s' % (k, tv[k]) for k in sorted(tv))
+    if vline not in [l.strip() for l in open(gt, encoding='utf-8').read().splitlines()]: die('整合審查的 GPT 原文裡沒有逐字相符的確認行「%s」' % vline)
+    a = json.load(open(au, encoding='utf-8'))
+    ka = ['kind', 'INT', 'target_repo', 'target_remote_url', 'branch', 'integration_record_sha256', 'integration_review_record_sha256', 'auth_text', 'auth_text_sha256', 'authorized_at']
+    if not isinstance(a, dict) or list(a) != ka or a['kind'] != 'w2a-b3-publish-auth': die('發布授權紀錄的格式不對')
+    if a['target_repo'] != target_repo: die('發布授權紀錄的目標 repo 不是 %s' % target_repo)
+    if a['target_remote_url'] not in ('https://github.com/%s' % target_repo, 'https://github.com/%s.git' % target_repo): die('發布授權紀錄的遠端網址不是目標 repo 的 GitHub 網址')
+    if a['INT'] != r['INT'] or a['branch'] != br or a['integration_record_sha256'] != irs or a['integration_review_record_sha256'] != H(rv): die('發布授權紀錄的對象不是這次的 INT、分支或紀錄')
+    at = os.path.join(os.path.dirname(os.path.abspath(au)), str(a['auth_text']))
+    if not os.path.isfile(at) or H(at) != a['auth_text_sha256']: die('發布授權的站長原文不存在或雜湊不符')
+    aline = 'W2A-B3-PUBLISH-AUTH: INT=%s branch=%s repo=%s remote=%s integration_record=%s integration_review=%s' % (r['INT'], br, target_repo, a['target_remote_url'], irs, H(rv))
+    if aline not in [l.strip() for l in open(at, encoding='utf-8').read().splitlines()]: die('站長原文裡沒有逐字相符的授權行「%s」' % aline)
+    print(r['INT'], r['MAIN_SHA'], r['MB'], r['INT_TREE'], a['target_repo'], a['target_remote_url'])
+except (OSError, ValueError, KeyError, TypeError, AttributeError, UnicodeError) as e:
+    die('紀錄讀不到或格式不對：%s：%s' % (type(e).__name__, e))
+PY
+) || fail "紀錄檢查不通過"
+read -r INT MAIN MB TREE GR URL <<< "$V"
+hex40 "$INT" INT; hex40 "$MAIN" MAIN_SHA; hex40 "$MB" MB
+echo "$V" > "$OUT/${MODE}_bound.txt"
+if [ "$MODE" = branch ] || [ "$MODE" = main ]; then [ "${CONFIRM_INT:-}" = "$INT" ] || fail "CONFIRM_INT 不等於授權的 INT"; fi
+X=$(git -C "$REPO" rev-parse --verify "$INT^{commit}") || fail "本機沒有 INT"; [ "$X" = "$INT" ] || fail "INT 不是 commit"
+X=$(git -C "$REPO" rev-parse --verify "$INT^{tree}") || fail "讀不到 INT 的 tree"; [ "$X" = "$TREE" ] || fail "INT 的 tree $X 和整合紀錄不同"
+git -C "$REPO" merge-base --is-ancestor "$MAIN" "$INT" || fail "INT 不是 MAIN_SHA 的後代"
+git -C "$REPO" merge-base --is-ancestor "$MB" "$INT" || fail "INT 不是 MB 的後代"
+# M04-1b：實際的讀取網址和推送網址都只有一個，都等於授權的網址
+FU=$(git -C "$REPO" remote get-url --all "$RM") || fail "讀不到遠端的讀取網址"
+PU=$(git -C "$REPO" remote get-url --push --all "$RM") || fail "讀不到遠端的推送網址"
+printf 'fetch=%s\npush=%s\n' "$FU" "$PU" > "$OUT/${MODE}_remote_urls.txt"
+[ "$FU" = "$URL" ] || fail "遠端的讀取網址不是只有授權的 $URL：$FU"
+[ "$PU" = "$URL" ] || fail "遠端的推送網址不是只有授權的 $URL：$PU"
+
+gh_json(){ local j; j=$(gh api "$1") || fail "gh api $1 失敗"; printf '%s\n' "$j" > "$OUT/$2"; printf '%s' "$j"; }
+rules_ok(){
+  local a b c
+  a=$(gh_json "repos/$GR" "${MODE}_repo.json"); b=$(gh_json "repos/$GR/rules/branches/main" "${MODE}_rules.json"); c=$(gh_json "repos/$GR/branches/main" "${MODE}_branch.json")
+  python3 -I - "$GR" "$a" "$b" "$c" <<'PY' || fail "main 的保護規則或權限和決定 v6 §5.1 核准的不同"
+import json, sys
+gr, a, b, c = sys.argv[1], *map(json.loads, sys.argv[2:])
+assert a['full_name'] == gr and a['default_branch'] == 'main' and a['permissions']['push'] is True, '權限'
+got = sorted((x['type'], x.get('ruleset_source_type'), x.get('ruleset_source')) for x in b)
+assert got == [('deletion', 'Repository', gr), ('non_fast_forward', 'Repository', gr)], got
+assert all(set(x) <= {'type', 'ruleset_source_type', 'ruleset_source', 'ruleset_id', 'parameters'} and not x.get('parameters') for x in b), '規則帶參數'
+p = c['protection']; assert p['enabled'] is False and not p['required_status_checks']['contexts'] and not p['required_status_checks']['checks'], '舊式分支保護'
+PY
+}
+pr_state(){ local j; j=$(gh_json "repos/$GR/pulls/$1" "$2")
+  python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["state"], d["merged"], d["head"]["sha"], d["head"]["ref"], d["base"]["ref"], d["head"]["repo"]["full_name"])' "$j" || fail "PR 資料格式不對"; }
+
+case "$MODE" in
+branch)
+  rules_ok
+  R=$(remote_ref refs/heads/main) || fail "讀不到遠端 main"; echo "remote main（推送前）=$R" | tee "$OUT/branch_pre.txt"
+  [ "$R" = "$MAIN" ] || fail "遠端 main 是 $R，不是 MAIN_SHA：停止，回到 G-M2 重做"
+  R=$(remote_ref "refs/heads/$BR") || fail "讀不到遠端整合分支"; [ -z "$R" ] || fail "遠端已經有 $BR（$R）：換新的整合分支編號"
+  rc=0; git -C "$REPO" push "$RM" "$INT:refs/heads/$BR" > "$OUT/push_branch.txt" 2>&1 || rc=$?
+  echo "push_branch_rc=$rc" >> "$OUT/push_branch.txt"; [ $rc -eq 0 ] || fail "推送整合分支失敗（main 沒有動）"
+  R=$(remote_ref "refs/heads/$BR") || fail "讀不到遠端整合分支"; [ "$R" = "$INT" ] || fail "讀回整合分支是 $R"
+  echo "BRANCH PUSHED  $BR=$INT";;
+main)
+  [[ "${PR:-}" =~ ^[0-9]+$ ]] || fail "PR 環境變數要是 PR 編號"
+  rules_ok
+  R=$(remote_ref "refs/heads/$BR") || fail "讀不到遠端整合分支"; [ "$R" = "$INT" ] || fail "遠端整合分支 $BR 是 ${R:-（沒有）}，不是 INT"
+  S=$(pr_state "$PR" main_pr_pre.json); [ "$S" = "open False $INT $BR main $GR" ] || fail "PR $PR 不是「開著、head＝INT、head 分支＝$BR、base＝main、同一個 repo」：$S"
+  R=$(remote_ref refs/heads/main) || fail "讀不到遠端 main"; echo "remote main（推送前）=$R" | tee "$OUT/main_pre.txt"
+  [ "$R" = "$MAIN" ] || fail "遠端 main 是 $R，不是 MAIN_SHA：停止，回到 G-M2 重做（新的 INT 用新的整合分支）"
+  : > "$OUT/push_main.txt" || fail "輸出資料夾不能寫入"; : > "$OUT/published.txt" || fail "輸出資料夾不能寫入"
+  # 推到 main：完整 SHA、不加 --force。非強制推送會阻止覆蓋不在 INT 歷史裡的新提交（決定 v6 §5.2）
+  PHASE=pushed
+  rc=0; git -C "$REPO" push "$RM" "$INT:refs/heads/main" >> "$OUT/push_main.txt" 2>&1 || rc=$?
+  echo "push_main_rc=$rc" >> "$OUT/push_main.txt"
+  R=$(remote_ref refs/heads/main) || uncertain "推送回傳 $rc，但讀不到遠端 main"
+  if [ "$R" = "$INT" ]; then
+    [ $rc -eq 0 ] || uncertain "推送回傳 $rc，但遠端 main 已經是 INT"
+    STATE=published
+  else
+    git -C "$REPO" fetch -q "$RM" refs/heads/main || uncertain "推送回傳 $rc，遠端 main 是 $R，fetch 失敗、無法確認是否包含 INT"
+    F=$(git -C "$REPO" rev-parse --verify FETCH_HEAD) || uncertain "讀不到 FETCH_HEAD"
+    rca=0; git -C "$REPO" merge-base --is-ancestor "$INT" "$F" || rca=$?
+    if [ $rca -eq 0 ]; then
+      [ $rc -eq 0 ] || uncertain "推送回傳 $rc，但遠端 main $F 已經包含 INT"
+      STATE=published_then_advanced; R=$F
+    elif [ $rca -eq 1 ]; then
+      [ $rc -ne 0 ] || uncertain "推送回傳 0，但遠端 main $F 不包含 INT"
+      PHASE=before_push
+      fail "推送 main 被拒絕，確認遠端 main（$F）不包含 INT，沒有發布：停止，回到 G-M2 用新的 MAIN_SHA 重做；新的 INT 要用新的整合分支"
+    else uncertain "git merge-base 失敗（$rca）"; fi
+  fi
+  PHASE=confirmed
+  echo "PUBLISHED  state=$STATE  INT=$INT"
+  printf 'state=%s\npush_main_rc=%s\nremote_main=%s\nINT=%s\nINT_TREE=%s\nbranch=%s\nPR=%s\n' "$STATE" "$rc" "$R" "$INT" "$TREE" "$BR" "$PR" | tee "$OUT/published.txt"
+  echo "RECORDED  $OUT/published.txt";;
+prcheck)
+  [[ "${PR:-}" =~ ^[0-9]+$ ]] || fail "PR 環境變數要是 PR 編號"
+  S=$(pr_state "$PR" "pr_$PR.json"); echo "PR $PR：$S" | tee "$OUT/prcheck.txt"
+  [ "$S" = "closed True $INT $BR main $GR" ] || fail "PR $PR 不是「已合併、head＝INT、head 分支＝$BR、base＝main」：$S"
+  echo "PRCHECK PASSED  PR=$PR";;
+postcheck)
+  R=$(remote_ref refs/heads/main) || fail "讀不到遠端 main"; [ -n "$R" ] || fail "遠端沒有 main"
+  git -C "$REPO" fetch -q "$RM" refs/heads/main || fail "git fetch 失敗"
+  F=$(git -C "$REPO" rev-parse --verify FETCH_HEAD) || fail "讀不到 FETCH_HEAD"; [ "$F" = "$R" ] || fail "fetch 到的 $F 和 ls-remote 的 $R 不同"
+  git -C "$REPO" merge-base --is-ancestor "$INT" "$R" || fail "遠端 main $R 已經不包含 INT $INT"
+  printf 'remote_main=%s\nINT_is_ancestor=yes\n' "$R" | tee "$OUT/postcheck.txt"; echo "POSTCHECK PASSED";;
+esac

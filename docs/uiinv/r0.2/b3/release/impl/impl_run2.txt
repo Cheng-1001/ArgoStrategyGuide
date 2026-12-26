@@ -1,0 +1,32 @@
+BASE_SHA=a3db45617085d62790624cf8586da12ebff7aeda
+CANDIDATE_SHA=ada515032d6d3e5d4122989339bb41dec11dd209
+== §6.3 PASS
+  允許 CLAUDE.md
+  允許 docs/uiinv/r0.2/b3/W2A_第三批_基準例外與合併驗收決定_v4.md
+  允許 docs/uiinv/r0.2/b3/W2A_第三批_站長決定_DC3_v1.md
+  允許 docs/uiinv/r0.2/b3/W2A_第三批_規格_v2.md
+  允許 docs/uiinv/r0.2/b3/W2A_第三批_附錄A_對照表_v1.md
+  允許 docs/uiinv/r0.2/b3/W2A_第三批_附錄B_完整清單_v1.json
+  允許 docs/uiinv/r0.2/b3/base_advance_check_b3_v1.py.txt
+  允許 docs/uiinv/r0.2/b3/integrate_b3_v3.py.txt
+  允許 docs/uiinv/r0.2/b3/publish_b3_v3.sh.txt
+  允許 docs/uiinv/r0.2/b3/run_gates_b3_v1.sh.txt
+  允許 docs/uiinv/r0.2/b3/ui_insert_gate_b3_v1.py.txt
+  允許 index.html
+  允許 src/index.html
+  允許 tests/ui_keys.json
+  允許 tests/ui_keys_test.js
+== G-C1 PASS（15 個檔案）
+GATE PASS
+== G-C2、G-C3 PASS
+== G-C3b PASS
+UI KEYS STATIC PASSED（174 個 key；屬性 172、setAttribute 2）
+== G-C4 PASS（cand index 2205cd797bc1c3273bfc2c89b9eaf11646b4020cc5099a28732091cdd6580441；base index 08685f998f2548cdcc88ad09b8460d1d9411270f15a36d31db8e7bd4810b2ff3）
+== G-C5 PASS
+== G-C6 PASS（panels 2761 resources 153 routes 37 searches 13）
+== G-C7 PASS
+== G-C8 PASS
+transfer (mobile 390, cold cache): {"bytes":3081146,"requests":90,"horizontalOverflow":0} baseline {"bytes":3066933,"requests":90,"horizontalOverflow":0}
+transfer (mobile 390, cold cache): {"bytes":3082116,"requests":90,"horizontalOverflow":0} baseline {"bytes":3066933,"requests":90,"horizontalOverflow":0}
+ALL GATES PASSED  BASE_SHA=a3db45617085d62790624cf8586da12ebff7aeda  CANDIDATE_SHA=ada515032d6d3e5d4122989339bb41dec11dd209
+rc=0
