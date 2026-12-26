@@ -1,0 +1,6367 @@
+{
+ "stats": {
+  "rows": 343,
+  "A1": 308,
+  "A2": 35,
+  "cat": {
+   "已標記": 63,
+   "已涵蓋但名稱不同": 22,
+   "部分涵蓋": 51,
+   "別名或重複描述": 16,
+   "非獨立 DOM 元件": 34,
+   "已由既有識別契約處理": 8,
+   "屬其他工作線": 3,
+   "原始元件已刪除或改寫": 2,
+   "目前不納入標記": 144
+  },
+  "code": {
+   "N1": 11,
+   "N9": 6,
+   "N11": 4,
+   "N2": 27,
+   "N3": 64,
+   "N6": 1,
+   "N5": 10,
+   "N12": 1,
+   "N10": 1,
+   "N7": 1,
+   "N4": 17,
+   "N8": 1
+  },
+  "evidence": {
+   "這次找到": 301,
+   "沒有可查的選擇器": 1,
+   "原始碼有": 12,
+   "已不在": 1,
+   "部分找到": 6,
+   "原始碼有，沒有觸發": 22
+  },
+  "keys": 174,
+  "key_rel": {
+   "和清冊同名": 109,
+   "改名": 14,
+   "清冊一列拆成多個元素": 49,
+   "新增：第二批附錄 A #1，R0.1 沒有這個元素": 1,
+   "更正後改名": 1
+  },
+  "key_runtime_mismatch": [],
+  "name_equal": {
+   "A1": 96,
+   "A2": 13
+  },
+  "keys_not_first_col": 65
+ },
+ "rows": [
+  {
+   "i": 1,
+   "part": "A1",
+   "key": "global.header",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.header"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 2,
+   "part": "A1",
+   "key": "global.header.brand",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 3,
+   "part": "A1",
+   "key": "global.floor.trigger",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.floor.trigger"
+   ],
+   "untagged": [
+    "#flNo",
+    "#flNm"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 4,
+   "part": "A1",
+   "key": "global.floor.popup",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.floor.popup"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 5,
+   "part": "A1",
+   "key": "global.floor.jump-form",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.floor.jump-form",
+    "global.floor.jump-form.input",
+    "global.floor.jump-form.message"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 6,
+   "part": "A1",
+   "key": "global.floor.cell",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.floor.grid"
+   ],
+   "untagged": [
+    "#flGrid .flcell[data-f=\"<N>\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 7,
+   "part": "A1",
+   "key": "global.floor.legend",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    ".fllegend"
+   ]
+  },
+  {
+   "i": 8,
+   "part": "A1",
+   "key": "global.nav.tabs",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.nav.tabs"
+   ],
+   "untagged": [
+    "nav.tabs a[data-v]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 9,
+   "part": "A1",
+   "key": "global.nav.count",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 10,
+   "part": "A1",
+   "key": "global.codextabs",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.codextabs"
+   ],
+   "untagged": [
+    "#codexTabs a[data-v]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 11,
+   "part": "A1",
+   "key": "global.codextabs.count",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 12,
+   "part": "A1",
+   "key": "global.codextabs.vtabs",
+   "category": "目前不納入標記",
+   "code": "N9",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 13,
+   "part": "A1",
+   "key": "global.search",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.search"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 14,
+   "part": "A1",
+   "key": "global.collab-btn",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.collab-btn"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 15,
+   "part": "A1",
+   "key": "global.about.button",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.about.button"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 16,
+   "part": "A1",
+   "key": "global.about.menu",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.about.menu",
+    "global.about.menu.info",
+    "global.about.menu.changelog",
+    "global.about.menu.tour"
+   ],
+   "untagged": [
+    ".amq"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 17,
+   "part": "A1",
+   "key": "global.theme",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "沒有可查的選擇器",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 18,
+   "part": "A1",
+   "key": "global.update-bar",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.update-bar"
+   ],
+   "untagged": [
+    ".ub-go",
+    ".ub-x"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 19,
+   "part": "A1",
+   "key": "global.pause-bar",
+   "category": "目前不納入標記",
+   "code": "N11",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 20,
+   "part": "A1",
+   "key": "global.floorinfo",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "global.floorinfo"
+   ],
+   "untagged": [
+    "span",
+    ".soon",
+    "#legalBtn"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "span",
+    ".soon"
+   ]
+  },
+  {
+   "i": 21,
+   "part": "A1",
+   "key": "global.floorinfo.legal",
+   "category": "目前不納入標記",
+   "code": "N11",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#legalBtn"
+   ]
+  },
+  {
+   "i": 22,
+   "part": "A1",
+   "key": "global.tour",
+   "category": "目前不納入標記",
+   "code": "N11",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 23,
+   "part": "A1",
+   "key": "global.route.hash",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 24,
+   "part": "A1",
+   "key": "global.route.views",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "map.view",
+    "monsters.view",
+    "items.view",
+    "npcs.view",
+    "props.view",
+    "recipes.view",
+    "dungeons.view",
+    "quests.view",
+    "equip.view",
+    "classes.view",
+    "bosses.view",
+    "report.view",
+    "jmfix.view",
+    "about.view",
+    "changelog.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 25,
+   "part": "A1",
+   "key": "global.route.show",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 26,
+   "part": "A1",
+   "key": "global.route.go",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 27,
+   "part": "A1",
+   "key": "global.route.goview",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 28,
+   "part": "A1",
+   "key": "global.route.floor-switch",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 29,
+   "part": "A1",
+   "key": "global.link.data-go",
+   "category": "屬其他工作線",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 30,
+   "part": "A1",
+   "key": "global.link.data-goview",
+   "category": "屬其他工作線",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 31,
+   "part": "A1",
+   "key": "global.link.data-repgo",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 32,
+   "part": "A1",
+   "key": "global.link.data-rep",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 33,
+   "part": "A1",
+   "key": "global.link.data-route",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 34,
+   "part": "A1",
+   "key": "global.link.data-imap",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 35,
+   "part": "A1",
+   "key": "global.link.data-spot",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 36,
+   "part": "A1",
+   "key": "global.link.data-town",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 37,
+   "part": "A1",
+   "key": "global.link.data-eqcls",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 38,
+   "part": "A1",
+   "key": "global.link.data-imgzoom",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 39,
+   "part": "A1",
+   "key": "global.link.data-dgmap@f1",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 40,
+   "part": "A1",
+   "key": "global.link.data-under@f1",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 41,
+   "part": "A1",
+   "key": "global.selection.data-key",
+   "category": "屬其他工作線",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 42,
+   "part": "A1",
+   "key": "panel.back",
+   "category": "原始元件已刪除或改寫",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "已不在",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 43,
+   "part": "A1",
+   "key": "global.route.cross-floor",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 44,
+   "part": "A1",
+   "key": "global.route.back-controls",
+   "category": "原始元件已刪除或改寫",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "部分找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 45,
+   "part": "A1",
+   "key": "panel.root",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "panel.root"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 46,
+   "part": "A1",
+   "key": "panel.crumb",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "panel.crumb"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 47,
+   "part": "A1",
+   "key": "panel.close",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "panel.close"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 48,
+   "part": "A1",
+   "key": "panel.body",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "panel.body"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 49,
+   "part": "A1",
+   "key": "panel.inline",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 50,
+   "part": "A1",
+   "key": "popup.layer",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "popup.layer"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 51,
+   "part": "A1",
+   "key": "popup.window",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "popup.window"
+   ],
+   "untagged": [
+    ".gvhead",
+    ".gvprev",
+    ".gvtitle",
+    ".gvx",
+    ".gvbody"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 52,
+   "part": "A1",
+   "key": "popup.menu-rule",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 53,
+   "part": "A1",
+   "key": "floatmap.window",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "floatmap.window",
+    "floatmap.head",
+    "floatmap.zoom-in",
+    "floatmap.zoom-out",
+    "floatmap.zoom-fit",
+    "floatmap.close",
+    "floatmap.body",
+    "floatmap.svg"
+   ],
+   "untagged": [
+    "#rwTitle"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 54,
+   "part": "A1",
+   "key": "floatmap.gomap",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 55,
+   "part": "A1",
+   "key": "cwin.window",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "cwin.window",
+    "cwin.head",
+    "cwin.close",
+    "cwin.body"
+   ],
+   "untagged": [
+    "#cwTitle",
+    "[data-cwe]",
+    "[data-cwp]",
+    "#cwBack"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 56,
+   "part": "A1",
+   "key": "imgzoom.viewer",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "imgzoom.viewer"
+   ],
+   "untagged": [
+    ".imx",
+    ".imnav.imp/.imn",
+    "img"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "img"
+   ]
+  },
+  {
+   "i": 57,
+   "part": "A1",
+   "key": "global.esc-order",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 58,
+   "part": "A1",
+   "key": "global.list.filters",
+   "category": "目前不納入標記",
+   "code": "N9",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 59,
+   "part": "A1",
+   "key": "global.list.filters.chips",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "monsters.filter.type",
+    "items.filter.group",
+    "items.filter.rarity",
+    "npcs.filter.group",
+    "quests.filter.kind",
+    "quests.filter.town",
+    "equip.filter.part",
+    "equip.filter.sub",
+    "equip.filter.class",
+    "equip.filter.floor",
+    "equip.filter.rarity",
+    "props.filter.group",
+    "props.filter.sub",
+    "props.filter.sub2",
+    "props.filter.floor",
+    "props.filter.rarity",
+    "recipes.filter.category",
+    "recipes.filter.subtype"
+   ],
+   "untagged": [
+    ".chips#<id>>.chip[data-v][aria-pressed]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 60,
+   "part": "A1",
+   "key": "global.list.topf",
+   "category": "目前不納入標記",
+   "code": "N9",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    ".fgroup"
+   ]
+  },
+  {
+   "i": 61,
+   "part": "A1",
+   "key": "global.list.rsel",
+   "category": "目前不納入標記",
+   "code": "N9",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    ".torsel",
+    ".fgroup"
+   ]
+  },
+  {
+   "i": 62,
+   "part": "A1",
+   "key": "global.list.actf",
+   "category": "目前不納入標記",
+   "code": "N9",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    ".afgl",
+    ".afx"
+   ]
+  },
+  {
+   "i": 63,
+   "part": "A1",
+   "key": "global.list.fbar",
+   "category": "目前不納入標記",
+   "code": "N9",
+   "keys": [],
+   "untagged": [],
+   "evidence": "部分找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 64,
+   "part": "A1",
+   "key": "global.list.grid",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "monsters.list.container",
+    "items.list.container",
+    "npcs.list.container",
+    "quests.list.container",
+    "equip.list.container",
+    "props.list.container",
+    "recipes.list.container",
+    "dungeons.list.container",
+    "classes.list.container"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 65,
+   "part": "A1",
+   "key": "global.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    ".qcard"
+   ]
+  },
+  {
+   "i": 66,
+   "part": "A1",
+   "key": "global.codex-nav.subtabs",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [
+    "global.codextabs"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 67,
+   "part": "A1",
+   "key": "global.codex-nav.vtabs",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 68,
+   "part": "A1",
+   "key": "global.codex-nav.count",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 69,
+   "part": "A1",
+   "key": "global.browse.fbar",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 70,
+   "part": "A1",
+   "key": "global.browse.topf",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 71,
+   "part": "A1",
+   "key": "global.browse.rsel",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 72,
+   "part": "A1",
+   "key": "global.browse.active-filters",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 73,
+   "part": "A1",
+   "key": "global.search.codex-behavior",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [
+    "global.search"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 74,
+   "part": "A1",
+   "key": "global.chips.factory",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 75,
+   "part": "A1",
+   "key": "global.list.bindgo",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 76,
+   "part": "A1",
+   "key": "panel.shared.router",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 77,
+   "part": "A1",
+   "key": "monsters.view.container",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "monsters.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 78,
+   "part": "A1",
+   "key": "monsters.list.header",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 79,
+   "part": "A1",
+   "key": "monsters.filter.type",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "monsters.filter.type"
+   ],
+   "untagged": [
+    "#fMonType .chip[data-v=\"all\"|\"Boss\"|\"Mini-Boss\"|\"Monster\"|\"Minion\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 80,
+   "part": "A1",
+   "key": "monsters.filter.zone",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "monsters.filter.zone"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 81,
+   "part": "A1",
+   "key": "monsters.sort",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "monsters.sort"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 82,
+   "part": "A1",
+   "key": "monsters.search",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 83,
+   "part": "A1",
+   "key": "monsters.list.container",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "monsters.list.container"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 84,
+   "part": "A1",
+   "key": "monsters.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 85,
+   "part": "A1",
+   "key": "monsters.list.card.drops",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 86,
+   "part": "A1",
+   "key": "monsters.avatar",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 87,
+   "part": "A1",
+   "key": "panel.monster.header",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .phead"
+   ]
+  },
+  {
+   "i": 88,
+   "part": "A1",
+   "key": "panel.monster.location",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody dl.facts button[data-go^=\"s|\"]"
+   ]
+  },
+  {
+   "i": 89,
+   "part": "A1",
+   "key": "panel.monster.spawns",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button[data-rep=\"<f>|<x>|<z>\"]"
+   ]
+  },
+  {
+   "i": 90,
+   "part": "A1",
+   "key": "panel.monster.map-link",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button[data-spot=\"<spot id>\"]"
+   ]
+  },
+  {
+   "i": 91,
+   "part": "A1",
+   "key": "panel.monster.drops",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.rows button.lrow[data-go=\"i|<ITEMS key>\"]"
+   ]
+  },
+  {
+   "i": 92,
+   "part": "A1",
+   "key": "panel.monster.quests",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button.lrow[data-go=\"t|<town id>\"]"
+   ]
+  },
+  {
+   "i": 93,
+   "part": "A1",
+   "key": "panel.monster.hints",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 94,
+   "part": "A1",
+   "key": "panel.monster.photo-note",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 95,
+   "part": "A1",
+   "key": "panel.monster.reports",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": true,
+   "vague": [
+    "button[data-rep]",
+    "a.replink[data-repgo=\"R000N\"]"
+   ]
+  },
+  {
+   "i": 96,
+   "part": "A1",
+   "key": "panel.monster.sources",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .srcn.srcend"
+   ]
+  },
+  {
+   "i": 97,
+   "part": "A1",
+   "key": "equip.view.container",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "equip.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 98,
+   "part": "A1",
+   "key": "equip.list.header",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 99,
+   "part": "A1",
+   "key": "equip.filter.part",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "equip.filter.part"
+   ],
+   "untagged": [
+    "#fEqPart .chip[data-v=\"all\"|\"weapon\"|\"off\"|\"armor\"|\"acc\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 100,
+   "part": "A1",
+   "key": "equip.filter.sub",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "equip.filter.sub.group",
+    "equip.filter.sub"
+   ],
+   "untagged": [
+    "#fEqSub .chip[data-v=\"<cat 或 slot>\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 101,
+   "part": "A1",
+   "key": "equip.filter.class",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "equip.filter.class"
+   ],
+   "untagged": [
+    "#fEqClass .chip[data-v=\"guerrier\"|\"archer\"|…]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 102,
+   "part": "A1",
+   "key": "equip.filter.floor",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "equip.filter.floor"
+   ],
+   "untagged": [
+    "#fEqFl .chip[data-v=\"here\"|\"only\"|\"all\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 103,
+   "part": "A1",
+   "key": "equip.filter.rarity",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "equip.filter.rarity"
+   ],
+   "untagged": [
+    "#fEqRar .chip[data-v=\"c\"|\"b\"|\"a\"|\"s\"|\"splus\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 104,
+   "part": "A1",
+   "key": "equip.filter.level",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "equip.filter.level.min",
+    "equip.filter.level.max"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 105,
+   "part": "A1",
+   "key": "equip.sort",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "equip.sort"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 106,
+   "part": "A1",
+   "key": "equip.filter.effect-input",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "equip.filter.effect-input"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 107,
+   "part": "A1",
+   "key": "equip.filter.effect-popup",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "equip.filter.effect-popup"
+   ],
+   "untagged": [
+    "#effPop [data-effm=\"and\"|\"or\"]",
+    "#effPop .effo[data-eff=\"<中文效果名>\"]",
+    "#effPop .effo.clr[data-eff=\"\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 108,
+   "part": "A1",
+   "key": "equip.search",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 109,
+   "part": "A1",
+   "key": "equip.list.container",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "equip.list.container"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 110,
+   "part": "A1",
+   "key": "equip.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 111,
+   "part": "A1",
+   "key": "equip.list.card.stat",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 112,
+   "part": "A1",
+   "key": "panel.equip.header",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .phead"
+   ]
+  },
+  {
+   "i": 113,
+   "part": "A1",
+   "key": "panel.equip.stats",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody dl.stats"
+   ]
+  },
+  {
+   "i": 114,
+   "part": "A1",
+   "key": "panel.equip.patch-note",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .note.warn"
+   ]
+  },
+  {
+   "i": 115,
+   "part": "A1",
+   "key": "panel.equip.gst-note",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .note"
+   ]
+  },
+  {
+   "i": 116,
+   "part": "A1",
+   "key": "panel.equip.set",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody table.settbl",
+    "#pBody button.linkbtn[data-go]"
+   ]
+  },
+  {
+   "i": 117,
+   "part": "A1",
+   "key": "panel.equip.obtain",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.glist",
+    "#pBody ul.rows button[data-go]"
+   ]
+  },
+  {
+   "i": 118,
+   "part": "A1",
+   "key": "panel.equip.dungeon-chest",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": true,
+   "vague": [
+    "#pBody button.lrow[data-go^=\"s|\"]"
+   ]
+  },
+  {
+   "i": 119,
+   "part": "A1",
+   "key": "panel.equip.gacha",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.glist"
+   ]
+  },
+  {
+   "i": 120,
+   "part": "A1",
+   "key": "panel.equip.how",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.recipes button.lrow[data-go=\"n|n<f>_<i>\"]",
+    "#pBody .gobtns button[data-goview=\"recipes|r|<N>\"]"
+   ]
+  },
+  {
+   "i": 121,
+   "part": "A1",
+   "key": "panel.equip.sources",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .srcn.srcend"
+   ]
+  },
+  {
+   "i": 122,
+   "part": "A1",
+   "key": "props.view.container",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "props.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 123,
+   "part": "A1",
+   "key": "props.list.header",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 124,
+   "part": "A1",
+   "key": "props.filter.group",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "props.filter.group"
+   ],
+   "untagged": [
+    "#fPrGroup .chip[data-v=\"all\"|\"消耗品\"|\"符文・強化\"|\"工具\"|\"鑰匙\"|\"活動\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 125,
+   "part": "A1",
+   "key": "props.filter.sub",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "props.filter.sub.group",
+    "props.filter.sub"
+   ],
+   "untagged": [
+    "#fPrSub .chip[data-v=\"<中文細分名>\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 126,
+   "part": "A1",
+   "key": "props.filter.sub2",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "props.filter.sub2.group",
+    "props.filter.sub2"
+   ],
+   "untagged": [
+    "#fPrSub2 .chip[data-v=\"tool_pick\"|\"tool_axe\"|\"tool_hoe\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 127,
+   "part": "A1",
+   "key": "props.filter.floor",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "props.filter.floor"
+   ],
+   "untagged": [
+    "#fPrFl .chip[data-v=\"here\"|\"only\"|\"all\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 128,
+   "part": "A1",
+   "key": "props.filter.rarity",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "props.filter.rarity"
+   ],
+   "untagged": [
+    "#fPrRar .chip[data-v=\"c\"…\"splus\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 129,
+   "part": "A1",
+   "key": "props.sort",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "props.sort"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 130,
+   "part": "A1",
+   "key": "props.search",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 131,
+   "part": "A1",
+   "key": "props.list.container",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "props.list.container"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 132,
+   "part": "A1",
+   "key": "props.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 133,
+   "part": "A1",
+   "key": "panel.prop.header",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .phead"
+   ]
+  },
+  {
+   "i": 134,
+   "part": "A1",
+   "key": "panel.prop.effects",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.gieff"
+   ]
+  },
+  {
+   "i": 135,
+   "part": "A1",
+   "key": "panel.prop.obtain",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.rows button[data-go]"
+   ]
+  },
+  {
+   "i": 136,
+   "part": "A1",
+   "key": "panel.prop.dungeon-chest",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button[data-go^=\"s|\"]"
+   ]
+  },
+  {
+   "i": 137,
+   "part": "A1",
+   "key": "panel.prop.gacha",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.glist"
+   ]
+  },
+  {
+   "i": 138,
+   "part": "A1",
+   "key": "panel.prop.how",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.recipes button[data-go=\"n|…\"]",
+    "#pBody .gobtns button[data-goview=\"recipes|r|<N>\"]"
+   ]
+  },
+  {
+   "i": 139,
+   "part": "A1",
+   "key": "panel.prop.sources",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .srcn.srcend"
+   ]
+  },
+  {
+   "i": 140,
+   "part": "A1",
+   "key": "items.view.container",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "items.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 141,
+   "part": "A1",
+   "key": "items.list.header",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 142,
+   "part": "A1",
+   "key": "items.filter.group",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "items.filter.group"
+   ],
+   "untagged": [
+    "#fItemGroup .chip[data-v=\"all\"|\"怪物掉落物\"|\"材料\"|\"作物\"|\"礦物\"|\"木材\"|\"漁獲\"|\"官網未收錄\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 143,
+   "part": "A1",
+   "key": "items.filter.rarity",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "items.filter.rarity"
+   ],
+   "untagged": [
+    "#fItemRar .chip[data-v=\"c\"…\"splus\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 144,
+   "part": "A1",
+   "key": "items.filter.quest",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "items.filter.quest"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 145,
+   "part": "A1",
+   "key": "items.filter.drop",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "items.filter.drop"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 146,
+   "part": "A1",
+   "key": "items.filter.floor-only",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "items.filter.floor-only"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 147,
+   "part": "A1",
+   "key": "items.sort",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "items.sort"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 148,
+   "part": "A1",
+   "key": "items.note",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 149,
+   "part": "A1",
+   "key": "items.search",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 150,
+   "part": "A1",
+   "key": "items.list.container",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "items.list.container"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 151,
+   "part": "A1",
+   "key": "items.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 152,
+   "part": "A1",
+   "key": "items.list.monster-heading",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 153,
+   "part": "A1",
+   "key": "panel.item.header",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .phead"
+   ]
+  },
+  {
+   "i": 154,
+   "part": "A1",
+   "key": "panel.item.stats",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody dl.stats",
+    "#pBody table.settbl"
+   ]
+  },
+  {
+   "i": 155,
+   "part": "A1",
+   "key": "panel.item.obtain",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button.lrow[data-go=\"m|<id>\"]",
+    "#pBody button.lrow[data-go=\"s|<id>\"]"
+   ]
+  },
+  {
+   "i": 156,
+   "part": "A1",
+   "key": "panel.item.obtain-map",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .qmap",
+    "#pBody button[data-imap=\"<ITEMS key>\"]"
+   ]
+  },
+  {
+   "i": 157,
+   "part": "A1",
+   "key": "panel.item.uses",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button.lrow[data-go=\"t|<town id>\"]"
+   ]
+  },
+  {
+   "i": 158,
+   "part": "A1",
+   "key": "panel.item.crafts",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.recipes button.lrow[data-go=\"e|…\"|\"p|…\"|\"r|<N>\"]"
+   ]
+  },
+  {
+   "i": 159,
+   "part": "A1",
+   "key": "panel.item.sources",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .note.warn"
+   ]
+  },
+  {
+   "i": 160,
+   "part": "A1",
+   "key": "npcs.view.container",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "npcs.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 161,
+   "part": "A1",
+   "key": "npcs.list.header",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 162,
+   "part": "A1",
+   "key": "npcs.filter.group",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "npcs.filter.group"
+   ],
+   "untagged": [
+    "#fNpcGrp .chip[data-v=\"all\"|\"potion\"|\"loot\"|\"key\"|\"acc\"|\"gear\"|\"mat\"|\"tool\"|\"travel\"|\"beggar\"|\"other\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 163,
+   "part": "A1",
+   "key": "npcs.filter.area",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "npcs.filter.area"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 164,
+   "part": "A1",
+   "key": "npcs.search",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 165,
+   "part": "A1",
+   "key": "npcs.list.container",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "npcs.list.container"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 166,
+   "part": "A1",
+   "key": "npcs.list.area-heading",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 167,
+   "part": "A1",
+   "key": "npcs.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 168,
+   "part": "A1",
+   "key": "panel.npc.header",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .phead"
+   ]
+  },
+  {
+   "i": 169,
+   "part": "A1",
+   "key": "panel.npc.map-link",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody button[data-rep=\"<f>|<x>|<z>\"]"
+   ]
+  },
+  {
+   "i": 170,
+   "part": "A1",
+   "key": "panel.npc.crafts",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody ul.recipes button.lrow[data-go=\"e|…\"|\"p|…\"|\"r|<N>\"]"
+   ]
+  },
+  {
+   "i": 171,
+   "part": "A1",
+   "key": "panel.npc.shop",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 172,
+   "part": "A1",
+   "key": "panel.npc.buyback",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "div.lrow"
+   ]
+  },
+  {
+   "i": 173,
+   "part": "A1",
+   "key": "panel.npc.note",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .note",
+    "#pBody ul.rows button.lrow[data-go]"
+   ]
+  },
+  {
+   "i": 174,
+   "part": "A1",
+   "key": "panel.npc.sources",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .srcn.srcend"
+   ]
+  },
+  {
+   "i": 175,
+   "part": "A1",
+   "key": "map.view.section",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "map.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 176,
+   "part": "A1",
+   "key": "map.view.stage",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.view.stage"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 177,
+   "part": "A1",
+   "key": "map.view.world",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.view.world"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 178,
+   "part": "A1",
+   "key": "map.base.image",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.base.image",
+    "map.base.preview"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 179,
+   "part": "A1",
+   "key": "map.overlay.no-map",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.overlay.no-map"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 180,
+   "part": "A1",
+   "key": "map.base.tiles",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.base.tiles"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 181,
+   "part": "A1",
+   "key": "map.legend.base-button@f1-2",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "map.legend.base-button"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 182,
+   "part": "A1",
+   "key": "map.legend.filter-button",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.legend.filter-button"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 183,
+   "part": "A1",
+   "key": "map.legend.dungeon-select@f1",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.legend.dungeon-select@f1"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 184,
+   "part": "A1",
+   "key": "map.legend.dungeon-back@f1",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.legend.dungeon-back@f1"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 185,
+   "part": "A1",
+   "key": "map.legend.layer-select@f1",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.legend.layer-select@f1"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 186,
+   "part": "A1",
+   "key": "map.filter.panel",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.filter.panel",
+    "map.filter.panel.all",
+    "map.filter.panel.close",
+    "map.filter.panel.categories"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 187,
+   "part": "A1",
+   "key": "map.filter.npc-groups",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "map.filter.npc-groups",
+    "map.filter.npc-groups.body",
+    "map.filter.npc-groups.all",
+    "map.filter.npc-groups.list",
+    "map.filter.npc-groups.none"
+   ],
+   "untagged": [
+    "#fpNpc [data-k=\"npc:<組>\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 188,
+   "part": "A1",
+   "key": "map.filter.npc-flyout",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.filter.npc-flyout"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 189,
+   "part": "A1",
+   "key": "map.overlay.note",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.overlay.note"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 190,
+   "part": "A1",
+   "key": "map.overlay.credit",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "map.overlay.credit"
+   ],
+   "untagged": [
+    ".r",
+    ".r.f",
+    ".r.o"
+   ],
+   "evidence": "部分找到",
+   "template_only": false,
+   "vague": [
+    ".r",
+    ".r.f"
+   ]
+  },
+  {
+   "i": 191,
+   "part": "A1",
+   "key": "map.overlay.search-hint",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "map.overlay.search-hint",
+    "map.overlay.search-hint.clear"
+   ],
+   "untagged": [
+    "#srchTxt"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 192,
+   "part": "A1",
+   "key": "map.hud.coord",
+   "category": "目前不納入標記",
+   "code": "N1",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 193,
+   "part": "A1",
+   "key": "map.zoom.buttons",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "map.zoom.in",
+    "map.zoom.out",
+    "map.zoom.fit"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 194,
+   "part": "A1",
+   "key": "map.overlay.route-bar",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "map.overlay.route-bar",
+    "map.overlay.route-bar.close"
+   ],
+   "untagged": [
+    "#routeName"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 195,
+   "part": "A1",
+   "key": "map.marker.town",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 196,
+   "part": "A1",
+   "key": "map.marker.spot",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 197,
+   "part": "A1",
+   "key": "map.marker.area-outline",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 198,
+   "part": "A1",
+   "key": "map.marker.monster-thumb",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 199,
+   "part": "A1",
+   "key": "map.marker.boss-spawn",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 200,
+   "part": "A1",
+   "key": "map.marker.npc",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 201,
+   "part": "A1",
+   "key": "map.marker.rpin",
+   "category": "目前不納入標記",
+   "code": "N11",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 202,
+   "part": "A1",
+   "key": "map.marker.declutter",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 203,
+   "part": "A1",
+   "key": "map.side.list",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "map.side.list"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 204,
+   "part": "A1",
+   "key": "map.side.section",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 205,
+   "part": "A1",
+   "key": "map.side.row",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 206,
+   "part": "A1",
+   "key": "map.edit.calibration",
+   "category": "目前不納入標記",
+   "code": "N6",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 207,
+   "part": "A1",
+   "key": "map.dungeon-mode@f1",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 208,
+   "part": "A1",
+   "key": "map.panel.under-button@f1",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-under=\"<顯示名稱>\"][data-ux][data-uz]"
+   ]
+  },
+  {
+   "i": 209,
+   "part": "A1",
+   "key": "map.base.tile-loader",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 210,
+   "part": "A1",
+   "key": "quests.view.section",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "quests.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 211,
+   "part": "A1",
+   "key": "quests.filter.kind",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "quests.filter.kind"
+   ],
+   "untagged": [
+    "#fQKind .chip[data-v=\"main\"|\"side\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 212,
+   "part": "A1",
+   "key": "quests.filter.town",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "quests.filter.town.group",
+    "quests.filter.town"
+   ],
+   "untagged": [
+    "#fQTown .chip[data-v=\"<town.id>\"|\"all\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 213,
+   "part": "A1",
+   "key": "quests.filter.sort",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "quests.sort.group",
+    "quests.sort"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 214,
+   "part": "A1",
+   "key": "quests.filter.notes",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "quests.filter.notes.main",
+    "quests.filter.notes.side"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 215,
+   "part": "A1",
+   "key": "quests.list.container",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "quests.list.container"
+   ],
+   "untagged": [
+    "#hQ",
+    "#cQ"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 216,
+   "part": "A1",
+   "key": "quests.list.main-card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#lQ [data-key=\"q|mq<f>_<i>\"]"
+   ]
+  },
+  {
+   "i": 217,
+   "part": "A1",
+   "key": "quests.list.side-card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#lQ [data-key=\"q|q<i>\"]",
+    "[data-key=\"q|f<f>q<i>\"]"
+   ]
+  },
+  {
+   "i": 218,
+   "part": "A1",
+   "key": "quests.list.town-heading",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 219,
+   "part": "A1",
+   "key": "panel.quest.body",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "panel.body"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 220,
+   "part": "A1",
+   "key": "panel.quest.step-coord",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 221,
+   "part": "A1",
+   "key": "panel.quest.route-mini",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "#pBody .qmap svg g[data-xz=\"x,z …\"]"
+   ]
+  },
+  {
+   "i": 222,
+   "part": "A1",
+   "key": "panel.quest.route-button",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 223,
+   "part": "A1",
+   "key": "floatmap.route-window",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [
+    "floatmap.window"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 224,
+   "part": "A1",
+   "key": "panel.quest.town-link",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-go=\"t|<qq.town>\"]"
+   ]
+  },
+  {
+   "i": 225,
+   "part": "A1",
+   "key": "panel.quest.images@f1",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 226,
+   "part": "A1",
+   "key": "recipes.view.section",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "recipes.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 227,
+   "part": "A1",
+   "key": "recipes.filter.category",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "recipes.filter.category"
+   ],
+   "untagged": [
+    "#fRcCat .chip[data-v=\"all|weapon|armor|acc|potion|key|other\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 228,
+   "part": "A1",
+   "key": "recipes.filter.subtype",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "recipes.filter.subtype.group",
+    "recipes.filter.subtype"
+   ],
+   "untagged": [
+    "#fRcSub .chip[data-v=\"<eqSub>|?|all\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 229,
+   "part": "A1",
+   "key": "recipes.filter.npc",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "recipes.filter.npc"
+   ],
+   "untagged": [
+    "#fRcNpc option[value=\"<NPC 名稱>\"]"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 230,
+   "part": "A1",
+   "key": "recipes.filter.sort",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "recipes.sort"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 231,
+   "part": "A1",
+   "key": "recipes.list.container",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "recipes.list.container"
+   ],
+   "untagged": [
+    "#cRc"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 232,
+   "part": "A1",
+   "key": "recipes.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 233,
+   "part": "A1",
+   "key": "panel.recipe.body",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "panel.body"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 234,
+   "part": "A1",
+   "key": "panel.recipe.npc-link",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-go=\"n|n<f>_<i>\"]",
+    "[data-rep=\"<f>|<x>|<z>\"]"
+   ]
+  },
+  {
+   "i": 235,
+   "part": "A1",
+   "key": "panel.recipe.material-row",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-go=\"i|<ITEMS key>\"|\"e|<oid>\"|\"p|<oid>\"]"
+   ]
+  },
+  {
+   "i": 236,
+   "part": "A1",
+   "key": "panel.recipe.dungeon-use",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-go=\"s|<spot.id>\"]"
+   ]
+  },
+  {
+   "i": 237,
+   "part": "A1",
+   "key": "panel.recipe.goview",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-goview=\"equip|e|<oid>\"|\"props|p|<oid>\"]"
+   ]
+  },
+  {
+   "i": 238,
+   "part": "A1",
+   "key": "panel.item.recipe-goview",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-goview=\"recipes|r|<ALLREC 索引>\"]"
+   ]
+  },
+  {
+   "i": 239,
+   "part": "A1",
+   "key": "recipes.logic.is-shop",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 240,
+   "part": "A1",
+   "key": "recipes.logic.miss-of",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 241,
+   "part": "A1",
+   "key": "dungeons.view.section",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "dungeons.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 242,
+   "part": "A1",
+   "key": "dungeons.list.container",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "dungeons.list.container"
+   ],
+   "untagged": [
+    "#cDg"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 243,
+   "part": "A1",
+   "key": "dungeons.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 244,
+   "part": "A1",
+   "key": "panel.inline.mode",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 245,
+   "part": "A1",
+   "key": "panel.dungeon.body",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 246,
+   "part": "A1",
+   "key": "panel.dungeon.entry-map-link",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-spot=\"<spot.id>\"]"
+   ]
+  },
+  {
+   "i": 247,
+   "part": "A1",
+   "key": "panel.dungeon.map@f1",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 248,
+   "part": "A1",
+   "key": "panel.dungeon.key-row",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-go=\"r|<ALLREC 索引>\"]",
+    "[data-go=\"p|<oid>\"]"
+   ]
+  },
+  {
+   "i": 249,
+   "part": "A1",
+   "key": "panel.dungeon.loot-row",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 250,
+   "part": "A1",
+   "key": "panel.event-dungeon.body@f1",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "panel.body"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 251,
+   "part": "A1",
+   "key": "panel.item.dungeon-source",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-go=\"s|<spot.id>\"]"
+   ]
+  },
+  {
+   "i": 252,
+   "part": "A1",
+   "key": "classes.view.section",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "classes.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 253,
+   "part": "A1",
+   "key": "classes.list.container",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "classes.list.container"
+   ],
+   "untagged": [
+    "#cCls"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 254,
+   "part": "A1",
+   "key": "classes.list.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 255,
+   "part": "A1",
+   "key": "panel.class.body",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 256,
+   "part": "A1",
+   "key": "panel.class.equip-button",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-eqcls=\"<class.id>\"]"
+   ]
+  },
+  {
+   "i": 257,
+   "part": "A1",
+   "key": "panel.class.builds-link",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 258,
+   "part": "A1",
+   "key": "cwin.class-equipment.window",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [
+    "cwin.window"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 259,
+   "part": "A1",
+   "key": "bosses.view.section",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "bosses.view",
+    "bosses.view.wrap"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 260,
+   "part": "A1",
+   "key": "bosses.view.card",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 261,
+   "part": "A1",
+   "key": "bosses.card.figure-toggle",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 262,
+   "part": "A1",
+   "key": "bosses.card.schedule",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 263,
+   "part": "A1",
+   "key": "bosses.card.floor-boss-link",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 264,
+   "part": "A1",
+   "key": "report.view",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.view",
+    "report.view.wrap"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 265,
+   "part": "A1",
+   "key": "report.route",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 266,
+   "part": "A1",
+   "key": "report.head.collab-btn",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [
+    "global.collab-btn"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 267,
+   "part": "A1",
+   "key": "report.subtabs",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "report.subtabs.data",
+    "report.subtabs.feedback"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 268,
+   "part": "A1",
+   "key": "report.data.panel",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.data.panel"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 269,
+   "part": "A1",
+   "key": "report.feedback.panel",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.feedback.panel",
+    "report.feedback.panel.body"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 270,
+   "part": "A1",
+   "key": "report.form.go-button",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.form.go-button"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 271,
+   "part": "A1",
+   "key": "report.form.howto",
+   "category": "目前不納入標記",
+   "code": "N12",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 272,
+   "part": "A1",
+   "key": "report.form.review-steps",
+   "category": "目前不納入標記",
+   "code": "N10",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 273,
+   "part": "A1",
+   "key": "report.queue.list",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.queue.list",
+    "report.queue.list.items"
+   ],
+   "untagged": [
+    "#qC"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 274,
+   "part": "A1",
+   "key": "report.done.list",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.done.list"
+   ],
+   "untagged": [
+    "#doneC"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 275,
+   "part": "A1",
+   "key": "report.done.card",
+   "category": "目前不納入標記",
+   "code": "N2",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 276,
+   "part": "A1",
+   "key": "global.report-ref.link",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 277,
+   "part": "A1",
+   "key": "report.legacy.github-form",
+   "category": "目前不納入標記",
+   "code": "N7",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 278,
+   "part": "A1",
+   "key": "report.feedback.idea-button",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.feedback.idea-button"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 279,
+   "part": "A1",
+   "key": "report.feedback.bug-button",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.feedback.bug-button"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 280,
+   "part": "A1",
+   "key": "report.feedback.idea-queue",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.feedback.idea-queue"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 281,
+   "part": "A1",
+   "key": "report.feedback.ideas",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.feedback.ideas"
+   ],
+   "untagged": [
+    "#ideaC"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 282,
+   "part": "A1",
+   "key": "report.feedback.github-list",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.feedback.github-list"
+   ],
+   "untagged": [
+    "#fbC"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 283,
+   "part": "A1",
+   "key": "report.jmpack.card",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.jmpack.card"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 284,
+   "part": "A1",
+   "key": "report.jmpack.howto",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.jmpack.howto"
+   ],
+   "untagged": [
+    ".jmscope"
+   ],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 285,
+   "part": "A1",
+   "key": "report.jmpack.folder-picker",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.jmpack.folder-picker",
+    "report.jmpack.folder-picker.input"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 286,
+   "part": "A1",
+   "key": "report.jmpack.download",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.jmpack.download"
+   ],
+   "untagged": [
+    "[data-jmpart=\"<n>\"]",
+    "[data-jmfull=\"<n>\"]"
+   ],
+   "evidence": "部分找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 287,
+   "part": "A1",
+   "key": "report.jmpack.note",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "report.jmpack.note"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 288,
+   "part": "A1",
+   "key": "report.jmpack.output",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "report.jmpack.output"
+   ],
+   "untagged": [
+    "#jmHead",
+    "#jmOpts",
+    "#jmRows"
+   ],
+   "evidence": "部分找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 289,
+   "part": "A1",
+   "key": "report.jmpack.mode",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 290,
+   "part": "A1",
+   "key": "report.jmpack.mode-switch",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 291,
+   "part": "A1",
+   "key": "report.jmpack.floor-box",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 292,
+   "part": "A1",
+   "key": "report.jmpack.selected-button",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 293,
+   "part": "A1",
+   "key": "report.jmpack.help",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 294,
+   "part": "A1",
+   "key": "report.jmpack.region-square",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 295,
+   "part": "A1",
+   "key": "report.jmpack.region-all",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 296,
+   "part": "A1",
+   "key": "report.jmpack.dungeon-tile",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 297,
+   "part": "A1",
+   "key": "report.jmpack.newfloor",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 298,
+   "part": "A1",
+   "key": "report.jmpack.folders",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 299,
+   "part": "A1",
+   "key": "report.jmpack.preview",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 300,
+   "part": "A1",
+   "key": "report.jmpack.zoom",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 301,
+   "part": "A1",
+   "key": "about.view",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "about.view",
+    "about.view.wrap"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 302,
+   "part": "A1",
+   "key": "about.menu",
+   "category": "別名或重複描述",
+   "code": "",
+   "keys": [
+    "global.about.button",
+    "global.about.menu"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 303,
+   "part": "A1",
+   "key": "about.site",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 304,
+   "part": "A1",
+   "key": "about.legal",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 305,
+   "part": "A1",
+   "key": "about.sources",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 306,
+   "part": "A1",
+   "key": "changelog.view",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "changelog.view",
+    "changelog.view.wrap"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 307,
+   "part": "A1",
+   "key": "changelog.mode",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 308,
+   "part": "A1",
+   "key": "changelog.card",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 309,
+   "part": "A2",
+   "key": "global.jmfix-btn",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "global.jmfix-btn"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 310,
+   "part": "A2",
+   "key": "jmfix.view",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.view"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 311,
+   "part": "A2",
+   "key": "jmfix.wrap",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "jmfix.view.wrap"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 312,
+   "part": "A2",
+   "key": "jmfix.root",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.root"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 313,
+   "part": "A2",
+   "key": "jmfix.layout.steps",
+   "category": "已涵蓋但名稱不同",
+   "code": "",
+   "keys": [
+    "jmfix.left-note"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 314,
+   "part": "A2",
+   "key": "jmfix.layout.side",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.layout.side"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 315,
+   "part": "A2",
+   "key": "jmfix.step.card",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-jfs]"
+   ]
+  },
+  {
+   "i": 316,
+   "part": "A2",
+   "key": "jmfix.batch.card",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 317,
+   "part": "A2",
+   "key": "jmfix.batch.self-check",
+   "category": "目前不納入標記",
+   "code": "N5",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-jfself]"
+   ]
+  },
+  {
+   "i": 318,
+   "part": "A2",
+   "key": "jmfix.restore",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.restore"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 319,
+   "part": "A2",
+   "key": "jmfix.reset",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.reset"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 320,
+   "part": "A2",
+   "key": "jmfix.kept",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.kept"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 321,
+   "part": "A2",
+   "key": "jmfix.style.font-up",
+   "category": "目前不納入標記",
+   "code": "N8",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 322,
+   "part": "A2",
+   "key": "jmfix.tool.dir",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.tool.dir"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 323,
+   "part": "A2",
+   "key": "jmfix.tool.state",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.tool.state"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 324,
+   "part": "A2",
+   "key": "jmfix.tool.out",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.tool.out"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 325,
+   "part": "A2",
+   "key": "jmfix.tool.note",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.tool.note"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 326,
+   "part": "A2",
+   "key": "jmfix.tool.list",
+   "category": "已標記",
+   "code": "",
+   "keys": [
+    "jmfix.tool.list"
+   ],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 327,
+   "part": "A2",
+   "key": "jmfix.tool.download",
+   "category": "部分涵蓋",
+   "code": "",
+   "keys": [
+    "jmfix.tool.download"
+   ],
+   "untagged": [
+    "[data-jmfix]",
+    "[data-jmaudit]"
+   ],
+   "evidence": "部分找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 328,
+   "part": "A2",
+   "key": "jmfix.tool.download-msg",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 329,
+   "part": "A2",
+   "key": "jmfix.tool.cell-check",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 330,
+   "part": "A2",
+   "key": "jmfix.tool.ref-retry",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 331,
+   "part": "A2",
+   "key": "report.jmpack.names",
+   "category": "目前不納入標記",
+   "code": "N4",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 332,
+   "part": "A2",
+   "key": "global.link.data-cp",
+   "category": "非獨立 DOM 元件",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 333,
+   "part": "A2",
+   "key": "panel.item.source-craft",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 334,
+   "part": "A2",
+   "key": "panel.item.source-sell",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 335,
+   "part": "A2",
+   "key": "panel.item.source-row",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": [
+    "[data-ri]"
+   ]
+  },
+  {
+   "i": 336,
+   "part": "A2",
+   "key": "panel.recipe.floor-select",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 337,
+   "part": "A2",
+   "key": "panel.recipe.where",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 338,
+   "part": "A2",
+   "key": "panel.recipe.src-same-floor",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 339,
+   "part": "A2",
+   "key": "panel.recipe.src-also-buy",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 340,
+   "part": "A2",
+   "key": "panel.recipe.src-other-buy",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": true,
+   "vague": []
+  },
+  {
+   "i": 341,
+   "part": "A2",
+   "key": "panel.recipe.src-also-craft",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "原始碼有，沒有觸發",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 342,
+   "part": "A2",
+   "key": "panel.npc.candidates",
+   "category": "已由既有識別契約處理",
+   "code": "",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": false,
+   "vague": []
+  },
+  {
+   "i": 343,
+   "part": "A2",
+   "key": "panel.item.obtain-floor-map",
+   "category": "目前不納入標記",
+   "code": "N3",
+   "keys": [],
+   "untagged": [],
+   "evidence": "這次找到",
+   "template_only": true,
+   "vague": []
+  }
+ ],
+ "keys": [
+  {
+   "key": "global.header",
+   "batch": 1,
+   "sources": [
+    1
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.trigger",
+   "batch": 1,
+   "sources": [
+    3
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.popup",
+   "batch": 1,
+   "sources": [
+    4
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.nav.tabs",
+   "batch": 1,
+   "sources": [
+    8
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.jmfix-btn",
+   "batch": 1,
+   "sources": [
+    309
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.collab-btn",
+   "batch": 1,
+   "sources": [
+    14
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.about.button",
+   "batch": 1,
+   "sources": [
+    15
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.about.menu",
+   "batch": 1,
+   "sources": [
+    16
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.search",
+   "batch": 1,
+   "sources": [
+    13
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.floorinfo",
+   "batch": 1,
+   "sources": [
+    20
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.codextabs",
+   "batch": 1,
+   "sources": [
+    10
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.update-bar",
+   "batch": 1,
+   "sources": [
+    18
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.view",
+   "batch": 1,
+   "sources": [
+    175
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "monsters.view",
+   "batch": 1,
+   "sources": [
+    77
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "items.view",
+   "batch": 1,
+   "sources": [
+    140
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "npcs.view",
+   "batch": 1,
+   "sources": [
+    160
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "props.view",
+   "batch": 1,
+   "sources": [
+    122
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "recipes.view",
+   "batch": 1,
+   "sources": [
+    226
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "dungeons.view",
+   "batch": 1,
+   "sources": [
+    241
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "quests.view",
+   "batch": 1,
+   "sources": [
+    210
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "equip.view",
+   "batch": 1,
+   "sources": [
+    97
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "classes.view",
+   "batch": 1,
+   "sources": [
+    252
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "bosses.view",
+   "batch": 1,
+   "sources": [
+    259
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.view",
+   "batch": 1,
+   "sources": [
+    264
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.view",
+   "batch": 1,
+   "sources": [
+    310
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "about.view",
+   "batch": 1,
+   "sources": [
+    301
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "changelog.view",
+   "batch": 1,
+   "sources": [
+    306
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.view.stage",
+   "batch": 1,
+   "sources": [
+    176
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.view.world",
+   "batch": 1,
+   "sources": [
+    177
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.base.image",
+   "batch": 1,
+   "sources": [
+    178
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "monsters.list.container",
+   "batch": 1,
+   "sources": [
+    83
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.list.container",
+   "batch": 1,
+   "sources": [
+    150
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "npcs.list.container",
+   "batch": 1,
+   "sources": [
+    165
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "quests.list.container",
+   "batch": 1,
+   "sources": [
+    215
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.list.container",
+   "batch": 1,
+   "sources": [
+    109
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.list.container",
+   "batch": 1,
+   "sources": [
+    131
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "recipes.list.container",
+   "batch": 1,
+   "sources": [
+    231
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "dungeons.list.container",
+   "batch": 1,
+   "sources": [
+    242
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "classes.list.container",
+   "batch": 1,
+   "sources": [
+    253
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "panel.root",
+   "batch": 1,
+   "sources": [
+    45
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "panel.crumb",
+   "batch": 1,
+   "sources": [
+    46
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "panel.close",
+   "batch": 1,
+   "sources": [
+    47
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "panel.body",
+   "batch": 1,
+   "sources": [
+    48
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "popup.layer",
+   "batch": 1,
+   "sources": [
+    50
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "popup.window",
+   "batch": 1,
+   "sources": [
+    51
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.window",
+   "batch": 1,
+   "sources": [
+    53
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "cwin.window",
+   "batch": 1,
+   "sources": [
+    55
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "imgzoom.viewer",
+   "batch": 1,
+   "sources": [
+    56
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.card",
+   "batch": 1,
+   "sources": [
+    283
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.picker",
+   "batch": 2,
+   "sources": [],
+   "relation": "新增：第二批附錄 A #1，R0.1 沒有這個元素",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.jump-form",
+   "batch": 2,
+   "sources": [
+    5
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.jump-form.input",
+   "batch": 2,
+   "sources": [
+    5
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.jump-form.message",
+   "batch": 2,
+   "sources": [
+    5
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "global.floor.grid",
+   "batch": 2,
+   "sources": [
+    6
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "global.about.menu.info",
+   "batch": 2,
+   "sources": [
+    16
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "global.about.menu.changelog",
+   "batch": 2,
+   "sources": [
+    16
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "global.about.menu.tour",
+   "batch": 2,
+   "sources": [
+    16
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.base.preview",
+   "batch": 2,
+   "sources": [
+    178
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.base.tiles",
+   "batch": 2,
+   "sources": [
+    180
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.no-map",
+   "batch": 2,
+   "sources": [
+    179
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.note",
+   "batch": 2,
+   "sources": [
+    189
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.credit",
+   "batch": 2,
+   "sources": [
+    190
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.search-hint",
+   "batch": 2,
+   "sources": [
+    191
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.search-hint.clear",
+   "batch": 2,
+   "sources": [
+    191
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.legend.filter-button",
+   "batch": 2,
+   "sources": [
+    182
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.legend.base-button",
+   "batch": 2,
+   "sources": [
+    181
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "map.legend.dungeon-select@f1",
+   "batch": 2,
+   "sources": [
+    183
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.legend.dungeon-back@f1",
+   "batch": 2,
+   "sources": [
+    184
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.legend.layer-select@f1",
+   "batch": 2,
+   "sources": [
+    185
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.panel",
+   "batch": 2,
+   "sources": [
+    186
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.panel.all",
+   "batch": 2,
+   "sources": [
+    186
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.panel.close",
+   "batch": 2,
+   "sources": [
+    186
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.panel.categories",
+   "batch": 2,
+   "sources": [
+    186
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.npc-groups",
+   "batch": 2,
+   "sources": [
+    187
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.npc-groups.body",
+   "batch": 2,
+   "sources": [
+    187
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.npc-groups.all",
+   "batch": 2,
+   "sources": [
+    187
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.npc-groups.none",
+   "batch": 2,
+   "sources": [
+    187
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.npc-groups.list",
+   "batch": 2,
+   "sources": [
+    187
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.filter.npc-flyout",
+   "batch": 2,
+   "sources": [
+    188
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.route-bar",
+   "batch": 2,
+   "sources": [
+    194
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "map.overlay.route-bar.close",
+   "batch": 2,
+   "sources": [
+    194
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.zoom.in",
+   "batch": 2,
+   "sources": [
+    193
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.zoom.out",
+   "batch": 2,
+   "sources": [
+    193
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.zoom.fit",
+   "batch": 2,
+   "sources": [
+    193
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "map.side.list",
+   "batch": 2,
+   "sources": [
+    203
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "monsters.filter.type",
+   "batch": 2,
+   "sources": [
+    79
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "monsters.filter.zone",
+   "batch": 2,
+   "sources": [
+    80
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "monsters.sort",
+   "batch": 2,
+   "sources": [
+    81
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.filter.group",
+   "batch": 2,
+   "sources": [
+    142
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.filter.rarity",
+   "batch": 2,
+   "sources": [
+    143
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.filter.quest",
+   "batch": 2,
+   "sources": [
+    144
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.filter.drop",
+   "batch": 2,
+   "sources": [
+    145
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.filter.floor-only",
+   "batch": 2,
+   "sources": [
+    146
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "items.sort",
+   "batch": 2,
+   "sources": [
+    147
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "npcs.filter.group",
+   "batch": 2,
+   "sources": [
+    162
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "npcs.filter.area",
+   "batch": 2,
+   "sources": [
+    163
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "quests.filter.kind",
+   "batch": 2,
+   "sources": [
+    211
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "quests.filter.town.group",
+   "batch": 2,
+   "sources": [
+    212
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "quests.filter.town",
+   "batch": 2,
+   "sources": [
+    212
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "quests.sort.group",
+   "batch": 2,
+   "sources": [
+    213
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "quests.sort",
+   "batch": 2,
+   "sources": [
+    213
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "quests.filter.notes.main",
+   "batch": 2,
+   "sources": [
+    214
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "quests.filter.notes.side",
+   "batch": 2,
+   "sources": [
+    214
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.part",
+   "batch": 2,
+   "sources": [
+    99
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.sub.group",
+   "batch": 2,
+   "sources": [
+    100
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.sub",
+   "batch": 2,
+   "sources": [
+    100
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.class",
+   "batch": 2,
+   "sources": [
+    101
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.floor",
+   "batch": 2,
+   "sources": [
+    102
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.rarity",
+   "batch": 2,
+   "sources": [
+    103
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.level.min",
+   "batch": 2,
+   "sources": [
+    104
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.level.max",
+   "batch": 2,
+   "sources": [
+    104
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "equip.sort",
+   "batch": 2,
+   "sources": [
+    105
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.effect-input",
+   "batch": 2,
+   "sources": [
+    106
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "equip.filter.effect-popup",
+   "batch": 2,
+   "sources": [
+    107
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.group",
+   "batch": 2,
+   "sources": [
+    124
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.sub.group",
+   "batch": 2,
+   "sources": [
+    125
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.sub",
+   "batch": 2,
+   "sources": [
+    125
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.sub2.group",
+   "batch": 2,
+   "sources": [
+    126
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.sub2",
+   "batch": 2,
+   "sources": [
+    126
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.floor",
+   "batch": 2,
+   "sources": [
+    127
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.filter.rarity",
+   "batch": 2,
+   "sources": [
+    128
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "props.sort",
+   "batch": 2,
+   "sources": [
+    129
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "recipes.filter.category",
+   "batch": 2,
+   "sources": [
+    227
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "recipes.filter.subtype.group",
+   "batch": 2,
+   "sources": [
+    228
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "recipes.filter.subtype",
+   "batch": 2,
+   "sources": [
+    228
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "recipes.filter.npc",
+   "batch": 2,
+   "sources": [
+    229
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "recipes.sort",
+   "batch": 2,
+   "sources": [
+    230
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "bosses.view.wrap",
+   "batch": 2,
+   "sources": [
+    259
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.view.wrap",
+   "batch": 2,
+   "sources": [
+    264
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.view.wrap",
+   "batch": 2,
+   "sources": [
+    311
+   ],
+   "relation": "改名",
+   "runtime": true
+  },
+  {
+   "key": "about.view.wrap",
+   "batch": 2,
+   "sources": [
+    301
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "changelog.view.wrap",
+   "batch": 2,
+   "sources": [
+    306
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "cwin.head",
+   "batch": 2,
+   "sources": [
+    55
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "cwin.close",
+   "batch": 2,
+   "sources": [
+    55
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "cwin.body",
+   "batch": 2,
+   "sources": [
+    55
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.head",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.zoom-in",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.zoom-out",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.zoom-fit",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.close",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.body",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "floatmap.svg",
+   "batch": 2,
+   "sources": [
+    53
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.subtabs.data",
+   "batch": 3,
+   "sources": [
+    267
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.subtabs.feedback",
+   "batch": 3,
+   "sources": [
+    267
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.data.panel",
+   "batch": 3,
+   "sources": [
+    268
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.panel",
+   "batch": 3,
+   "sources": [
+    269
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.panel.body",
+   "batch": 3,
+   "sources": [
+    269
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.form.go-button",
+   "batch": 3,
+   "sources": [
+    270
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.queue.list",
+   "batch": 3,
+   "sources": [
+    273
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.queue.list.items",
+   "batch": 3,
+   "sources": [
+    273
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.done.list",
+   "batch": 3,
+   "sources": [
+    274
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.idea-button",
+   "batch": 3,
+   "sources": [
+    278
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.bug-button",
+   "batch": 3,
+   "sources": [
+    279
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.idea-queue",
+   "batch": 3,
+   "sources": [
+    280
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.ideas",
+   "batch": 3,
+   "sources": [
+    281
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.feedback.github-list",
+   "batch": 3,
+   "sources": [
+    282
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.howto",
+   "batch": 3,
+   "sources": [
+    284
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.folder-picker",
+   "batch": 3,
+   "sources": [
+    285
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.folder-picker.input",
+   "batch": 3,
+   "sources": [
+    285
+   ],
+   "relation": "清冊一列拆成多個元素",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.download",
+   "batch": 3,
+   "sources": [
+    286
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.note",
+   "batch": 3,
+   "sources": [
+    287
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "report.jmpack.output",
+   "batch": 3,
+   "sources": [
+    288
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.root",
+   "batch": 3,
+   "sources": [
+    312
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.layout.side",
+   "batch": 3,
+   "sources": [
+    314
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.restore",
+   "batch": 3,
+   "sources": [
+    318
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.reset",
+   "batch": 3,
+   "sources": [
+    319
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.kept",
+   "batch": 3,
+   "sources": [
+    320
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.tool.dir",
+   "batch": 3,
+   "sources": [
+    322
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.tool.state",
+   "batch": 3,
+   "sources": [
+    323
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.tool.out",
+   "batch": 3,
+   "sources": [
+    324
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.tool.note",
+   "batch": 3,
+   "sources": [
+    325
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.tool.list",
+   "batch": 3,
+   "sources": [
+    326
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.tool.download",
+   "batch": 3,
+   "sources": [
+    327
+   ],
+   "relation": "和清冊同名",
+   "runtime": true
+  },
+  {
+   "key": "jmfix.left-note",
+   "batch": 3,
+   "sources": [
+    313
+   ],
+   "relation": "更正後改名",
+   "runtime": true
+  }
+ ]
+}
