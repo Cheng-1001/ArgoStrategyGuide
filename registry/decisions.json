@@ -4685,5 +4685,29 @@
       "ITEM_MATCH_W1.tsv 每列理由：官網編號對照或法文名、類型、稀有度、等級、說明、數值六項相同"
     ],
     "limitations": "只涵蓋列出的配對；unconfirmed 不合併；不做遞移推論。"
+  },
+  {
+    "id": "owner-2026-12-27-d4-bond-of-the-sylve",
+    "date": "2026-12-27",
+    "decided_by": "cheng",
+    "scope": "D4 森林連結＝官網 1448",
+    "relations": [
+      {
+        "a": "zhnames:items:observation:[[\"e|1448\"],[\"present\",\"log\"],\"text\"]",
+        "b": "equip:1448",
+        "relation": "same"
+      },
+      {
+        "a": "gamestats:1448",
+        "b": "equip:1448",
+        "relation": "same"
+      }
+    ],
+    "origin": "站長 2026-12-27 D4「確認並釘選」",
+    "evidence": [
+      "遊戲紀錄檔的「森林連結」（地下城傳說戰利品）、遊戲提示 Bond of the Sylve（傳說，gamestats 2026-11-09）＝官網 1448 Lien de la Sylve：2026-11-08 依名稱直譯和稀有度對上，站長 2026-12-27 確認"
+    ],
+    "limitations": "只涵蓋列出的兩個觀察來源；不做遞移推論。",
+    "history": []
   }
 ]

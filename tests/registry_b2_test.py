@@ -381,7 +381,7 @@ class RegistryB2(unittest.TestCase):
         assert_w7_not_verdict(self,report)
         edges=w7_pairs(report['relations']);E=w7_pairs(report['W7_excluded_placeholder'])
         self.assertFalse(edges&E)
-        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2105,'confirmed':446,'rejected':451})
+        self.assertEqual(Counter(e['status'] for e in report['relations']),{'candidate':2111,'confirmed':448,'rejected':451})  # D3/D4 2026-12-27: +20 IDs (D3 gaps); Training Dagger (2) icon row resolves (+1), 2 new pin records unresolved (+2 records); pins 2484/1448 add 8 candidate pairs, 1448 turns 2 candidates confirmed
         for verdict in ('rejected','reviewed','confirmed','closed'):
             mutant=copy.deepcopy(report);mutant['W7_excluded_placeholder'][0]['conclusion']=verdict
             with self.assertRaises(AssertionError):assert_w7_not_verdict(self,mutant)

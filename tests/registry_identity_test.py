@@ -560,7 +560,7 @@ class RegistryB4Provisional(unittest.TestCase):
         errors,edges=self.checked(self.rows,[self.held]);self.assertEqual(errors,[])
         index={pair(x['a'],x['b']):x for x in edges}
         for a,b,h in B4_HELD:self.assertEqual(index[pair(a,b)]['status'],'confirmed')
-        self.assertEqual((len(json.loads((ROOT/'registry/ids.json').read_text())),len(json.loads((ROOT/'registry/aliases.json').read_text()))),(2226,5))
+        self.assertEqual((len(json.loads((ROOT/'registry/ids.json').read_text())),len(json.loads((ROOT/'registry/aliases.json').read_text()))),(2246,5))  # D3/D4 2026-12-27: +20 IDs (D3 gaps); Training Dagger (2) icon row resolves (+1), 2 new pin records unresolved (+2 records); pins 2484/1448 add 8 candidate pairs, 1448 turns 2 candidates confirmed
 
     def test_B4_P02_fingerprint_stability(self):
         """B4-P02-fingerprint-stability"""
@@ -998,8 +998,8 @@ class RegistryB5(unittest.TestCase):
         """TD-A-08"""
         report = self._report()
         self.assertEqual(report['errors'],[])
-        self.assertEqual(report['summary']['resolution'],dict(resolved=2786,ambiguous=4,unresolved=1206))
-        self.assertEqual(report['summary']['relations'],dict(candidate=2105,confirmed=446,rejected=451))
+        self.assertEqual(report['summary']['resolution'],dict(resolved=2787,ambiguous=4,unresolved=1207))  # D3/D4 2026-12-27: +20 IDs (D3 gaps); Training Dagger (2) icon row resolves (+1), 2 new pin records unresolved (+2 records); pins 2484/1448 add 8 candidate pairs, 1448 turns 2 candidates confirmed
+        self.assertEqual(report['summary']['relations'],dict(candidate=2111,confirmed=448,rejected=451))  # D3/D4 2026-12-27: +20 IDs (D3 gaps); Training Dagger (2) icon row resolves (+1), 2 new pin records unresolved (+2 records); pins 2484/1448 add 8 candidate pairs, 1448 turns 2 candidates confirmed
         self.assertEqual(len(report['W7_excluded_placeholder']),383)
         placeholders = {'ITEMS:Pickaxe','ITEMS:Ika Armour Set','ITEMS:Unknown Logs'}
         for edge in report['relations']: self.assertFalse(placeholders.intersection((edge['a'],edge['b'])))
@@ -1205,8 +1205,8 @@ class RegistryB5(unittest.TestCase):
     def test_TD_B_08_ordinary_decisions_and_formal_results(self):
         """TD-B-08"""
         self.assertEqual(self.baseline['errors'],[])
-        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=2786,ambiguous=4,unresolved=1206))
-        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2105,confirmed=446,rejected=451))
+        self.assertEqual(self.baseline['summary']['resolution'],dict(resolved=2787,ambiguous=4,unresolved=1207))  # D3/D4 2026-12-27: +20 IDs (D3 gaps); Training Dagger (2) icon row resolves (+1), 2 new pin records unresolved (+2 records); pins 2484/1448 add 8 candidate pairs, 1448 turns 2 candidates confirmed
+        self.assertEqual(self.baseline['summary']['relations'],dict(candidate=2111,confirmed=448,rejected=451))  # D3/D4 2026-12-27: +20 IDs (D3 gaps); Training Dagger (2) icon row resolves (+1), 2 new pin records unresolved (+2 records); pins 2484/1448 add 8 candidate pairs, 1448 turns 2 candidates confirmed
         ordinary=self._decision('ITEMS:Allium Flower','ITEMS:Boar Meat')
         ordinary['id']='b5-ordinary'
         report=self._scope_report([*self.data['decisions'],ordinary])

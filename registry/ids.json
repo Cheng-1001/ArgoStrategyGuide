@@ -801,11 +801,72 @@
     ]
   },
   {
+    "id": "it:colossus_fragments",
+    "name": "Colossus Fragments",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette0:Colossus Fragments",
+        "sid": "snapshot:bosses.js"
+      },
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette:Colossus Fragments",
+        "sid": "snapshot:bosses.js"
+      }
+    ]
+  },
+  {
+    "id": "it:colossus_helmet",
+    "name": "Colossus Helmet",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette:Colossus Helmet",
+        "sid": "snapshot:bosses.js"
+      }
+    ]
+  },
+  {
+    "id": "it:colossus_left_blade",
+    "name": "Colossus Left Blade",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette:Colossus Left Blade",
+        "sid": "snapshot:bosses.js"
+      }
+    ]
+  },
+  {
     "id": "it:colossus_pavise",
     "name": "Colossus Pavise",
     "created_at": "2026-12-08",
     "status": "active",
     "history": []
+  },
+  {
+    "id": "it:colossus_right_blade",
+    "name": "Colossus Right Blade",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette:Colossus Right Blade",
+        "sid": "snapshot:bosses.js"
+      }
+    ]
   },
   {
     "id": "it:colossus_rune",
@@ -1097,6 +1158,20 @@
     ]
   },
   {
+    "id": "it:dark_gift_pumpkin",
+    "name": "Dark Gift Pumpkin",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Dark Gift Pumpkin",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
     "id": "it:dark_shard",
     "name": "Dark Shard",
     "created_at": "2026-12-26",
@@ -1164,6 +1239,20 @@
         "kind": "props",
         "id": "2245",
         "sid": "snapshot:props.js"
+      }
+    ]
+  },
+  {
+    "id": "it:echo_will_o_the_wisp",
+    "name": "Echo Will-o'-the-Wisp",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Echo Will-o'-the-Wisp",
+        "sid": "snapshot:gacha.js"
       }
     ]
   },
@@ -10387,6 +10476,25 @@
     "created_at": "2026-12-08",
     "status": "active",
     "history": []
+  },
+  {
+    "id": "it:galiaths_core",
+    "name": "Galiath's Core",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette0:Galiath's Core",
+        "sid": "snapshot:bosses.js"
+      },
+      {
+        "kind": "reference",
+        "id": "boss:galiath/roulette:Galiath's Core",
+        "sid": "snapshot:bosses.js"
+      }
+    ]
   },
   {
     "id": "it:gauntlets_of_the_white_demon",
@@ -19979,6 +20087,118 @@
     ]
   },
   {
+    "id": "it:scroll_gate_of_souls_earth",
+    "name": "Scroll: Gate of Souls (Earth)",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Gate of Souls (Earth)",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_gate_of_souls_lightning",
+    "name": "Scroll: Gate of Souls (Lightning)",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Gate of Souls (Lightning)",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_headless_ride",
+    "name": "Scroll: Headless Ride",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Headless Ride",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_hunters_moon",
+    "name": "Scroll: Hunter's Moon",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Hunter's Moon",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_lights_out",
+    "name": "Scroll: Lights Out",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Lights Out",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_mutant_pumpkin",
+    "name": "Scroll: Mutant Pumpkin",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Mutant Pumpkin",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_pumpkin_knight",
+    "name": "Scroll: Pumpkin Knight",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Pumpkin Knight",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:scroll_witchs_cauldron",
+    "name": "Scroll: Witch's Cauldron",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Scroll: Witch's Cauldron",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
     "id": "it:shard_of_the_cursed_hoof",
     "name": "Shard of the Cursed Hoof",
     "created_at": "2026-12-08",
@@ -20673,6 +20893,34 @@
     ]
   },
   {
+    "id": "it:title_pumpkin_king",
+    "name": "Title: Pumpkin King",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Title: Pumpkin King",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
+    "id": "it:title_soul_reaper",
+    "name": "Title: Soul Reaper",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gacha:萬聖節轉蛋/Title: Soul Reaper",
+        "sid": "snapshot:gacha.js"
+      }
+    ]
+  },
+  {
     "id": "it:totem_of_the_forgotten_spirits",
     "name": "Totem of the Forgotten Spirits",
     "created_at": "2026-12-26",
@@ -20683,6 +20931,25 @@
         "kind": "source",
         "id": "SAO23_ITEMS:Totem of the Forgotten Spirits",
         "sid": "snapshot:data23.js"
+      }
+    ]
+  },
+  {
+    "id": "it:training_dagger_2",
+    "name": "Training Dagger (2)",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "gameicons:Training Dagger (2)",
+        "sid": "snapshot:gameicons.js"
+      },
+      {
+        "kind": "reference",
+        "id": "recipe:Starting Merchant/out:Training Dagger (2)",
+        "sid": "snapshot:recipes.js"
       }
     ]
   },
@@ -21286,6 +21553,34 @@
         "kind": "source",
         "id": "SAO23_ITEMS:盜賊手環 (2)",
         "sid": "snapshot:data23.js"
+      }
+    ]
+  },
+  {
+    "id": "it:zh_015",
+    "name": "回響鬼火",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "event:dg/loot:回響鬼火",
+        "sid": "snapshot:events.js"
+      }
+    ]
+  },
+  {
+    "id": "it:zh_016",
+    "name": "幽靈水晶",
+    "created_at": "2026-12-27",
+    "status": "active",
+    "history": [],
+    "external": [
+      {
+        "kind": "reference",
+        "id": "event:dg/loot:幽靈水晶",
+        "sid": "snapshot:events.js"
       }
     ]
   },
